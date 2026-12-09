@@ -17,7 +17,12 @@ Qué hace (idempotente, se puede lanzar cuantas veces se quiera):
   figuras (``figure.fig``) y tablas (``figure.tbl``) con el número del
   capítulo, rellena las referencias cruzadas ``a.xref``, genera «en esta
   página», anterior/siguiente y la portada de grupos.
-* Rellena ``<span data-v></span>`` con la versión vigente del programa.
+* Rellena ``<span data-v></span>`` con la versión de OGR Slip2D y
+  ``<span data-v="data"></span>`` con la del programa que se nombre.
+* Rellena las tablas de descarga ``<!-- @inc dl:PROGRAMA -->`` con los archivos
+  de la última versión de cada programa (``programs.*.release`` de site.json).
+* Las páginas de redirección (``<meta http-equiv="refresh">``) no se tocan ni
+  entran en el buscador ni en el sitemap.
 * Genera el índice de búsqueda (``assets/js/search-index.{en,es}.js``) y
   ``sitemap.xml``.
 
@@ -25,8 +30,10 @@ Con ``--check`` además: enlaces y anclas rotos, paridad EN/ES, imágenes de
 más de 300 KB, ``<img>`` sin ``alt``, ecuaciones sin renderizar
 (``node tools/render_math.cjs``) y marcadores ``{{…}}`` olvidados.
 
-La estructura de la documentación (capítulos, títulos EN/ES y orden) vive en
-``tools/site.json``: añadir una página es añadirla allí y crear el archivo.
+La estructura de la documentación vive en ``tools/site.json``: un árbol de
+capítulos por programa (``programs.<clave>.docs``), servido en
+``docs/<clave>/<capítulo>/<página>.html``. Añadir una página es añadirla allí y
+crear el archivo.
 """
 from __future__ import annotations
 
@@ -46,6 +53,8 @@ PARTIALS = TOOLS / "partials"
 CFG = json.loads((TOOLS / "site.json").read_text(encoding="utf-8"))
 BASE = CFG["base_url"]
 VERSION = CFG["version"]
+PROGS: dict = CFG["programs"]
+DOC_PROGS = [k for k, v in PROGS.items() if v.get("docs")]
 
 EXCLUDE_TOP = {".git", ".claude", ".vscode", "tools", "spec", "dev", "node_modules", "assets"}
 IMG_BUDGET = 300 * 1024
@@ -54,18 +63,24 @@ L = {
     "en": {
         "docs": "Documentation", "fig": "Figure", "tbl": "Table", "eq": "Eq.", "sec": "Section",
         "prev": "Previous", "next": "Next", "on_page": "On this page", "print": "Print this page",
-        "edit": "Edit this page", "issue": "Report a problem", "describes": "Describes OGR Slip2D",
+        "edit": "Edit this page", "issue": "Report a problem", "describes": "Describes",
         "docs_home": "Documentation home", "contents": "Contents", "search": "Search the documentation",
         "anchor": "Link to this section", "lang": "Language", "chapter": "Chapter",
-        "crumbs": "Breadcrumb", "pager": "Pages",
+        "crumbs": "Breadcrumb", "pager": "Pages", "programs": "Programs", "soon": "In preparation",
+        "download": "Download", "source": "Source code on GitHub", "private": "Private repository", "os": {"windows": "Windows", "macos": "macOS", "linux": "Linux"},
+        "kind": {"setup": "Installer", "msi": "MSI package", "zip": "Portable ZIP", "pkg": "Installer package",
+                 "dmg": "Disk image", "deb": "Debian · Ubuntu", "rpm": "Fedora · RHEL", "tar": "Portable archive"},
     },
     "es": {
         "docs": "Documentación", "fig": "Figura", "tbl": "Tabla", "eq": "Ec.", "sec": "Sección",
         "prev": "Anterior", "next": "Siguiente", "on_page": "En esta página", "print": "Imprimir esta página",
-        "edit": "Editar esta página", "issue": "Informar de un problema", "describes": "Válido para OGR Slip2D",
+        "edit": "Editar esta página", "issue": "Informar de un problema", "describes": "Válido para",
         "docs_home": "Portada de la documentación", "contents": "Contenido", "search": "Buscar en la documentación",
         "anchor": "Enlace a esta sección", "lang": "Idioma", "chapter": "Capítulo",
-        "crumbs": "Ruta de navegación", "pager": "Páginas",
+        "crumbs": "Ruta de navegación", "pager": "Páginas", "programs": "Programas", "soon": "En preparación",
+        "download": "Descargar", "source": "Código fuente en GitHub", "private": "Repositorio privado", "os": {"windows": "Windows", "macos": "macOS", "linux": "Linux"},
+        "kind": {"setup": "Instalador", "msi": "Paquete MSI", "zip": "ZIP portátil", "pkg": "Paquete instalador",
+                 "dmg": "Imagen de disco", "deb": "Debian · Ubuntu", "rpm": "Fedora · RHEL", "tar": "Archivo portátil"},
     },
 }
 
@@ -127,10 +142,21 @@ def nav_key(rel: str) -> str | None:
 # documentación: índice plano
 
 DOC_PAGES: list[dict] = []
-for _g in CFG["docs"]:
-    for _p in _g["pages"]:
-        DOC_PAGES.append({**_p, "group": _g, "rel": f"docs/{_g['dir']}/{_p['slug']}.html"})
+for _k in DOC_PROGS:
+    for _g in PROGS[_k]["docs"]:
+        for _p in _g["pages"]:
+            DOC_PAGES.append({**_p, "group": _g, "prog": _k, "rel": f"docs/{_k}/{_g['dir']}/{_p['slug']}.html"})
 DOC_BY_REL = {d["rel"]: d for d in DOC_PAGES}
+
+
+def prog_of(rel: str) -> str | None:
+    """El programa de una página de docs/<programa>/…, o None (el portal y el resto del sitio)."""
+    parts = base_rel(rel).split("/")
+    return parts[1] if len(parts) > 2 and parts[0] == "docs" and parts[1] in PROGS else None
+
+
+def is_redirect(text: str) -> bool:
+    return 'http-equiv="refresh"' in text[:1200]
 
 
 # ---------------------------------------------------------------------------
@@ -229,7 +255,7 @@ def head_html(rel: str, text: str) -> str:
 def header_html(rel: str) -> str:
     lang, root = lang_of(rel), root_of(rel)
     h = fill(partial("header", lang), {"root": root, "lroot": root + ("es/" if lang == "es" else ""),
-                                       "lang_switch": lang_switch(rel), "version": VERSION})
+                                       "lang_switch": lang_switch(rel), **version_ctx()})
     key = nav_key(rel)
     if key:
         h = re.sub(r'(<a [^>]*data-nav="%s")' % key, r'\1 aria-current="page"', h)
@@ -240,8 +266,46 @@ def header_html(rel: str) -> str:
 def footer_html(rel: str) -> str:
     lang, root = lang_of(rel), root_of(rel)
     return fill(partial("footer", lang), {"root": root, "lroot": root + ("es/" if lang == "es" else ""),
-                                          "lang_switch": lang_switch(rel), "version": VERSION,
-                                          "version_date": CFG["version_date"]})
+                                          "lang_switch": lang_switch(rel), **version_ctx()})
+
+
+def version_ctx() -> dict:
+    ctx = {"version": VERSION, "version_date": CFG["version_date"]}
+    for k, v in PROGS.items():
+        if v.get("version"):
+            ctx[f"v_{k}"] = v["version"]
+            ctx[f"d_{k}"] = v.get("date", "")
+        main = next((x for x in v.get("release", {}).get("assets", []) if x.get("main")), None)
+        if main:
+            ctx[f"s_{k}"] = mb(main["bytes"])
+    return ctx
+
+
+def mb(n: int) -> str:
+    """Tamaño como lo muestran GitHub y los changelogs de los programas (MiB, con un decimal)."""
+    return f"{n / 1048576:.1f} MB"
+
+
+def downloads_html(rel: str, key: str) -> str:
+    """Tabla de descargas directas de la última versión de un programa (componente .dl-rows)."""
+    lang = lang_of(rel)
+    t = L[lang]
+    pr = PROGS[key]
+    rel_ = pr["release"]
+    url = f'{pr["repo"]}/releases/download/{rel_["tag"]}/'
+    icon = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" '
+            'stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>')
+    rows = [f'<ul class="dl-rows" data-program="{key}">']
+    for a in rel_["assets"]:
+        cls = ' class="main"' if a.get("main") else ""
+        rows.append(
+            f'<li{cls}><span class="os">{t["os"][a["os"]]}<small>{t["kind"][a["kind"]]}</small></span>'
+            f'<span class="file">{a["file"]}<small title="SHA-256">sha256 {a["sha256"][:16]}…</small></span>'
+            f'<span class="size">{mb(a["bytes"])}</span>'
+            f'<a class="get" href="{url}{a["file"]}" aria-label="{t["download"]} {a["file"]} ({mb(a["bytes"])})">{icon}</a></li>'
+        )
+    rows.append("</ul>")
+    return "\n".join(rows)
 
 
 # ---------------------------------------------------------------------------
@@ -252,23 +316,73 @@ def doc_link(root: str, lang: str, d: dict) -> str:
     return root + localized(d["rel"], lang)
 
 
+def prog_mark(key: str, root: str, size: int = 26) -> str:
+    pr = PROGS[key]
+    if pr.get("icon"):
+        return f'<img src="{root}assets/img/iconos/{pr["icon"]}" alt="" width="{size}" height="{size}">'
+    return f'<span class="mk" aria-hidden="true">{pr.get("mark", "")}</span>'
+
+
+def prog_links(key: str, rel: str, cls: str = "prog-links") -> str:
+    """Enlaces de un programa a su descarga y a su repositorio de GitHub (proyecto de código abierto)."""
+    lang, root = lang_of(rel), root_of(rel)
+    t, pr = L[lang], PROGS[key]
+    out = []
+    if pr.get("release"):
+        out.append(f'<a href="{root}{localized("download/index.html", lang)}#{key}">{t["download"]}</a>')
+    if pr.get("repo"):
+        out.append(f'<a href="{pr["repo"]}" target="_blank" rel="noopener">{t["source"]} ↗</a>')
+    elif pr.get("repo_private"):
+        out.append(f'<span>{t["private"]}</span>')
+    return f'<span class="{cls}">' + "".join(out) + "</span>" if out else ""
+
+
+def progswitch_html(rel: str) -> str:
+    """Los programas con documentación (enlazados) y los que la tendrán (sin enlace)."""
+    lang, root = lang_of(rel), root_of(rel)
+    cur = prog_of(rel)
+    t = L[lang]
+    out = [f'<nav class="doc-progs" aria-label="{t["programs"]}">']
+    for k, pr in PROGS.items():
+        if pr["status"] == "planned":
+            continue
+        name = pr["name"].replace("OGR ", "")
+        if k in DOC_PROGS:
+            ac = ' aria-current="true"' if k == cur else ""
+            ver = f'<small>{pr["version"]}</small>' if pr.get("version") else ""
+            out.append(f'<a href="{root}{localized(f"docs/{k}/index.html", lang)}"{ac}>{prog_mark(k, root, 22)}<span>{name}</span>{ver}</a>')
+        else:
+            out.append(f'<span class="soon" title="{t["soon"]}">{prog_mark(k, root, 22)}<span>{name}</span><small>{t["soon"]}</small></span>')
+    out.append("</nav>")
+    return "".join(out)
+
+
 def docnav_html(rel: str) -> str:
     lang, root, b = lang_of(rel), root_of(rel), base_rel(rel)
     t = L[lang]
+    key = prog_of(rel)
     out = [
         '<div class="doc-search">' + ICON["search"]
         + f'<input type="search" placeholder="{t["search"]}  /" aria-label="{t["search"]}" autocomplete="off">'
         + '<div class="results" role="listbox"></div></div>',
+        progswitch_html(rel),
         f'<nav class="doc-nav" aria-label="{t["docs"]}">',
-        f'<a class="home" href="{root}{localized("docs/index.html", lang)}">{ICON["book"]} {t["docs_home"]}</a>',
     ]
-    for g in CFG["docs"]:
-        out.append(f'<details open><summary>{g["n"]} · {g[lang]}</summary><ul>')
-        for p in g["pages"]:
-            d = DOC_BY_REL[f"docs/{g['dir']}/{p['slug']}.html"]
-            cur = ' aria-current="page"' if d["rel"] == b else ""
-            out.append(f'<li><a href="{doc_link(root, lang, d)}"{cur}><span class="n">{p["n"]}</span><span>{p[lang]}</span></a></li>')
-        out.append("</ul></details>")
+    if key in DOC_PROGS:
+        pr = PROGS[key]
+        home = localized(f"docs/{key}/index.html", lang)
+        hc = ' aria-current="page"' if b == f"docs/{key}/index.html" else ""
+        out.append(f'<a class="home" href="{root}{home}"{hc}>{prog_mark(key, root, 22)} {pr["name"]}</a>')
+        out.append(prog_links(key, rel))
+        for g in pr["docs"]:
+            out.append(f'<details open><summary>{g["n"]} · {g[lang]}</summary><ul>')
+            for p in g["pages"]:
+                d = DOC_BY_REL[f"docs/{key}/{g['dir']}/{p['slug']}.html"]
+                cur = ' aria-current="page"' if d["rel"] == b else ""
+                out.append(f'<li><a href="{doc_link(root, lang, d)}"{cur}><span class="n">{p["n"]}</span><span>{p[lang]}</span></a></li>')
+            out.append("</ul></details>")
+    else:
+        out.append(f'<a class="home" href="{root}{localized("docs/index.html", lang)}">{ICON["book"]} {t["docs_home"]}</a>')
     out.append("</nav>")
     return "\n".join(out)
 
@@ -276,46 +390,98 @@ def docnav_html(rel: str) -> str:
 def dochead_html(rel: str) -> str:
     lang, root, b = lang_of(rel), root_of(rel), base_rel(rel)
     d, t = DOC_BY_REL[b], L[lang]
-    g = d["group"]
+    g, key = d["group"], d["prog"]
+    pr = PROGS[key]
+    vattr = "" if key == "slip2d" else f'="{key}"'
     return (
         f'<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false">{ICON["list"]} {t["contents"]}</button>\n'
         f'<nav class="crumbs label" aria-label="{t["crumbs"]}"><a href="{root}{localized("docs/index.html", lang)}">{t["docs"]}</a>'
+        f'<span aria-hidden="true">/</span><a href="{root}{localized(f"docs/{key}/index.html", lang)}">{pr["name"]}</a>'
         f'<span aria-hidden="true">/</span><span>{g["n"]} · {g[lang]}</span></nav>\n'
         f'<div class="chapter label">{d["n"]}</div>\n'
         f'<h1>{d[lang]}</h1>\n'
-        f'<div class="meta label"><span>{t["describes"]} <span data-v>{VERSION}</span></span></div>'
+        f'<div class="meta label"><span>{t["describes"]} {pr["name"]} <span data-v{vattr}>{pr.get("version", "")}</span></span>{prog_links(key, rel, "meta-links")}</div>'
     )
 
 
 def docfoot_html(rel: str) -> str:
     lang, root, b = lang_of(rel), root_of(rel), base_rel(rel)
     t = L[lang]
-    i = next(k for k, d in enumerate(DOC_PAGES) if d["rel"] == b)
+    key = DOC_BY_REL[b]["prog"]
+    pages = [d for d in DOC_PAGES if d["prog"] == key]
+    i = next(k for k, d in enumerate(pages) if d["rel"] == b)
     parts = [f'<nav class="doc-pager" aria-label="{t["pager"]}">']
     if i > 0:
-        p = DOC_PAGES[i - 1]
+        p = pages[i - 1]
         parts.append(f'<a class="prev" href="{doc_link(root, lang, p)}"><span class="label">← {t["prev"]} · {p["n"]}</span><b>{p[lang]}</b></a>')
-    if i < len(DOC_PAGES) - 1:
-        n = DOC_PAGES[i + 1]
+    if i < len(pages) - 1:
+        n = pages[i + 1]
         parts.append(f'<a class="next" href="{doc_link(root, lang, n)}"><span class="label">{n["n"]} · {t["next"]} →</span><b>{n[lang]}</b></a>')
     parts.append("</nav>")
     parts.append(
         f'<div class="doc-edit label"><a href="{CFG["repo_web"]}/blob/main/{rel}" target="_blank" rel="noopener">{t["edit"]} ↗</a>'
-        f'<a href="{CFG["repo_program"]}/issues" target="_blank" rel="noopener">{t["issue"]} ↗</a></div>'
+        f'<a href="{PROGS[key].get("repo", CFG["repo_program"])}/issues" target="_blank" rel="noopener">{t["issue"]} ↗</a></div>'
     )
     return "\n".join(parts)
 
 
 def docgroups_html(rel: str) -> str:
     lang, root = lang_of(rel), root_of(rel)
+    key = prog_of(rel) or "slip2d"
     out = ['<div class="groups">']
-    for g in CFG["docs"]:
+    for g in PROGS[key]["docs"]:
         out.append(f'<section class="group" id="g-{g["dir"]}"><h3><span class="n">{g["n"]}</span>{g[lang]}</h3>')
         out.append(f'<p>{g.get("d_" + lang, "")}</p><ul>')
         for p in g["pages"]:
-            d = DOC_BY_REL[f"docs/{g['dir']}/{p['slug']}.html"]
+            d = DOC_BY_REL[f"docs/{key}/{g['dir']}/{p['slug']}.html"]
             out.append(f'<li><a href="{doc_link(root, lang, d)}"><span class="n">{p["n"]}</span><span>{p[lang]}</span></a></li>')
         out.append("</ul></section>")
+    out.append("</div>")
+    return "\n".join(out)
+
+
+PORTAL = {
+    "en": {"available": "Available", "dev": "In development", "planned": "Planned", "open": "Open the manual",
+           "soon_d": "Its documentation will be written as the program is published.",
+           "d": {"slip2d": "2D slope stability by limit equilibrium.", "data": "Strength properties of rocks and soils.",
+                 "suprablock": "Planar, wedge and toppling failure in rock slopes.",
+                 "infrablock": "Wedges around underground excavations.",
+                 "fem2d": "2D finite elements: stress, deformation and tunnels."}},
+    "es": {"available": "Disponible", "dev": "En desarrollo", "planned": "Planificado", "open": "Abrir el manual",
+           "soon_d": "Su documentación se escribirá cuando se publique el programa.",
+           "d": {"slip2d": "Estabilidad de taludes 2D por equilibrio límite.", "data": "Propiedades resistentes de rocas y suelos.",
+                 "suprablock": "Rotura plana, en cuña y por vuelco en taludes de roca.",
+                 "infrablock": "Cuñas alrededor de excavaciones subterráneas.",
+                 "fem2d": "Elementos finitos 2D: tensión, deformación y túneles."}},
+}
+
+
+def docportal_html(rel: str) -> str:
+    """Portal de la documentación: una ficha por programa con sus capítulos."""
+    lang, root = lang_of(rel), root_of(rel)
+    P = PORTAL[lang]
+    out = ['<div class="doc-portal">']
+    for k, pr in PROGS.items():
+        if pr["status"] == "planned":
+            continue
+        has = k in DOC_PROGS
+        st = {"available": f'<span class="tag live">{P["available"]}</span>', "dev": f'<span class="tag dev">{P["dev"]}</span>'}[pr["status"]]
+        ver = f'<span class="label">{pr["version"]}</span>' if pr.get("version") else ""
+        mark = prog_mark(k, root, 60).replace('class="mk"', 'class="mk lg"').replace("<img ", '<img class="pc-ic" ')
+        cls = "pcard" if has else "pcard planned"
+        out.append(f'<section class="{cls}" id="{k}"><div class="pc-top">{st}{ver}</div><div class="pc-body">'
+                   f'<div class="pc-id">{mark}<div><h3>{pr["name"]}</h3><div class="sub">{P["d"].get(k, "")}</div></div></div>')
+        if has:
+            out.append('<ul class="chapters">')
+            for g in pr["docs"]:
+                first = g["pages"][0]
+                href = f'{root}{localized(f"docs/{k}/{g["dir"]}/{first["slug"]}.html", lang)}'
+                out.append(f'<li><a href="{href}"><span class="n">{g["n"]}</span><span>{g[lang]}</span></a></li>')
+            out.append(f'</ul><p class="mt-m"><a class="btn sm primary" href="{root}{localized(f"docs/{k}/index.html", lang)}">{P["open"]} <span class="arrow">→</span></a></p>')
+        else:
+            out.append(f'<p class="desc">{P["soon_d"]}</p>')
+        out.append(f'<p class="mt-s">{prog_links(k, rel)}</p>')
+        out.append("</div></section>")
     out.append("</div>")
     return "\n".join(out)
 
@@ -440,7 +606,8 @@ def search_entries(rel: str, text: str) -> list[dict]:
     b = base_rel(rel)
     lang = lang_of(rel)
     if b in DOC_BY_REL:
-        page_title = f'{DOC_BY_REL[b]["n"]} {DOC_BY_REL[b][lang]}'
+        d = DOC_BY_REL[b]
+        page_title = f'{PROGS[d["prog"]]["name"].replace("OGR ", "")} · {d["n"]} {d[lang]}'
     else:
         page_title = re.sub(r"\s*[—|-]\s*OpenGeoRock.*$", "", title_of(text)).strip() or title_of(text)
     m = ARTICLE_RE.search(text) or re.search(r"(<main[^>]*>)(.*?)(</main>)", text, re.S)
@@ -459,11 +626,11 @@ def search_entries(rel: str, text: str) -> list[dict]:
     return out
 
 
-def write_sitemap(pages: list[str]):
+def write_sitemap(pages: list[str], skip: set[str]):
     rows = ['<?xml version="1.0" encoding="UTF-8"?>',
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
     for rel in pages:
-        if base_rel(rel) == "404.html":
+        if base_rel(rel) == "404.html" or rel in skip:
             continue
         b = base_rel(rel)
         rows.append(f"  <url><loc>{BASE}{pretty(rel)}</loc>"
@@ -578,14 +745,23 @@ def main() -> int:
     texts: dict[str, str] = {}
     all_labels: dict[str, dict] = {}
     tocs: dict[str, list] = {}
+    redirects: set[str] = set()
     for rel in pages:
         text = (ROOT / rel).read_text(encoding="utf-8")
+        if is_redirect(text):
+            redirects.add(rel)
+            continue
         lang, root = lang_of(rel), root_of(rel)
         text = re.sub(r"<html[^>]*>", f'<html class="no-js" lang="{lang}" data-root="{root}">', text, count=1)
         text = region(text, "head", head_html(rel, text))
         text = region(text, "header", header_html(rel))
         text = region(text, "footer", footer_html(rel))
         text = re.sub(r"<span data-v>[^<]*</span>", f"<span data-v>{VERSION}</span>", text)
+        text = re.sub(r'<span data-v="(\w+)">[^<]*</span>',
+                      lambda m: f'<span data-v="{m.group(1)}">{PROGS.get(m.group(1), {}).get("version", "")}</span>', text)
+        for k in PROGS:
+            if PROGS[k].get("release") and has_region(text, f"dl:{k}"):
+                text = region(text, f"dl:{k}", downloads_html(rel, k))
         b = base_rel(rel)
         if b in DOC_BY_REL:
             text = region(text, "docnav", docnav_html(rel))
@@ -599,6 +775,8 @@ def main() -> int:
                 tocs[rel] = toc
         elif has_region(text, "docnav"):
             text = region(text, "docnav", docnav_html(rel))
+        if has_region(text, "docportal"):
+            text = region(text, "docportal", docportal_html(rel))
         if has_region(text, "docgroups"):
             text = region(text, "docgroups", docgroups_html(rel))
         texts[rel] = text
@@ -628,7 +806,7 @@ def main() -> int:
     for lang, entries in index.items():
         js = "window.OGR_SEARCH=" + json.dumps(entries, ensure_ascii=False, separators=(",", ":")) + ";\n"
         (ROOT / "assets" / "js" / f"search-index.{lang}.js").write_text(js, encoding="utf-8")
-    write_sitemap(pages)
+    write_sitemap(pages, redirects)
     for p in problems:
         print("AVISO ", p)
     print(f"sincronizadas {len(pages)} páginas · versión {VERSION}")

@@ -2,20 +2,23 @@
 
 Sitio público de la suite **OpenGeoRock** en [opengeorock.org](https://opengeorock.org).
 Sitio estático **multipágina y bilingüe** (inglés en `/`, español en `/es/`):
-presenta el proyecto y el programa **OGR Slip2D**, su servidor MCP para agentes
-de IA, ejemplos con modelos descargables, la verificación del programa y una
-documentación científica en cinco capítulos (primeros pasos, guía de usuario,
-manual de teoría, verificación y referencia).
+presenta la suite y sus programas por familias de método de cálculo (A
+Materiales: Data · B Equilibrio límite: Slip2D, Slip3D · C Elementos finitos:
+FEM2D, FEM3D · D Cuñas y bloques: SupraBlock, InfraBlock; en ese orden), las descargas directas de los que ya tienen instaladores
+(**OGR Slip2D** y **OGR Data**), sus servidores MCP para agentes de IA,
+ejemplos, la verificación y una documentación científica **por programa**, cada
+una en cinco capítulos (primeros pasos, guía de usuario, manual de teoría,
+verificación y referencia).
 
-**Dos repositorios, y conviene no confundirlos:**
+**La web y los programas viven en repositorios distintos, y conviene no confundirlos:**
 
 | Repositorio | Qué es |
 |---|---|
 | `OpenGeoRock_Web.github.io` | **este**: la web. HTML estático, sin build de despliegue |
-| [`OGR-Slip2D`](https://github.com/samuelsl27/OGR-Slip2D) | el programa. Python, es la **fuente de verdad** de todo dato técnico |
+| [`OGR-Slip2D`](https://github.com/samuelsl27/OGR-Slip2D), [`OGR-Data`](https://github.com/samuelsl27/OGR-Data), `OGR-FEM2D`, `OGR-SupraBlock`, `OGR-InfraBlock` (privado), `OGR-CoreBlock`, `OGR-Core` | los programas. Cada uno es la **fuente de verdad** de sus datos técnicos (lista y carpetas en `../../suite.toml`) |
 
 Autor y titular del copyright: Samuel Sáez López (UPCT).
-El programa es AGPL-3.0-or-later; esta web documenta ese hecho, no lo decide.
+Los programas son AGPL-3.0-or-later; esta web documenta ese hecho, no lo decide.
 
 > Este archivo es el **contrato de trabajo** con cualquier agente de IA.
 > Se consulta antes de cada acción. Si algo aquí contradice lo que parece
@@ -61,9 +64,9 @@ El programa es AGPL-3.0-or-later; esta web documenta ese hecho, no lo decide.
 
 ```bash
 python -m http.server 8000                       # servidor local → http://localhost:8000 (y /es/)
-node tools/render_math.cjs docs/theory/x.html    # compone las ecuaciones de esas páginas (sin argumentos: todas)
+node tools/render_math.cjs docs/slip2d/theory/x.html    # compone las ecuaciones de esas páginas (sin argumentos: todas)
 python tools/sitio.py                            # sincroniza regiones, numeración, índice de búsqueda y sitemap
-python tools/sitio.py --only docs/theory/x.html  # solo esas páginas (no toca índice ni sitemap)
+python tools/sitio.py --only docs/slip2d/theory/x.html  # solo esas páginas (no toca índice ni sitemap)
 python tools/sitio.py --check                    # lo anterior + enlaces, anclas, paridad EN/ES, imágenes
 git status && git diff --stat                    # ver qué cambió antes de publicar
 git push origin main                             # publica: Pages redespliega solo
@@ -72,10 +75,10 @@ git push origin main                             # publica: Pages redespliega so
 Traducción al español (la herramienta vive fuera del repo; ver «Fuera del repositorio»):
 
 ```bash
-python ../desarrollo/herramientas/traduccion.py preparar  docs/theory/x.html   # deja la página «ligera» para traducir
-python ../desarrollo/herramientas/traduccion.py comprobar docs/theory/x.html   # compara la traducción con el original
-python ../desarrollo/herramientas/traduccion.py montar    docs/theory/x.html   # escribe es/docs/theory/x.html
-node tools/render_math.cjs es/docs/theory/x.html && python tools/sitio.py --only es/docs/theory/x.html
+python ../desarrollo/herramientas/traduccion.py preparar  docs/slip2d/theory/x.html   # deja la página «ligera» para traducir
+python ../desarrollo/herramientas/traduccion.py comprobar docs/slip2d/theory/x.html   # compara la traducción con el original
+python ../desarrollo/herramientas/traduccion.py montar    docs/slip2d/theory/x.html   # escribe es/docs/slip2d/theory/x.html
+node tools/render_math.cjs es/docs/slip2d/theory/x.html && python tools/sitio.py --only es/docs/slip2d/theory/x.html
 ```
 
 Las dos herramientas de `tools/` son **idempotentes**: relanzarlas con todo
@@ -90,8 +93,8 @@ intermedio. Revisa en local antes (`/revisar`, `/publicar`).
 | Ruta | Contenido |
 |---|---|
 | `index.html` | Portada |
-| `products/`, `ai/`, `examples/`, `verification/`, `download/`, `about/` | Páginas principales (`products/slip2d.html` es la ficha del programa) |
-| `docs/` | Documentación en cinco capítulos: `getting-started/`, `user-guide/`, `theory/`, `verification/`, `reference/`. Capítulos, títulos EN/ES y orden: `tools/site.json` |
+| `products/`, `ai/`, `examples/`, `verification/`, `download/`, `about/` | Páginas principales (`products/index.html` es el catálogo; `products/<programa>.html`, la ficha de cada programa) |
+| `docs/` | Portal (`docs/index.html`, región `docportal`) y un manual por programa en `docs/<programa>/`, con cinco capítulos: `getting-started/`, `user-guide/`, `theory/`, `verification/`, `reference/`. Árbol, títulos EN/ES y orden: `tools/site.json` → `programs.<clave>.docs`. Las rutas antiguas `docs/<capítulo>/…` (anteriores a la v4) son páginas de redirección a `docs/slip2d/…`: no se editan ni entran en el buscador ni en el sitemap |
 | `es/` | La copia en español, con **las mismas rutas**. Es la salida de `traduccion.py montar` |
 | `404.html` | Página de error de GitHub Pages (rutas desde la raíz) |
 | `assets/css/`, `assets/js/` | `site.css`, `docs.css`, `site.js` y los índices de búsqueda `search-index.{en,es}.js` (generados) |
@@ -131,7 +134,11 @@ los flujos de traducción y de figuras dependen de ella. Sus carpetas:
 
 ### 1. La estética no se cambia sin permiso explícito
 
-El diseño es la dirección **A «Cuaderno técnico»** y está cerrado: papel cálido,
+El diseño es la dirección **A «Cuaderno técnico»**, en su versión v4
+**«Cuaderno técnico 2.0»** (aprobada el 2026-12-08: megamenú por familias,
+catálogo, láminas con cajetín, tablas de descarga, bloque MCP, documentación por
+programa; capa «v4» al final de `site.css`, maqueta de referencia en
+`../desarrollo/propuestas/v4/A-cuaderno-2/`), y está cerrado: papel cálido,
 tinta, un verde de marca, el bermellón reservado a la superficie crítica de
 rotura, tres tipografías con papeles fijos y solo modo claro. Sus tokens están
 en el `:root` de `assets/css/site.css`. **No propongas ni apliques rediseños,
@@ -151,7 +158,7 @@ plantilla) **no** es un cambio estético. Inventar un componente, sí.
 Tokens, tipografías, componentes y puntos de ruptura:
 `.claude/skills/diseno-web/SKILL.md`. Léelo antes de tocar nada visible.
 
-### 2. Todo dato técnico sale del repositorio de OGR-Slip2D y se coteja con su versión
+### 2. Todo dato técnico sale del repositorio de su programa y se coteja con su versión
 
 Versión, licencia, número de métodos, búsquedas, modelos de resistencia y
 herramientas MCP, valores por defecto, menús, diálogos, tests: la fuente es el
@@ -159,10 +166,13 @@ repositorio del programa —`pyproject.toml`, su código, `docs/changelog/`,
 `validacion/`— **no** tu memoria ni lo que ya pone la web. Si el README del
 programa y el código discrepan, gana el código.
 
-La web documenta **una versión concreta**: la de `tools/site.json`
-(`version`), que `sitio.py` escribe en cada `<span data-v>` y en el pie. Se
-coteja con el commit publicado de esa versión, no con el árbol de trabajo del
-autor, que puede ir por delante.
+La web documenta **una versión concreta de cada programa**: la de
+`tools/site.json` → `programs.<clave>.version`. `sitio.py` la escribe en cada
+`<span data-v="clave">` (`<span data-v>` a secas es OGR Slip2D), en la cabecera
+y en el pie, y genera las tablas de descarga (`<!-- @inc dl:clave -->`) con los
+archivos de `programs.<clave>.release` (nombre, tamaño y SHA-256, tomados de la
+release publicada con `gh release view`). Se coteja con el commit publicado de
+esa versión, no con el árbol de trabajo del autor, que puede ir por delante.
 
 Un número inventado en un sitio de software de ingeniería es peor que un
 número ausente: alguien lo citará. Si no puedes consultar el repositorio en ese
@@ -179,9 +189,10 @@ publicar. Ojo con dos trampas ya sufridas:
   existe ahí. Los correos van en `mailto:` planos.
 - Lo que aún no existe se marca como tal —`.tag.soon`, `.card.planned`,
   `.btn.locked` o `aria-disabled="true"`, con un texto que diga cuándo llega— y
-  **nunca** lleva un enlace vivo. Hoy OGR Slip2D es *source available ·
-  pre-release*; los instaladores y los otros cuatro programas de la suite son
-  *planned*.
+  **nunca** lleva un enlace vivo. Estado a 2026-12-08: OGR Slip2D (0.1.549) y
+  OGR Data (0.1.3) son *disponibles · pre-release*, con instaladores en GitHub
+  Releases; OGR SupraBlock, OGR InfraBlock y OGR FEM2D están *en desarrollo*
+  (sin descargas); OGR Slip3D y OGR FEM3D, *planificados*.
 
 ### 4. Cada página existe en inglés y en español
 
@@ -279,7 +290,7 @@ por qué. Los originales sin optimizar no entran al repo.
   Google, y el único almacenamiento es `localStorage` para dos preferencias de
   interfaz (la pestaña elegida y el aviso de idioma descartado).
 - **No metas correos ofuscados por Cloudflare.** Regla 3.
-- **No inventes capacidades del programa.** Si el repositorio de OGR-Slip2D no lo
+- **No inventes capacidades del programa.** Si el repositorio del programa no lo
   dice, la web no lo dice.
 - **No conviertas «planeado» en «disponible».** El estado de cada programa de la
   suite se toma de la hoja de ruta del repositorio del programa.
@@ -309,9 +320,12 @@ por qué. Los originales sin optimizar no entran al repo.
   seguridad*, *superficie de rotura*, *presión intersticial*, *equilibrio
   límite*, *filtración*—. Ni traducciones libres ni sinónimos de marketing.
   Unidades SI. Glosario completo en la skill `contenido-tecnico`.
-- **Nombres**: *OpenGeoRock* es la suite; *OGR Slip2D* es el programa;
-  `ogr-slip2d` es el paquete instalable, con los comandos `ogr-slip2d`,
-  `ogr-slip2d-cli` y `ogr-slip2d-mcp`. No se mezclan.
+- **Nombres**: *OpenGeoRock* es la suite; *OGR Slip2D*, *OGR Data*, *OGR SupraBlock*,
+  *OGR InfraBlock*, *OGR FEM2D*… son los programas; `ogr-slip2d` y `ogr-data` son los
+  paquetes instalables, con los comandos `ogr-slip2d`, `ogr-slip2d-cli`,
+  `ogr-slip2d-mcp`, `ogr-data` y `ogr-data-mcp`. No se mezclan. SupraBlock e
+  InfraBlock no tienen icono: se marcan con `.mk` (SB, IB), nunca con un logotipo
+  inventado.
 - HTML indentado a 2 espacios, atributos en minúscula, comillas dobles.
 - Los comentarios `<!-- ====== SECCIÓN ====== -->` separan las secciones de las
   páginas principales. Son el índice de navegación del archivo: mantenlos.

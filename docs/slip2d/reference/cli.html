@@ -1,0 +1,474 @@
+<!doctype html>
+<html class="no-js" lang="en" data-root="../../../">
+<head>
+<meta charset="utf-8">
+<title>Command-line interface — OGR Slip2D documentation</title>
+<meta name="description" content="Reference of ogr-slip2d-cli: the info, compute, methods, strength-models and new-demo commands, every option of compute and its method aliases, the HDF5 output, exit codes, and the options of the graphical launcher.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/docs/slip2d/reference/cli.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/slip2d/reference/cli.html">
+<link rel="alternate" hreflang="es" href="https://opengeorock.org/es/docs/slip2d/reference/cli.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/slip2d/reference/cli.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="Command-line interface — OGR Slip2D documentation">
+<meta property="og:description" content="Reference of ogr-slip2d-cli: the info, compute, methods, strength-models and new-demo commands, every option of compute and its method aliases, the HDF5 output, exit codes, and the options of the graphical launcher.">
+<meta property="og:url" content="https://opengeorock.org/docs/slip2d/reference/cli.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../assets/css/docs.css">
+<link rel="stylesheet" href="../../../assets/vendor/katex/katex.min.css">
+<script src="../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../index.html" aria-label="OpenGeoRock, home">
+      <img src="../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Products <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Products · seven programs in four families</span><a class="label" href="../../../products/index.html">All products →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col">
+              <div class="fam-label"><span class="code">A</span><b>Materials</b></div>
+              <a class="mega-item" href="../../../products/data.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Available · 0.1.3</span></b><span class="d">Strength properties of rocks and soils</span></span></a>
+              <a class="mega-shot" href="../../../products/data.html" tabindex="-1"><img src="../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, laboratory fits</p>
+            </div>
+            <div class="mega-col">
+              <div class="fam-label"><span class="code">B</span><b>Limit equilibrium</b></div>
+              <a class="mega-item" href="../../../products/slip2d.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Available · 0.1.549</span></b><span class="d">2D slope stability</span></span></a>
+              <a class="mega-item" href="../../../products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planned</span></b><span class="d">3D slip surfaces</span></span></a>
+            </div>
+            <div class="mega-col">
+              <div class="fam-label"><span class="code">C</span><b>Finite elements</b></div>
+              <a class="mega-item" href="../../../products/fem2d.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">In development · 0.0.66</span></b><span class="d">Stress, deformation and tunnels in 2D</span></span></a>
+              <a class="mega-item" href="../../../products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planned</span></b><span class="d">3D finite elements</span></span></a>
+            </div>
+            <div class="mega-col">
+              <div class="fam-label"><span class="code">D</span><b>Wedges and blocks</b></div>
+              <a class="mega-item" href="../../../products/suprablock.html"><span class="mk" aria-hidden="true">SB</span><span><b>OGR SupraBlock <span class="st">In development</span></b><span class="d">Planar, wedge and toppling failure in rock slopes</span></span></a>
+              <a class="mega-item" href="../../../products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">In development</span></b><span class="d">Wedges around underground excavations</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Direct downloads</span>
+              <a class="dl" href="../../../download/index.html#slip2d"><span><b>OGR Slip2D</b><br><span class="num">0.1.549 · Windows · 83.5 MB</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="../../../download/index.html#data"><span><b>OGR Data</b><br><span class="num">0.1.3 · Windows · 69.6 MB</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../ai/index.html">AI and the MCP server <span>→</span></a></li>
+                <li><a href="../../../docs/index.html">Documentation by program <span>→</span></a></li>
+                <li><a href="../../../verification/index.html">Verification <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Code on GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../docs/index.html" data-nav="docs" aria-current="page">Documentation</a>
+      <a href="../../../download/index.html" data-nav="download">Downloads</a>
+      <a href="../../../ai/index.html" data-nav="ai">AI &amp; MCP</a>
+      <a href="../../../verification/index.html" data-nav="verification">Verification</a>
+      <a href="../../../examples/index.html" data-nav="examples">Examples</a>
+      <a href="../../../about/index.html" data-nav="about">About</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Language"><a href="../../../docs/slip2d/reference/cli.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/docs/slip2d/reference/cli.html" hreflang="es" lang="es">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Main (mobile)">
+    <span class="label">A · Materials</span>
+    <a href="../../../products/data.html"><img src="../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label">B · Limit equilibrium</span>
+    <a href="../../../products/slip2d.html"><img src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label">C · Finite elements</span>
+    <a href="../../../products/fem2d.html"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.66</small></a>
+    <span class="label">D · Wedges and blocks</span>
+    <a href="../../../products/suprablock.html"><span class="mk" aria-hidden="true">SB</span>OGR SupraBlock<small>In development</small></a>
+    <a href="../../../products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>In development</small></a>
+    <span class="label">Resources</span>
+    <a href="../../../products/index.html" data-nav="products">All products</a>
+    <a href="../../../docs/index.html" data-nav="docs" aria-current="page">Documentation</a>
+    <a href="../../../download/index.html" data-nav="download">Downloads</a>
+    <a href="../../../ai/index.html" data-nav="ai">AI &amp; MCP</a>
+    <a href="../../../verification/index.html" data-nav="verification">Verification</a>
+    <a href="../../../examples/index.html" data-nav="examples">Examples</a>
+    <a href="../../../about/index.html" data-nav="about">About</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Code on GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Language"><a href="../../../docs/slip2d/reference/cli.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/docs/slip2d/reference/cli.html" hreflang="es" lang="es">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Search the documentation  /" aria-label="Search the documentation" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programs"><a href="../../../docs/data/index.html"><img src="../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../docs/slip2d/index.html" aria-current="true"><img src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><span class="soon" title="In preparation"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>In preparation</small></span><span class="soon" title="In preparation"><span class="mk" aria-hidden="true">SB</span><span>SupraBlock</span><small>In preparation</small></span><span class="soon" title="In preparation"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span><small>In preparation</small></span></nav>
+<nav class="doc-nav" aria-label="Documentation">
+<a class="home" href="../../../docs/slip2d/index.html"><img src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"> OGR Slip2D</a>
+<span class="prog-links"><a href="../../../download/index.html#slip2d">Download</a><a href="https://github.com/samuelsl27/OGR-Slip2D" target="_blank" rel="noopener">Source code on GitHub ↗</a></span>
+<details open><summary>1 · Getting started</summary><ul>
+<li><a href="../../../docs/slip2d/getting-started/installation.html"><span class="n">1.1</span><span>Installation</span></a></li>
+<li><a href="../../../docs/slip2d/getting-started/quick-start.html"><span class="n">1.2</span><span>Quick start: your first model</span></a></li>
+<li><a href="../../../docs/slip2d/getting-started/interface.html"><span class="n">1.3</span><span>The interface</span></a></li>
+</ul></details>
+<details open><summary>2 · User guide</summary><ul>
+<li><a href="../../../docs/slip2d/user-guide/project-settings.html"><span class="n">2.1</span><span>Project settings</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/geometry.html"><span class="n">2.2</span><span>Geometry and boundaries</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/materials.html"><span class="n">2.3</span><span>Materials</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/water.html"><span class="n">2.4</span><span>Water and pore pressure</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/loads.html"><span class="n">2.5</span><span>Loads and seismic loading</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/supports.html"><span class="n">2.6</span><span>Supports</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/surfaces.html"><span class="n">2.7</span><span>Slip surfaces and search</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/results.html"><span class="n">2.8</span><span>Computing and interpreting results</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/groundwater.html"><span class="n">2.9</span><span>Finite-element groundwater</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/probabilistic.html"><span class="n">2.10</span><span>Probabilistic and sensitivity analysis</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/design-standards.html"><span class="n">2.11</span><span>Design standards</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/automation.html"><span class="n">2.12</span><span>Reports, scripting and the command line</span></a></li>
+</ul></details>
+<details open><summary>3 · Theory manual</summary><ul>
+<li><a href="../../../docs/slip2d/theory/limit-equilibrium.html"><span class="n">3.1</span><span>Limit equilibrium and the factor of safety</span></a></li>
+<li><a href="../../../docs/slip2d/theory/methods.html"><span class="n">3.2</span><span>Methods of slices</span></a></li>
+<li><a href="../../../docs/slip2d/theory/interslice.html"><span class="n">3.3</span><span>Interslice forces, convergence and admissibility</span></a></li>
+<li><a href="../../../docs/slip2d/theory/search.html"><span class="n">3.4</span><span>Slip-surface search</span></a></li>
+<li><a href="../../../docs/slip2d/theory/strength.html"><span class="n">3.5</span><span>Shear strength models</span></a></li>
+<li><a href="../../../docs/slip2d/theory/pore-pressure.html"><span class="n">3.6</span><span>Pore pressure and unsaturated strength</span></a></li>
+<li><a href="../../../docs/slip2d/theory/seepage.html"><span class="n">3.7</span><span>Finite-element seepage</span></a></li>
+<li><a href="../../../docs/slip2d/theory/rapid-drawdown.html"><span class="n">3.8</span><span>Rapid drawdown</span></a></li>
+<li><a href="../../../docs/slip2d/theory/seismic.html"><span class="n">3.9</span><span>Seismic analysis</span></a></li>
+<li><a href="../../../docs/slip2d/theory/supports.html"><span class="n">3.10</span><span>Support forces</span></a></li>
+<li><a href="../../../docs/slip2d/theory/probabilistic.html"><span class="n">3.11</span><span>Probabilistic analysis</span></a></li>
+<li><a href="../../../docs/slip2d/theory/partial-factors.html"><span class="n">3.12</span><span>Partial factors (Eurocode 7)</span></a></li>
+</ul></details>
+<details open><summary>4 · Verification</summary><ul>
+<li><a href="../../../docs/slip2d/verification/methodology.html"><span class="n">4.1</span><span>Verification methodology</span></a></li>
+<li><a href="../../../docs/slip2d/verification/slope-benchmarks.html"><span class="n">4.2</span><span>Limit-equilibrium benchmarks</span></a></li>
+<li><a href="../../../docs/slip2d/verification/analytic-checks.html"><span class="n">4.3</span><span>Groundwater and analytic checks</span></a></li>
+</ul></details>
+<details open><summary>5 · Reference</summary><ul>
+<li><a href="../../../docs/slip2d/reference/mcp.html"><span class="n">5.1</span><span>MCP server</span></a></li>
+<li><a href="../../../docs/slip2d/reference/cli.html" aria-current="page"><span class="n">5.2</span><span>Command-line interface</span></a></li>
+<li><a href="../../../docs/slip2d/reference/python-api.html"><span class="n">5.3</span><span>Python API</span></a></li>
+<li><a href="../../../docs/slip2d/reference/file-format.html"><span class="n">5.4</span><span>The .ogr file format</span></a></li>
+<li><a href="../../../docs/slip2d/reference/error-codes.html"><span class="n">5.5</span><span>Error codes</span></a></li>
+<li><a href="../../../docs/slip2d/reference/notation.html"><span class="n">5.6</span><span>Notation and glossary</span></a></li>
+<li><a href="../../../docs/slip2d/reference/bibliography.html"><span class="n">5.7</span><span>Bibliography</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contents</button>
+<nav class="crumbs label" aria-label="Breadcrumb"><a href="../../../docs/index.html">Documentation</a><span aria-hidden="true">/</span><a href="../../../docs/slip2d/index.html">OGR Slip2D</a><span aria-hidden="true">/</span><span>5 · Reference</span></nav>
+<div class="chapter label">5.2</div>
+<h1>Command-line interface</h1>
+<div class="meta label"><span>Describes OGR Slip2D <span data-v>0.1.549</span></span><span class="meta-links"><a href="../../../download/index.html#slip2d">Download</a><a href="https://github.com/samuelsl27/OGR-Slip2D" target="_blank" rel="noopener">Source code on GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <p class="lede"><code>ogr-slip2d-cli</code> runs OGR Slip2D without its window. It summarises a project, computes it as the project describes and writes the results to HDF5, lists the methods and strength models, and writes the demo slope to a file. <code>compute</code> goes through the same analysis code as <span class="ui">Analysis → Compute</span>, so a run without options gives the numbers the window gives. The last section covers the options of the graphical program's launcher.</p>
+
+      <h2 id="running"><span class="secnum">5.2.1</span><span class="ht">Running it</span><a class="anchor" href="#running" aria-label="Link to this section">#</a></h2>
+      <p>The command is installed with the package (<a class="xref" href="../getting-started/installation.html">Section 1.1</a>); <code>python -m ogr_cli</code> is the same program. Every command accepts <code>--help</code>.</p>
+      <figure class="tbl" id="tbl-commands">
+        <figcaption><span class="fignum">Table 5.2.1</span> Commands of <code>ogr-slip2d-cli</code>.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+            <tbody>
+              <tr><td><code>info PROJECT</code></td><td>Shows a summary of a <code>.ogr</code> project.</td></tr>
+              <tr><td><code>compute PROJECT [options]</code></td><td>Runs the analysis the project describes, prints the critical value of each method and saves the results to HDF5.</td></tr>
+              <tr><td><code>methods</code></td><td>Lists the limit-equilibrium methods with the equilibrium each satisfies.</td></tr>
+              <tr><td><code>strength-models</code></td><td>Lists the strength models with their parameters and units.</td></tr>
+              <tr><td><code>new-demo OUTPUT</code></td><td>Writes the demo slope as a <code>.ogr</code> file.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>Besides <code>--help</code>, the command takes the two options of its command-line library, <code>--install-completion</code> and <code>--show-completion</code>, for shell completion.</p>
+
+      <h2 id="info"><span class="secnum">5.2.2</span><span class="ht">info</span><a class="anchor" href="#info" aria-label="Link to this section">#</a></h2>
+      <div class="code"><pre><code>ogr-slip2d-cli info slope.ogr</code></pre></div>
+      <p>Prints a table with the path, the author and company of the project summary, the number of boundaries, materials, supports, distributed loads and line loads, whether the pseudo-static seismic load is on, and the bounding box (<em>x</em><sub>min</sub>, <em>y</em><sub>min</sub>, <em>x</em><sub>max</sub>, <em>y</em><sub>max</sub>, in m). A second table lists each material with its strength model, its unit weight γ, its saturated unit weight γ<sub>sat</sub> (shown only when the material uses it below the water surface) and its colour. A file that does not exist ends with exit code 1.</p>
+
+      <h2 id="compute"><span class="secnum">5.2.3</span><span class="ht">compute</span><a class="anchor" href="#compute" aria-label="Link to this section">#</a></h2>
+      <div class="code"><pre><code>ogr-slip2d-cli compute PROJECT [--method M] [--slices N] [--sarma-slices N] [--nx N]
+                               [--ny N] [--dr N] [--search S] [--samples N] [--output FILE]</code></pre></div>
+      <p>Every option defaults to the value stored in the project; an option given overrides only that setting, and only for this run. The overrides are applied to the copy loaded in memory, so a calculation does not modify the <code>.ogr</code> file.</p>
+      <figure class="tbl" id="tbl-compute-options">
+        <figcaption><span class="fignum">Table 5.2.2</span> Options of <code>compute</code> and the project setting each one overrides.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Option</th><th>Value</th><th>Overrides</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr><td><code>--method</code></td><td>text</td><td><code>methods.enabled_methods</code></td><td>One method id or alias (<a class="xref" href="#tbl-aliases">Table 5.2.3</a>). Without it, the methods enabled in the project, or Bishop simplified if none is enabled. An unknown name ends with exit code 2.</td></tr>
+              <tr><td><code>--slices</code></td><td>integer</td><td><code>methods.num_slices</code></td><td>Number of slices per surface. It does not reach Sarma's method, which has its own setting.</td></tr>
+              <tr><td><code>--sarma-slices</code></td><td>integer</td><td><code>sarma.num_slices</code></td><td>Number of wedges asked for in Sarma's method (since v0.1.464; 25 in a new project). The wedge boundaries are the vertices of the surface, its crossings with the water table, the material contacts it crosses (unless that setting is off) and uniform divisions up to this number. Since v0.1.488, a uniform division whose face would cross a neighbour or not reach the ground is dropped only when the two bases it separates are one straight stretch of one Mohr–Coulomb material, where dropping it leaves the factor unchanged. Anywhere else (the chords of a circle, for example) that face is made vertical. A surface can therefore end with more wedges than asked, or with fewer on such straight stretches. Sarma's tolerance and number of iterations are its own settings too, and no option overrides them.</td></tr>
+              <tr><td><code>--nx</code></td><td>integer</td><td><code>search.grid_nx</code></td><td>Grid of centres: number of <em>intervals</em> along <em>x</em> (centres = <code>nx</code> + 1).</td></tr>
+              <tr><td><code>--ny</code></td><td>integer</td><td><code>search.grid_ny</code></td><td>The same along <em>y</em>.</td></tr>
+              <tr><td><code>--dr</code></td><td>number</td><td><code>search.radius_increment</code></td><td>Radius increment as a number of intervals (radii per centre = <code>dr</code> + 1); the grid search rounds it to a whole number.</td></tr>
+              <tr><td><code>--search</code></td><td>text</td><td><code>search.search_method</code></td><td><code>grid</code>, <code>slope</code>, <code>auto_refine</code>, <code>block</code>, <code>path</code>, <code>simulated_annealing</code> or <code>particle_swarm</code>.</td></tr>
+              <tr><td><code>--samples</code></td><td>integer</td><td><code>search.num_surfaces</code>, <code>search.block_num_surfaces</code>, <code>search.path_num_surfaces</code></td><td>Number of surfaces of the Slope, Block and Path searches.</td></tr>
+              <tr><td><code>--output</code></td><td>path</td><td>—</td><td>HDF5 results file; by default the project path with the extension <code>.h5</code> (see <a href="#outputs">Output files</a>).</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <div class="note warn"><span class="label">--search help</span><p>The help text of <code>--search</code> lists six values; <code>particle_swarm</code>, the seventh search, is accepted too. Since v0.1.491 a value that is not one of the seven is refused: <code>compute</code> prints <code>Cannot compute:</code> with the reason (<code>setting.search_unknown</code>, followed by the list of available searches) and ends with exit code 3.</p></div>
+
+      <figure class="tbl" id="tbl-aliases">
+        <figcaption><span class="fignum">Table 5.2.3</span> Names accepted by <code>--method</code>. Case is ignored, and hyphens and spaces count as underscores.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Method id</th><th>Also accepted</th></tr></thead>
+            <tbody>
+              <tr><td><code>bishop_simplified</code></td><td><code>bishop</code></td></tr>
+              <tr><td><code>janbu_simplified</code></td><td><code>janbu</code></td></tr>
+              <tr><td><code>janbu_corrected</code></td><td>—</td></tr>
+              <tr><td><code>ordinary_fellenius</code></td><td><code>ordinary</code>, <code>fellenius</code></td></tr>
+              <tr><td><code>spencer</code></td><td>—</td></tr>
+              <tr><td><code>gle_morgenstern_price</code></td><td><code>gle</code>, <code>morgenstern_price</code></td></tr>
+              <tr><td><code>lowe_karafiath</code></td><td><code>lowe</code></td></tr>
+              <tr><td><code>corps_engineers_1</code></td><td><code>corps1</code>, <code>coe1</code>, <code>modified_swedish</code></td></tr>
+              <tr><td><code>corps_engineers_2</code></td><td><code>corps2</code>, <code>coe2</code></td></tr>
+              <tr><td><code>sarma</code></td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="compute-steps"><span class="ht">What compute does</span><a class="anchor" href="#compute-steps" aria-label="Link to this section">#</a></h3>
+      <ol>
+        <li>Loads the project and applies the overrides in memory.</li>
+        <li>Checks that the project can be analysed as configured. If it cannot, it prints every reason after <code>Cannot compute:</code> and ends with exit code 3, instead of reporting a number computed from settings it would have to drop. Examples: materials that take their pore pressure from a finite-element field that has not been computed (the run would report <span class="m" data-tex="u = 0"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u = 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">u</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span><!--/k--></span> everywhere, which looks like a dry slope), a rapid-drawdown setup that cannot apply, a Block Search without the objects it needs, seismic coefficients out of range, a strength model with invalid parameters, or a setting name that has been retired.</li>
+        <li>Runs the analysis through the same analysis runner as the window: the design-standard partial factors applied to a copy, rapid drawdown, the project's search with its filters, slope limits and focus objects, the convergence settings, the random seed and the admissibility checks (<a class="xref" href="python-api.html">Section 5.3</a>).</li>
+        <li>Prints the notes of the run (lines starting <code>Note:</code>), then one table row per method: the critical value, the numbers of valid, invalid and attempted surfaces, the surfaces removed by focus objects (a column shown only when a focus object removed some) and whether the critical surface converged.</li>
+        <li>Writes the results to HDF5 (see <a href="#outputs">Output files</a>).</li>
+      </ol>
+      <figure class="tbl" id="tbl-compute-label">
+        <figcaption><span class="fignum">Table 5.2.4</span> What the value column of <code>compute</code> holds.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Column heading</th><th>When</th><th>Value</th></tr></thead>
+            <tbody>
+              <tr><td><code>Critical FoS</code></td><td>no design standard, no seismic Ky mode</td><td>factor of safety of the critical surface</td></tr>
+              <tr><td><code>Over-design factor</code></td><td>a design standard is active, no seismic Ky mode</td><td>the factor obtained with factored inputs; it must exceed 1. A line <code>Design standard applied: …</code> says so and lists the notes of the standard.</td></tr>
+              <tr><td><code>Critical Ky</code></td><td><em>Compute Ky</em> on</td><td>the lowest critical seismic coefficient of the surfaces searched; with a design standard, computed with the partial factors applied, as the line <code>Design standard applied: …</code> says</td></tr>
+              <tr><td><code>Newmark disp. (cm)</code></td><td>Newmark analysis on</td><td>permanent displacement of the critical surface, in centimetres (the surface of lowest Ky; since v0.1.499, with <em>Allow upslope displacement</em> on, the one with the largest net displacement); with a design standard, computed with the partial factors applied, as the line <code>Design standard applied: …</code> says</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>Since v0.1.430 the heading follows the value printed, by the same rule as the window and the operations layer: a seismic coefficient or a displacement is not reported as an over-design factor.</p>
+      <p>A run on the demo slope (<a class="xref" href="#new-demo">Section 5.2.6</a>), whose project enables Bishop simplified and Janbu simplified:</p>
+      <div class="code"><pre><code>ogr-slip2d-cli new-demo demo
+ogr-slip2d-cli compute demo.ogr
+
+                              grid — 2 method(s)
+┌───────────────────┬──────────────┬───────┬─────────┬───────────┬───────────┐
+│ Method            │ Critical FoS │ Valid │ Invalid │ Attempted │ Converged │
+├───────────────────┼──────────────┼───────┼─────────┼───────────┼───────────┤
+│ bishop_simplified │ 1.0914       │ 1366  │ 493     │ 1859      │ True      │
+│ janbu_simplified  │ 1.0434       │ 1379  │ 480     │ 1859      │ True      │
+└───────────────────┴──────────────┴───────┴─────────┴───────────┴───────────┘
+Results saved: demo_bishop_simplified.h5
+Results saved: demo_janbu_simplified.h5</code></pre></div>
+      <p>The grid of the demo has 12 × 12 intervals and a radius increment of 10, so 13 × 13 × 11 = 1859 circles are attempted per method. The run prints no note: since v0.1.329 the demo is saved with the failure direction of its geometry (left to right), with the same factors of safety as before.</p>
+      <p>The same grid computed with Sarma's method alone, on ten wedges per surface:</p>
+      <div class="code"><pre><code>ogr-slip2d-cli compute demo.ogr --method sarma --sarma-slices 10
+
+Note: sarma: uses its own number of wedges (10), tolerance and iterations 
+(Sarma group of the Methods page): the global ones do not reach it.
+Note: Accelerate convergence (Steffensen) is on, and not one of the methods 
+this run uses has an iteration it can accelerate, so the setting reached 
+nothing and the results are the same as they would be with it off. The methods 
+that ran are sarma. Aitken extrapolation speeds up a fixed point on the factor 
+of safety, and only Bishop simplified (on circular surfaces) and both Janbu 
+solve one. Spencer and GLE/Morgenstern-Price solve for the factor and the 
+inter-slice force together, and extrapolating the factor alone leaves the force
+behind. Lowe-Karafiath and Corps of Engineers #1 and #2 iterate on the factor 
+but are not wired to it. Ordinary/Fellenius has no iteration at all.
+Note: sarma: The critical centre lies on the edge of the search grid (x = 40; 
+grid x 10 to 40, y 25 to 45). A minimum on the boundary is the best of what was
+searched, not necessarily the lowest one: widen the grid on that side and 
+re-run before quoting it.
+                        grid — 1 method(s)                         
+┌────────┬──────────────┬───────┬─────────┬───────────┬───────────┐
+│ Method │ Critical FoS │ Valid │ Invalid │ Attempted │ Converged │
+├────────┼──────────────┼───────┼─────────┼───────────┼───────────┤
+│ sarma  │ 1.1346       │ 1362  │ 497     │ 1859      │ True      │
+└────────┴──────────────┴───────┴─────────┴───────────┴───────────┘
+Results saved: demo.h5</code></pre></div>
+      <p>The first note says that Sarma's method takes its own number of wedges, tolerance and iterations. The second comes from the demo project, which has <em>Accelerate convergence</em> switched on, a setting that reaches none of the iterations of Sarma's method. The third warns that the critical centre of this run lies on the edge of the grid. With the 25 wedges of the project setting the same run gives 1.1334.</p>
+
+      <h3 id="outputs"><span class="ht">Output files</span><a class="anchor" href="#outputs" aria-label="Link to this section">#</a></h3>
+      <ul>
+        <li><strong>One method:</strong> the file given with <code>--output</code>, or the project path with the extension <code>.h5</code> (<code>slope.ogr</code> → <code>slope.h5</code>).</li>
+        <li><strong>Several methods:</strong> one file per method, named after the base file with the method id appended: <code>slope_bishop_simplified.h5</code>, <code>slope_spencer.h5</code>… With <code>--output results/run.h5</code> the names are <code>results/run_&lt;method_id&gt;.h5</code>.</li>
+        <li>A missing folder is created and an existing file of the same name is overwritten.</li>
+      </ul>
+      <p>Each file holds one search: every surface analysed with its slices, and summary arrays. The layout is described in <a class="xref" href="file-format.html#results">Section 5.4.5</a>. When the window computes a project that has a file (opened or saved), it writes the first method's result to the same <code>&lt;project&gt;.h5</code> name.</p>
+
+      <h3 id="exit-codes"><span class="ht">Exit codes</span><a class="anchor" href="#exit-codes" aria-label="Link to this section">#</a></h3>
+      <figure class="tbl" id="tbl-cli-exit">
+        <figcaption><span class="fignum">Table 5.2.5</span> Exit codes of <code>ogr-slip2d-cli</code>.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th class="n">Code</th><th>Meaning</th></tr></thead>
+            <tbody>
+              <tr><td class="n">0</td><td>Success. A method that found no valid surface is reported as <code>no valid surface</code> in its row and still exits with 0.</td></tr>
+              <tr><td class="n">1</td><td>The project file does not exist, or it cannot be read as a project (<code>info</code>, <code>compute</code>). Since v0.1.490 an unreadable file prints <code>Cannot open project:</code> and the reason on one line.</td></tr>
+              <tr><td class="n">2</td><td>Unknown method name in <code>--method</code>; also any usage error reported by the command-line library (a missing argument, an unknown option).</td></tr>
+              <tr><td class="n">3</td><td>The project cannot be analysed as configured; the reasons are printed.</td></tr>
+              <tr><td class="n">4</td><td>The run produced no result for any method.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h2 id="methods"><span class="secnum">5.2.4</span><span class="ht">methods</span><a class="anchor" href="#methods" aria-label="Link to this section">#</a></h2>
+      <p>Lists the ten registered methods with their id, display name and whether they satisfy force and moment equilibrium; the ids are those accepted by <code>--method</code> and by the operations layer (<a class="xref" href="../theory/methods.html">Section 3.2</a>).</p>
+      <div class="code"><pre><code>ogr-slip2d-cli methods
+
+                           Registered LEM methods
+┌───────────────────────┬─────────────────────────┬───────────┬────────────┐
+│ ID                    │ Display Name            │ Force eq. │ Moment eq. │
+├───────────────────────┼─────────────────────────┼───────────┼────────────┤
+│ bishop_simplified     │ Bishop Simplified       │ —         │ ✓          │
+│ gle_morgenstern_price │ GLE / Morgenstern-Price │ ✓         │ ✓          │
+│ janbu_simplified      │ Janbu Simplified        │ ✓         │ —          │
+│ janbu_corrected       │ Janbu Corrected         │ ✓         │ —          │
+│ corps_engineers_1     │ Corps of Engineers #1   │ ✓         │ —          │
+│ corps_engineers_2     │ Corps of Engineers #2   │ ✓         │ —          │
+│ lowe_karafiath        │ Lowe-Karafiath          │ ✓         │ —          │
+│ ordinary_fellenius    │ Ordinary / Fellenius    │ —         │ ✓          │
+│ spencer               │ Spencer                 │ ✓         │ ✓          │
+│ sarma                 │ Sarma (non-vertical)    │ ✓         │ —          │
+└───────────────────────┴─────────────────────────┴───────────┴────────────┘</code></pre></div>
+
+      <h2 id="strength-models"><span class="secnum">5.2.5</span><span class="ht">strength-models</span><a class="anchor" href="#strength-models" aria-label="Link to this section">#</a></h2>
+      <p>Lists the 23 registered strength models with their id, display name and parameters with units, for example <code>mohr_coulomb</code> (cohesion in kPa, friction angle in degrees), <code>hoek_brown</code> (<code>sigci</code> in kPa, <code>mb</code>, <code>s</code>, <code>a</code>) or <code>barton_bandis</code> (<code>phi_r</code>, <code>JRC</code>, <code>JCS</code>, <code>max_total_friction</code>). Models defined by a table or by other materials, such as <code>shear_normal_function</code> or <code>generalized_anisotropic</code>, show no parameters. The models are described in <a class="xref" href="../theory/strength.html">Section 3.5</a>.</p>
+      <div class="code"><pre><code>ogr-slip2d-cli strength-models</code></pre></div>
+
+      <h2 id="new-demo"><span class="secnum">5.2.6</span><span class="ht">new-demo</span><a class="anchor" href="#new-demo" aria-label="Link to this section">#</a></h2>
+      <div class="code"><pre><code>ogr-slip2d-cli new-demo demo          <span class="c"># writes demo.ogr</span></code></pre></div>
+      <p>Writes the demo slope, the same model as <span class="ui">File → Load Demo Slope</span> in the window and <code>project_new(template="demo")</code> for an agent: a homogeneous slope 10 m high at 1V:1H, external boundary (0, 0)–(50, 0)–(50, 15)–(35, 15)–(25, 25)–(0, 25), one Mohr–Coulomb material "Silty clay" (<span class="m" data-tex="c' = 10"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>c</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">c&#x27; = 10</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7519em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">10</span></span></span></span><!--/k--></span> kPa, <span class="m" data-tex="\phi' = 25^\circ"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>ϕ</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo>=</mo><msup><mn>25</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">\phi&#x27; = 25^\circ</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.9463em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">ϕ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6741em;"></span><span class="mord">2</span><span class="mord"><span class="mord">5</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6741em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span></span><!--/k--></span>, <span class="m" data-tex="\gamma = 19"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo>=</mo><mn>19</mn></mrow><annotation encoding="application/x-tex">\gamma = 19</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0556em;">γ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">19</span></span></span></span><!--/k--></span> kN/m³) and a horizontal water table at <em>y</em> = 8 m assigned to it. The extension <code>.ogr</code> is added when the name does not end with it, replacing any other extension.</p>
+
+      <h2 id="gui-launcher"><span class="secnum">5.2.7</span><span class="ht">The graphical launcher</span><a class="anchor" href="#gui-launcher" aria-label="Link to this section">#</a></h2>
+      <p>The desktop program starts with <code>ogr-slip2d</code> or, equivalently, <code>python -m ogr_gui</code>. Its usage is <code>ogr-slip2d [PROJECT.ogr] [--no-agent-bridge] [--self-test REPORT.json]</code>:</p>
+      <figure class="tbl" id="tbl-gui-options">
+        <figcaption><span class="fignum">Table 5.2.6</span> Arguments of the graphical launcher.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Argument</th><th>Meaning</th></tr></thead>
+            <tbody>
+              <tr><td><code>PROJECT.ogr</code></td><td>Since v0.1.549, the first argument that is not an option is a project, which the window opens once it is on screen (this is what a double click on a <code>.ogr</code> file does). A path that does not exist leaves the new project open and says so in the status bar; a file that cannot be read is reported as <span class="ui">File → Open Project…</span> reports it.</td></tr>
+              <tr><td><code>--no-agent-bridge</code></td><td>Start without the agent bridge, so that no MCP server can work on this window (<a class="xref" href="mcp.html#window">Section 5.1.6</a>). It can still be switched on later in <span class="ui">Tools → Agent bridge (MCP)</span>.</td></tr>
+              <tr><td><code>--self-test REPORT.json</code></td><td>Since v0.1.549, checks an installed copy without opening a window and writes a JSON report: ACADS problem 1(a) by a grid search with Bishop simplified, within 1 % of 0.991, the mean of the 33 programs (<a class="cite" href="bibliography.html#giam1989">Giam and Donald 1989</a>), plus the program icons, the libraries that write PNG, PDF, DXF and HDF5 files, and the Spanish catalogue and main window. The exit code is 0 when every check passes and 1 when one fails; without the path of the report it is 2.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <div class="code"><pre><code>ogr-slip2d
+ogr-slip2d slope.ogr
+python -m ogr_gui --no-agent-bridge</code></pre></div>
+      <p>Any other option is handed to the Qt application object, and the values of Qt's own options (<code>-platform offscreen</code>, <code>-style fusion</code>…) are not taken for a project.</p>
+      <div class="impl">
+        <span class="label">In OGR Slip2D</span>
+        <p>The command line, the window and the operations layer call one analysis runner, which is the single place where methods and searches are built from a project. It exists because, before v0.1.77, the command line read nothing from the project's settings and silently skipped rapid drawdown, the partial factors and most searches.</p>
+        <span class="src">Source: <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/main/ogr_cli/__main__.py" target="_blank" rel="noopener">ogr_cli/__main__.py</a> · <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/main/ogr_slip2d/analysis_runner.py" target="_blank" rel="noopener">ogr_slip2d/analysis_runner.py</a> · <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/main/ogr_gui/__main__.py" target="_blank" rel="noopener">ogr_gui/__main__.py</a></span>
+      </div>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Pages">
+<a class="prev" href="../../../docs/slip2d/reference/mcp.html"><span class="label">← Previous · 5.1</span><b>MCP server</b></a>
+<a class="next" href="../../../docs/slip2d/reference/python-api.html"><span class="label">5.3 · Next →</span><b>Python API</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/docs/slip2d/reference/cli.html" target="_blank" rel="noopener">Edit this page ↗</a><a href="https://github.com/samuelsl27/OGR-Slip2D/issues" target="_blank" rel="noopener">Report a problem ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="On this page">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">On this page</span><ul><li class="h2"><a href="#running">5.2.1 Running it</a></li><li class="h2"><a href="#info">5.2.2 info</a></li><li class="h2"><a href="#compute">5.2.3 compute</a></li><li class="h3"><a href="#compute-steps">What compute does</a></li><li class="h3"><a href="#outputs">Output files</a></li><li class="h3"><a href="#exit-codes">Exit codes</a></li><li class="h2"><a href="#methods">5.2.4 methods</a></li><li class="h2"><a href="#strength-models">5.2.5 strength-models</a></li><li class="h2"><a href="#new-demo">5.2.6 new-demo</a></li><li class="h2"><a href="#gui-launcher">5.2.7 The graphical launcher</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Print this page</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Project</div><div class="v">OpenGeoRock · open-source geotechnical software</div></div>
+      <div><div class="k">Institution</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Available</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span></div></div>
+      <div><div class="k">Revision</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../index.html" aria-label="OpenGeoRock, home"><img src="../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Open-source geotechnical programs developed at the Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Language"><a href="../../../docs/slip2d/reference/cli.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/docs/slip2d/reference/cli.html" hreflang="es" lang="es">ES</a></span>
+      </div>
+      <div>
+        <h5>A · Materials</h5>
+        <ul><li><a href="../../../products/data.html">OGR Data</a></li></ul>
+        <h5 class="mt-m">B · Limit equilibrium</h5>
+        <ul><li><a href="../../../products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5>C · Finite elements</h5>
+        <ul><li><a href="../../../products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="mt-m">D · Wedges and blocks</h5>
+        <ul><li><a href="../../../products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Resources</h5>
+        <ul><li><a href="../../../docs/index.html">Documentation</a></li><li><a href="../../../download/index.html">Downloads</a></li><li><a href="../../../ai/index.html">AI &amp; MCP</a></li><li><a href="../../../verification/index.html">Verification</a></li><li><a href="../../../examples/index.html">Examples</a></li></ul>
+      </div>
+      <div>
+        <h5>Project</h5>
+        <ul><li><a href="../../../about/index.html">About</a></li><li><a href="../../../about/index.html#cite">How to cite</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Email</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · The OpenGeoRock programs are free software under AGPL-3.0-or-later, with no warranty of any kind.</span>
+      <span>Pre-release versions · revised 2026-12-08</span>
+    </div>
+  </div>
+  <div class="lang-hint" role="dialog" aria-label="Idioma" lang="es">
+    ¿Prefieres leer esta web en español?
+    <div class="row"><a class="btn sm primary go" href="../../../es/index.html">Ver en español</a><button class="btn sm" type="button" data-dismiss>No, gracias</button></div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>

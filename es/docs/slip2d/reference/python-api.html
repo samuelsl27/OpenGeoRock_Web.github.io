@@ -1,0 +1,504 @@
+<!doctype html>
+<html class="no-js" lang="es" data-root="../../../../">
+<head>
+<meta charset="utf-8">
+<title>API de Python — documentación de OGR Slip2D</title>
+<meta name="description" content="Cómo controlar OGR Slip2D desde Python en dos niveles: el motor (Project, run_analysis, GridSearch y los métodos) y la capa de operaciones ogr_api que usa el servidor MCP, además de las variables de la consola integrada, con un ejemplo comprobado de cada uno.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/es/docs/slip2d/reference/python-api.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/slip2d/reference/python-api.html">
+<link rel="alternate" hreflang="es" href="https://opengeorock.org/es/docs/slip2d/reference/python-api.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/slip2d/reference/python-api.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="API de Python — documentación de OGR Slip2D">
+<meta property="og:description" content="Cómo controlar OGR Slip2D desde Python en dos niveles: el motor (Project, run_analysis, GridSearch y los métodos) y la capa de operaciones ogr_api que usa el servidor MCP, además de las variables de la consola integrada, con un ejemplo comprobado de cada uno.">
+<meta property="og:url" content="https://opengeorock.org/es/docs/slip2d/reference/python-api.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../../assets/css/docs.css">
+<script src="../../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio">
+      <img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Productos <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Productos · siete programas en cuatro familias</span><a class="label" href="../../../../es/products/index.html">Todos los productos →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col">
+              <div class="fam-label"><span class="code">A</span><b>Materiales</b></div>
+              <a class="mega-item" href="../../../../es/products/data.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Disponible · 0.1.3</span></b><span class="d">Propiedades resistentes de rocas y suelos</span></span></a>
+              <a class="mega-shot" href="../../../../es/products/data.html" tabindex="-1"><img src="../../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, ajustes de laboratorio</p>
+            </div>
+            <div class="mega-col">
+              <div class="fam-label"><span class="code">B</span><b>Equilibrio límite</b></div>
+              <a class="mega-item" href="../../../../es/products/slip2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Disponible · 0.1.549</span></b><span class="d">Estabilidad de taludes en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planificado</span></b><span class="d">Superficies de rotura en 3D</span></span></a>
+            </div>
+            <div class="mega-col">
+              <div class="fam-label"><span class="code">C</span><b>Elementos finitos</b></div>
+              <a class="mega-item" href="../../../../es/products/fem2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">En desarrollo · 0.0.66</span></b><span class="d">Tensión, deformación y túneles en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planificado</span></b><span class="d">Elementos finitos en 3D</span></span></a>
+            </div>
+            <div class="mega-col">
+              <div class="fam-label"><span class="code">D</span><b>Cuñas y bloques</b></div>
+              <a class="mega-item" href="../../../../es/products/suprablock.html"><span class="mk" aria-hidden="true">SB</span><span><b>OGR SupraBlock <span class="st">En desarrollo</span></b><span class="d">Rotura plana, en cuña y por vuelco en taludes de roca</span></span></a>
+              <a class="mega-item" href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">En desarrollo</span></b><span class="d">Cuñas alrededor de excavaciones subterráneas</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Descargas directas</span>
+              <a class="dl" href="../../../../es/download/index.html#slip2d"><span><b>OGR Slip2D</b><br><span class="num">0.1.549 · Windows · 83.5 MB</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="../../../../es/download/index.html#data"><span><b>OGR Data</b><br><span class="num">0.1.3 · Windows · 69.6 MB</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../../es/ai/index.html">IA y servidor MCP <span>→</span></a></li>
+                <li><a href="../../../../es/docs/index.html">Documentación por programa <span>→</span></a></li>
+                <li><a href="../../../../es/verification/index.html">Verificación <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+      <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+      <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+      <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+      <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+      <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/slip2d/reference/python-api.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/slip2d/reference/python-api.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock en GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Principal (móvil)">
+    <span class="label">A · Materiales</span>
+    <a href="../../../../es/products/data.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label">B · Equilibrio límite</span>
+    <a href="../../../../es/products/slip2d.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label">C · Elementos finitos</span>
+    <a href="../../../../es/products/fem2d.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.66</small></a>
+    <span class="label">D · Cuñas y bloques</span>
+    <a href="../../../../es/products/suprablock.html"><span class="mk" aria-hidden="true">SB</span>OGR SupraBlock<small>En desarrollo</small></a>
+    <a href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>En desarrollo</small></a>
+    <span class="label">Recursos</span>
+    <a href="../../../../es/products/index.html" data-nav="products">Todos los productos</a>
+    <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+    <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+    <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+    <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+    <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+    <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/slip2d/reference/python-api.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/slip2d/reference/python-api.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Buscar en la documentación  /" aria-label="Buscar en la documentación" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programas"><a href="../../../../es/docs/data/index.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../../es/docs/slip2d/index.html" aria-current="true"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><span class="soon" title="En preparación"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>En preparación</small></span><span class="soon" title="En preparación"><span class="mk" aria-hidden="true">SB</span><span>SupraBlock</span><small>En preparación</small></span><span class="soon" title="En preparación"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span><small>En preparación</small></span></nav>
+<nav class="doc-nav" aria-label="Documentación">
+<a class="home" href="../../../../es/docs/slip2d/index.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"> OGR Slip2D</a>
+<span class="prog-links"><a href="../../../../es/download/index.html#slip2d">Descargar</a><a href="https://github.com/samuelsl27/OGR-Slip2D" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span>
+<details open><summary>1 · Primeros pasos</summary><ul>
+<li><a href="../../../../es/docs/slip2d/getting-started/installation.html"><span class="n">1.1</span><span>Instalación</span></a></li>
+<li><a href="../../../../es/docs/slip2d/getting-started/quick-start.html"><span class="n">1.2</span><span>Inicio rápido: tu primer modelo</span></a></li>
+<li><a href="../../../../es/docs/slip2d/getting-started/interface.html"><span class="n">1.3</span><span>La interfaz</span></a></li>
+</ul></details>
+<details open><summary>2 · Guía de usuario</summary><ul>
+<li><a href="../../../../es/docs/slip2d/user-guide/project-settings.html"><span class="n">2.1</span><span>Configuración del proyecto</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/geometry.html"><span class="n">2.2</span><span>Geometría y contornos</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/materials.html"><span class="n">2.3</span><span>Materiales</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/water.html"><span class="n">2.4</span><span>Agua y presión intersticial</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/loads.html"><span class="n">2.5</span><span>Cargas y acción sísmica</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/supports.html"><span class="n">2.6</span><span>Soportes</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/surfaces.html"><span class="n">2.7</span><span>Superficies de rotura y búsqueda</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/results.html"><span class="n">2.8</span><span>Cálculo e interpretación de resultados</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/groundwater.html"><span class="n">2.9</span><span>Agua subterránea por elementos finitos</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/probabilistic.html"><span class="n">2.10</span><span>Análisis probabilístico y de sensibilidad</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/design-standards.html"><span class="n">2.11</span><span>Normas de diseño</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/automation.html"><span class="n">2.12</span><span>Informes, scripts y línea de comandos</span></a></li>
+</ul></details>
+<details open><summary>3 · Manual de teoría</summary><ul>
+<li><a href="../../../../es/docs/slip2d/theory/limit-equilibrium.html"><span class="n">3.1</span><span>Equilibrio límite y factor de seguridad</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/methods.html"><span class="n">3.2</span><span>Métodos de dovelas</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/interslice.html"><span class="n">3.3</span><span>Fuerzas entre dovelas, convergencia y admisibilidad</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/search.html"><span class="n">3.4</span><span>Búsqueda de la superficie de rotura</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/strength.html"><span class="n">3.5</span><span>Modelos de resistencia al corte</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/pore-pressure.html"><span class="n">3.6</span><span>Presión intersticial y resistencia de los suelos no saturados</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/seepage.html"><span class="n">3.7</span><span>Filtración por elementos finitos</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/rapid-drawdown.html"><span class="n">3.8</span><span>Desembalse rápido</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/seismic.html"><span class="n">3.9</span><span>Análisis sísmico</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/supports.html"><span class="n">3.10</span><span>Fuerzas de soporte</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/probabilistic.html"><span class="n">3.11</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/partial-factors.html"><span class="n">3.12</span><span>Coeficientes parciales (Eurocódigo 7)</span></a></li>
+</ul></details>
+<details open><summary>4 · Verificación</summary><ul>
+<li><a href="../../../../es/docs/slip2d/verification/methodology.html"><span class="n">4.1</span><span>Metodología de verificación</span></a></li>
+<li><a href="../../../../es/docs/slip2d/verification/slope-benchmarks.html"><span class="n">4.2</span><span>Casos de referencia de equilibrio límite</span></a></li>
+<li><a href="../../../../es/docs/slip2d/verification/analytic-checks.html"><span class="n">4.3</span><span>Agua subterránea y comprobaciones analíticas</span></a></li>
+</ul></details>
+<details open><summary>5 · Referencia</summary><ul>
+<li><a href="../../../../es/docs/slip2d/reference/mcp.html"><span class="n">5.1</span><span>Servidor MCP</span></a></li>
+<li><a href="../../../../es/docs/slip2d/reference/cli.html"><span class="n">5.2</span><span>Interfaz de línea de comandos</span></a></li>
+<li><a href="../../../../es/docs/slip2d/reference/python-api.html" aria-current="page"><span class="n">5.3</span><span>API de Python</span></a></li>
+<li><a href="../../../../es/docs/slip2d/reference/file-format.html"><span class="n">5.4</span><span>El formato de archivo .ogr</span></a></li>
+<li><a href="../../../../es/docs/slip2d/reference/error-codes.html"><span class="n">5.5</span><span>Códigos de error</span></a></li>
+<li><a href="../../../../es/docs/slip2d/reference/notation.html"><span class="n">5.6</span><span>Notación y glosario</span></a></li>
+<li><a href="../../../../es/docs/slip2d/reference/bibliography.html"><span class="n">5.7</span><span>Bibliografía</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contenido</button>
+<nav class="crumbs label" aria-label="Ruta de navegación"><a href="../../../../es/docs/index.html">Documentación</a><span aria-hidden="true">/</span><a href="../../../../es/docs/slip2d/index.html">OGR Slip2D</a><span aria-hidden="true">/</span><span>5 · Referencia</span></nav>
+<div class="chapter label">5.3</div>
+<h1>API de Python</h1>
+<div class="meta label"><span>Válido para OGR Slip2D <span data-v>0.1.549</span></span><span class="meta-links"><a href="../../../../es/download/index.html#slip2d">Descargar</a><a href="https://github.com/samuelsl27/OGR-Slip2D" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <p class="lede">OGR Slip2D es un programa escrito en Python y sus cálculos pueden dirigirse desde un script. Hay dos niveles: el <strong>motor</strong>, cuyos objetos (<code>Project</code>, las búsquedas y los métodos) dan control total y dejan las comprobaciones de tu cuenta, y la <strong>capa de operaciones</strong> <code>ogr_api</code>, formada por operaciones con nombre, validadas y reversibles que el servidor MCP publica como herramientas. Además, la ventana del programa incluye una consola de Python conectada al proyecto abierto. A continuación se da un breve ejemplo de cada uno, todos comprobados con la v<span data-v>0.1.549</span>.</p>
+
+      <h2 id="levels"><span class="secnum">5.3.1</span><span class="ht">Dos niveles</span><a class="anchor" href="#levels" aria-label="Enlace a esta sección">#</a></h2>
+      <figure class="tbl" id="tbl-levels">
+        <figcaption><span class="fignum">Tabla 5.3.1</span> Los dos niveles de Python de OGR Slip2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th></th><th>Motor</th><th>Capa de operaciones</th></tr></thead>
+            <tbody>
+              <tr><td>Paquetes</td><td><code>ogr_slip2d</code> (métodos, búsquedas) y <code>ogr_core</code> (modelo, ajustes, archivos y la filtración por elementos finitos en <code>ogr_core.fem</code>), que viene de <a href="https://github.com/samuelsl27/OGR-Core" target="_blank" rel="noopener">OGR-Core</a>, la biblioteca común de la suite</td><td><code>ogr_api</code></td></tr>
+              <tr><td>Trabajas con</td><td>objetos de Python: un <code>Project</code>, una búsqueda, su resultado</td><td>identificadores: <code>project_id</code>, <code>job_id</code>, <code>result_id</code></td></tr>
+              <tr><td>Validación</td><td>la que hace cada objeto; un ajuste mal escrito se acepta sin dar aviso</td><td>se comprueban todos los argumentos y ajustes, y se sugieren los nombres válidos más parecidos</td></tr>
+              <tr><td>Deshacer</td><td>no</td><td>cada edición es un paso de deshacer</td></tr>
+              <tr><td>Análisis</td><td>se ejecutan en tu proceso</td><td>tareas en segundo plano, en un proceso hijo que se puede cancelar</td></tr>
+              <tr><td>Respuestas</td><td>objetos de resultado completos (cada superficie, cada dovela)</td><td>resúmenes compatibles con JSON; resultados completos si se piden</td></tr>
+              <tr><td>Cuándo usarlo</td><td>investigación, estudios paramétricos, posprocesados nuevos</td><td>scripts que deban comportarse igual que el programa; lo que hace un agente</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>Ambos niveles requieren tener instalado el paquete (<a class="xref" href="../getting-started/installation.html">Sección 1.1</a>), pero ninguno necesita la ventana. En el repositorio, <code>examples/quick_slope.py</code> usa el motor y <code>examples/api_acads.py</code> la capa de operaciones; desde la raíz del repositorio se ejecutan como <code>python -m examples.quick_slope</code> y <code>python -m examples.api_acads</code>.</p>
+
+      <h2 id="engine"><span class="secnum">5.3.2</span><span class="ht">El motor</span><a class="anchor" href="#engine" aria-label="Enlace a esta sección">#</a></h2>
+      <h3 id="projects"><span class="ht">Proyectos</span><a class="anchor" href="#projects" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Un modelo es un <code>Project</code> (<code>ogr_core.project</code>). <code>Project.load(path)</code> lee un archivo <code>.ogr</code> y <code>project.save(path)</code> guarda el proyecto en uno (<a class="xref" href="file-format.html">Sección 5.4</a>); <code>Project(name)</code> crea un proyecto vacío, al que se añaden contornos y materiales con <code>add_boundary</code> y <code>add_material</code>, como hace <code>examples/quick_slope.py</code>. <code>ogr_core.project.demo.<wbr>build_demo_project()</code> devuelve el talud de demostración.</p>
+
+      <h3 id="run-analysis"><span class="ht">El análisis que describe el proyecto</span><a class="anchor" href="#run-analysis" aria-label="Enlace a esta sección">#</a></h3>
+      <p><code>run_analysis(project, method_ids=None, progress_cb=None, *, allow_unconfigured=False, spill_slices=True)</code>, del módulo <code>ogr_slip2d.analysis_runner</code>, es el análisis que ejecutan <span class="ui">Analysis → Compute</span>, la línea de comandos y la capa de operaciones: una búsqueda por método, construida a partir de los ajustes del proyecto. Aplica los coeficientes parciales de la norma de diseño a una copia (el proyecto que se pasa no se modifica) y tiene en cuenta el desembalse rápido, los límites del talud, los filtros de superficies, los objetos de foco, el modo sísmico, los ajustes de convergencia, la semilla y las comprobaciones de admisibilidad.</p>
+      <div class="code"><pre><code>from ogr_core.project import Project
+from ogr_slip2d.analysis_runner import run_analysis
+
+
+def main():
+    project = Project.load("slope.ogr")
+    outcome = run_analysis(project)        <span class="c"># the methods enabled in the project</span>
+    for note in outcome.warnings:
+        print("Note:", note)
+    for method_id, result in outcome.results.items():
+        critical = result.critical
+        if critical is None:
+            print(f"{method_id}: no valid surface")
+        else:
+            print(f"{method_id}: {critical.fos:.4f} "
+                  f"({result.valid_count} valid of {result.attempts})")
+
+
+if __name__ == "__main__":
+    main()</code></pre></div>
+      <ul>
+        <li>Devuelve un <code>AnalysisOutcome</code> con <code>results</code> (id del método → resultado de la búsqueda), <code>factor_report</code> (el informe de la norma de diseño), <code>warnings</code> (las notas que muestra la ventana) y <code>project</code> (la copia con los coeficientes parciales aplicados, que es la que se analizó). <code>results, report = run_analysis(project)</code> también funciona.</li>
+        <li>Si el proyecto no se puede analizar tal como está configurado, lanza <code>AnalysisNotConfigured</code>, un <code>ValueError</code> cuyo atributo <code>problems</code> enumera todos los motivos; <code>allow_unconfigured=True</code> ejecuta el análisis de todos modos, para quien ya los haya leído.</li>
+        <li>Con una norma de diseño activa, <code>critical.fos</code> es un factor de sobredimensionamiento, que ha de superar 1, y no un factor de seguridad.</li>
+        <li><code>progress_cb(done, total)</code> se invoca a lo largo de toda la ejecución, con el avance de todos los métodos en conjunto.</li>
+        <li>Desde la v0.1.408, una búsqueda que prevé 2 000 superficies o más guarda las dovelas de sus superficies en un archivo en disco y las vuelve a leer cuando se piden; <code>spill_slices=False</code> es para quien solo conserva las superficies críticas.</li>
+      </ul>
+
+      <h3 id="hand-built"><span class="ht">Una búsqueda construida a mano</span><a class="anchor" href="#hand-built" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Las búsquedas (<code>GridSearch</code>, <code>SlopeSearch</code>, <code>AutoRefineSearch</code>, <code>BlockSearch</code>, <code>PathSearch</code>, <code>SimulatedAnnealingSearch</code>; la de enjambre de partículas está en <code>ogr_slip2d.particle_swarm</code>) y los diez métodos (<code>BishopSimplified</code>, <code>JanbuSimplified</code>, <code>JanbuCorrected</code>, <code>OrdinaryFellenius</code>, <code>Spencer</code>, <code>GLEMorgensternPrice</code>, <code>LoweKarafiath</code>, <code>CorpsOfEngineers1</code>, <code>CorpsOfEngineers2</code> y, en <code>ogr_slip2d.methods</code>, <code>SarmaNonVertical</code>) se pueden crear directamente; <code>method_registry()</code> asocia cada id de método con su clase.</p>
+      <div class="code"><pre><code>from ogr_core.project import Project, save_results
+from ogr_slip2d import BishopSimplified, GridSearch
+
+project = Project.load("slope.ogr")
+search = GridSearch(method=BishopSimplified(), grid_nx=6, grid_ny=6,
+                    radius_increment=5, num_slices=25)
+result = search.run(project)               <span class="c"># 7 × 7 centres × 6 radii = 294 circles</span>
+print(result.critical.fos, result.attempts)
+save_results("slope_bishop.h5", result, project_id=project.id)</code></pre></div>
+      <div class="note warn"><span class="label">Una búsqueda construida a mano difiere de Compute</span><p>Un objeto construido a mano usa sus propios valores por defecto y toma del proyecto únicamente el modelo. Un método parte de una tolerancia de 0.001 y 75 iteraciones, sin aceleración de Steffensen (en el proyecto, los valores por defecto son 0.005, 50 y Steffensen activado); <code>GridSearch</code> parte de 10 × 10 intervalos, un incremento de radio de 10, 30 dovelas y un área mínima de 0.5 m², y coloca la rejilla por su cuenta cuando no se indican <code>grid_x</code> y <code>grid_y</code>. Los límites del talud, los filtros de superficies, los objetos de foco y el modo sísmico Ky del proyecto solo llegan a una búsqueda construida a mano si se le pasan, y el desembalse rápido y la norma de diseño los aplica únicamente el módulo que ejecuta los análisis. Para obtener lo que calcula la ventana, usa <code>run_analysis</code>. <code>build_search(project, method_id)</code> devuelve la búsqueda que el proyecto configura para un método, con el desembalse rápido incluido; la norma de diseño la aplica <code>run_analysis</code> a una copia del proyecto.</p></div>
+      <figure class="tbl" id="tbl-search-result">
+        <figcaption><span class="fignum">Tabla 5.3.2</span> Qué devuelve una búsqueda (<code>SearchResult</code>) y qué contiene cada superficie evaluada (<code>LEMResult</code>).</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Atributo</th><th>Significado</th></tr></thead>
+            <tbody>
+              <tr><td><code>result.critical</code></td><td>Superficie admisible con el menor factor de seguridad (el menor coeficiente sísmico crítico en un análisis Ky o de Newmark; desde la v0.1.499, en un análisis de Newmark del módulo de análisis con <em>Allow upslope displacement</em> activado, la superficie de mayor desplazamiento neto), o <code>None</code> si ninguna superficie es válida. Si todas las superficies válidas incumplen las comprobaciones de admisibilidad, estas se ignoran en lugar de no devolver nada, y <code>inadmissible_count</code> lo indica.</td></tr>
+              <tr><td><code>result.evaluations</code></td><td>Todas las superficies que se dividieron en dovelas y se calcularon, sean válidas o no, en el orden en que se generaron.</td></tr>
+              <tr><td><code>valid_count</code>, <code>invalid_count</code></td><td>Superficies con y sin factor de seguridad; su suma es <code>total_count</code>.</td></tr>
+              <tr><td><code>attempts</code>, <code>focus_rejected</code></td><td>Superficies candidatas generadas (una Grid Search intenta (<em>nx</em> + 1)(<em>ny</em> + 1)(<em>radius increment</em> + 1)) y candidatas descartadas por los objetos de foco.</td></tr>
+              <tr><td><code>top_n(n)</code>, <code>min_fos</code></td><td>Las <em>n</em> mejores superficies válidas; factor de seguridad de la superficie crítica.</td></tr>
+              <tr><td><code>minima</code>, <code>optimized</code>, <code>objective</code></td><td>Mínimos locales distintos (enjambre de partículas multimodal); superficie generada por <em>Optimize Surfaces</em> cuando mejoró el resultado de la búsqueda; <code>"fos"</code> o <code>"ky"</code>.</td></tr>
+              <tr><td><code>fos</code></td><td>Factor de seguridad de una superficie, o <code>None</code> si no existe (nunca NaN).</td></tr>
+              <tr><td><code>converged</code>, <code>iterations</code>, <code>method_id</code></td><td>Convergencia de la iteración, iteraciones empleadas y método.</td></tr>
+              <tr><td><code>surface</code>, <code>slices</code></td><td>Superficie de rotura (<code>surface.to_dict()</code> da su geometría) y sus dovelas.</td></tr>
+              <tr><td><code>is_valid</code></td><td>Ha convergido, con un factor positivo y sin error.</td></tr>
+              <tr><td><code>admissible</code>, <code>admissibility_note</code>, <code>admissibility_reason</code></td><td>Veredicto de las comprobaciones posteriores al análisis (tracción, m-alfa).</td></tr>
+              <tr><td><code>error_message</code>, <code>reason</code></td><td>Motivo por el que no hay factor de seguridad, en texto y como código (<a class="xref" href="error-codes.html#reasons">Sección 5.5.2</a>).</td></tr>
+              <tr><td><code>details</code></td><td>Datos adicionales, como <code>lambda</code>, <code>ky</code> o <code>newmark_displacement</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="one-surface"><span class="ht">Una superficie</span><a class="anchor" href="#one-surface" aria-label="Enlace a esta sección">#</a></h3>
+      <p><code>evaluate_surfaces(project, surface, method_ids=None, *, allow_unconfigured=False)</code> calcula el factor de seguridad de una superficie dada con cada método, y lo hace con las mismas comprobaciones, la misma copia con coeficientes y la misma búsqueda configurada que <code>run_analysis</code>. Su atributo <code>results</code> asocia a cada id de método un resultado, o <code>None</code> si la superficie no corta el modelo.</p>
+      <div class="code"><pre><code>from ogr_core.project import Project
+from ogr_slip2d import SlipCircle
+from ogr_slip2d.analysis_runner import evaluate_surfaces
+
+project = Project.load("slope.ogr")
+circle = SlipCircle(centre_x=37.5, centre_y=31.7, radius=16.5)
+outcome = evaluate_surfaces(project, circle, ["bishop_simplified", "spencer"])
+for method_id, res in outcome.results.items():
+    print(method_id, None if res is None else res.fos)</code></pre></div>
+
+      <h3 id="sarma-polyline"><span class="ht">El método de Sarma sobre una superficie dibujada a mano</span><a class="anchor" href="#sarma-polyline" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Una superficie no circular definida por el usuario es un <code>UserPolylineSurface</code> (<code>ogr_core.geometry.user_polyline</code>, desde la v0.1.427) y se guarda en <code>project.user_polylines</code>. <code>UserPolylineSurface.from_points(points, vertex_data=None)</code> comprueba los puntos (dos como mínimo, finitos y avanzando en <em>x</em>; una polilínea dada de derecha a izquierda se guarda de izquierda a derecha) y, desde la v0.1.465, los datos del método de Sarma en sus vértices interiores: <code>angle</code>, la inclinación de la cara en grados en sentido antihorario desde +<em>x</em> (solo cuenta la recta, y no puede ser horizontal), y <code>c</code> (kPa, ≥ 0) y <code>phi</code> (grados, de 0 a menos de 90), que van juntos. Lo que no pasa la comprobación lanza <code>NotASurface</code>, un <code>ValueError</code> cuyos <code>kind</code> y <code>reason</code> dicen qué regla falló. <code>slip_surface_of(polyline)</code>, en <code>ogr_slip2d.surface</code>, construye una superficie nueva del motor con esos datos, que <code>evaluate_surfaces</code> acepta como cualquier otra. El método de Sarma (id <code>sarma</code>) lee sus propios ajustes de <code>project.settings.sarma</code> (<a class="xref" href="file-format.html#settings">Sección 5.4.3</a>), no los de <code>methods</code>.</p>
+      <div class="code"><pre><code>from ogr_core.geometry.user_polyline import UserPolylineSurface
+from ogr_core.project.demo import build_demo_project
+from ogr_slip2d import PathSearch
+from ogr_slip2d.analysis_runner import evaluate_surfaces
+from ogr_slip2d.methods import SarmaNonVertical
+from ogr_slip2d.surface import slip_surface_of
+
+
+def main():
+    project = build_demo_project()
+    polyline = UserPolylineSurface.from_points(
+        [(19, 25), (25, 18), (31, 14.5), (37, 15)],
+        vertex_data={(25, 18): {"angle": 70},             <span class="c"># face at 70°</span>
+                     (31, 14.5): {"c": 5, "phi": 25}})    <span class="c"># face strength</span>
+    project.user_polylines.append(polyline)
+    project.settings.search.surface_type = "non_circular"
+    project.settings.search.search_method = "path"
+    project.settings.sarma.num_slices = 10
+
+    outcome = evaluate_surfaces(project, slip_surface_of(polyline),
+                                ["spencer", "sarma"])
+    for method_id, res in outcome.results.items():
+        print(method_id, None if res is None else round(res.fos, 4))
+    sarma = outcome.results["sarma"]
+    print("wedges:", len(sarma.slices),
+          "Kc at F = 1:", round(sarma.details["sarma_kc"], 4))
+    for note in outcome.warnings:
+        print("Note:", note)
+
+    method = SarmaNonVertical(num_wedges=10, angle_policy="vertical")
+    res = PathSearch(method=method).evaluate_surface(
+        project, slip_surface_of(polyline))
+    print("hand-built, vertical faces:", round(res.fos, 4))
+
+
+if __name__ == "__main__":
+    main()</code></pre></div>
+      <p>Su salida con la v<span data-v>0.1.549</span>, en el talud de demostración:</p>
+      <div class="code"><pre><code>spencer 1.2634
+sarma 1.267
+wedges: 9 Kc at F = 1: 0.1817
+Note: sarma: uses its own number of wedges (10), tolerance and iterations (Sarma group of the Methods page): the global ones do not reach it.
+Note: Accelerate convergence (Steffensen) is on, and not one of the methods this run uses has an iteration it can accelerate, so the setting reached nothing and the results are the same as they would be with it off. The methods that ran are spencer, sarma. Aitken extrapolation speeds up a fixed point on the factor of safety, and only Bishop simplified (on circular surfaces) and both Janbu solve one. Spencer and GLE/Morgenstern-Price solve for the factor and the inter-slice force together, and extrapolating the factor alone leaves the force behind. Lowe-Karafiath and Corps of Engineers #1 and #2 iterate on the factor but are not wired to it. Ordinary/Fellenius has no iteration at all.
+hand-built, vertical faces: 1.2487</code></pre></div>
+      <ul>
+        <li><code>settings.sarma.num_slices</code> es el número de cuñas que se pide. Los límites entre cuñas son los vértices de la superficie, sus cortes con el nivel freático y los contactos entre materiales, más divisiones uniformes; una división cuya cara cortaría a una vecina se descarta. Aquí la cara dada a 70° en <em>x</em> = 25 corta la división de <em>x</em> = 23.5, así que de 10 cuñas pedidas salen 9; sin los datos de los vértices, la misma superficie da 10.</li>
+        <li>Las caras sin ángulo en su vértice toman el criterio de <code>settings.sarma.slice_angles</code> (<code>"bisector"</code> por defecto). <code>details["sarma_kc"]</code> es la aceleración crítica de la masa con toda su resistencia, Kc con <em>F</em> = 1 <a class="cite" href="bibliography.html#sarma1973">(Sarma, 1973)</a>.</li>
+        <li><code>SarmaNonVertical</code> se importa de <code>ogr_slip2d.methods</code>; el paquete principal no lo exporta. Creado a mano toma 25 cuñas, la bisectriz, la resistencia de los materiales en las caras, límites en los contactos entre materiales, el sentido fijo del cortante en las caras, una tolerancia de 0.0001 y 75 iteraciones. Una búsqueda de superficies no circulares construye las cuñas de las superficies que evalúa, y un dato dado en un vértice se sigue aplicando: en la última línea solo son verticales las caras sin ángulo.</li>
+        <li><code>run_analysis</code> analiza las polilíneas guardadas en <code>project.user_polylines</code> junto con la búsqueda cuando el tipo de superficie es <code>non_circular</code>, y si no, las omite con una nota. El método de Sarma rechaza una superficie que cruza un soporte, y no se calcula en un análisis con desembalse rápido ni con el exceso de presión intersticial de la carga (<a class="xref" href="error-codes.html#tbl-sarma-codes">Tabla 5.5.3</a>).</li>
+      </ul>
+      <div class="impl">
+        <span class="label">En OGR Slip2D</span>
+        <p>La superficie del motor se construye de nuevo en cada evaluación porque el motor escribe sobre la superficie que recibe (una grieta de tracción mueve su último vértice), y la polilínea guardada tiene que salir del análisis igual que entró. Los datos de los vértices se guardan por las coordenadas del vértice y no por su índice, de modo que sobreviven a que la polilínea se invierta o la corte una grieta; un dato cuyo vértice no llega a la superficie analizada se deja fuera, y el análisis lo dice.</p>
+        <span class="src">Código: OGR-Core: <a href="https://github.com/samuelsl27/OGR-Core/blob/v0.2.21/ogr_core/geometry/user_polyline.py" target="_blank" rel="noopener">ogr_core/geometry/user_polyline.py</a> · <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/main/ogr_slip2d/surface.py" target="_blank" rel="noopener">ogr_slip2d/surface.py</a> · <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/main/ogr_slip2d/methods/sarma.py" target="_blank" rel="noopener">ogr_slip2d/methods/sarma.py</a></span>
+      </div>
+
+
+      <h3 id="results-files"><span class="ht">Archivos de resultados</span><a class="anchor" href="#results-files" aria-label="Enlace a esta sección">#</a></h3>
+      <p><code>save_results(path, search_result, project_id="")</code> escribe un resultado de búsqueda en HDF5 y <code>load_summary(path)</code> vuelve a leer sus metadatos y sus matrices de resumen, sin las dovelas; ambas funciones están en <code>ogr_core.project</code>. La estructura del archivo se describe en la <a class="xref" href="file-format.html#results">Sección 5.4.5</a>.</p>
+
+      <h3 id="processes"><span class="ht">Scripts y procesos de trabajo</span><a class="anchor" href="#processes" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Una Grid Search de 400 círculos o más se evalúa en un grupo de procesos de trabajo (como máximo 8, que por defecto usan el 50 % de los procesadores lógicos; <span class="ui">Project Settings → Advanced</span> permite desactivarlo). En Windows cada proceso de trabajo vuelve a importar el script, por lo que un script que ejecute una búsqueda debe mantener su código de nivel superior dentro de <code>if __name__ == "__main__":</code>, como hacen los ejemplos de esta página y los del repositorio. Si el grupo de procesos no puede arrancar, el análisis no se detiene: la búsqueda pasa a ejecutarse en un solo proceso.</p>
+
+      <h2 id="operations"><span class="secnum">5.3.3</span><span class="ht">La capa de operaciones</span><a class="anchor" href="#operations" aria-label="Enlace a esta sección">#</a></h2>
+      <p><code>ogr_api</code> reúne lo que el programa puede hacer con un modelo, en forma de operaciones con nombre, argumentos tipados y respuestas compatibles con JSON, sin depender de Qt ni del SDK de MCP. Hay 74 operaciones: las herramientas MCP, salvo <code>server_info</code>, con los mismos nombres; cada parámetro de una herramienta es un parámetro de su operación, así que las tablas de herramientas de la <a class="xref" href="mcp.html#tools">Sección 5.1.7</a> también las describen. <code>ogr_api.OPERATIONS</code> es el registro.</p>
+      <div class="code"><pre><code>from pathlib import Path
+
+from ogr_api import OgrApiError, Workspace, call
+
+
+def main():
+    ws = Workspace(workdir=Path.cwd())
+    try:
+        pid = call(ws, "project_open", path="slope.ogr")["project_id"]
+        call(ws, "analysis_configure", project_id=pid,
+             methods=["bishop_simplified", "spencer"],
+             grid={"nx": 6, "ny": 6}, radius_increment=5)
+        run = call(ws, "analysis_run", project_id=pid, wait_seconds=300)
+        if run["state"] != "done":
+            print("still running:", run["job_id"])
+            return
+        for m in run["summary"]["methods"]:
+            print(m["method_id"], m["caption"], m["value"], m["counts"]["valid"])
+        try:
+            call(ws, "settings_set", project_id=pid,
+                 changes={"search.search_methd": "grid"})
+        except OgrApiError as exc:
+            print(exc.code, exc.hint)     <span class="c"># E_INVALID_ARGUMENT Did you mean 'search_method'?</span>
+    finally:
+        ws.shutdown()
+
+
+if __name__ == "__main__":
+    main()</code></pre></div>
+      <ul>
+        <li><strong><code>Workspace(workdir=None, jobs_root=None, max_concurrent_jobs=1, max_results_per_project=5)</code></strong> guarda los modelos abiertos, su historial de deshacer, sus resultados y el gestor de tareas. <code>workdir</code> sirve de base para las rutas relativas; sin él, una ruta relativa produce un error. Conserva los cinco últimos resultados de cada modelo.</li>
+        <li><strong><code>call(ws, "operation", **kwargs)</code></strong> ejecuta una operación. El modelo se indica con <code>project_id</code>, que puede omitirse mientras haya un solo modelo abierto.</li>
+        <li>Las <strong>ediciones</strong> son atómicas y cada una es un paso de deshacer (<code>call(ws, "project_history", action="undo")</code>).</li>
+        <li>Los <strong>análisis</strong> (<code>analysis_run</code>, <code>groundwater_run</code>, <code>statistics_run</code>, <code>back_analysis_run</code>, <code>optimize_run</code>, <code>drawdown_sweep_run</code>) se ejecutan como tareas en un proceso hijo, sobre una copia independiente del modelo. La llamada espera hasta <code>wait_seconds</code> y, si el análisis no ha terminado, responde <code>state: "running"</code> con un <code>job_id</code> que se pasa a <code>job_get</code>; <code>job_cancel</code> finaliza el árbol de procesos de la tarea. La respuesta de una ejecución terminada incluye <code>result_id</code>, <code>summary</code> y <code>stale</code> (si el modelo ha cambiado desde entonces). <code>ws.shutdown()</code> finaliza las tareas que sigan en ejecución y elimina sus archivos.</li>
+        <li>Los <strong>errores</strong> son subclases de <code>OgrApiError</code> con un <code>code</code> estable, un <code>message</code>, un <code>hint</code> y <code>details</code> (<a class="xref" href="error-codes.html#api-errors">Sección 5.5.4</a>). Un nombre de argumento que la operación no admite no es un <code>OgrApiError</code>: Python lanza <code>TypeError</code>.</li>
+        <li><strong><code>python_exec</code></strong> ejecuta un script que dispone de <code>project</code>, <code>api</code> (cada operación como <code>api.&lt;name&gt;(...)</code>, con <code>project_id</code> ya rellenado), <code>np</code>, <code>ogr_core</code>, <code>ogr_slip2d</code> y <code>result(result_id)</code> (un resultado almacenado, completo), todo ello como un único paso de deshacer; devuelve <code>ok</code>, <code>stdout</code>, <code>stderr</code>, <code>value</code> (la representación de la última expresión), <code>error</code> y <code>rolled_back</code>.</li>
+      </ul>
+      <div class="impl">
+        <span class="label">En OGR Slip2D</span>
+        <p>La capa de operaciones existe porque los objetos de ajustes del motor aceptan sin dar aviso un ajuste mal escrito; aquí se rechaza, con una sugerencia. Desde la v0.1.491 el motor también rechaza un id de búsqueda desconocido: <code>check_analysis_settings</code> lo comunica como <code>setting.search_unknown</code>, y <code>build_search</code> lanza <code>ValueError</code> con ese código. Nunca importa Qt ni el SDK de MCP, lo que comprueba un test, de modo que el mismo registro sirve al servidor MCP, al puente para agentes de la ventana y a un script cualquiera.</p>
+        <span class="src">Código: <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/main/ogr_api/__init__.py" target="_blank" rel="noopener">ogr_api/__init__.py</a> · <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/main/ogr_api/workspace.py" target="_blank" rel="noopener">ogr_api/workspace.py</a> · <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/main/examples/api_acads.py" target="_blank" rel="noopener">examples/api_acads.py</a> · <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/main/examples/quick_slope.py" target="_blank" rel="noopener">examples/quick_slope.py</a></span>
+      </div>
+
+      <h2 id="terminal"><span class="secnum">5.3.4</span><span class="ht">La consola integrada</span><a class="anchor" href="#terminal" aria-label="Enlace a esta sección">#</a></h2>
+      <p><span class="ui">Window → Terminal</span> (<kbd>Ctrl</kbd>+<kbd>`</kbd>) abre una consola de Python dentro del programa, conectada al proyecto abierto. Se ejecuta en el propio proceso del programa y actúa directamente sobre el modelo que se ve en pantalla.</p>
+      <figure class="tbl" id="tbl-terminal">
+        <figcaption><span class="fignum">Tabla 5.3.3</span> Nombres disponibles en la consola integrada.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Nombre</th><th>Qué es</th></tr></thead>
+            <tbody>
+              <tr><td><code>project</code></td><td><code>Project</code> actual; se vuelve a enlazar al crear o abrir un proyecto.</td></tr>
+              <tr><td><code>canvas</code></td><td>Lienzo de dibujo de la ventana principal.</td></tr>
+              <tr><td><code>mainwindow</code></td><td>Ventana principal.</td></tr>
+              <tr><td><code>np</code></td><td>NumPy.</td></tr>
+              <tr><td><code>ogr_core</code>, <code>ogr_slip2d</code></td><td>Paquetes del modelo y del motor de cálculo.</td></tr>
+              <tr><td><code>help_ogr()</code></td><td>Muestra una breve lista de consejos.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <div class="code"><pre><code>&gt;&gt;&gt; print(len(project.materials), project.bounding_box())
+&gt;&gt;&gt; from ogr_slip2d.analysis_runner import run_analysis
+&gt;&gt;&gt; outcome = run_analysis(project, ["spencer"])
+&gt;&gt;&gt; print(outcome.results["spencer"].critical.fos)</code></pre></div>
+      <ul>
+        <li><kbd>Enter</kbd> ejecuta la entrada, <kbd>Shift</kbd>+<kbd>Enter</kbd> empieza una nueva línea, <kbd>Ctrl</kbd>+<kbd>↑</kbd> y <kbd>Ctrl</kbd>+<kbd>↓</kbd> recorren el historial y <kbd>Ctrl</kbd>+<kbd>L</kbd> borra la consola.</li>
+        <li>El valor de una expresión suelta no se muestra: usa <code>print()</code>, como en el ejemplo anterior.</li>
+        <li>La consola se ejecuta en el propio hilo de la ventana, de modo que un cálculo largo iniciado en ella bloquea la ventana hasta que termina.</li>
+        <li>Desde la v0.1.305, una entrada de la consola que cambia el modelo es un paso de <span class="ui">Edit → Undo</span>, llamado <em>Python script</em>, igual que el <code>python_exec</code> de un agente; una entrada que no cambia nada no deja paso. El paso guarda el modelo, pero no la malla de elementos finitos ni los campos de agua subterránea calculados.</li>
+      </ul>
+      <div class="impl">
+        <span class="label">En OGR Slip2D</span>
+        <p>La consola ejecuta cada entrada como un bloque de sentencias, por lo que las expresiones no se muestran. Sus consejos (<code>help_ogr()</code>) todavía incluyen expresiones sueltas como <code>r.critical.fos</code>, que tal como están escritas no imprimen nada.</p>
+        <span class="src">Código: <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/main/ogr_gui/widgets/terminal.py" target="_blank" rel="noopener">ogr_gui/widgets/terminal.py</a></span>
+      </div>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Páginas">
+<a class="prev" href="../../../../es/docs/slip2d/reference/cli.html"><span class="label">← Anterior · 5.2</span><b>Interfaz de línea de comandos</b></a>
+<a class="next" href="../../../../es/docs/slip2d/reference/file-format.html"><span class="label">5.4 · Siguiente →</span><b>El formato de archivo .ogr</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/es/docs/slip2d/reference/python-api.html" target="_blank" rel="noopener">Editar esta página ↗</a><a href="https://github.com/samuelsl27/OGR-Slip2D/issues" target="_blank" rel="noopener">Informar de un problema ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="En esta página">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">En esta página</span><ul><li class="h2"><a href="#levels">5.3.1 Dos niveles</a></li><li class="h2"><a href="#engine">5.3.2 El motor</a></li><li class="h3"><a href="#projects">Proyectos</a></li><li class="h3"><a href="#run-analysis">El análisis que describe el proyecto</a></li><li class="h3"><a href="#hand-built">Una búsqueda construida a mano</a></li><li class="h3"><a href="#one-surface">Una superficie</a></li><li class="h3"><a href="#sarma-polyline">El método de Sarma sobre una superficie dibujada a mano</a></li><li class="h3"><a href="#results-files">Archivos de resultados</a></li><li class="h3"><a href="#processes">Scripts y procesos de trabajo</a></li><li class="h2"><a href="#operations">5.3.3 La capa de operaciones</a></li><li class="h2"><a href="#terminal">5.3.4 La consola integrada</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Imprimir esta página</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Proyecto</div><div class="v">OpenGeoRock · software geotécnico de código abierto</div></div>
+      <div><div class="k">Institución</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Disponibles</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span></div></div>
+      <div><div class="k">Revisión</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio"><img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Programas de geotecnia de código abierto, desarrollados en la Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/slip2d/reference/python-api.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/slip2d/reference/python-api.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      </div>
+      <div>
+        <h5>A · Materiales</h5>
+        <ul><li><a href="../../../../es/products/data.html">OGR Data</a></li></ul>
+        <h5 class="mt-m">B · Equilibrio límite</h5>
+        <ul><li><a href="../../../../es/products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5>C · Elementos finitos</h5>
+        <ul><li><a href="../../../../es/products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="mt-m">D · Cuñas y bloques</h5>
+        <ul><li><a href="../../../../es/products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../../es/products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Recursos</h5>
+        <ul><li><a href="../../../../es/docs/index.html">Documentación</a></li><li><a href="../../../../es/download/index.html">Descargas</a></li><li><a href="../../../../es/ai/index.html">IA y MCP</a></li><li><a href="../../../../es/verification/index.html">Verificación</a></li><li><a href="../../../../es/examples/index.html">Ejemplos</a></li></ul>
+      </div>
+      <div>
+        <h5>Proyecto</h5>
+        <ul><li><a href="../../../../es/about/index.html">El proyecto</a></li><li><a href="../../../../es/about/index.html#cite">Cómo citar</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Correo</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · Los programas de OpenGeoRock son software libre (licencia AGPL-3.0 o posterior) y se distribuyen sin ninguna garantía.</span>
+      <span>Versiones preliminares · revisión del 2026-12-08</span>
+    </div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>

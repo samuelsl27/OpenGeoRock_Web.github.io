@@ -1,0 +1,470 @@
+<!doctype html>
+<html class="no-js" lang="en" data-root="../../../">
+<head>
+<meta charset="utf-8">
+<title>Geometry and boundaries — OGR Slip2D documentation</title>
+<meta name="description" content="How to build the model section in OGR Slip2D: the boundary types and their rules, drawing and typing coordinates, editing tools, Expand / Shrink External, Change Slope Angle, and DXF import and export.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/docs/slip2d/user-guide/geometry.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/slip2d/user-guide/geometry.html">
+<link rel="alternate" hreflang="es" href="https://opengeorock.org/es/docs/slip2d/user-guide/geometry.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/slip2d/user-guide/geometry.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="Geometry and boundaries — OGR Slip2D documentation">
+<meta property="og:description" content="How to build the model section in OGR Slip2D: the boundary types and their rules, drawing and typing coordinates, editing tools, Expand / Shrink External, Change Slope Angle, and DXF import and export.">
+<meta property="og:url" content="https://opengeorock.org/docs/slip2d/user-guide/geometry.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../assets/css/docs.css">
+<link rel="stylesheet" href="../../../assets/vendor/katex/katex.min.css">
+<script src="../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../index.html" aria-label="OpenGeoRock, home">
+      <img src="../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Products <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Products · seven programs in four families</span><a class="label" href="../../../products/index.html">All products →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col">
+              <div class="fam-label"><span class="code">A</span><b>Materials</b></div>
+              <a class="mega-item" href="../../../products/data.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Available · 0.1.3</span></b><span class="d">Strength properties of rocks and soils</span></span></a>
+              <a class="mega-shot" href="../../../products/data.html" tabindex="-1"><img src="../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, laboratory fits</p>
+            </div>
+            <div class="mega-col">
+              <div class="fam-label"><span class="code">B</span><b>Limit equilibrium</b></div>
+              <a class="mega-item" href="../../../products/slip2d.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Available · 0.1.549</span></b><span class="d">2D slope stability</span></span></a>
+              <a class="mega-item" href="../../../products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planned</span></b><span class="d">3D slip surfaces</span></span></a>
+            </div>
+            <div class="mega-col">
+              <div class="fam-label"><span class="code">C</span><b>Finite elements</b></div>
+              <a class="mega-item" href="../../../products/fem2d.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">In development · 0.0.66</span></b><span class="d">Stress, deformation and tunnels in 2D</span></span></a>
+              <a class="mega-item" href="../../../products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planned</span></b><span class="d">3D finite elements</span></span></a>
+            </div>
+            <div class="mega-col">
+              <div class="fam-label"><span class="code">D</span><b>Wedges and blocks</b></div>
+              <a class="mega-item" href="../../../products/suprablock.html"><span class="mk" aria-hidden="true">SB</span><span><b>OGR SupraBlock <span class="st">In development</span></b><span class="d">Planar, wedge and toppling failure in rock slopes</span></span></a>
+              <a class="mega-item" href="../../../products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">In development</span></b><span class="d">Wedges around underground excavations</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Direct downloads</span>
+              <a class="dl" href="../../../download/index.html#slip2d"><span><b>OGR Slip2D</b><br><span class="num">0.1.549 · Windows · 83.5 MB</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="../../../download/index.html#data"><span><b>OGR Data</b><br><span class="num">0.1.3 · Windows · 69.6 MB</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../ai/index.html">AI and the MCP server <span>→</span></a></li>
+                <li><a href="../../../docs/index.html">Documentation by program <span>→</span></a></li>
+                <li><a href="../../../verification/index.html">Verification <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Code on GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../docs/index.html" data-nav="docs" aria-current="page">Documentation</a>
+      <a href="../../../download/index.html" data-nav="download">Downloads</a>
+      <a href="../../../ai/index.html" data-nav="ai">AI &amp; MCP</a>
+      <a href="../../../verification/index.html" data-nav="verification">Verification</a>
+      <a href="../../../examples/index.html" data-nav="examples">Examples</a>
+      <a href="../../../about/index.html" data-nav="about">About</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Language"><a href="../../../docs/slip2d/user-guide/geometry.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/docs/slip2d/user-guide/geometry.html" hreflang="es" lang="es">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Main (mobile)">
+    <span class="label">A · Materials</span>
+    <a href="../../../products/data.html"><img src="../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label">B · Limit equilibrium</span>
+    <a href="../../../products/slip2d.html"><img src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label">C · Finite elements</span>
+    <a href="../../../products/fem2d.html"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.66</small></a>
+    <span class="label">D · Wedges and blocks</span>
+    <a href="../../../products/suprablock.html"><span class="mk" aria-hidden="true">SB</span>OGR SupraBlock<small>In development</small></a>
+    <a href="../../../products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>In development</small></a>
+    <span class="label">Resources</span>
+    <a href="../../../products/index.html" data-nav="products">All products</a>
+    <a href="../../../docs/index.html" data-nav="docs" aria-current="page">Documentation</a>
+    <a href="../../../download/index.html" data-nav="download">Downloads</a>
+    <a href="../../../ai/index.html" data-nav="ai">AI &amp; MCP</a>
+    <a href="../../../verification/index.html" data-nav="verification">Verification</a>
+    <a href="../../../examples/index.html" data-nav="examples">Examples</a>
+    <a href="../../../about/index.html" data-nav="about">About</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Code on GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Language"><a href="../../../docs/slip2d/user-guide/geometry.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/docs/slip2d/user-guide/geometry.html" hreflang="es" lang="es">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Search the documentation  /" aria-label="Search the documentation" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programs"><a href="../../../docs/data/index.html"><img src="../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../docs/slip2d/index.html" aria-current="true"><img src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><span class="soon" title="In preparation"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>In preparation</small></span><span class="soon" title="In preparation"><span class="mk" aria-hidden="true">SB</span><span>SupraBlock</span><small>In preparation</small></span><span class="soon" title="In preparation"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span><small>In preparation</small></span></nav>
+<nav class="doc-nav" aria-label="Documentation">
+<a class="home" href="../../../docs/slip2d/index.html"><img src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"> OGR Slip2D</a>
+<span class="prog-links"><a href="../../../download/index.html#slip2d">Download</a><a href="https://github.com/samuelsl27/OGR-Slip2D" target="_blank" rel="noopener">Source code on GitHub ↗</a></span>
+<details open><summary>1 · Getting started</summary><ul>
+<li><a href="../../../docs/slip2d/getting-started/installation.html"><span class="n">1.1</span><span>Installation</span></a></li>
+<li><a href="../../../docs/slip2d/getting-started/quick-start.html"><span class="n">1.2</span><span>Quick start: your first model</span></a></li>
+<li><a href="../../../docs/slip2d/getting-started/interface.html"><span class="n">1.3</span><span>The interface</span></a></li>
+</ul></details>
+<details open><summary>2 · User guide</summary><ul>
+<li><a href="../../../docs/slip2d/user-guide/project-settings.html"><span class="n">2.1</span><span>Project settings</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/geometry.html" aria-current="page"><span class="n">2.2</span><span>Geometry and boundaries</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/materials.html"><span class="n">2.3</span><span>Materials</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/water.html"><span class="n">2.4</span><span>Water and pore pressure</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/loads.html"><span class="n">2.5</span><span>Loads and seismic loading</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/supports.html"><span class="n">2.6</span><span>Supports</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/surfaces.html"><span class="n">2.7</span><span>Slip surfaces and search</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/results.html"><span class="n">2.8</span><span>Computing and interpreting results</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/groundwater.html"><span class="n">2.9</span><span>Finite-element groundwater</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/probabilistic.html"><span class="n">2.10</span><span>Probabilistic and sensitivity analysis</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/design-standards.html"><span class="n">2.11</span><span>Design standards</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/automation.html"><span class="n">2.12</span><span>Reports, scripting and the command line</span></a></li>
+</ul></details>
+<details open><summary>3 · Theory manual</summary><ul>
+<li><a href="../../../docs/slip2d/theory/limit-equilibrium.html"><span class="n">3.1</span><span>Limit equilibrium and the factor of safety</span></a></li>
+<li><a href="../../../docs/slip2d/theory/methods.html"><span class="n">3.2</span><span>Methods of slices</span></a></li>
+<li><a href="../../../docs/slip2d/theory/interslice.html"><span class="n">3.3</span><span>Interslice forces, convergence and admissibility</span></a></li>
+<li><a href="../../../docs/slip2d/theory/search.html"><span class="n">3.4</span><span>Slip-surface search</span></a></li>
+<li><a href="../../../docs/slip2d/theory/strength.html"><span class="n">3.5</span><span>Shear strength models</span></a></li>
+<li><a href="../../../docs/slip2d/theory/pore-pressure.html"><span class="n">3.6</span><span>Pore pressure and unsaturated strength</span></a></li>
+<li><a href="../../../docs/slip2d/theory/seepage.html"><span class="n">3.7</span><span>Finite-element seepage</span></a></li>
+<li><a href="../../../docs/slip2d/theory/rapid-drawdown.html"><span class="n">3.8</span><span>Rapid drawdown</span></a></li>
+<li><a href="../../../docs/slip2d/theory/seismic.html"><span class="n">3.9</span><span>Seismic analysis</span></a></li>
+<li><a href="../../../docs/slip2d/theory/supports.html"><span class="n">3.10</span><span>Support forces</span></a></li>
+<li><a href="../../../docs/slip2d/theory/probabilistic.html"><span class="n">3.11</span><span>Probabilistic analysis</span></a></li>
+<li><a href="../../../docs/slip2d/theory/partial-factors.html"><span class="n">3.12</span><span>Partial factors (Eurocode 7)</span></a></li>
+</ul></details>
+<details open><summary>4 · Verification</summary><ul>
+<li><a href="../../../docs/slip2d/verification/methodology.html"><span class="n">4.1</span><span>Verification methodology</span></a></li>
+<li><a href="../../../docs/slip2d/verification/slope-benchmarks.html"><span class="n">4.2</span><span>Limit-equilibrium benchmarks</span></a></li>
+<li><a href="../../../docs/slip2d/verification/analytic-checks.html"><span class="n">4.3</span><span>Groundwater and analytic checks</span></a></li>
+</ul></details>
+<details open><summary>5 · Reference</summary><ul>
+<li><a href="../../../docs/slip2d/reference/mcp.html"><span class="n">5.1</span><span>MCP server</span></a></li>
+<li><a href="../../../docs/slip2d/reference/cli.html"><span class="n">5.2</span><span>Command-line interface</span></a></li>
+<li><a href="../../../docs/slip2d/reference/python-api.html"><span class="n">5.3</span><span>Python API</span></a></li>
+<li><a href="../../../docs/slip2d/reference/file-format.html"><span class="n">5.4</span><span>The .ogr file format</span></a></li>
+<li><a href="../../../docs/slip2d/reference/error-codes.html"><span class="n">5.5</span><span>Error codes</span></a></li>
+<li><a href="../../../docs/slip2d/reference/notation.html"><span class="n">5.6</span><span>Notation and glossary</span></a></li>
+<li><a href="../../../docs/slip2d/reference/bibliography.html"><span class="n">5.7</span><span>Bibliography</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contents</button>
+<nav class="crumbs label" aria-label="Breadcrumb"><a href="../../../docs/index.html">Documentation</a><span aria-hidden="true">/</span><a href="../../../docs/slip2d/index.html">OGR Slip2D</a><span aria-hidden="true">/</span><span>2 · User guide</span></nav>
+<div class="chapter label">2.2</div>
+<h1>Geometry and boundaries</h1>
+<div class="meta label"><span>Describes OGR Slip2D <span data-v>0.1.549</span></span><span class="meta-links"><a href="../../../download/index.html#slip2d">Download</a><a href="https://github.com/samuelsl27/OGR-Slip2D" target="_blank" rel="noopener">Source code on GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <p class="lede">A model is a two-dimensional section built from boundaries: one external boundary that encloses the ground, material boundaries that divide it into regions, and lines that carry water, a tension crack, a weak layer or the orientation of bedding.</p>
+
+      <h2 id="boundary-types"><span class="secnum">2.2.1</span><span class="ht">Boundary types</span><a class="anchor" href="#boundary-types" aria-label="Link to this section">#</a></h2>
+      <p>The <span class="ui">Boundaries</span> menu has one command per type, with the shortcuts <kbd>Ctrl</kbd>+<kbd>1</kbd> to <kbd>Ctrl</kbd>+<kbd>8</kbd>. <a class="xref" href="#fig-boundaries">Figure 2.2.1</a> shows the main ones on a slope section and <a class="xref" href="#tbl-boundaries">Table 2.2.1</a> lists all of them.</p>
+
+      <figure class="fig" id="fig-boundaries">
+        <div class="art">
+          <svg class="dg" viewBox="0 0 600 262" role="img" aria-labelledby="fig-boundaries-t"><title id="fig-boundaries-t">A slope section with a closed external boundary, an open material boundary running from the left edge to the right edge and dividing the ground into two regions, a water table, and a tension crack line under the crest</title>
+            <polygon class="s0" points="20,230 580,230 580,70 380,70 220,170 20,170"/>
+            <polygon class="s1" points="20,210 300,200 580,175 580,230 20,230"/>
+            <polyline class="thin" points="20,210 300,200 580,175"/>
+            <polygon class="ln" points="20,230 580,230 580,70 380,70 220,170 20,170"/>
+            <polyline class="wat" points="20,186 220,184 400,140 580,132"/>
+            <polyline class="dash" points="395,88 580,88"/>
+            <circle class="pt" cx="20" cy="210" r="3"/>
+            <circle class="pt" cx="580" cy="175" r="3"/>
+            <text x="296" y="158">W</text>
+            <text x="24" y="252" class="mute">External boundary (closed polygon)</text>
+            <text x="250" y="226" class="mute">Material boundary, edge to edge</text>
+            <text x="440" y="160" class="mute">Water table</text>
+            <text x="440" y="84" class="mute">Tension crack</text>
+            <text x="24" y="160" class="mute">toe side</text>
+            <text x="500" y="62" class="mute">crest</text>
+          </svg>
+        </div>
+        <figcaption><span class="fignum">Figure 2.2.1</span> Boundaries on a slope that fails from right to left. The material boundary runs from one side of the external boundary to the other and splits the ground into two regions; the water table and the tension crack do not split it.</figcaption>
+      </figure>
+
+      <figure class="tbl" id="tbl-boundaries">
+        <figcaption><span class="fignum">Table 2.2.1</span> Boundary types and the rules they follow.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Command</th><th>What it is</th><th>Rules</th></tr></thead>
+            <tbody>
+              <tr><td><span class="ui">Add External Boundary</span> <kbd>Ctrl</kbd>+<kbd>1</kbd></td><td>Closed polygon around the whole model. Its upper edge is the ground surface.</td><td>Exactly one. Drawing a second one asks whether to replace the first; the material boundaries are kept.</td></tr>
+              <tr><td><span class="ui">Add Material Boundary</span> <kbd>Ctrl</kbd>+<kbd>2</kbd></td><td>Open polyline that divides the ground into regions, each of which takes a material</td><td>Runs from boundary to boundary (<a href="#material-boundaries">Material boundaries and regions</a>). Any number.</td></tr>
+              <tr><td><span class="ui">Add Water Table</span> <kbd>Ctrl</kbd>+<kbd>3</kbd></td><td>Phreatic surface; pore pressure for the materials assigned to it</td><td>One at most. Water drawn above the ground surface becomes ponded water.</td></tr>
+              <tr><td><span class="ui">Add Drawdown Line</span> <kbd>Ctrl</kbd>+<kbd>4</kbd></td><td>Reservoir level after a rapid drawdown; the water table is the level before it</td><td>One at most, and only with <strong>Rapid Drawdown analysis</strong> chosen in <a class="xref" href="project-settings.html#groundwater">Section 2.1.4</a></td></tr>
+              <tr><td><span class="ui">Add Piezometric Line</span> <kbd>Ctrl</kbd>+<kbd>5</kbd></td><td>Line of pressure head for the materials assigned to it</td><td>Any number, numbered in the order they are drawn. Never creates ponded water.</td></tr>
+              <tr><td><span class="ui">Add Tension Crack</span> <kbd>Ctrl</kbd>+<kbd>6</kbd></td><td>Base of the zone of tension cracks behind the crest</td><td>One at most (<a href="#tension-crack">Tension crack</a>)</td></tr>
+              <tr><td><span class="ui">Add Weak Layer</span> <kbd>Ctrl</kbd>+<kbd>7</kbd></td><td>Polyline with the strength of a material, which slip surfaces follow instead of crossing</td><td>Does not divide regions (<a href="#weak-layers">Weak layers and anisotropic surfaces</a>)</td></tr>
+              <tr><td><span class="ui">Add Anisotropic Surface</span> <kbd>Ctrl</kbd>+<kbd>8</kbd></td><td>Polyline that gives the orientation of the bedding of an anisotropic material, point by point</td><td>Does not divide regions; the order of its vertices matters (<a href="#weak-layers">Weak layers and anisotropic surfaces</a>)</td></tr>
+              <tr><td><span class="ui">Surfaces → Add Block Search Window</span>, <span class="ui">… Line</span>, <span class="ui">… Point</span>, <span class="ui">… Polyline</span></td><td>Objects that guide the Block Search</td><td>Only with the Block Search method (<a href="#block-objects">Block Search objects</a>)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <p>The commands that would break a rule are greyed out, with a tooltip that says why, as with <span class="ui">Add Water Table</span> once the model has one.</p>
+
+      <h2 id="drawing"><span class="secnum">2.2.2</span><span class="ht">Drawing and typing boundaries</span><a class="anchor" href="#drawing" aria-label="Link to this section">#</a></h2>
+      <p>Draw the external boundary first, then the material boundaries, then the water and the other lines. Every drawing follows the conventions of the canvas (<a href="../getting-started/interface.html#drawing">Drawing on the canvas</a>):</p>
+      <ol>
+        <li>Choose the command, for instance <span class="ui">Boundaries → Add External Boundary</span> (<kbd>Ctrl</kbd>+<kbd>1</kbd>).</li>
+        <li>Click each vertex, or type it as <code>x, y</code> in the <strong>Enter X,Y:</strong> field of the status bar and press <kbd>Enter</kbd>. Clicks are snapped to existing vertices, lines and the grid while SNAP is on, which is how a material boundary is made to start and end exactly on the external boundary.</li>
+        <li>Finish with <kbd>Enter</kbd> or with <span class="ui">Done</span> in the right-click menu. The external boundary is closed automatically; <kbd>Esc</kbd> cancels.</li>
+      </ol>
+      <p>While drawing, <span class="ui">Coordinate Table…</span> in the right-click menu lists the vertices placed so far, to correct them or to type the rest of the boundary as a table. Draw the water table, the piezometric lines and the drawdown line from left to right across the whole width of the materials they serve: outside the horizontal extent of a water line the pore pressure it gives is zero.</p>
+      <p>A boundary can also be drawn on the annotation layer and turned into geometry afterwards: <span class="ui">Tools → Draw</span> draws a line, polyline, polygon, rectangle or circle with the same clicks and typed points as a boundary, and <span class="ui">Tools → Convert Tool to Boundary…</span> copies it into an external boundary, a material boundary, a water table, a piezometric line or a tension crack.</p>
+
+      <h3 id="material-boundaries"><span class="ht">Material boundaries and regions</span><a class="anchor" href="#material-boundaries" aria-label="Link to this section">#</a></h3>
+      <p>The regions of the model are the pieces into which the material boundaries cut the external boundary. Each region takes one material (<a class="xref" href="materials.html#assign">Section 2.3.3</a>). For the regions to come out as intended:</p>
+      <ul>
+        <li><strong>Run every material boundary from boundary to boundary</strong>, that is, from one edge of the external boundary to another, or onto another material boundary. An end that lies within about 0.8 % of the model diagonal of another boundary is welded onto it, and a node is inserted there.</li>
+        <li><strong>An end that stops inside the model is extended</strong> straight along its last segment until it leaves the model, cutting every region in its way. Extend the line on purpose instead of relying on this.</li>
+        <li><strong>A lens</strong> (a pocket of one material inside another) is a <em>closed</em> material boundary. It becomes a region of its own, and a hole in the region around it.</li>
+      </ul>
+      <div class="note warn"><span class="label">Drawing a lens in 0.1.549</span><p><span class="ui">Add Material Boundary</span> always produces an open polyline, even when the last click lands on the first vertex, and the two ends of such a loop are then extended across the model like any other loose end. Create a lens as a closed polygon instead: draw it with <span class="ui">Tools → Draw → Polygon</span> and convert it with <span class="ui">Tools → Convert Tool to Boundary…</span> into a Material Boundary, or import it from a DXF drawing.</p></div>
+      <p>A region to which no material has been assigned takes the <strong>first</strong> material of the project (<a href="materials.html#first-material">Regions without a material</a>).</p>
+
+      <h3 id="water-lines"><span class="ht">Water lines</span><a class="anchor" href="#water-lines" aria-label="Link to this section">#</a></h3>
+      <p>The water table, the piezometric lines and the drawdown line are open polylines that never divide regions. They only act on the materials that point at them, which is why finishing a water table or a piezometric line opens the <strong>Assign Water Surface</strong> dialog straight away when the project has materials. How they become pore pressures, ponded water included, is described in <a class="xref" href="water.html">Section 2.4</a>.</p>
+
+      <h3 id="tension-crack"><span class="ht">Tension crack</span><a class="anchor" href="#tension-crack" aria-label="Link to this section">#</a></h3>
+      <p>Draw the tension crack as a line below the crest at the depth to which cracks may open; the ground between that line and the surface is the crack zone. A slip surface whose crest end lies inside the crack zone is cut where it reaches the line and closed by a vertical wall up to the ground surface: the soil above the cut keeps its weight but offers no shear resistance <a class="cite" href="../reference/bibliography.html#duncan2005">(Duncan &amp; Wright, 2005)</a>. Only the crest end is cut; the toe end keeps its strength. A surface whose crest is in the crack zone and that never reaches the line is discarded.</p>
+      <p>The water in the crack is set with <span class="ui">Properties → Define Tension Crack…</span>, or from the right-click menu of the crack. The water pushes horizontally on the wall with the hydrostatic thrust of its depth, using the pore-fluid unit weight of the project.</p>
+      <figure class="tbl" id="tbl-crack">
+        <figcaption><span class="fignum">Table 2.2.2</span> Define Tension Crack: the <strong>Water Level</strong> options and the field each one uses.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Water Level</th><th>Water surface in the crack</th><th>Field</th></tr></thead>
+            <tbody>
+              <tr><td>Dry — no water</td><td>No water</td><td>—</td></tr>
+              <tr><td>Filled — 100% saturated</td><td>At the top of the crack (the default)</td><td>—</td></tr>
+              <tr><td>Percent Filled</td><td>A percentage of the crack depth</td><td><strong>Percent Filled</strong>, 0–100 % (100 %)</td></tr>
+              <tr><td>Filled below Elevation (absolute Y)</td><td>At a fixed elevation</td><td><strong>Elevation (Y)</strong>, m</td></tr>
+              <tr><td>Filled to Depth (relative to crack top)</td><td>A depth below the top of the crack</td><td><strong>Depth from crack top</strong>, m</td></tr>
+              <tr><td>Use Water Table</td><td>The water table of the model; available only when there is one</td><td>—</td></tr>
+              <tr><td>Use Piezometric Line</td><td>A piezometric line; available only when there is one</td><td><strong>Piezo Line</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="weak-layers"><span class="ht">Weak layers and anisotropic surfaces</span><a class="anchor" href="#weak-layers" aria-label="Link to this section">#</a></h3>
+      <p>A <strong>weak layer</strong> is a joint, a shear band or a thin layer along which a slip surface can travel. It does not divide the ground into regions; its strength is that of a material. When the line is finished and the project has materials, the <strong>Assign Material</strong> dialog asks which one: a weak layer without a material has no strength of its own. A trial surface that touches a weak layer is clipped to follow it; how a surface that touches several is treated is chosen in <span class="ui">Surfaces → Surface Options…</span> (<a class="xref" href="surfaces.html">Section 2.7</a>), and the steepest slice base allowed on such a surface in <a class="xref" href="project-settings.html#advanced">Section 2.1.9</a>.</p>
+      <div class="note warn"><span class="label">Version 0.1.549</span><p>The material of a weak layer can only be chosen when the line is drawn: <span class="ui">Properties → Assign Material by Clicking</span> does not reach weak layers. To give a weak layer another material, delete it and draw it again. Converting a material boundary into a weak layer with <span class="ui">Convert Boundary…</span> keeps the material it had.</p></div>
+      <p>An <strong>anisotropic surface</strong> carries no strength and divides nothing: it says which way the bedding runs at each point, for a material whose strength model is Anisotropic Linear or Snowden Modified Anisotropic Linear and that selects it in Define Materials (<a href="materials.html#strength">Strength type</a>). The orientation is read at the closest point of the polyline, not at the point vertically above, and the order in which the vertices are clicked decides the angle at a kink, so click them in order along the bedding.</p>
+
+      <h3 id="block-objects"><span class="ht">Block Search objects</span><a class="anchor" href="#block-objects" aria-label="Link to this section">#</a></h3>
+      <p>With <strong>Surface Type = Non-Circular</strong> and <strong>Search Method = Block Search</strong> in Surface Options, four commands of the <span class="ui">Surfaces</span> menu draw the objects the search builds its trial surfaces from: a <strong>Window</strong> (a closed polygon), a <strong>Line</strong> (two clicks), a <strong>Point</strong> (one click) and a <strong>Polyline</strong> (clicked from one end to the other, and advancing in <span class="m" data-tex="x"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span><!--/k--></span>). Right-clicking an object opens <span class="ui">Block Search Object…</span>, which shows its kind, the point options of a polyline and its Group ID. They are described with the search in <a class="xref" href="surfaces.html">Section 2.7</a>.</p>
+
+      <h2 id="editing"><span class="secnum">2.2.3</span><span class="ht">Editing boundaries</span><a class="anchor" href="#editing" aria-label="Link to this section">#</a></h2>
+      <p>The commands of <span class="ui">Boundaries → Edit</span> are tools: choose one, then click the boundary or vertex it applies to; <kbd>Esc</kbd> returns to the Select tool. Right-clicking a boundary or a vertex offers the most common ones directly (<a href="../getting-started/interface.html#drawing">Drawing on the canvas</a>). Geometry edits can be undone with <span class="ui">Edit → Undo</span> (<kbd>Ctrl</kbd>+<kbd>Z</kbd>).</p>
+      <figure class="tbl" id="tbl-editing">
+        <figcaption><span class="fignum">Table 2.2.3</span> Editing commands of the Boundaries menu.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Command</th><th>How it works</th></tr></thead>
+            <tbody>
+              <tr><td><span class="ui">Edit → Delete Boundary</span></td><td>Click a boundary to delete it.</td></tr>
+              <tr><td><span class="ui">Edit → Move Boundary</span></td><td>Click a boundary and drag it.</td></tr>
+              <tr><td><span class="ui">Edit → Copy Boundary</span></td><td>Click a boundary: a copy is added, offset by 2 m in <span class="m" data-tex="x"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span><!--/k--></span> and in <span class="m" data-tex="y"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi></mrow><annotation encoding="application/x-tex">y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span></span></span></span><!--/k--></span>.</td></tr>
+              <tr><td><span class="ui">Edit → Scale Boundary…</span></td><td>Choose the boundary from a list, then the factors <strong>Sx</strong> and <strong>Sy</strong> (equal while <strong>Uniform scaling</strong> is ticked; 0.01 to 100) and the pivot <strong>Pivot X</strong>, <strong>Pivot Y</strong>.</td></tr>
+              <tr><td><span class="ui">Edit → Rotate Boundary…</span></td><td>Choose the boundary, then <strong>Angle (CCW)</strong> in degrees and the pivot.</td></tr>
+              <tr><td><span class="ui">Edit → Insert Vertex</span></td><td>Click on an edge to add a vertex there.</td></tr>
+              <tr><td><span class="ui">Edit → Move Vertex</span></td><td>Drag a vertex; the drag is one undo step.</td></tr>
+              <tr><td><span class="ui">Edit → Delete Vertex</span></td><td>Click a vertex to delete it; a boundary keeps at least two.</td></tr>
+              <tr><td><span class="ui">Convert Boundary…</span></td><td>Click a boundary, then choose its new type. A boundary converted into a water line, a crack, a weak layer or an anisotropic surface becomes an open polyline; a closed boundary converted into a material boundary stays closed. A conversion that would break a one-per-model rule is refused, with the reason on the status bar, and the entry of the right-click menu does the same as this command (since version 0.1.455).</td></tr>
+              <tr><td><span class="ui">Simplify Boundary…</span></td><td>Choose a boundary and a tolerance <strong>ε</strong> (0.5 m by default): vertices that deviate less than ε from the simplified line are removed (Ramer–Douglas–Peucker).</td></tr>
+              <tr><td><span class="ui">Geometry Cleanup…</span></td><td>Reports, for every boundary, self-intersections, an external boundary that is not closed and duplicate vertices, and lists the crossings between boundaries; then removes the duplicate vertices, with a tolerance relative to the size of the model, as one undo step.</td></tr>
+              <tr><td><span class="ui">Edit Coordinates…</span></td><td>Choose a boundary and edit its vertices as a table of <strong>X</strong> and <strong>Y</strong>, with <span class="ui">Add Row</span>, <span class="ui">Delete Row</span>, <span class="ui">Move Up</span> and <span class="ui">Move Down</span>.</td></tr>
+              <tr><td><span class="ui">Selection Filter…</span> <kbd>Ctrl</kbd>+<kbd>F</kbd></td><td>Chooses which kinds of object the cursor can pick.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>Scaling and rotation are about the pivot typed in the dialog, (0, 0) by default, and not about the centre of the boundary.</p>
+
+      <h2 id="external-tools"><span class="secnum">2.2.4</span><span class="ht">Reshaping the external boundary</span><a class="anchor" href="#external-tools" aria-label="Link to this section">#</a></h2>
+
+      <h3 id="expand-shrink"><span class="ht">Expand / Shrink External</span><a class="anchor" href="#expand-shrink" aria-label="Link to this section">#</a></h3>
+      <p><span class="ui">Boundaries → Expand / Shrink External…</span> (also in the right-click menu of the external boundary) adds ground to the model or removes it, as one undo step. It first asks for the method:</p>
+      <ul>
+        <li><strong>Draw polyline (recommended)</strong>: click the first point <em>on</em> the external boundary (the snap shows it), then the intermediate points outside the model to expand it or inside to shrink it, and the last point on the external boundary again; finish with <kbd>Enter</kbd> or <span class="ui">Done</span>. The program then asks whether the part of the old external boundary that was removed should be kept as a material boundary, which is useful to keep the original ground surface as the base of a fill or the outline of an excavation.</li>
+        <li><strong>Numeric offset (all edges by a fixed distance)</strong>: moves every edge by the <strong>Offset distance</strong> (1.0 m by default): positive expands, negative shrinks.</li>
+      </ul>
+
+      <h3 id="slope-angle"><span class="ht">Change Slope Angle</span><a class="anchor" href="#slope-angle" aria-label="Link to this section">#</a></h3>
+      <p><span class="ui">Boundaries → Change Slope Angle…</span> changes the overall angle of the slope face (the chord from toe to crest) and moves nothing else. Click the <strong>toe</strong> vertex and then the <strong>crest</strong> vertex of the external boundary; the dialog shows the current overall angle and asks how to change it.</p>
+      <figure class="tbl" id="tbl-slope-angle">
+        <figcaption><span class="fignum">Table 2.2.4</span> Change Slope Angle dialog.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Field</th><th>Meaning</th><th>Default</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Angle change</strong></td><td>Amount by which the overall angle changes (0.01° to 89.99°); the new angle is shown below and must stay between 0° and 90°</td><td>5°</td></tr>
+              <tr><td><strong>Increase the angle (steeper)</strong> / <strong>Decrease the angle (flatter)</strong></td><td>Sense of the change</td><td>Decrease</td></tr>
+              <tr><td><strong>Vertex rotation type</strong></td><td><em>Project horizontally</em>: the face vertices keep their elevation. <em>Project vertically</em>: they keep their abscissa. <em>Rotate</em>: the face turns rigidly about the toe.</td><td>Project horizontally</td></tr>
+              <tr><td><strong>Project only the crest and move each vertex relative to it (keeps bench widths)</strong></td><td>With either projection, each intermediate vertex moves in proportion to its position between toe and crest, so benches keep their width; not used by Rotate</td><td>on</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>Vertices of other boundaries that lie on the face move with it, so a layer that reaches the face still reaches it. Supports and loads do not move. The change is one undo step, and the status bar gives the old and new angles.</p>
+
+      <h2 id="dxf"><span class="secnum">2.2.5</span><span class="ht">DXF import and export</span><a class="anchor" href="#dxf" aria-label="Link to this section">#</a></h2>
+
+      <h3 id="dxf-import"><span class="ht">Importing a drawing</span><a class="anchor" href="#dxf-import" aria-label="Link to this section">#</a></h3>
+      <p><span class="ui">File → Import DXF…</span> asks for a drawing and opens the <strong>Import DXF</strong> dialog, which lists every layer of the drawing and lets you say what each one represents.</p>
+      <figure class="tbl" id="tbl-dxf-import">
+        <figcaption><span class="fignum">Table 2.2.5</span> Import DXF dialog.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Field</th><th>Meaning</th><th>Default</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Drawing units</strong></td><td>Unit of the drawing: m, cm, mm, km, ft or in. The unit recorded in the file is proposed, but it is only a hint and is often missing or wrong.</td><td>From the file</td></tr>
+              <tr><td><strong>Curve discretisation</strong></td><td>Segments per full circle used for arcs, circles, splines and polyline bulges (4 to 720)</td><td class="n">64</td></tr>
+              <tr><td><strong>Import as</strong> (one per layer)</td><td>Role of the layer, proposed from its name: (ignore), External Boundary, Material Boundary, Water Table, Piezometric Line, Drawdown Line, Tension Crack, Weak Layer, Anisotropic Surface, Support</td><td>Proposed</td></tr>
+              <tr><td><strong>Welding tolerance</strong></td><td>Ends closer than this are welded, and a node is inserted where an end lands on a segment; as a percentage of the model diagonal (recommended 0.005 % to 0.5 %)</td><td class="n">0.05 %</td></tr>
+              <tr><td><strong>Simplify polylines</strong> / <strong>Simplification tolerance</strong></td><td>Douglas–Peucker simplification, also as a percentage of the diagonal; vertices shared with another boundary are never removed</td><td>on / 0.02 %</td></tr>
+              <tr><td><strong>Replace existing boundaries of the imported types</strong></td><td>Deletes the boundaries of the model of each type being imported</td><td>on</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>The layer table gives each layer's entities and vertex count; layers without a proposed role are highlighted for you to decide. A layer is proposed from its name, ignoring case and separators: <code>OGR_EXTERNAL</code>, <code>EXTERNAL</code>, <code>EXTERIOR</code> or <code>CONTORNO</code> as the external boundary; <code>OGR_MATERIAL</code>, <code>MATERIAL</code>, <code>SUELO</code> or <code>ESTRATO</code> as material boundaries; <code>OGR_WATER_TABLE</code>, <code>WATER_TABLE</code>, <code>WT</code> or <code>FREATICO</code> as the water table; <code>OGR_PIEZO</code> or <code>PIEZOMETRIC</code> as piezometric lines; <code>OGR_DRAWDOWN</code> or <code>DRAWDOWN</code> as the drawdown line; <code>OGR_CRACK</code> or <code>TENSION_CRACK</code> as the tension crack; and a few more aliases in English and Spanish.</p>
+      <p><span class="ui">Preview</span> runs the import without committing it and reports the vertex count before and after simplification, the number of regions found and whether the areas of the regions add up to the area of the external boundary, which is the decisive check. If they do not, a region did not close: raise the welding tolerance a little and preview again. <span class="ui">Import</span> is never refused: what could not be resolved is listed, and when there are problems the non-modal <strong>DXF Import — Problems</strong> panel opens after the import. It groups the problems by kind, with their severity and a suggested remedy; selecting one centres the canvas on it, double-clicking zooms in, and <span class="ui">Go to problem</span> and <span class="ui">Zoom all</span> do the same from buttons.</p>
+      <div class="note warn"><span class="label">Version 0.1.549</span><p>The <strong>Support</strong> role imports nothing yet: place the supports in the program after importing the rest.</p></div>
+
+      <h3 id="dxf-export"><span class="ht">Exporting a drawing</span><a class="anchor" href="#dxf-export" aria-label="Link to this section">#</a></h3>
+      <p><span class="ui">File → Export DXF…</span> writes the model to a DXF drawing. The geometry goes to layers the importer recognises, so that a model can be exported, edited in a drawing program and brought back; everything that is a drawing of results goes to layers whose name starts with <code>OGR_X_</code>, which the importer ignores by default.</p>
+      <figure class="tbl" id="tbl-dxf-export">
+        <figcaption><span class="fignum">Table 2.2.6</span> Export DXF dialog and the layers it writes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Option</th><th>Default</th><th>Layers</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Write coordinates in</strong>: m, cm, mm, km, ft, in</td><td>m</td><td>—</td></tr>
+              <tr><td><strong>Boundaries (geometry)</strong></td><td>on</td><td><code>OGR_EXTERNAL</code>, <code>OGR_MATERIAL</code>, <code>OGR_WATER_TABLE</code>, <code>OGR_PIEZO</code>, <code>OGR_DRAWDOWN</code>, <code>OGR_CRACK</code>, <code>OGR_WEAK_LAYER</code>, <code>OGR_ANISO_SURFACE</code></td></tr>
+              <tr><td><strong>Supports</strong></td><td>on</td><td><code>OGR_SUPPORT</code></td></tr>
+              <tr><td><strong>Loads (as arrows)</strong></td><td>on</td><td><code>OGR_X_LOADS</code></td></tr>
+              <tr><td><strong>Finite element mesh</strong></td><td>off (one line per element edge)</td><td><code>OGR_X_MESH</code></td></tr>
+              <tr><td><strong>Critical slip surface</strong></td><td>on, when there are results</td><td><code>OGR_X_SLIP_SURFACE</code></td></tr>
+              <tr><td><strong>Labels (title, factor of safety)</strong></td><td>on</td><td><code>OGR_X_ANNOTATION</code></td></tr>
+              <tr><td><strong>Annotation layer</strong> (what was drawn with the <span class="ui">Tools</span> menu)</td><td>on</td><td><code>OGR_X_DRAWING</code></td></tr>
+              <tr><td><strong>Load arrow size</strong>, as a percentage of the model diagonal (0.1 to 20 %)</td><td class="n">2.0 %</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>Options for things the model does not have (supports, loads, a mesh, results) are greyed out. DXF carries geometry only: materials, the material of a weak layer and the link from a material to an anisotropic surface are not exported. The status bar reports what was written and what was skipped.</p>
+
+      <div class="impl">
+        <span class="label">In OGR Slip2D</span>
+        <p>The one-per-model rules (one external boundary, one water table, one tension crack, one drawdown line) and the conditions on the drawdown line and the Block Search objects are checked in one place that the interface, the scripting interface and the agent tools all ask, so a model built by a script obeys the same rules as one drawn by hand. The regions are built by a planar subdivision of the external boundary and the material boundaries.</p>
+        <span class="src">Source (OGR-Core v0.2.2): <a href="https://github.com/samuelsl27/OGR-Core/blob/v0.2.21/ogr_core/project/rules.py" target="_blank" rel="noopener">ogr_core/project/rules.py</a> · <a href="https://github.com/samuelsl27/OGR-Core/blob/v0.2.21/ogr_core/geometry/regions.py" target="_blank" rel="noopener">ogr_core/geometry/regions.py</a> · <a href="https://github.com/samuelsl27/OGR-Core/tree/v0.2.2/ogr_core/dxf" target="_blank" rel="noopener">ogr_core/dxf/</a></span>
+      </div>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Pages">
+<a class="prev" href="../../../docs/slip2d/user-guide/project-settings.html"><span class="label">← Previous · 2.1</span><b>Project settings</b></a>
+<a class="next" href="../../../docs/slip2d/user-guide/materials.html"><span class="label">2.3 · Next →</span><b>Materials</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/docs/slip2d/user-guide/geometry.html" target="_blank" rel="noopener">Edit this page ↗</a><a href="https://github.com/samuelsl27/OGR-Slip2D/issues" target="_blank" rel="noopener">Report a problem ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="On this page">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">On this page</span><ul><li class="h2"><a href="#boundary-types">2.2.1 Boundary types</a></li><li class="h2"><a href="#drawing">2.2.2 Drawing and typing boundaries</a></li><li class="h3"><a href="#material-boundaries">Material boundaries and regions</a></li><li class="h3"><a href="#water-lines">Water lines</a></li><li class="h3"><a href="#tension-crack">Tension crack</a></li><li class="h3"><a href="#weak-layers">Weak layers and anisotropic surfaces</a></li><li class="h3"><a href="#block-objects">Block Search objects</a></li><li class="h2"><a href="#editing">2.2.3 Editing boundaries</a></li><li class="h2"><a href="#external-tools">2.2.4 Reshaping the external boundary</a></li><li class="h3"><a href="#expand-shrink">Expand / Shrink External</a></li><li class="h3"><a href="#slope-angle">Change Slope Angle</a></li><li class="h2"><a href="#dxf">2.2.5 DXF import and export</a></li><li class="h3"><a href="#dxf-import">Importing a drawing</a></li><li class="h3"><a href="#dxf-export">Exporting a drawing</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Print this page</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Project</div><div class="v">OpenGeoRock · open-source geotechnical software</div></div>
+      <div><div class="k">Institution</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Available</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span></div></div>
+      <div><div class="k">Revision</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../index.html" aria-label="OpenGeoRock, home"><img src="../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Open-source geotechnical programs developed at the Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Language"><a href="../../../docs/slip2d/user-guide/geometry.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/docs/slip2d/user-guide/geometry.html" hreflang="es" lang="es">ES</a></span>
+      </div>
+      <div>
+        <h5>A · Materials</h5>
+        <ul><li><a href="../../../products/data.html">OGR Data</a></li></ul>
+        <h5 class="mt-m">B · Limit equilibrium</h5>
+        <ul><li><a href="../../../products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5>C · Finite elements</h5>
+        <ul><li><a href="../../../products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="mt-m">D · Wedges and blocks</h5>
+        <ul><li><a href="../../../products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Resources</h5>
+        <ul><li><a href="../../../docs/index.html">Documentation</a></li><li><a href="../../../download/index.html">Downloads</a></li><li><a href="../../../ai/index.html">AI &amp; MCP</a></li><li><a href="../../../verification/index.html">Verification</a></li><li><a href="../../../examples/index.html">Examples</a></li></ul>
+      </div>
+      <div>
+        <h5>Project</h5>
+        <ul><li><a href="../../../about/index.html">About</a></li><li><a href="../../../about/index.html#cite">How to cite</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Email</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · The OpenGeoRock programs are free software under AGPL-3.0-or-later, with no warranty of any kind.</span>
+      <span>Pre-release versions · revised 2026-12-08</span>
+    </div>
+  </div>
+  <div class="lang-hint" role="dialog" aria-label="Idioma" lang="es">
+    ¿Prefieres leer esta web en español?
+    <div class="row"><a class="btn sm primary go" href="../../../es/index.html">Ver en español</a><button class="btn sm" type="button" data-dismiss>No, gracias</button></div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>

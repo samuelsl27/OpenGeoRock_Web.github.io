@@ -240,3 +240,32 @@ ecuaciones destacadas y el código se desplazan solos; lo demás no debe salirse
   más redondeadas. El único «cristal» es el desenfoque de la barra superior y de
   la subnavegación fijas.
 - Crear un componente nuevo sin preguntar.
+
+## Componentes v4 «Cuaderno técnico 2.0» (2026-12-08)
+
+Aprobados por Samuel con la maqueta `../desarrollo/propuestas/v4/A-cuaderno-2/` (mírala antes de
+maquetar una página nueva). Viven en la capa «v4» al final de `assets/css/site.css`; la parte de
+documentación (selector de programa `.doc-progs`, portal `.doc-portal`) está al final de `docs.css`.
+Mismos tokens que v3 más `--on-ink`, `--on-ink-2` y `--on-ink-rule` (texto y filetes sobre tinta).
+
+| Componente | Para qué | Dónde se ve |
+|---|---|---|
+| `.ruler` | Regla de zonas 1–8 en el borde superior de un héroe | portada, páginas de entrada |
+| `.page-hero.paper-grid` + `.crumbs` | Cabecera de página interior con rejilla de papel | catálogo, descargas, docs |
+| `.sec-bar` (+ `.sheet-no`) y `.sec-head` | Barra «§ 0X — …/Hoja 0X» y título + texto de sección | todas |
+| `.sheet` + `.corner` + `.bar` + `.titleblock` (`--cols`) | Lámina con cajetín para capturas y figuras | portada, fichas |
+| `.callouts` (SVG) | Rótulos con línea de referencia sobre una captura; ocultos < 720 px | héroe de la portada |
+| `.metrics` / `.spec-strip` | Franja de cifras grandes | portada, fichas, descargas |
+| `.fam-index` | Índice de familias A/B/C | portada, catálogo |
+| `.family` + `.fam-side` + `.fam-grid` + `.pcard` (`.hi`, `.planned`, `.wide`) + `.pc-tb` | Catálogo por familias | portada, catálogo |
+| `.mk` (`.lg`) | Marcador tipográfico de un programa sin icono (SB, IB) | megamenú, fichas |
+| `.dl-grid` (`.dl-one`) + `.dl-sheet` + `.dl-head` + `.dl-rows` + `.pick` | Descargas: la lista `.dl-rows` la genera `sitio.py` en `<!-- @inc dl:clave -->` | descargas, portada |
+| `.ai-grid` + `.claim` + `.ai-stats` + `.chat` | Bloque de IA/MCP sobre tinta | portada |
+| `.ver-grid` + `.bars` (`--n` sobre 600) + `.vcard` + `.evo` + `.meter` | Cifras de verificación | portada, verificación |
+| `.prev-grid` + `.prev-card` + `.checks` (`.done`/`.todo`) + `.corner.stamp` | Vista previa de programas en desarrollo | portada, fichas en desarrollo |
+| `.subnav`, `.feature-grid`, `.gallery`, `.copy-band`, `.criteria`, `.doc-cards` | Ficha de producto | `products/*.html` |
+| `.mega` (+ `.mega-head`, `.fam-label`, `.mega-item`, `.mega-aside`) | Megamenú de productos; se abre con `:hover`, `:focus-within`, `:target` o `.open` | `tools/partials/header.*.html` |
+| `.foot-tb` | Cajetín del pie | `tools/partials/footer.*.html` |
+
+Estados de un programa: `.tag.live` disponible, `.tag.dev` en desarrollo, `.tag.plan` planificado
+(y `.pcard.planned`). Nada «en desarrollo» lleva botón de descarga.

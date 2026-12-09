@@ -49,7 +49,7 @@ Eres un revisor senior de este sitio. Sobre los cambios pendientes:
    **inglés y en español**, cada página tocada y, si has tocado CSS, JS o
    parciales, **una de cada tipo** (portada, `products/slip2d.html`, `ai/`,
    `examples/`, `verification/`, `download/`, `about/`, `docs/index.html`, una
-   página de teoría con ecuaciones, una de guía de usuario, `docs/reference/mcp.html`
+   página de teoría con ecuaciones, una de guía de usuario, `docs/slip2d/reference/mcp.html`
    y `/404.html`). En cada una:
    - **Capturas a 375, 768 y 1440 px** (la vista previa del navegador con
      `resize_window`, o Chrome headless con

@@ -105,7 +105,7 @@ Cinco capítulos, con su estructura (números, `slug`, títulos EN/ES y orden) e
 `tools/site.json` → `docs`. Añadir una página es añadirla ahí y crear el archivo
 desde `dev/plantilla-doc.html`. Cómo se escribe: `dev/guia-documentacion.md`.
 
-**1 · Getting started** (`docs/getting-started/`) — Install OGR Slip2D, build and analyse your first slope, and find your way around the program.
+**1 · Getting started** (`docs/slip2d/getting-started/`) — Install OGR Slip2D, build and analyse your first slope, and find your way around the program.
 
 | Nº | Archivo | Título | EN | ES |
 |---|---|---|---|---|
@@ -113,7 +113,7 @@ desde `dev/plantilla-doc.html`. Cómo se escribe: `dev/guia-documentacion.md`.
 | 1.2 | `quick-start.html` | Quick start: your first model | 53 KB | 54 KB |
 | 1.3 | `interface.html` | The interface | 63 KB | 67 KB |
 
-**2 · User guide** (`docs/user-guide/`) — Every step of a model in the order you build it: geometry, materials, water, loads, supports, search and results.
+**2 · User guide** (`docs/slip2d/user-guide/`) — Every step of a model in the order you build it: geometry, materials, water, loads, supports, search and results.
 
 | Nº | Archivo | Título | EN | ES |
 |---|---|---|---|---|
@@ -130,7 +130,7 @@ desde `dev/plantilla-doc.html`. Cómo se escribe: `dev/guia-documentacion.md`.
 | 2.11 | `design-standards.html` | Design standards | 33 KB | 35 KB |
 | 2.12 | `automation.html` | Reports, scripting and the command line | 32 KB | 34 KB |
 
-**3 · Theory manual** (`docs/theory/`) — The equations OGR Slip2D solves, with their assumptions, their original sources and how they are implemented.
+**3 · Theory manual** (`docs/slip2d/theory/`) — The equations OGR Slip2D solves, with their assumptions, their original sources and how they are implemented.
 
 | Nº | Archivo | Título | EN | ES |
 |---|---|---|---|---|
@@ -147,7 +147,7 @@ desde `dev/plantilla-doc.html`. Cómo se escribe: `dev/guia-documentacion.md`.
 | 3.11 | `probabilistic.html` | Probabilistic analysis | 223 KB | 225 KB |
 | 3.12 | `partial-factors.html` | Partial factors (Eurocode 7) | 149 KB | 151 KB |
 
-**4 · Verification** (`docs/verification/`) — How results are checked against published cases and closed-form solutions, case by case.
+**4 · Verification** (`docs/slip2d/verification/`) — How results are checked against published cases and closed-form solutions, case by case.
 
 | Nº | Archivo | Título | EN | ES |
 |---|---|---|---|---|
@@ -155,7 +155,7 @@ desde `dev/plantilla-doc.html`. Cómo se escribe: `dev/guia-documentacion.md`.
 | 4.2 | `slope-benchmarks.html` | Limit-equilibrium benchmarks | pendiente | pendiente |
 | 4.3 | `analytic-checks.html` | Groundwater and analytic checks | pendiente | pendiente |
 
-**5 · Reference** (`docs/reference/`) — The MCP server, the command line, the Python API, the file format, error codes, notation and bibliography.
+**5 · Reference** (`docs/slip2d/reference/`) — The MCP server, the command line, the Python API, the file format, error codes, notation and bibliography.
 
 | Nº | Archivo | Título | EN | ES |
 |---|---|---|---|---|
@@ -168,7 +168,7 @@ desde `dev/plantilla-doc.html`. Cómo se escribe: `dev/guia-documentacion.md`.
 | 5.7 | `bibliography.html` | Bibliography | 41 KB | 42 KB |
 
 Páginas declaradas en `site.json`: 37. Escritas en inglés: 34 (4,8 MB); en
-español: 34 (4,9 MB). Pendientes en inglés: `docs/verification/methodology.html`, `docs/verification/slope-benchmarks.html`, `docs/verification/analytic-checks.html`. Las páginas de
+español: 34 (4,9 MB). Pendientes en inglés: `docs/slip2d/verification/methodology.html`, `docs/slip2d/verification/slope-benchmarks.html`, `docs/slip2d/verification/analytic-checks.html`. Las páginas de
 teoría pesan de 85 KB a 570 KB porque llevan las ecuaciones ya compuestas
 (KaTeX con salida HTML y MathML) y figuras SVG en línea.
 
@@ -263,21 +263,21 @@ Total del repositorio sin `.git`: 12,8 MB; `assets/` pesa 1,8 MB.
 | `assets/img/people/emilio.webp` | avatar en `about/` (158×158) | 3,3 KB |
 | `assets/img/logos/upct.png` | afiliación en `about/` | 27 KB |
 | `assets/img/logos/imga.png` | afiliación en `about/` | 40 KB |
-| `assets/img/shots/boundary-conditions.webp` | `docs/user-guide/groundwater` | 20 KB |
-| `assets/img/shots/define-materials.webp` | `docs/getting-started/quick-start`, `docs/user-guide/materials` | 24 KB |
-| `assets/img/shots/groundwater-interpret.webp` | `docs/getting-started/interface`, `docs/theory/seepage`, `docs/user-guide/groundwater` | 40 KB |
+| `assets/img/shots/boundary-conditions.webp` | `docs/slip2d/user-guide/groundwater` | 20 KB |
+| `assets/img/shots/define-materials.webp` | `docs/slip2d/getting-started/quick-start`, `docs/slip2d/user-guide/materials` | 24 KB |
+| `assets/img/shots/groundwater-interpret.webp` | `docs/slip2d/getting-started/interface`, `docs/slip2d/theory/seepage`, `docs/slip2d/user-guide/groundwater` | 40 KB |
 | `assets/img/shots/histogram.webp` | `products/slip2d.html`, `examples/` | 24 KB |
-| `assets/img/shots/hydraulic-properties.webp` | `docs/user-guide/groundwater` | 19 KB |
-| `assets/img/shots/interpret.webp` | `products/slip2d.html`, `docs/getting-started/interface`, `quick-start` y `docs/user-guide/results` | 60 KB |
-| `assets/img/shots/main-window.webp` | `products/slip2d.html` (héroe, `eager`), `ai/`, `docs/getting-started/interface` y `quick-start` | 106 KB |
-| `assets/img/shots/project-settings-design.webp` | `docs/user-guide/design-standards` | 36 KB |
-| `assets/img/shots/project-settings.webp` | `docs/getting-started/quick-start`, `docs/user-guide/project-settings` | 33 KB |
-| `assets/img/shots/qs-geometry.webp` | `docs/getting-started/quick-start` | 32 KB |
-| `assets/img/shots/random-variables.webp` | `docs/user-guide/probabilistic` | 38 KB |
+| `assets/img/shots/hydraulic-properties.webp` | `docs/slip2d/user-guide/groundwater` | 19 KB |
+| `assets/img/shots/interpret.webp` | `products/slip2d.html`, `docs/slip2d/getting-started/interface`, `quick-start` y `docs/slip2d/user-guide/results` | 60 KB |
+| `assets/img/shots/main-window.webp` | `products/slip2d.html` (héroe, `eager`), `ai/`, `docs/slip2d/getting-started/interface` y `quick-start` | 106 KB |
+| `assets/img/shots/project-settings-design.webp` | `docs/slip2d/user-guide/design-standards` | 36 KB |
+| `assets/img/shots/project-settings.webp` | `docs/slip2d/getting-started/quick-start`, `docs/slip2d/user-guide/project-settings` | 33 KB |
+| `assets/img/shots/qs-geometry.webp` | `docs/slip2d/getting-started/quick-start` | 32 KB |
+| `assets/img/shots/random-variables.webp` | `docs/slip2d/user-guide/probabilistic` | 38 KB |
 | `assets/img/shots/seepage.webp` | `products/slip2d.html` | 37 KB |
-| `assets/img/shots/statistics-convergence.webp` | `docs/theory/probabilistic` | 34 KB |
-| `assets/img/shots/statistics-window.webp` | `docs/getting-started/interface`, `docs/theory/probabilistic`, `docs/user-guide/probabilistic` | 27 KB |
-| `assets/img/shots/surface-options.webp` | `docs/user-guide/surfaces` | 40 KB |
+| `assets/img/shots/statistics-convergence.webp` | `docs/slip2d/theory/probabilistic` | 34 KB |
+| `assets/img/shots/statistics-window.webp` | `docs/slip2d/getting-started/interface`, `docs/slip2d/theory/probabilistic`, `docs/slip2d/user-guide/probabilistic` | 27 KB |
+| `assets/img/shots/surface-options.webp` | `docs/slip2d/user-guide/surfaces` | 40 KB |
 
 Las capturas del programa son de la interfaz en inglés. Ninguna imagen supera los
 300 KB.
@@ -286,7 +286,7 @@ Las capturas del programa son de la interfaz en inglés. Ninguna imagen supera l
 
 | Archivo | Ejemplo | Peso |
 |---|---|---|
-| `assets/models/ej01-two-layer-slope.ogr` | 1 · talud de dos capas con nivel freático (también en `docs/getting-started/quick-start`) | 8,3 KB |
+| `assets/models/ej01-two-layer-slope.ogr` | 1 · talud de dos capas con nivel freático (también en `docs/slip2d/getting-started/quick-start`) | 8,3 KB |
 | `assets/models/ej02a-embankment-no-berm.ogr` | 2 · terraplén con capa débil, sin berma | 8,9 KB |
 | `assets/models/ej02b-embankment-berm.ogr` | 2 · el mismo terraplén con berma | 8,9 KB |
 | `assets/models/ej03-earth-dam-toe-drain.ogr` | 3 · presa de tierras con dren de pie: filtración estacionaria y estabilidad | 157 KB |
@@ -316,16 +316,16 @@ Esto es lo que hay que revisar en cada sincronización con el programa
 
 | Dato | Fuente en la web | Aparece en |
 |---|---|---|
-| **Versión** del programa (`0.1.481`) | `tools/site.json` (`version`, `version_date`) | Escrita sola, con `<span data-v>`: portada, `products/`, `download/`, `examples/`, `verification/`, `docs/` («Describes OGR Slip2D…») y el pie, con su fecha. **Escrita a mano** en las notas ligadas a una versión (`grep -rn "0.1.235"` descartando `data-v`): sobre todo `docs/getting-started/interface.html` y `docs/user-guide/` |
-| Versiones históricas («desde v0.1.xxx») | — | `about/` (cambio de licencia), `ai/` (servidor y puente de ventana), `docs/reference/`: son hechos pasados |
-| **Licencia** (`AGPL-3.0-or-later`) | — | portada, `products/slip2d.html`, `products/` y `about/` (en palabras), `ai/`, `docs/user-guide/automation.html`, pie |
-| Métodos, búsquedas, modelos de resistencia, tipos de soporte, distribuciones | — | portada, `products/`, `products/slip2d.html` (cifras, pestañas y ficha técnica), `ai/`, `docs/theory/`, `docs/user-guide/`, `docs/reference/cli.html` y `python-api.html` |
-| Herramientas MCP, acciones de menú y perfil compacto | — | `ai/index.html`, `docs/reference/mcp.html`, portada, `products/`, `products/slip2d.html` |
-| Número de tests | — | portada, `products/slip2d.html`, `verification/`, `examples/`, `docs/getting-started/installation.html`, `docs/theory/search.html` |
-| Casos de validación y comprobaciones | `../desarrollo/notas/validacion-v0.1.481.json` (la de cada versión documentada; la 0.1.235 se conserva) | `verification/`, portada, `products/slip2d.html`, `examples/`, `docs/theory/probabilistic.html`; el capítulo 4 de la documentación los repetirá |
+| **Versión** del programa (`0.1.481`) | `tools/site.json` (`version`, `version_date`) | Escrita sola, con `<span data-v>`: portada, `products/`, `download/`, `examples/`, `verification/`, `docs/` («Describes OGR Slip2D…») y el pie, con su fecha. **Escrita a mano** en las notas ligadas a una versión (`grep -rn "0.1.235"` descartando `data-v`): sobre todo `docs/slip2d/getting-started/interface.html` y `docs/slip2d/user-guide/` |
+| Versiones históricas («desde v0.1.xxx») | — | `about/` (cambio de licencia), `ai/` (servidor y puente de ventana), `docs/slip2d/reference/`: son hechos pasados |
+| **Licencia** (`AGPL-3.0-or-later`) | — | portada, `products/slip2d.html`, `products/` y `about/` (en palabras), `ai/`, `docs/slip2d/user-guide/automation.html`, pie |
+| Métodos, búsquedas, modelos de resistencia, tipos de soporte, distribuciones | — | portada, `products/`, `products/slip2d.html` (cifras, pestañas y ficha técnica), `ai/`, `docs/slip2d/theory/`, `docs/slip2d/user-guide/`, `docs/slip2d/reference/cli.html` y `python-api.html` |
+| Herramientas MCP, acciones de menú y perfil compacto | — | `ai/index.html`, `docs/slip2d/reference/mcp.html`, portada, `products/`, `products/slip2d.html` |
+| Número de tests | — | portada, `products/slip2d.html`, `verification/`, `examples/`, `docs/slip2d/getting-started/installation.html`, `docs/slip2d/theory/search.html` |
+| Casos de validación y comprobaciones | `../desarrollo/notas/validacion-v0.1.481.json` (la de cada versión documentada; la 0.1.235 se conserva) | `verification/`, portada, `products/slip2d.html`, `examples/`, `docs/slip2d/theory/probabilistic.html`; el capítulo 4 de la documentación los repetirá |
 | Estado de los cinco programas | — | `products/index.html`, portada (suite), menú (`tools/partials/header.*`), `download/` (instaladores *planned*) |
-| Resultados de los ejemplos (p. ej. el factor de seguridad del ejemplo 1) | `../desarrollo/modelos-ogr/` | `examples/`, héroe de la portada, `products/slip2d.html`, `ai/`, `docs/getting-started/quick-start.html` y páginas de teoría |
-| Requisito de Python | — | `download/`, `ai/`, portada, `products/slip2d.html`, `verification/`, `docs/getting-started/installation.html`, `docs/reference/mcp.html` |
+| Resultados de los ejemplos (p. ej. el factor de seguridad del ejemplo 1) | `../desarrollo/modelos-ogr/` | `examples/`, héroe de la portada, `products/slip2d.html`, `ai/`, `docs/slip2d/getting-started/quick-start.html` y páginas de teoría |
+| Requisito de Python | — | `download/`, `ai/`, portada, `products/slip2d.html`, `verification/`, `docs/slip2d/getting-started/installation.html`, `docs/slip2d/reference/mcp.html` |
 | Enlaces al repositorio, a `issues`, al changelog y a `LICENSE` | `tools/site.json` (`repo_program`, `repo_web`) | `tools/partials/header.*` y `footer.*`, `about/`, `download/`, `ai/`, `verification/` y el pie de cada página de `docs/` |
 | Año del copyright y correo de contacto | — | pie (`tools/partials/footer.*`), `about/` |
 

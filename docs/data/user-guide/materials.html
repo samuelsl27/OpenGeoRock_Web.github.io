@@ -1,0 +1,417 @@
+<!doctype html>
+<html class="no-js" lang="en" data-root="../../../">
+<head>
+<meta charset="utf-8">
+<title>Materials and failure criteria — OGR Data documentation</title>
+<meta name="description" content="How to create materials in OGR Data, choose one of the ten failure criteria, enter its parameters, set the stress range by application, read the grouped results and create the equivalent Mohr-Coulomb material.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/docs/data/user-guide/materials.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/data/user-guide/materials.html">
+<link rel="alternate" hreflang="es" href="https://opengeorock.org/es/docs/data/user-guide/materials.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/data/user-guide/materials.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="Materials and failure criteria — OGR Data documentation">
+<meta property="og:description" content="How to create materials in OGR Data, choose one of the ten failure criteria, enter its parameters, set the stress range by application, read the grouped results and create the equivalent Mohr-Coulomb material.">
+<meta property="og:url" content="https://opengeorock.org/docs/data/user-guide/materials.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../assets/css/docs.css">
+<script src="../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../index.html" aria-label="OpenGeoRock, home">
+      <img src="../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Products <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Products · seven programs in four families</span><a class="label" href="../../../products/index.html">All products →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col">
+              <div class="fam-label"><span class="code">A</span><b>Materials</b></div>
+              <a class="mega-item" href="../../../products/data.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Available · 0.1.3</span></b><span class="d">Strength properties of rocks and soils</span></span></a>
+              <a class="mega-shot" href="../../../products/data.html" tabindex="-1"><img src="../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, laboratory fits</p>
+            </div>
+            <div class="mega-col">
+              <div class="fam-label"><span class="code">B</span><b>Limit equilibrium</b></div>
+              <a class="mega-item" href="../../../products/slip2d.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Available · 0.1.549</span></b><span class="d">2D slope stability</span></span></a>
+              <a class="mega-item" href="../../../products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planned</span></b><span class="d">3D slip surfaces</span></span></a>
+            </div>
+            <div class="mega-col">
+              <div class="fam-label"><span class="code">C</span><b>Finite elements</b></div>
+              <a class="mega-item" href="../../../products/fem2d.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">In development · 0.0.66</span></b><span class="d">Stress, deformation and tunnels in 2D</span></span></a>
+              <a class="mega-item" href="../../../products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planned</span></b><span class="d">3D finite elements</span></span></a>
+            </div>
+            <div class="mega-col">
+              <div class="fam-label"><span class="code">D</span><b>Wedges and blocks</b></div>
+              <a class="mega-item" href="../../../products/suprablock.html"><span class="mk" aria-hidden="true">SB</span><span><b>OGR SupraBlock <span class="st">In development</span></b><span class="d">Planar, wedge and toppling failure in rock slopes</span></span></a>
+              <a class="mega-item" href="../../../products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">In development</span></b><span class="d">Wedges around underground excavations</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Direct downloads</span>
+              <a class="dl" href="../../../download/index.html#slip2d"><span><b>OGR Slip2D</b><br><span class="num">0.1.549 · Windows · 83.5 MB</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="../../../download/index.html#data"><span><b>OGR Data</b><br><span class="num">0.1.3 · Windows · 69.6 MB</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../ai/index.html">AI and the MCP server <span>→</span></a></li>
+                <li><a href="../../../docs/index.html">Documentation by program <span>→</span></a></li>
+                <li><a href="../../../verification/index.html">Verification <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Code on GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../docs/index.html" data-nav="docs" aria-current="page">Documentation</a>
+      <a href="../../../download/index.html" data-nav="download">Downloads</a>
+      <a href="../../../ai/index.html" data-nav="ai">AI &amp; MCP</a>
+      <a href="../../../verification/index.html" data-nav="verification">Verification</a>
+      <a href="../../../examples/index.html" data-nav="examples">Examples</a>
+      <a href="../../../about/index.html" data-nav="about">About</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Language"><a href="../../../docs/data/user-guide/materials.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/docs/data/user-guide/materials.html" hreflang="es" lang="es">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Main (mobile)">
+    <span class="label">A · Materials</span>
+    <a href="../../../products/data.html"><img src="../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label">B · Limit equilibrium</span>
+    <a href="../../../products/slip2d.html"><img src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label">C · Finite elements</span>
+    <a href="../../../products/fem2d.html"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.66</small></a>
+    <span class="label">D · Wedges and blocks</span>
+    <a href="../../../products/suprablock.html"><span class="mk" aria-hidden="true">SB</span>OGR SupraBlock<small>In development</small></a>
+    <a href="../../../products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>In development</small></a>
+    <span class="label">Resources</span>
+    <a href="../../../products/index.html" data-nav="products">All products</a>
+    <a href="../../../docs/index.html" data-nav="docs" aria-current="page">Documentation</a>
+    <a href="../../../download/index.html" data-nav="download">Downloads</a>
+    <a href="../../../ai/index.html" data-nav="ai">AI &amp; MCP</a>
+    <a href="../../../verification/index.html" data-nav="verification">Verification</a>
+    <a href="../../../examples/index.html" data-nav="examples">Examples</a>
+    <a href="../../../about/index.html" data-nav="about">About</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Code on GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Language"><a href="../../../docs/data/user-guide/materials.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/docs/data/user-guide/materials.html" hreflang="es" lang="es">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Search the documentation  /" aria-label="Search the documentation" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programs"><a href="../../../docs/data/index.html" aria-current="true"><img src="../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../docs/slip2d/index.html"><img src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><span class="soon" title="In preparation"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>In preparation</small></span><span class="soon" title="In preparation"><span class="mk" aria-hidden="true">SB</span><span>SupraBlock</span><small>In preparation</small></span><span class="soon" title="In preparation"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span><small>In preparation</small></span></nav>
+<nav class="doc-nav" aria-label="Documentation">
+<a class="home" href="../../../docs/data/index.html"><img src="../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"> OGR Data</a>
+<span class="prog-links"><a href="../../../download/index.html#data">Download</a><a href="https://github.com/samuelsl27/OGR-Data" target="_blank" rel="noopener">Source code on GitHub ↗</a></span>
+<details open><summary>1 · Getting started</summary><ul>
+<li><a href="../../../docs/data/getting-started/installation.html"><span class="n">1.1</span><span>Installation</span></a></li>
+<li><a href="../../../docs/data/getting-started/quick-start.html"><span class="n">1.2</span><span>Quick start: your first material</span></a></li>
+<li><a href="../../../docs/data/getting-started/interface.html"><span class="n">1.3</span><span>The interface</span></a></li>
+</ul></details>
+<details open><summary>2 · User guide</summary><ul>
+<li><a href="../../../docs/data/user-guide/materials.html" aria-current="page"><span class="n">2.1</span><span>Materials and failure criteria</span></a></li>
+<li><a href="../../../docs/data/user-guide/estimation.html"><span class="n">2.2</span><span>Estimating parameters without tests</span></a></li>
+<li><a href="../../../docs/data/user-guide/laboratory.html"><span class="n">2.3</span><span>Laboratory data: fitting and calibration</span></a></li>
+<li><a href="../../../docs/data/user-guide/stress-paths.html"><span class="n">2.4</span><span>Failure states, stress paths and simulations</span></a></li>
+<li><a href="../../../docs/data/user-guide/soils.html"><span class="n">2.5</span><span>Soils: USCS classification</span></a></li>
+<li><a href="../../../docs/data/user-guide/database.html"><span class="n">2.6</span><span>The material database</span></a></li>
+<li><a href="../../../docs/data/user-guide/export.html"><span class="n">2.7</span><span>Copying materials, plots and reports</span></a></li>
+</ul></details>
+<details open><summary>3 · Theory manual</summary><ul>
+<li><a href="../../../docs/data/theory/hoek-brown.html"><span class="n">3.1</span><span>The generalised Hoek-Brown criterion</span></a></li>
+<li><a href="../../../docs/data/theory/rock-mass.html"><span class="n">3.2</span><span>Rock mass modulus and equivalent Mohr-Coulomb parameters</span></a></li>
+<li><a href="../../../docs/data/theory/gsi.html"><span class="n">3.3</span><span>GSI: charts and quantification</span></a></li>
+<li><a href="../../../docs/data/theory/criteria.html"><span class="n">3.4</span><span>Failure criteria</span></a></li>
+<li><a href="../../../docs/data/theory/joints.html"><span class="n">3.5</span><span>Joint strength: Barton-Bandis</span></a></li>
+<li><a href="../../../docs/data/theory/critical-state.html"><span class="n">3.6</span><span>Critical-state models: Cam-Clay and NorSand</span></a></li>
+<li><a href="../../../docs/data/theory/fitting.html"><span class="n">3.7</span><span>Regression and calibration</span></a></li>
+</ul></details>
+<details open><summary>4 · Verification</summary><ul>
+<li><a href="../../../docs/data/verification/validation.html"><span class="n">4.1</span><span>Validation cases</span></a></li>
+</ul></details>
+<details open><summary>5 · Reference</summary><ul>
+<li><a href="../../../docs/data/reference/mcp.html"><span class="n">5.1</span><span>MCP server</span></a></li>
+<li><a href="../../../docs/data/reference/python-api.html"><span class="n">5.2</span><span>Python API</span></a></li>
+<li><a href="../../../docs/data/reference/file-format.html"><span class="n">5.3</span><span>The .ogrdata file and the clipboard</span></a></li>
+<li><a href="../../../docs/data/reference/bibliography.html"><span class="n">5.4</span><span>Bibliography</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contents</button>
+<nav class="crumbs label" aria-label="Breadcrumb"><a href="../../../docs/index.html">Documentation</a><span aria-hidden="true">/</span><a href="../../../docs/data/index.html">OGR Data</a><span aria-hidden="true">/</span><span>2 · User guide</span></nav>
+<div class="chapter label">2.1</div>
+<h1>Materials and failure criteria</h1>
+<div class="meta label"><span>Describes OGR Data <span data-v="data">0.1.3</span></span><span class="meta-links"><a href="../../../download/index.html#data">Download</a><a href="https://github.com/samuelsl27/OGR-Data" target="_blank" rel="noopener">Source code on GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <p class="lede">Everything in OGR Data hangs from a material: a name, a failure criterion with its parameters, the stress range in which its envelope is drawn and, where the criterion needs it, a stiffness. The left-hand panel of the window edits these in order from top to bottom, and the <span class="ui">Results</span> panel on the right shows the values derived from the material, each with the reference it comes from.</p>
+
+      <figure class="fig shot-fig" id="fig-window-materials">
+        <div class="art"><img src="../../../assets/img/shots/data-ug-materials.webp" alt="OGR Data window with three materials: a rock mass of GSI 50 in Tunnel mode selected on the left, the envelopes of the three materials in principal stresses and shear-normal stress in the centre, and the four groups of Hoek-Brown results on the right" width="1400" height="820" loading="lazy"></div>
+        <figcaption><span class="fignum">Figure 2.1.1</span> The window with a demonstration project of three materials: a generalised Hoek-Brown rock mass (σ<sub>ci</sub> 30 MPa, GSI 50, m<sub>i</sub> 10, D 0) in <span class="ui">Tunnel</span> mode, the same rock as intact rock with six triaxial points (one excluded), and a Mohr-Coulomb soil with a simulated test. Captured from OGR Data <span data-v="data">0.1.3</span>; the script is kept with the website's sources.</figcaption>
+      </figure>
+
+      <h2 id="materials-list"><span class="secnum">2.1.1</span><span class="ht">The list of materials</span><a class="anchor" href="#materials-list" aria-label="Link to this section">#</a></h2>
+      <p>A project holds one or more materials. The <span class="ui">Materials</span> section at the top of the left panel lists them as a tree: under each material hang its failure states, test simulations and stress paths. The check box in front of each item shows or hides it on the graphs without deleting it, and selecting a material loads it into the form below.</p>
+      <p>A new project starts with one material. Further materials are added from the <span class="ui">Add Material</span> drop-down under the tree or from the <span class="ui">Materials</span> menu, which offers three templates (<a class="xref" href="#tbl-templates">Table 2.1.1</a>).</p>
+
+      <figure class="tbl" id="tbl-templates">
+        <figcaption><span class="fignum">Table 2.1.1</span> Material templates and what each one creates.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Menu entry</th><th>Criterion</th><th>Also creates</th></tr></thead>
+            <tbody>
+              <tr><td><span class="ui">Add Material</span></td><td>Mohr-Coulomb (the first criterion of the list)</td><td>nothing else</td></tr>
+              <tr><td><span class="ui">Add Rock Template</span></td><td>Generalised Hoek-Brown, in <span class="ui">General</span> mode</td><td>an empty failure state</td></tr>
+              <tr><td><span class="ui">Add Soil Template</span></td><td>Mohr-Coulomb</td><td>a test simulation and a stress path</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <p>The rest of the <span class="ui">Materials</span> menu acts on the selected material: <span class="ui">Duplicate Material</span> copies it with its test data under a new name, <span class="ui">Rename Material</span>, <span class="ui">Color…</span> and <span class="ui">Automatic color</span> change how it is labelled and drawn, <span class="ui">Symbol</span> chooses the marker of its test points (circle, square, triangle, diamond or inverted triangle), and <span class="ui">Delete Material</span> removes it. A project always keeps at least one material, and a deletion can be undone with <kbd>Ctrl</kbd>+<kbd>Z</kbd>. The same commands are in the context menu of the tree.</p>
+
+      <div class="impl">
+        <span class="label">In OGR Data</span>
+        <p>The templates are the <code>TEMPLATES</code> table of the project model: <code>"material"</code> takes the first criterion of the registry, <code>"rock"</code> the generalised Hoek-Brown and <code>"soil"</code> the Mohr-Coulomb criterion. A new Hoek-Brown material starts in the <span class="ui">General</span> application mode (<a href="#stress-range">see below</a>); materials that bring their own range, such as a pasted one or a calibrated one, keep it.</p>
+        <span class="src">Source: <a href="https://github.com/samuelsl27/OGR-Data/blob/v0.1.3/ogr_data/core/project.py" target="_blank" rel="noopener">ogr_data/core/project.py</a></span>
+      </div>
+
+      <h2 id="criterion"><span class="secnum">2.1.2</span><span class="ht">Choosing the failure criterion</span><a class="anchor" href="#criterion" aria-label="Link to this section">#</a></h2>
+      <p>The <span class="ui">Material</span> section holds the material's <span class="ui">Name</span> and its <span class="ui">Failure criterion</span>. The list has the ten criteria of the program, named as on screen in <a class="xref" href="#tbl-criteria">Table 2.1.2</a>. When the criterion changes, the parameters form is rebuilt and the new criterion starts from its own default values; the parameters of the previous one are not converted.</p>
+
+      <figure class="tbl" id="tbl-criteria">
+        <figcaption><span class="fignum">Table 2.1.2</span> The ten criteria of the <span class="ui">Failure criterion</span> list, the graph in which each is drawn, and the tools that accept it.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>On screen</th><th>Envelope drawn in</th><th>Fit lab data</th><th>Calibrate</th><th>Test simulation</th></tr></thead>
+            <tbody>
+              <tr><td><span class="ui">Mohr Coulomb</span></td><td>σ<sub>1</sub>-σ<sub>3</sub></td><td>triaxial, direct shear</td><td>yes</td><td>yes</td></tr>
+              <tr><td><span class="ui">Hoek Brown</span></td><td>σ<sub>1</sub>-σ<sub>3</sub></td><td>triaxial</td><td>no</td><td>yes</td></tr>
+              <tr><td><span class="ui">Drucker-Prager</span></td><td>σ<sub>1</sub>-σ<sub>3</sub></td><td>no</td><td>no</td><td>yes</td></tr>
+              <tr><td><span class="ui">Generalized Hoek Brown</span></td><td>σ<sub>1</sub>-σ<sub>3</sub></td><td>triaxial</td><td>yes</td><td>yes</td></tr>
+              <tr><td><span class="ui">Cam-Clay</span></td><td>σ<sub>1</sub>-σ<sub>3</sub></td><td>no</td><td>no</td><td>yes</td></tr>
+              <tr><td><span class="ui">Modified Cam-Clay</span></td><td>σ<sub>1</sub>-σ<sub>3</sub></td><td>no</td><td>no</td><td>yes</td></tr>
+              <tr><td><span class="ui">Softening Hardening</span></td><td>σ<sub>1</sub>-σ<sub>3</sub></td><td>no</td><td>no</td><td>yes</td></tr>
+              <tr><td><span class="ui">NorSand</span></td><td>no envelope</td><td>no</td><td>no</td><td>yes</td></tr>
+              <tr><td><span class="ui">Power Curve</span></td><td>τ-σ<sub>n</sub></td><td>direct shear</td><td>yes</td><td>no</td></tr>
+              <tr><td><span class="ui">Barton Bandis</span></td><td>τ-σ<sub>n</sub></td><td>direct shear</td><td>yes</td><td>no</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <p>Envelopes in principal stresses are also drawn in the shear-normal graph, where the program converts them; the two joint criteria exist only in shear-normal space. The equations of each criterion are in <a href="../theory/criteria.html">the theory chapter on failure criteria</a>, and generalised Hoek-Brown has <a href="../theory/hoek-brown.html">its own chapter</a>.</p>
+
+      <h2 id="parameters"><span class="secnum">2.1.3</span><span class="ht">The parameters form</span><a class="anchor" href="#parameters" aria-label="Link to this section">#</a></h2>
+      <p>The <span class="ui">Parameters</span> section shows the fields of the chosen criterion in titled blocks. Hovering over a field shows what it means, its unit and where its value usually comes from. Some fields behave differently from the rest:</p>
+      <ul>
+        <li>σ<sub>ci</sub>, GSI, m<sub>i</sub>, D, E<sub>i</sub>, the Mohr-Coulomb c and φ and the three Barton-Bandis inputs have a button beside them that opens a table or chart and writes the value you pick back into the field. They are described in <a href="estimation.html">Estimating parameters without tests</a>.</li>
+        <li>A field that no calculation of the program reads is shown disabled, with the reason in its tooltip, and kept in the project and in the clipboard text. The same happens to the fields that the current <span class="ui">Define by</span> mode of generalised Hoek-Brown does not use.</li>
+        <li>A value the criterion cannot take (a GSI outside 1-100, a D outside 0-1, a non-positive σ<sub>ci</sub> or m<sub>i</sub>) is marked where you type it, with the reason under the field, and the material is not computed until it is corrected.</li>
+      </ul>
+
+      <h3 id="peak-residual"><span class="ht">Peak and residual values</span><a class="anchor" href="#peak-residual" aria-label="Link to this section">#</a></h3>
+      <p>Criteria with residual strength have a <span class="ui">Set Residual to Peak</span> box, ticked by default, and a <span class="ui">Residual</span> section that starts folded. With the box unticked, the residual values typed there are used by the test simulations after the first plastic step (elastic-brittle-plastic behaviour) and by the equivalent Mohr-Coulomb material of a Hoek-Brown criterion. The envelopes and the <span class="ui">Results</span> panel show the peak values.</p>
+
+      <h3 id="tensile"><span class="ht">Tensile strength</span><a class="anchor" href="#tensile" aria-label="Link to this section">#</a></h3>
+      <p>Mohr-Coulomb, Drucker-Prager and softening-hardening have a <span class="ui">Peak Tensile Strength</span> field that acts as a tension cut-off. A value of 0 is read literally in the test simulations: the material takes no tension.</p>
+
+      <h3 id="define-by"><span class="ht">Generalised Hoek-Brown: GSI or m<sub>b</sub>, s, a</span><a class="anchor" href="#define-by" aria-label="Link to this section">#</a></h3>
+      <p>For generalised Hoek-Brown the first field, <span class="ui">Define by</span>, chooses how the constants are given:</p>
+      <ul>
+        <li><span class="ui">GSI</span> (default): you type <span class="ui">UCS of intact rock</span> (σ<sub>ci</sub>), <span class="ui">GSI</span>, <span class="ui">mi</span> and <span class="ui">D</span>, and the program computes m<sub>b</sub>, s and a from equations 3-5 of <a class="cite" href="../reference/bibliography.html#hoek2002">Hoek, Carranza-Torres and Corkum (2002)</a>. The rock-mass modulus E<sub>rm</sub> is computed by the <span class="ui">Erm method</span> you choose from <span class="ui">Intact modulus Ei</span>, GSI and D.</li>
+        <li><span class="ui">mb, s, a</span>: you type the three constants directly, within the limits m<sub>b</sub> &gt; 0, 0 ≤ s ≤ 1 and 0.5 ≤ a ≤ 0.6665 (the range of a for GSI between 100 and 0), and the rock-mass modulus in <span class="ui">Rock mass modulus Erm</span> (0 means none). The first time you switch to this mode, the fields are filled with the constants of the current GSI, m<sub>i</sub> and D.</li>
+      </ul>
+      <p><span class="ui">Deduce Equivalent GSI</span>, beside <span class="ui">Define by</span> and in the <span class="ui">Materials</span> menu, works the other way: it solves equations 3-5 backwards for the GSI, m<sub>i</sub> and D that give exactly the m<sub>b</sub>, s and a you typed, writes them and switches the material back to <span class="ui">GSI</span>. When no D between 0 and 1 can produce the constants (for instance s = 1 with a above 0.5), the status bar says why and nothing changes.</p>
+
+      <div class="impl">
+        <span class="label">In OGR Data</span>
+        <p>The registry of criteria, their fields, units, defaults and the fields that no calculation reads are in <code>core/models.py</code>. The <span class="ui">Define by</span> rules, the limits of m<sub>b</sub>, s and a and the inverse used by <span class="ui">Deduce Equivalent GSI</span> (<code>equivalent_gsi</code>) are in <code>core/hoek_brown.py</code>.</p>
+        <span class="src">Source: <a href="https://github.com/samuelsl27/OGR-Data/blob/v0.1.3/ogr_data/core/models.py" target="_blank" rel="noopener">ogr_data/core/models.py</a> · <a href="https://github.com/samuelsl27/OGR-Data/blob/v0.1.3/ogr_data/core/hoek_brown.py" target="_blank" rel="noopener">ogr_data/core/hoek_brown.py</a></span>
+      </div>
+
+      <div class="note warn"><span class="label">Version 0.1.3</span><p>Some fields are kept for compatibility but enter no calculation: the <span class="ui">Tensile Cutoff Type</span> of generalised Hoek-Brown (only <span class="ui">None</span>), the residual fields and the dilation ratio of the power curve, the dilation angle and residual strength of Barton-Bandis, and the fluid bulk modulus and consolidation condition of NorSand. The form shows them disabled with that reason.</p></div>
+
+      <h2 id="stress-range"><span class="secnum">2.1.4</span><span class="ht">The stress range: application and σ<sub>3max</sub></span><a class="anchor" href="#stress-range" aria-label="Link to this section">#</a></h2>
+      <p>A curved envelope is drawn, and its equivalent Mohr-Coulomb line fitted, between the tensile strength and an upper confining stress σ<sub>3max</sub>. The <span class="ui">Stress range</span> section sets it through <span class="ui">Application (σ3max range)</span>:</p>
+      <ul>
+        <li><span class="ui">Custom</span>: you type σ<sub>3max</sub>.</li>
+        <li><span class="ui">General</span>: σ<sub>3max</sub> = σ<sub>ci</sub>/4, the range over which <a class="cite" href="../reference/bibliography.html#hoek2002">Hoek, Carranza-Torres and Corkum (2002)</a> define the global rock-mass strength.</li>
+        <li><span class="ui">Tunnel</span> and <span class="ui">Slope</span>: σ<sub>3max</sub> from the global strength σ<sub>cm</sub>, the <span class="ui">Unit weight</span> of the rock mass and the <span class="ui">Tunnel depth</span> or <span class="ui">Slope height</span>, by equations 18 and 19 of the same paper. The defaults are 26 kN/m³ and 50 m.</li>
+      </ul>
+      <p>Under the field, a line in italics says where a computed σ<sub>3max</sub> comes from. <span class="ui">General</span>, <span class="ui">Tunnel</span> and <span class="ui">Slope</span> need σ<sub>ci</sub> or σ<sub>cm</sub>, so they are offered only for the two Hoek-Brown criteria; a material changed to another criterion falls back to <span class="ui">Custom</span> and keeps the last σ<sub>3max</sub>. The range changes the equivalent c and φ markedly, as <a class="xref" href="#tbl-application">Table 2.1.3</a> shows for one rock mass.</p>
+
+      <figure class="tbl" id="tbl-application">
+        <figcaption><span class="fignum">Table 2.1.3</span> Equivalent Mohr-Coulomb parameters of one rock mass (σ<sub>ci</sub> 30 MPa, GSI 50, m<sub>i</sub> 10, D 0) under the three computed application modes, with a unit weight of 26 kN/m³ and a depth or height of 50 m. Computed with OGR Data <span data-v="data">0.1.3</span>.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Application</th><th class="n">σ<sub>3max</sub> (kPa)</th><th class="n">c (kPa)</th><th class="n">φ (°)</th></tr></thead>
+            <tbody>
+              <tr><td><span class="ui">General</span></td><td class="n">7500.0</td><td class="n">1494.1</td><td class="n">30.52</td></tr>
+              <tr><td><span class="ui">Tunnel</span></td><td class="n">664.2</td><td class="n">366.9</td><td class="n">49.98</td></tr>
+              <tr><td><span class="ui">Slope</span></td><td class="n">1060.9</td><td class="n">460.8</td><td class="n">46.50</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <div class="impl">
+        <span class="label">In OGR Data</span>
+        <p>The modes, which criteria admit them, the fall-back to <span class="ui">Custom</span> and the refusal of a unit weight or depth that is not positive are in <code>core/application.py</code>, which the window, the API and the report share. The formulas are derived in <a href="../theory/rock-mass.html">Rock-mass modulus and equivalent Mohr-Coulomb parameters</a>.</p>
+        <span class="src">Source: <a href="https://github.com/samuelsl27/OGR-Data/blob/v0.1.3/ogr_data/core/application.py" target="_blank" rel="noopener">ogr_data/core/application.py</a></span>
+      </div>
+
+      <h2 id="results"><span class="secnum">2.1.5</span><span class="ht">The Results panel</span><a class="anchor" href="#results" aria-label="Link to this section">#</a></h2>
+      <p>The <span class="ui">Results</span> panel on the right (<span class="ui">View → Results panel</span>) shows what the program derives from the selected material, in up to four groups. Each group has a line in italics under its title saying where its values come from. The same groups, with the same values, appear in the HTML report and in the answer of the API.</p>
+
+      <figure class="tbl" id="tbl-results">
+        <figcaption><span class="fignum">Table 2.1.4</span> Groups of the <span class="ui">Results</span> panel.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Group</th><th>Values</th><th>When it appears</th></tr></thead>
+            <tbody>
+              <tr><td><span class="ui">Hoek-Brown Classification</span></td><td>σ<sub>ci</sub>, GSI, m<sub>i</sub>, D and E<sub>i</sub> when the modulus method reads it</td><td>generalised Hoek-Brown defined by GSI</td></tr>
+              <tr><td><span class="ui">Hoek-Brown Criterion</span></td><td>m<sub>b</sub>, s, a (a = 0.5 for the classic criterion)</td><td>both Hoek-Brown criteria</td></tr>
+              <tr><td><span class="ui">Mohr-Coulomb Fit</span></td><td>c, φ, the stress range of the fit and the application</td><td>Hoek-Brown criteria (equivalent c and φ); power curve and Barton-Bandis (least-squares line)</td></tr>
+              <tr><td><span class="ui">Rock Mass Parameters</span></td><td>σ<sub>t</sub>, σ<sub>c</sub>, σ<sub>cm</sub>, E<sub>rm</sub> (only σ<sub>cm</sub> for the classic criterion)</td><td>both Hoek-Brown criteria</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <p>For the other criteria the panel says that the criterion has no derived parameters: its strength parameters are the inputs. The c and φ of the <span class="ui">Mohr-Coulomb Fit</span> hold only inside the range written under them, from σ<sub>t</sub> to σ<sub>3max</sub> for Hoek-Brown.</p>
+
+      <h3 id="equivalent-mc"><span class="ht">The equivalent Mohr-Coulomb material</span><a class="anchor" href="#equivalent-mc" aria-label="Link to this section">#</a></h3>
+      <p>Programs that only accept a cohesion and a friction angle need a straight line. <span class="ui">Create Equivalent Mohr-Coulomb Material</span>, a button in the <span class="ui">Mohr-Coulomb Fit</span> group and an entry of the <span class="ui">Materials</span> menu, adds a new Mohr-Coulomb material named <i>&lt;name&gt; (equivalent MC)</i> with:</p>
+      <ul>
+        <li>the peak c and φ of the fit over the material's range;</li>
+        <li>a tensile strength of 0, because the fit defines only c and φ over that range;</li>
+        <li>residual values equal to the peak ones, or the fit of the residual constants when a Hoek-Brown material has its own residual values;</li>
+        <li>the stiffness and σ<sub>3max</sub> of the original, with the application set to <span class="ui">Custom</span>.</li>
+      </ul>
+      <p>The original material is not changed, and the new one does not follow later edits of it.</p>
+
+      <div class="impl">
+        <span class="label">In OGR Data</span>
+        <p>The groups, their order and the origin lines are defined once in <code>core/result_groups.py</code>; the equivalent material is built by <code>equivalent_mc</code> in <code>core/material_factory.py</code>, the same function the MCP tool <code>material_equivalent_mc</code> calls.</p>
+        <span class="src">Source: <a href="https://github.com/samuelsl27/OGR-Data/blob/v0.1.3/ogr_data/core/result_groups.py" target="_blank" rel="noopener">ogr_data/core/result_groups.py</a> · <a href="https://github.com/samuelsl27/OGR-Data/blob/v0.1.3/ogr_data/core/material_factory.py" target="_blank" rel="noopener">ogr_data/core/material_factory.py</a></span>
+      </div>
+
+      <h2 id="stiffness"><span class="secnum">2.1.6</span><span class="ht">Stiffness</span><a class="anchor" href="#stiffness" aria-label="Link to this section">#</a></h2>
+      <p>The last section of the left panel holds the elastic properties that the test simulations use. Its title names the model, which depends on the criterion:</p>
+      <ul>
+        <li>Linear Isotropic, for most criteria: <span class="ui">Poisson's Ratio</span> (default 0.3) and <span class="ui">Young's Modulus</span> (default 20 000 kPa). For generalised Hoek-Brown, the <span class="ui">Erm</span> button beside the modulus copies the rock-mass modulus E<sub>rm</sub> into it.</li>
+        <li>CamClay Isotropic, for Cam-Clay and modified Cam-Clay: <span class="ui">Elastic Parameter</span> chooses a constant Poisson's ratio or a constant <span class="ui">Shear Modulus</span>.</li>
+        <li>NorSand: shear modulus at a reference pressure, the reference pressure, the modulus exponent, Poisson's ratio and a minimum shear modulus.</li>
+      </ul>
+      <p>The envelopes and the <span class="ui">Results</span> panel do not depend on the stiffness. Its use is described in <a href="stress-paths.html">Failure states, stress paths and simulations</a>.</p>
+
+      <h2 id="units-undo"><span class="secnum">2.1.7</span><span class="ht">Units, panel sections and undo</span><a class="anchor" href="#units-undo" aria-label="Link to this section">#</a></h2>
+      <p>Stresses are shown in kPa or MPa, chosen in <span class="ui">View → Stress unit</span>, in the toolbar or in <span class="ui">File → Project Settings…</span>, which also holds the project title. The choice changes only what the window shows: the project file, the clipboard and the API always use kPa, kN/m³, metres and degrees, with compression positive.</p>
+      <p>Each section of the left panel folds with a click on its title, or from <span class="ui">View → Panel sections</span>; a folded section shows a one-line summary of its values. Every edit is one step of the project history: <span class="ui">Edit → Undo</span> (<kbd>Ctrl</kbd>+<kbd>Z</kbd>) and <span class="ui">Edit → Redo</span> (<kbd>Ctrl</kbd>+<kbd>Y</kbd>) name the step they act on. How a material leaves the program is described in <a href="export.html">Copying materials, plots and reports</a>.</p>
+
+      <h2 id="references"><span class="secnum">2.1.8</span><span class="ht">References</span><a class="anchor" href="#references" aria-label="Link to this section">#</a></h2>
+      <ul class="refs">
+        <li><a href="../reference/bibliography.html#hoek2002">Hoek, E., Carranza-Torres, C. &amp; Corkum, B. (2002)</a>. Hoek-Brown failure criterion, 2002 edition. <em>Proceedings of the 5th North American Rock Mechanics Symposium and 17th Tunnelling Association of Canada Conference (NARMS-TAC 2002)</em>, Toronto, Vol. 1, 267-273.</li>
+      </ul>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Pages">
+<a class="prev" href="../../../docs/data/getting-started/interface.html"><span class="label">← Previous · 1.3</span><b>The interface</b></a>
+<a class="next" href="../../../docs/data/user-guide/estimation.html"><span class="label">2.2 · Next →</span><b>Estimating parameters without tests</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/docs/data/user-guide/materials.html" target="_blank" rel="noopener">Edit this page ↗</a><a href="https://github.com/samuelsl27/OGR-Data/issues" target="_blank" rel="noopener">Report a problem ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="On this page">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">On this page</span><ul><li class="h2"><a href="#materials-list">2.1.1 The list of materials</a></li><li class="h2"><a href="#criterion">2.1.2 Choosing the failure criterion</a></li><li class="h2"><a href="#parameters">2.1.3 The parameters form</a></li><li class="h3"><a href="#peak-residual">Peak and residual values</a></li><li class="h3"><a href="#tensile">Tensile strength</a></li><li class="h3"><a href="#define-by">Generalised Hoek-Brown: GSI or m b , s, a</a></li><li class="h2"><a href="#stress-range">2.1.4 The stress range: application and σ 3max</a></li><li class="h2"><a href="#results">2.1.5 The Results panel</a></li><li class="h3"><a href="#equivalent-mc">The equivalent Mohr-Coulomb material</a></li><li class="h2"><a href="#stiffness">2.1.6 Stiffness</a></li><li class="h2"><a href="#units-undo">2.1.7 Units, panel sections and undo</a></li><li class="h2"><a href="#references">2.1.8 References</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Print this page</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Project</div><div class="v">OpenGeoRock · open-source geotechnical software</div></div>
+      <div><div class="k">Institution</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Available</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span></div></div>
+      <div><div class="k">Revision</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../index.html" aria-label="OpenGeoRock, home"><img src="../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Open-source geotechnical programs developed at the Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Language"><a href="../../../docs/data/user-guide/materials.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/docs/data/user-guide/materials.html" hreflang="es" lang="es">ES</a></span>
+      </div>
+      <div>
+        <h5>A · Materials</h5>
+        <ul><li><a href="../../../products/data.html">OGR Data</a></li></ul>
+        <h5 class="mt-m">B · Limit equilibrium</h5>
+        <ul><li><a href="../../../products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5>C · Finite elements</h5>
+        <ul><li><a href="../../../products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="mt-m">D · Wedges and blocks</h5>
+        <ul><li><a href="../../../products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Resources</h5>
+        <ul><li><a href="../../../docs/index.html">Documentation</a></li><li><a href="../../../download/index.html">Downloads</a></li><li><a href="../../../ai/index.html">AI &amp; MCP</a></li><li><a href="../../../verification/index.html">Verification</a></li><li><a href="../../../examples/index.html">Examples</a></li></ul>
+      </div>
+      <div>
+        <h5>Project</h5>
+        <ul><li><a href="../../../about/index.html">About</a></li><li><a href="../../../about/index.html#cite">How to cite</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Email</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · The OpenGeoRock programs are free software under AGPL-3.0-or-later, with no warranty of any kind.</span>
+      <span>Pre-release versions · revised 2026-12-08</span>
+    </div>
+  </div>
+  <div class="lang-hint" role="dialog" aria-label="Idioma" lang="es">
+    ¿Prefieres leer esta web en español?
+    <div class="row"><a class="btn sm primary go" href="../../../es/index.html">Ver en español</a><button class="btn sm" type="button" data-dismiss>No, gracias</button></div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>

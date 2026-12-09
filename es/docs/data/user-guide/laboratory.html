@@ -1,0 +1,346 @@
+<!doctype html>
+<html class="no-js" lang="es" data-root="../../../../">
+<head>
+<meta charset="utf-8">
+<title>Datos de laboratorio: ajuste y calibración — documentación de OGR Data</title>
+<meta name="description" content="Cómo introducir en OGR Data estados de rotura triaxiales, de corte directo y generales, ajustar un criterio a datos de ensayo, calibrarlo con varios estados y un intervalo de predicción, y leer las envolventes con los muestreadores y las superposiciones.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/es/docs/data/user-guide/laboratory.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/data/user-guide/laboratory.html">
+<link rel="alternate" hreflang="es" href="https://opengeorock.org/es/docs/data/user-guide/laboratory.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/data/user-guide/laboratory.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="Datos de laboratorio: ajuste y calibración — documentación de OGR Data">
+<meta property="og:description" content="Cómo introducir en OGR Data estados de rotura triaxiales, de corte directo y generales, ajustar un criterio a datos de ensayo, calibrarlo con varios estados y un intervalo de predicción, y leer las envolventes con los muestreadores y las superposiciones.">
+<meta property="og:url" content="https://opengeorock.org/es/docs/data/user-guide/laboratory.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../../assets/css/docs.css">
+<script src="../../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio">
+      <img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Productos <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Productos · siete programas en cuatro familias</span><a class="label" href="../../../../es/products/index.html">Todos los productos →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col">
+              <div class="fam-label"><span class="code">A</span><b>Materiales</b></div>
+              <a class="mega-item" href="../../../../es/products/data.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Disponible · 0.1.3</span></b><span class="d">Propiedades resistentes de rocas y suelos</span></span></a>
+              <a class="mega-shot" href="../../../../es/products/data.html" tabindex="-1"><img src="../../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, ajustes de laboratorio</p>
+            </div>
+            <div class="mega-col">
+              <div class="fam-label"><span class="code">B</span><b>Equilibrio límite</b></div>
+              <a class="mega-item" href="../../../../es/products/slip2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Disponible · 0.1.549</span></b><span class="d">Estabilidad de taludes en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planificado</span></b><span class="d">Superficies de rotura en 3D</span></span></a>
+            </div>
+            <div class="mega-col">
+              <div class="fam-label"><span class="code">C</span><b>Elementos finitos</b></div>
+              <a class="mega-item" href="../../../../es/products/fem2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">En desarrollo · 0.0.66</span></b><span class="d">Tensión, deformación y túneles en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planificado</span></b><span class="d">Elementos finitos en 3D</span></span></a>
+            </div>
+            <div class="mega-col">
+              <div class="fam-label"><span class="code">D</span><b>Cuñas y bloques</b></div>
+              <a class="mega-item" href="../../../../es/products/suprablock.html"><span class="mk" aria-hidden="true">SB</span><span><b>OGR SupraBlock <span class="st">En desarrollo</span></b><span class="d">Rotura plana, en cuña y por vuelco en taludes de roca</span></span></a>
+              <a class="mega-item" href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">En desarrollo</span></b><span class="d">Cuñas alrededor de excavaciones subterráneas</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Descargas directas</span>
+              <a class="dl" href="../../../../es/download/index.html#slip2d"><span><b>OGR Slip2D</b><br><span class="num">0.1.549 · Windows · 83.5 MB</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="../../../../es/download/index.html#data"><span><b>OGR Data</b><br><span class="num">0.1.3 · Windows · 69.6 MB</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../../es/ai/index.html">IA y servidor MCP <span>→</span></a></li>
+                <li><a href="../../../../es/docs/index.html">Documentación por programa <span>→</span></a></li>
+                <li><a href="../../../../es/verification/index.html">Verificación <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+      <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+      <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+      <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+      <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+      <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/data/user-guide/laboratory.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/data/user-guide/laboratory.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock en GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Principal (móvil)">
+    <span class="label">A · Materiales</span>
+    <a href="../../../../es/products/data.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label">B · Equilibrio límite</span>
+    <a href="../../../../es/products/slip2d.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label">C · Elementos finitos</span>
+    <a href="../../../../es/products/fem2d.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.66</small></a>
+    <span class="label">D · Cuñas y bloques</span>
+    <a href="../../../../es/products/suprablock.html"><span class="mk" aria-hidden="true">SB</span>OGR SupraBlock<small>En desarrollo</small></a>
+    <a href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>En desarrollo</small></a>
+    <span class="label">Recursos</span>
+    <a href="../../../../es/products/index.html" data-nav="products">Todos los productos</a>
+    <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+    <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+    <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+    <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+    <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+    <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/data/user-guide/laboratory.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/data/user-guide/laboratory.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Buscar en la documentación  /" aria-label="Buscar en la documentación" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programas"><a href="../../../../es/docs/data/index.html" aria-current="true"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../../es/docs/slip2d/index.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><span class="soon" title="En preparación"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>En preparación</small></span><span class="soon" title="En preparación"><span class="mk" aria-hidden="true">SB</span><span>SupraBlock</span><small>En preparación</small></span><span class="soon" title="En preparación"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span><small>En preparación</small></span></nav>
+<nav class="doc-nav" aria-label="Documentación">
+<a class="home" href="../../../../es/docs/data/index.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"> OGR Data</a>
+<span class="prog-links"><a href="../../../../es/download/index.html#data">Descargar</a><a href="https://github.com/samuelsl27/OGR-Data" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span>
+<details open><summary>1 · Primeros pasos</summary><ul>
+<li><a href="../../../../es/docs/data/getting-started/installation.html"><span class="n">1.1</span><span>Instalación</span></a></li>
+<li><a href="../../../../es/docs/data/getting-started/quick-start.html"><span class="n">1.2</span><span>Inicio rápido: tu primer material</span></a></li>
+<li><a href="../../../../es/docs/data/getting-started/interface.html"><span class="n">1.3</span><span>La interfaz</span></a></li>
+</ul></details>
+<details open><summary>2 · Guía de usuario</summary><ul>
+<li><a href="../../../../es/docs/data/user-guide/materials.html"><span class="n">2.1</span><span>Materiales y criterios de rotura</span></a></li>
+<li><a href="../../../../es/docs/data/user-guide/estimation.html"><span class="n">2.2</span><span>Estimación de parámetros sin ensayos</span></a></li>
+<li><a href="../../../../es/docs/data/user-guide/laboratory.html" aria-current="page"><span class="n">2.3</span><span>Datos de laboratorio: ajuste y calibración</span></a></li>
+<li><a href="../../../../es/docs/data/user-guide/stress-paths.html"><span class="n">2.4</span><span>Estados de rotura, trayectorias y simulaciones</span></a></li>
+<li><a href="../../../../es/docs/data/user-guide/soils.html"><span class="n">2.5</span><span>Suelos: clasificación USCS</span></a></li>
+<li><a href="../../../../es/docs/data/user-guide/database.html"><span class="n">2.6</span><span>La base de datos de materiales</span></a></li>
+<li><a href="../../../../es/docs/data/user-guide/export.html"><span class="n">2.7</span><span>Copiar materiales, gráficas e informes</span></a></li>
+</ul></details>
+<details open><summary>3 · Manual de teoría</summary><ul>
+<li><a href="../../../../es/docs/data/theory/hoek-brown.html"><span class="n">3.1</span><span>El criterio de Hoek-Brown generalizado</span></a></li>
+<li><a href="../../../../es/docs/data/theory/rock-mass.html"><span class="n">3.2</span><span>Módulo del macizo y parámetros de Mohr-Coulomb equivalentes</span></a></li>
+<li><a href="../../../../es/docs/data/theory/gsi.html"><span class="n">3.3</span><span>GSI: cartas y cuantificación</span></a></li>
+<li><a href="../../../../es/docs/data/theory/criteria.html"><span class="n">3.4</span><span>Criterios de rotura</span></a></li>
+<li><a href="../../../../es/docs/data/theory/joints.html"><span class="n">3.5</span><span>Resistencia de juntas: Barton-Bandis</span></a></li>
+<li><a href="../../../../es/docs/data/theory/critical-state.html"><span class="n">3.6</span><span>Modelos de estado crítico: Cam-Clay y NorSand</span></a></li>
+<li><a href="../../../../es/docs/data/theory/fitting.html"><span class="n">3.7</span><span>Regresión y calibración</span></a></li>
+</ul></details>
+<details open><summary>4 · Verificación</summary><ul>
+<li><a href="../../../../es/docs/data/verification/validation.html"><span class="n">4.1</span><span>Casos de validación</span></a></li>
+</ul></details>
+<details open><summary>5 · Referencia</summary><ul>
+<li><a href="../../../../es/docs/data/reference/mcp.html"><span class="n">5.1</span><span>Servidor MCP</span></a></li>
+<li><a href="../../../../es/docs/data/reference/python-api.html"><span class="n">5.2</span><span>API de Python</span></a></li>
+<li><a href="../../../../es/docs/data/reference/file-format.html"><span class="n">5.3</span><span>El archivo .ogrdata y el portapapeles</span></a></li>
+<li><a href="../../../../es/docs/data/reference/bibliography.html"><span class="n">5.4</span><span>Bibliografía</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contenido</button>
+<nav class="crumbs label" aria-label="Ruta de navegación"><a href="../../../../es/docs/index.html">Documentación</a><span aria-hidden="true">/</span><a href="../../../../es/docs/data/index.html">OGR Data</a><span aria-hidden="true">/</span><span>2 · Guía de usuario</span></nav>
+<div class="chapter label">2.3</div>
+<h1>Datos de laboratorio: ajuste y calibración</h1>
+<div class="meta label"><span>Válido para OGR Data <span data-v="data">0.1.3</span></span><span class="meta-links"><a href="../../../../es/download/index.html#data">Descargar</a><a href="https://github.com/samuelsl27/OGR-Data" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <p class="lede">Cuando hay resultados de ensayos, OGR Data los dibuja sobre las envolventes y ajusta a ellos los parámetros de un criterio. Los resultados de pico se guardan en un material como estados de rotura. Después, dos herramientas ajustan un criterio: <span class="ui">Fit lab data…</span>, un ajuste rápido de una pareja de columnas que escribe en el material seleccionado, y <span class="ui">Tests → Calibrate…</span>, que usa varios estados de rotura a la vez y crea un material nuevo de solo lectura. Los muestreadores del menú <span class="ui">Analysis</span> leen el resultado en las gráficas.</p>
+
+      <h2 id="failure-states"><span class="secnum">2.3.1</span><span class="ht">Estados de rotura</span><a class="anchor" href="#failure-states" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Un estado de rotura es un conjunto de resultados de pico de ensayos unido a un material. <span class="ui">Tests → Define Failure States…</span> abre un diálogo con los estados del material seleccionado a la izquierda y, a la derecha, el que se edita: su nombre (<span class="ui">Name</span>), color, símbolo (<span class="ui">Symbol</span>), tipo de ensayo (<span class="ui">Test Type</span>) y una tabla de puntos (<a class="xref" href="#fig-failure-states">Figura 2.3.1</a>). La <a class="xref" href="#tbl-state-types">Tabla 2.3.1</a> resume los tres tipos de ensayo.</p>
+
+      <figure class="tbl" id="tbl-state-types">
+        <figcaption><span class="fignum">Tabla 2.3.1</span> Tipos de ensayo de un estado de rotura, las columnas de su tabla y cómo se dibuja.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Test Type</th><th>Columnas</th><th>Se dibuja como</th></tr></thead>
+            <tbody>
+              <tr><td><span class="ui">Triaxial Test</span></td><td>Sigma3, Sigma1, Exclude</td><td>puntos en σ<sub>1</sub>-σ<sub>3</sub> y círculos de Mohr en τ-σ<sub>n</sub></td></tr>
+              <tr><td><span class="ui">Direct Shear Test</span></td><td>SigmaN, Tau, Exclude</td><td>puntos en τ-σ<sub>n</sub></td></tr>
+              <tr><td><span class="ui">General Test</span></td><td>StressXX, StressYY, StressZZ, TauXY, TauYZ, TauXZ</td><td>las tensiones principales de cada tensor, como un estado triaxial</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <figure class="fig shot-fig" id="fig-failure-states">
+        <div class="art"><img src="../../../../assets/img/shots/data-failure-states.webp" alt="Diálogo Define Failure States: un estado triaxial llamado Triaxial tests con seis puntos en MPa, el sexto marcado como Exclude, y los botones Cut, Copy, Paste, Insert Row, Delete Rows, Import y Export" width="900" height="560" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.3.1</span> Un estado de rotura triaxial con seis puntos; el sexto está excluido. Valores de demostración generados con σ<sub>ci</sub> = 30 MPa y m<sub>i</sub> = 10 y una dispersión de unos pocos por ciento.</figcaption>
+      </figure>
+
+      <p>Los botones de encima de la tabla cortan, copian y pegan filas (también desde y hacia una hoja de cálculo), insertan y borran filas, e importan o exportan los puntos en CSV o texto. Las tensiones se escriben en la unidad que muestra la ventana y se guardan en kPa. Marcar <span class="ui">Exclude</span> deja el punto en la tabla pero lo quita de las gráficas y de la calibración, que es la forma habitual de apartar una probeta dudosa. El diálogo edita una copia: <span class="ui">OK</span> aplica los cambios como un solo paso de deshacer y <span class="ui">Cancel</span> los descarta.</p>
+      <p>El material de <span class="ui">Add Rock Template</span> ya trae un estado de rotura vacío. Un registro de la base de datos de materiales con probetas también se puede añadir como estado de rotura del material seleccionado (ver <a href="database.html">La base de datos de materiales</a>).</p>
+
+      <h2 id="fit-lab-data"><span class="secnum">2.3.2</span><span class="ht">Ajustar un conjunto de datos: Fit lab data</span><a class="anchor" href="#fit-lab-data" aria-label="Enlace a esta sección">#</a></h2>
+      <p><span class="ui">Fit lab data…</span>, en la sección <span class="ui">Material</span> y en el menú <span class="ui">Materials</span>, abre <span class="ui">Fit strength criterion to lab data</span> (<a class="xref" href="#fig-fit">Figura 2.3.2</a>). No necesita un estado de rotura: los datos van directamente a su propia tabla, escritos o pegados como un bloque de dos columnas de una hoja de cálculo con <span class="ui">Paste from clipboard</span>.</p>
+      <ol>
+        <li>Elige el tipo de datos (<span class="ui">Data type</span>): triaxial (σ<sub>3</sub>, σ<sub>1</sub>) o <span class="ui">Direct shear</span> (σ<sub>n</sub>, τ).</li>
+        <li>Elige el criterio (<span class="ui">Criterion</span>). Los datos triaxiales admiten Mohr-Coulomb, Hoek-Brown y Hoek-Brown generalizado; los de corte directo admiten Mohr-Coulomb, Barton-Bandis y la curva potencial.</li>
+        <li>Elige el método (<span class="ui">Method</span>): <span class="ui">Linear regression</span> (disponible para Mohr-Coulomb y para Hoek-Brown de roca intacta, que tienen solución cerrada), Levenberg-Marquardt o símplex.</li>
+        <li>Rellena los datos fijos que pide el criterio: σ<sub>ci</sub> y D en el Hoek-Brown generalizado, el ángulo de rozamiento básico φ<sub>b</sub> en Barton-Bandis.</li>
+        <li>Pulsa <span class="ui">Fit</span>. El cuadro <span class="ui">Result</span> da los parámetros, el método y la suma de los cuadrados de los residuos.</li>
+        <li><span class="ui">Apply to material</span> escribe el resultado en el material seleccionado y le cambia el criterio si hace falta.</li>
+      </ol>
+
+      <figure class="fig shot-fig" id="fig-fit">
+        <div class="art"><img src="../../../../assets/img/shots/data-fit.webp" alt="Diálogo Fit strength criterion to lab data: siete puntos triaxiales, Hoek-Brown ajustado por Levenberg-Marquardt y el resultado con sigma ci, mi y los residuos" width="1350" height="960" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.3.2</span> Hoek-Brown ajustado por Levenberg-Marquardt a siete puntos triaxiales. Captura del repositorio del programa, versión <span data-v="data">0.1.3</span>.</figcaption>
+      </figure>
+
+      <p>Los residuos son verticales: diferencias en σ<sub>1</sub> en los datos triaxiales y en τ en los de corte directo, como se explica en <a href="../theory/fitting.html">Regresión y calibración</a>.</p>
+
+      <div class="note warn"><span class="label">Versión 0.1.3</span><p>El ajuste del Hoek-Brown generalizado a datos triaxiales los trata como datos de macizo: ajusta m<sub>b</sub>, s y a con σ<sub>ci</sub> y D fijos, pero <span class="ui">Apply to material</span> rellena el criterio de Hoek-Brown clásico solo con m<sub>b</sub> y s, donde a = 0.5, como dice la nota del diálogo. La a ajustada se pierde y el <span class="ui">Compressive Strength</span> del material conserva su valor anterior en lugar del σ<sub>ci</sub> fijo del ajuste. Para conservar las tres constantes, calibra con <span class="ui">Rock Mass Data</span> y <span class="ui">Fit: mb, s, a</span> (siguiente sección), o escribe σ<sub>ci</sub> después de aplicar.</p></div>
+
+      <div class="impl">
+        <span class="label">En OGR Data</span>
+        <p>Los ajustes son las funciones de <code>core/fitting.py</code>, una por criterio y tipo de datos (<code>FITS</code>); los valores que escribe <span class="ui">Apply to material</span> los traduce <code>fit_to_parameters</code> en <code>core/material_results.py</code>. El mismo ajuste es la operación <code>fit_data</code> de la API.</p>
+        <span class="src">Código: <a href="https://github.com/samuelsl27/OGR-Data/blob/v0.1.3/ogr_data/core/fitting.py" target="_blank" rel="noopener">ogr_data/core/fitting.py</a> · <a href="https://github.com/samuelsl27/OGR-Data/blob/v0.1.3/ogr_data/gui/fit_dialog.py" target="_blank" rel="noopener">ogr_data/gui/fit_dialog.py</a></span>
+      </div>
+
+      <h2 id="calibration"><span class="secnum">2.3.3</span><span class="ht">Calibrar con varios estados de rotura</span><a class="anchor" href="#calibration" aria-label="Enlace a esta sección">#</a></h2>
+      <p><span class="ui">Tests → Calibrate…</span> ajusta un criterio a los puntos no excluidos de uno o varios estados de rotura del proyecto y añade el resultado como un material nuevo. El material de partida no cambia. El diálogo (<a class="xref" href="#fig-calibration">Figura 2.3.3</a>) tiene cuatro partes:</p>
+      <ul>
+        <li><span class="ui">Material Model</span>: el material seleccionado, como referencia.</li>
+        <li><span class="ui">New Model Settings</span>: el nombre del material nuevo y el tipo de resistencia (<span class="ui">Strength type</span>), uno de Mohr-Coulomb, Hoek-Brown generalizado, la curva potencial y Barton-Bandis.</li>
+        <li><span class="ui">Curve Fit Analysis</span>: el algoritmo (<span class="ui">Algorithm</span>: regresión lineal, Levenberg-Marquardt o símplex), la suma de errores (<span class="ui">Error Summation</span>, vertical) y el tipo de error (<span class="ui">Error Type</span>), absoluto o relativo al valor medido.</li>
+        <li><span class="ui">Failure States</span>: la lista con casillas de todos los estados de rotura del proyecto (al abrir están marcados los del material seleccionado), y el tipo de datos de rotura (<span class="ui">Failure Data Type</span>).</li>
+      </ul>
+      <p>El ajuste se previsualiza a medida que cambian las opciones, con el número de puntos y los residuos; <span class="ui">OK</span> crea el material. Los estados triaxiales y generales se ajustan en σ<sub>1</sub>-σ<sub>3</sub> y los de corte directo en τ-σ<sub>n</sub>, así que los estados elegidos han de ser de un mismo tipo. Hacen falta al menos dos puntos (tres para la curva potencial).</p>
+
+      <figure class="fig shot-fig" id="fig-calibration">
+        <div class="art"><img src="../../../../assets/img/shots/data-calibration.webp" alt="Diálogo de calibración: Hoek-Brown generalizado calibrado con un estado de rotura triaxial por Levenberg-Marquardt y error absoluto, que da sigma ci y mi" width="1140" height="840" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.3.3</span> Calibración del Hoek-Brown generalizado con un estado de rotura triaxial y <span class="ui">Lab Data</span>. Captura del repositorio del programa, versión <span data-v="data">0.1.3</span>.</figcaption>
+      </figure>
+
+      <h3 id="data-type"><span class="ht">Datos de laboratorio y datos de macizo</span><a class="anchor" href="#data-type" aria-label="Enlace a esta sección">#</a></h3>
+      <p>En el Hoek-Brown generalizado, <span class="ui">Failure Data Type</span> decide qué se ajusta:</p>
+      <ul>
+        <li><span class="ui">Lab Data</span>: ensayos sobre probetas intactas. El programa ajusta σ<sub>ci</sub> y m<sub>i</sub> con GSI = 100 y D = 0, la forma del criterio para roca intacta.</li>
+        <li><span class="ui">Rock Mass Data</span>: resistencias del macizo, con σ<sub>ci</sub> fijo. <span class="ui">Fit</span> elige entre <span class="ui">GSI and mi</span> (con D también fija), <span class="ui">mb, s, a</span> o <span class="ui">mb and s (a = 0.5)</span>. Los dos últimos crean un material definido por m<sub>b</sub>, s y a (ver <a href="materials.html#define-by">Materiales</a>).</li>
+      </ul>
+      <p>Con los puntos de la <a class="xref" href="#fig-failure-states">Figura 2.3.1</a>, una calibración <span class="ui">Lab Data</span> por Levenberg-Marquardt con error absoluto usa los cinco puntos no excluidos y da σ<sub>ci</sub> = 30.37 MPa y m<sub>i</sub> = 9.89, con un residuo cuadrático medio de 1.00 MPa; los datos se generaron con σ<sub>ci</sub> = 30 MPa y m<sub>i</sub> = 10.</p>
+      <p>Los parámetros se mantienen dentro de límites físicos (c ≥ 0, 0 &lt; φ &lt; 90°, resistencias positivas, 1 ≤ GSI ≤ 100, 0 ≤ JRC ≤ 20 y los límites de m<sub>b</sub>, s y a). Cuando la solución sin restricciones queda fuera de ellos, el ajuste se repite con un resolvedor acotado y el resultado lo dice.</p>
+
+      <h3 id="prediction-interval"><span class="ht">Intervalo de predicción</span><a class="anchor" href="#prediction-interval" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Si marcas <span class="ui">Prediction Interval</span> y das un nivel entre el 50 y el 99.9 % (95 % por defecto), el material calibrado guarda la banda en la que caería un ensayo nuevo con esa probabilidad. Sus dos curvas se dibujan discontinuas, del color del material, en las gráficas de resistencia y pasan al informe. Cuando no hay más puntos que parámetros ajustados, el intervalo no se puede calcular; el diálogo dice por qué y la calibración sigue adelante.</p>
+
+      <h3 id="read-only"><span class="ht">Los materiales calibrados son de solo lectura</span><a class="anchor" href="#read-only" aria-label="Enlace a esta sección">#</a></h3>
+      <p>El material nuevo registra que se calibró con estados de rotura. Su criterio y sus parámetros resistentes se ven pero no se pueden editar, para que siga siendo el resultado del ajuste; su nombre y su color sí se pueden cambiar. Un aviso sobre el formulario lo dice, con un botón <span class="ui">Duplicate as Editable</span> que hace una copia normal.</p>
+
+      <div class="impl">
+        <span class="label">En OGR Data</span>
+        <p><code>core/calibration.py</code> reúne los puntos de los estados elegidos, los ajusta con <code>scipy.optimize</code> (<code>least_squares</code>, o <code>minimize</code> con Nelder-Mead para el símplex) y calcula el intervalo de predicción; <code>core/material_factory.py</code> crea el material calibrado. La operación <code>calibrate</code> de la API ejecuta el mismo código.</p>
+        <span class="src">Código: <a href="https://github.com/samuelsl27/OGR-Data/blob/v0.1.3/ogr_data/core/calibration.py" target="_blank" rel="noopener">ogr_data/core/calibration.py</a> · <a href="https://github.com/samuelsl27/OGR-Data/blob/v0.1.3/ogr_data/gui/calibration_dialog.py" target="_blank" rel="noopener">ogr_data/gui/calibration_dialog.py</a></span>
+      </div>
+
+      <div class="note warn"><span class="label">Criterio de ingeniería</span><p>Un buen ajuste a unas pocas probetas dice poco del macizo. Comprueba que los datos cubren el rango de tensiones del problema, mira los residuos y la banda de predicción, y recuerda que la resistencia de laboratorio aún hay que llevarla al macizo, por ejemplo mediante el GSI.</p></div>
+
+      <h2 id="samplers"><span class="secnum">2.3.4</span><span class="ht">Leer las envolventes: muestreadores y superposiciones</span><a class="anchor" href="#samplers" aria-label="Enlace a esta sección">#</a></h2>
+      <p>El menú <span class="ui">Analysis</span> tiene dos muestreadores, de los que solo puede estar activo uno a la vez. Con un muestreador activo, haz clic y arrastra sobre una gráfica:</p>
+      <ul>
+        <li><span class="ui">Stress Sampler</span> lee la envolvente en la abscisa del puntero: σ<sub>1</sub> para un σ<sub>3</sub> dado, o τ para un σ<sub>n</sub> dado. Con la superposición de Mohr-Coulomb activa, da también el valor de la recta.</li>
+        <li><span class="ui">Instantaneous MC Sampler</span> dibuja la tangente a la envolvente en el puntero y da su cohesión y su ángulo de rozamiento instantáneos, con el punto de tangencia en las dos gráficas.</li>
+      </ul>
+      <p>Las lecturas aparecen en la barra de estado y en el panel <span class="ui">Results</span>. Dos superposiciones completan las gráficas: <span class="ui">Overlay MC Envelope</span> (activa por defecto) dibuja la recta de Mohr-Coulomb equivalente o de mejor ajuste de cada envolvente curva, y <span class="ui">Overlay Mogi Line</span> dibuja σ<sub>1</sub> = 3.4 σ<sub>3</sub>, la frontera aproximada de Mogi entre el comportamiento frágil y el dúctil. Cómo se calcula la tangente se explica en <a href="../theory/rock-mass.html">Módulo del macizo y parámetros de Mohr-Coulomb equivalentes</a>.</p>
+
+      <div class="impl">
+        <span class="label">En OGR Data</span>
+        <p>Los muestreadores y las superposiciones están en <code>core/samplers.py</code>; el ángulo de rozamiento instantáneo sale de la derivada dσ<sub>1</sub>/dσ<sub>3</sub> de la envolvente, sen φ = (dσ<sub>1</sub>/dσ<sub>3</sub> − 1)/(dσ<sub>1</sub>/dσ<sub>3</sub> + 1).</p>
+        <span class="src">Código: <a href="https://github.com/samuelsl27/OGR-Data/blob/v0.1.3/ogr_data/core/samplers.py" target="_blank" rel="noopener">ogr_data/core/samplers.py</a></span>
+      </div>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Páginas">
+<a class="prev" href="../../../../es/docs/data/user-guide/estimation.html"><span class="label">← Anterior · 2.2</span><b>Estimación de parámetros sin ensayos</b></a>
+<a class="next" href="../../../../es/docs/data/user-guide/stress-paths.html"><span class="label">2.4 · Siguiente →</span><b>Estados de rotura, trayectorias y simulaciones</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/es/docs/data/user-guide/laboratory.html" target="_blank" rel="noopener">Editar esta página ↗</a><a href="https://github.com/samuelsl27/OGR-Data/issues" target="_blank" rel="noopener">Informar de un problema ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="En esta página">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">En esta página</span><ul><li class="h2"><a href="#failure-states">2.3.1 Estados de rotura</a></li><li class="h2"><a href="#fit-lab-data">2.3.2 Ajustar un conjunto de datos: Fit lab data</a></li><li class="h2"><a href="#calibration">2.3.3 Calibrar con varios estados de rotura</a></li><li class="h3"><a href="#data-type">Datos de laboratorio y datos de macizo</a></li><li class="h3"><a href="#prediction-interval">Intervalo de predicción</a></li><li class="h3"><a href="#read-only">Los materiales calibrados son de solo lectura</a></li><li class="h2"><a href="#samplers">2.3.4 Leer las envolventes: muestreadores y superposiciones</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Imprimir esta página</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Proyecto</div><div class="v">OpenGeoRock · software geotécnico de código abierto</div></div>
+      <div><div class="k">Institución</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Disponibles</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span></div></div>
+      <div><div class="k">Revisión</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio"><img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Programas de geotecnia de código abierto, desarrollados en la Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/data/user-guide/laboratory.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/data/user-guide/laboratory.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      </div>
+      <div>
+        <h5>A · Materiales</h5>
+        <ul><li><a href="../../../../es/products/data.html">OGR Data</a></li></ul>
+        <h5 class="mt-m">B · Equilibrio límite</h5>
+        <ul><li><a href="../../../../es/products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5>C · Elementos finitos</h5>
+        <ul><li><a href="../../../../es/products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="mt-m">D · Cuñas y bloques</h5>
+        <ul><li><a href="../../../../es/products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../../es/products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Recursos</h5>
+        <ul><li><a href="../../../../es/docs/index.html">Documentación</a></li><li><a href="../../../../es/download/index.html">Descargas</a></li><li><a href="../../../../es/ai/index.html">IA y MCP</a></li><li><a href="../../../../es/verification/index.html">Verificación</a></li><li><a href="../../../../es/examples/index.html">Ejemplos</a></li></ul>
+      </div>
+      <div>
+        <h5>Proyecto</h5>
+        <ul><li><a href="../../../../es/about/index.html">El proyecto</a></li><li><a href="../../../../es/about/index.html#cite">Cómo citar</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Correo</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · Los programas de OpenGeoRock son software libre (licencia AGPL-3.0 o posterior) y se distribuyen sin ninguna garantía.</span>
+      <span>Versiones preliminares · revisión del 2026-12-08</span>
+    </div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>

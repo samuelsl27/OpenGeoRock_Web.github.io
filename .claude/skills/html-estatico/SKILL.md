@@ -100,9 +100,9 @@ página**:
 |---|---|---|---|
 | `index.html` | *(vacío)* | `assets/img/…` | `docs/index.html` |
 | `about/index.html`, `docs/index.html`… | `../` | `../assets/img/…` | `../ai/index.html` |
-| `docs/theory/x.html`, `docs/user-guide/x.html`… | `../../` | `../../assets/img/…` | `../reference/bibliography.html#bishop1955` |
+| `docs/slip2d/theory/x.html`, `docs/slip2d/user-guide/x.html`… | `../../` | `../../assets/img/…` | `../reference/bibliography.html#bishop1955` |
 | `es/index.html` | `../` | `../assets/img/…` | `docs/index.html` (→ `es/docs/…`) |
-| `es/docs/theory/x.html` | `../../../` | `../../../assets/img/…` | `../reference/bibliography.html#…` |
+| `es/docs/slip2d/theory/x.html` | `../../../` | `../../../assets/img/…` | `../reference/bibliography.html#…` |
 | `404.html`, `es/404.html` | `/` | `/assets/…` | `/index.html` |
 
 Las páginas españolas viven en el mismo árbol bajo `es/`: **los enlaces entre

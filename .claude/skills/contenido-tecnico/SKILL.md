@@ -111,7 +111,7 @@ lo firma una persona, no un programa.
 - **En el texto**: `<a class="cite" href="../reference/bibliography.html#bishop1955">Bishop
   (1955)</a>`. Al final de cada página de teoría, `<h2 id="references">` y una lista
   `ul.refs`.
-- **La clave es el `id`** de la entrada en `docs/reference/bibliography.html`: esa
+- **La clave es el `id`** de la entrada en `docs/slip2d/reference/bibliography.html`: esa
   página es la fuente de verdad (la lista de claves de `dev/guia-documentacion.md`
   puede ir por detrás). Una clave nueva se añade a la bibliografía **en inglés y en
   español**; `sitio.py --check` marca como error una cita cuya ancla no existe.

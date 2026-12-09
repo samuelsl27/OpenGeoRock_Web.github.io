@@ -1,0 +1,476 @@
+<!doctype html>
+<html class="no-js" lang="en" data-root="../../../">
+<head>
+<meta charset="utf-8">
+<title>The .ogr file format — OGR Slip2D documentation</title>
+<meta name="description" content="The .ogr project file of OGR Slip2D: a plain UTF-8 JSON document with the model, its settings and any computed groundwater field; its top-level and settings keys, how versions are handled, and the HDF5 file that holds search results.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/docs/slip2d/reference/file-format.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/slip2d/reference/file-format.html">
+<link rel="alternate" hreflang="es" href="https://opengeorock.org/es/docs/slip2d/reference/file-format.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/slip2d/reference/file-format.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="The .ogr file format — OGR Slip2D documentation">
+<meta property="og:description" content="The .ogr project file of OGR Slip2D: a plain UTF-8 JSON document with the model, its settings and any computed groundwater field; its top-level and settings keys, how versions are handled, and the HDF5 file that holds search results.">
+<meta property="og:url" content="https://opengeorock.org/docs/slip2d/reference/file-format.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../assets/css/docs.css">
+<link rel="stylesheet" href="../../../assets/vendor/katex/katex.min.css">
+<script src="../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../index.html" aria-label="OpenGeoRock, home">
+      <img src="../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Products <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Products · seven programs in four families</span><a class="label" href="../../../products/index.html">All products →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col">
+              <div class="fam-label"><span class="code">A</span><b>Materials</b></div>
+              <a class="mega-item" href="../../../products/data.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Available · 0.1.3</span></b><span class="d">Strength properties of rocks and soils</span></span></a>
+              <a class="mega-shot" href="../../../products/data.html" tabindex="-1"><img src="../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, laboratory fits</p>
+            </div>
+            <div class="mega-col">
+              <div class="fam-label"><span class="code">B</span><b>Limit equilibrium</b></div>
+              <a class="mega-item" href="../../../products/slip2d.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Available · 0.1.549</span></b><span class="d">2D slope stability</span></span></a>
+              <a class="mega-item" href="../../../products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planned</span></b><span class="d">3D slip surfaces</span></span></a>
+            </div>
+            <div class="mega-col">
+              <div class="fam-label"><span class="code">C</span><b>Finite elements</b></div>
+              <a class="mega-item" href="../../../products/fem2d.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">In development · 0.0.66</span></b><span class="d">Stress, deformation and tunnels in 2D</span></span></a>
+              <a class="mega-item" href="../../../products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planned</span></b><span class="d">3D finite elements</span></span></a>
+            </div>
+            <div class="mega-col">
+              <div class="fam-label"><span class="code">D</span><b>Wedges and blocks</b></div>
+              <a class="mega-item" href="../../../products/suprablock.html"><span class="mk" aria-hidden="true">SB</span><span><b>OGR SupraBlock <span class="st">In development</span></b><span class="d">Planar, wedge and toppling failure in rock slopes</span></span></a>
+              <a class="mega-item" href="../../../products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">In development</span></b><span class="d">Wedges around underground excavations</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Direct downloads</span>
+              <a class="dl" href="../../../download/index.html#slip2d"><span><b>OGR Slip2D</b><br><span class="num">0.1.549 · Windows · 83.5 MB</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="../../../download/index.html#data"><span><b>OGR Data</b><br><span class="num">0.1.3 · Windows · 69.6 MB</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../ai/index.html">AI and the MCP server <span>→</span></a></li>
+                <li><a href="../../../docs/index.html">Documentation by program <span>→</span></a></li>
+                <li><a href="../../../verification/index.html">Verification <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Code on GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../docs/index.html" data-nav="docs" aria-current="page">Documentation</a>
+      <a href="../../../download/index.html" data-nav="download">Downloads</a>
+      <a href="../../../ai/index.html" data-nav="ai">AI &amp; MCP</a>
+      <a href="../../../verification/index.html" data-nav="verification">Verification</a>
+      <a href="../../../examples/index.html" data-nav="examples">Examples</a>
+      <a href="../../../about/index.html" data-nav="about">About</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Language"><a href="../../../docs/slip2d/reference/file-format.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/docs/slip2d/reference/file-format.html" hreflang="es" lang="es">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Main (mobile)">
+    <span class="label">A · Materials</span>
+    <a href="../../../products/data.html"><img src="../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label">B · Limit equilibrium</span>
+    <a href="../../../products/slip2d.html"><img src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label">C · Finite elements</span>
+    <a href="../../../products/fem2d.html"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.66</small></a>
+    <span class="label">D · Wedges and blocks</span>
+    <a href="../../../products/suprablock.html"><span class="mk" aria-hidden="true">SB</span>OGR SupraBlock<small>In development</small></a>
+    <a href="../../../products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>In development</small></a>
+    <span class="label">Resources</span>
+    <a href="../../../products/index.html" data-nav="products">All products</a>
+    <a href="../../../docs/index.html" data-nav="docs" aria-current="page">Documentation</a>
+    <a href="../../../download/index.html" data-nav="download">Downloads</a>
+    <a href="../../../ai/index.html" data-nav="ai">AI &amp; MCP</a>
+    <a href="../../../verification/index.html" data-nav="verification">Verification</a>
+    <a href="../../../examples/index.html" data-nav="examples">Examples</a>
+    <a href="../../../about/index.html" data-nav="about">About</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Code on GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Language"><a href="../../../docs/slip2d/reference/file-format.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/docs/slip2d/reference/file-format.html" hreflang="es" lang="es">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Search the documentation  /" aria-label="Search the documentation" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programs"><a href="../../../docs/data/index.html"><img src="../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../docs/slip2d/index.html" aria-current="true"><img src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><span class="soon" title="In preparation"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>In preparation</small></span><span class="soon" title="In preparation"><span class="mk" aria-hidden="true">SB</span><span>SupraBlock</span><small>In preparation</small></span><span class="soon" title="In preparation"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span><small>In preparation</small></span></nav>
+<nav class="doc-nav" aria-label="Documentation">
+<a class="home" href="../../../docs/slip2d/index.html"><img src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"> OGR Slip2D</a>
+<span class="prog-links"><a href="../../../download/index.html#slip2d">Download</a><a href="https://github.com/samuelsl27/OGR-Slip2D" target="_blank" rel="noopener">Source code on GitHub ↗</a></span>
+<details open><summary>1 · Getting started</summary><ul>
+<li><a href="../../../docs/slip2d/getting-started/installation.html"><span class="n">1.1</span><span>Installation</span></a></li>
+<li><a href="../../../docs/slip2d/getting-started/quick-start.html"><span class="n">1.2</span><span>Quick start: your first model</span></a></li>
+<li><a href="../../../docs/slip2d/getting-started/interface.html"><span class="n">1.3</span><span>The interface</span></a></li>
+</ul></details>
+<details open><summary>2 · User guide</summary><ul>
+<li><a href="../../../docs/slip2d/user-guide/project-settings.html"><span class="n">2.1</span><span>Project settings</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/geometry.html"><span class="n">2.2</span><span>Geometry and boundaries</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/materials.html"><span class="n">2.3</span><span>Materials</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/water.html"><span class="n">2.4</span><span>Water and pore pressure</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/loads.html"><span class="n">2.5</span><span>Loads and seismic loading</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/supports.html"><span class="n">2.6</span><span>Supports</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/surfaces.html"><span class="n">2.7</span><span>Slip surfaces and search</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/results.html"><span class="n">2.8</span><span>Computing and interpreting results</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/groundwater.html"><span class="n">2.9</span><span>Finite-element groundwater</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/probabilistic.html"><span class="n">2.10</span><span>Probabilistic and sensitivity analysis</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/design-standards.html"><span class="n">2.11</span><span>Design standards</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/automation.html"><span class="n">2.12</span><span>Reports, scripting and the command line</span></a></li>
+</ul></details>
+<details open><summary>3 · Theory manual</summary><ul>
+<li><a href="../../../docs/slip2d/theory/limit-equilibrium.html"><span class="n">3.1</span><span>Limit equilibrium and the factor of safety</span></a></li>
+<li><a href="../../../docs/slip2d/theory/methods.html"><span class="n">3.2</span><span>Methods of slices</span></a></li>
+<li><a href="../../../docs/slip2d/theory/interslice.html"><span class="n">3.3</span><span>Interslice forces, convergence and admissibility</span></a></li>
+<li><a href="../../../docs/slip2d/theory/search.html"><span class="n">3.4</span><span>Slip-surface search</span></a></li>
+<li><a href="../../../docs/slip2d/theory/strength.html"><span class="n">3.5</span><span>Shear strength models</span></a></li>
+<li><a href="../../../docs/slip2d/theory/pore-pressure.html"><span class="n">3.6</span><span>Pore pressure and unsaturated strength</span></a></li>
+<li><a href="../../../docs/slip2d/theory/seepage.html"><span class="n">3.7</span><span>Finite-element seepage</span></a></li>
+<li><a href="../../../docs/slip2d/theory/rapid-drawdown.html"><span class="n">3.8</span><span>Rapid drawdown</span></a></li>
+<li><a href="../../../docs/slip2d/theory/seismic.html"><span class="n">3.9</span><span>Seismic analysis</span></a></li>
+<li><a href="../../../docs/slip2d/theory/supports.html"><span class="n">3.10</span><span>Support forces</span></a></li>
+<li><a href="../../../docs/slip2d/theory/probabilistic.html"><span class="n">3.11</span><span>Probabilistic analysis</span></a></li>
+<li><a href="../../../docs/slip2d/theory/partial-factors.html"><span class="n">3.12</span><span>Partial factors (Eurocode 7)</span></a></li>
+</ul></details>
+<details open><summary>4 · Verification</summary><ul>
+<li><a href="../../../docs/slip2d/verification/methodology.html"><span class="n">4.1</span><span>Verification methodology</span></a></li>
+<li><a href="../../../docs/slip2d/verification/slope-benchmarks.html"><span class="n">4.2</span><span>Limit-equilibrium benchmarks</span></a></li>
+<li><a href="../../../docs/slip2d/verification/analytic-checks.html"><span class="n">4.3</span><span>Groundwater and analytic checks</span></a></li>
+</ul></details>
+<details open><summary>5 · Reference</summary><ul>
+<li><a href="../../../docs/slip2d/reference/mcp.html"><span class="n">5.1</span><span>MCP server</span></a></li>
+<li><a href="../../../docs/slip2d/reference/cli.html"><span class="n">5.2</span><span>Command-line interface</span></a></li>
+<li><a href="../../../docs/slip2d/reference/python-api.html"><span class="n">5.3</span><span>Python API</span></a></li>
+<li><a href="../../../docs/slip2d/reference/file-format.html" aria-current="page"><span class="n">5.4</span><span>The .ogr file format</span></a></li>
+<li><a href="../../../docs/slip2d/reference/error-codes.html"><span class="n">5.5</span><span>Error codes</span></a></li>
+<li><a href="../../../docs/slip2d/reference/notation.html"><span class="n">5.6</span><span>Notation and glossary</span></a></li>
+<li><a href="../../../docs/slip2d/reference/bibliography.html"><span class="n">5.7</span><span>Bibliography</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contents</button>
+<nav class="crumbs label" aria-label="Breadcrumb"><a href="../../../docs/index.html">Documentation</a><span aria-hidden="true">/</span><a href="../../../docs/slip2d/index.html">OGR Slip2D</a><span aria-hidden="true">/</span><span>5 · Reference</span></nav>
+<div class="chapter label">5.4</div>
+<h1>The .ogr file format</h1>
+<div class="meta label"><span>Describes OGR Slip2D <span data-v>0.1.549</span></span><span class="meta-links"><a href="../../../download/index.html#slip2d">Download</a><a href="https://github.com/samuelsl27/OGR-Slip2D" target="_blank" rel="noopener">Source code on GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <p class="lede">An OGR Slip2D project is one plain JSON file with the extension <code>.ogr</code>: the geometry, the materials, the loads, the supports, every setting and, once computed, the finite-element groundwater field. It can be read, compared and kept under version control like any text file. The results of a search, which can run to thousands of surfaces with their slices, go to a separate HDF5 file. The keys of the first are listed below, followed by the layout of the second.</p>
+
+      <h2 id="json"><span class="secnum">5.4.1</span><span class="ht">A plain JSON document</span><a class="anchor" href="#json" aria-label="Link to this section">#</a></h2>
+      <ul>
+        <li><strong>Encoding.</strong> UTF-8, indented with two spaces; non-ASCII characters are written as they are, not escaped.</li>
+        <li><strong>Units.</strong> Values are stored in SI (m, kN per metre of slope, kPa, kN/m³, degrees), whatever unit system the window displays: units are converted only where the interface shows or reads them.</li>
+        <li><strong>Identifiers.</strong> Objects carry UUID strings, and references between them use those ids: a material points at its water surface with <code>water_surface_id</code>, a region assignment at its material with <code>material_id</code>.</li>
+        <li><strong>Regions are not stored as such.</strong> The regions are computed from the external and material boundaries; what the file keeps is each assignment as a point inside a region (<code>region_assignments</code>), which is re-located in the recomputed regions after every geometry change.</li>
+        <li><strong>Shared by all components.</strong> The window, <code>ogr-slip2d-cli</code>, the operations layer and the MCP server read and write the same file; <code>project_get</code> returns one section of it to an agent (<a class="xref" href="mcp.html">Section 5.1</a>).</li>
+      </ul>
+      <p>Saving writes the whole document, so a file saved by the current version carries every key below; a calculation does not modify the file.</p>
+
+      <h3 id="excerpt"><span class="ht">An excerpt</span><a class="anchor" href="#excerpt" aria-label="Link to this section">#</a></h3>
+      <p>The beginning of a two-layer slope with a water table, as saved by v<span data-v>0.1.549</span>; <code>…</code> marks lines left out.</p>
+      <div class="code"><pre><code>{
+  "format_version": "0.1",
+  "id": "ed1d8a87-0f66-45c7-9027-1d689a44c66f",
+  "name": "Two-layer slope with water table",
+  "settings": {
+    "units": {
+      "system": "metric",
+      "time": "d",
+      "permeability": "m/s",
+      "failure_direction": "L2R",
+      "system_id": "metric_kpa"
+    },
+    "methods": {
+      "enabled_methods": [
+        "bishop_simplified",
+        "spencer",
+        "gle_morgenstern_price"
+      ],
+      "num_slices": 30,
+      "tolerance": 0.005,
+      "max_iterations": 50,
+      "interslice_function": "half_sine",
+      "interslice_forces": "total"
+    },
+    …
+  },
+  "boundaries": [
+    {
+      "id": "ea9a0c7f-a789-4ec7-84e8-1f58c319e9c3",
+      "name": "External Boundary",
+      "type": "EXTERNAL",
+      …
+      "polyline": {
+        "id": "d8620e5a-bf0d-45ad-90e8-7cc9a4062aa1",
+        "closed": true,
+        "vertices": [
+          [
+            0.0,
+            0.0
+          ],
+          …
+  "materials": [
+    {
+      "id": "9c481951-90f0-4962-93f7-98cb59eae48d",
+      "name": "Silty sand",
+      "strength": {
+        "model_id": "mohr_coulomb",
+        "params": {
+          "cohesion": 5.0,
+          "friction_angle": 32.0
+        }
+      },
+      "unit_weight": 19.0,
+      "sat_unit_weight": 21.0,
+      "use_sat_unit_weight": false,
+      "pore_pressure": "water_table",
+      …
+  "user_surfaces": []
+}</code></pre></div>
+
+      <h2 id="top-level"><span class="secnum">5.4.2</span><span class="ht">Top-level keys</span><a class="anchor" href="#top-level" aria-label="Link to this section">#</a></h2>
+      <figure class="tbl" id="tbl-top-level">
+        <figcaption><span class="fignum">Table 5.4.1</span> Top-level keys of a <code>.ogr</code> file, in the order they are written.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Key</th><th>Content</th></tr></thead>
+            <tbody>
+              <tr><td><code>format_version</code></td><td>The string <code>"0.1"</code> (<a class="xref" href="#versions">Section 5.4.4</a>).</td></tr>
+              <tr><td><code>id</code>, <code>name</code></td><td>UUID and name of the project.</td></tr>
+              <tr><td><code>settings</code></td><td>Every analysis setting (<a class="xref" href="#tbl-settings">Table 5.4.2</a>).</td></tr>
+              <tr><td><code>boundaries</code></td><td>Every polyline of the model, each with <code>id</code>, <code>name</code>, <code>type</code>, <code>color</code>, <code>line_width</code>, <code>visible</code>, <code>material_id</code>, <code>suppressed</code> and <code>polyline</code> (<code>id</code>, <code>closed</code>, <code>vertices</code> as [<em>x</em>, <em>y</em>] pairs). <code>type</code> is one of <code>EXTERNAL</code>, <code>MATERIAL</code>, <code>WATER_TABLE</code>, <code>PIEZOMETRIC</code>, <code>DRAWDOWN</code>, <code>TENSION_CRACK</code>, <code>BLOCK_SEARCH_OBJECT</code>, <code>WEAK_LAYER</code> or <code>ANISOTROPIC_SURFACE</code>. A Block Search object also carries <code>block_object</code> (its kind and options) when one is set.</td></tr>
+              <tr><td><code>materials</code></td><td>Every material: <code>id</code>, <code>name</code>, <code>strength</code> (<code>model_id</code> and its <code>params</code>), <code>unit_weight</code>, <code>sat_unit_weight</code>, <code>use_sat_unit_weight</code>, <code>pore_pressure</code> (<code>none</code>, <code>water_table</code>, <code>piezometric</code>, <code>ru</code>, <code>constant</code> or <code>fem</code>), <code>ru</code>, <code>constant_u</code>, <code>water_surface_id</code>, <code>color</code>, <code>hatch</code>, <code>hydraulic</code> (hydraulic properties), <code>phi_b</code>, <code>air_entry_value</code>, <code>hu</code>, <code>auto_hu</code>, <code>undrained_behaviour</code>, <code>b_bar</code>, <code>drawdown_envelope</code>, <code>use_grid</code>, <code>weight_creates_excess</code> and <code>anisotropic_surface_id</code>.</td></tr>
+              <tr><td><code>supports</code>, <code>support_types</code></td><td>The supports placed in the model and the support types they refer to.</td></tr>
+              <tr><td><code>distributed_loads</code>, <code>line_loads</code></td><td>Distributed loads (kPa) and line loads (kN/m).</td></tr>
+              <tr><td><code>seismic</code></td><td>The pseudo-static load: <code>kh</code>, <code>kv</code>, <code>enabled</code> and <code>creates_excess_pore_pressure</code>.</td></tr>
+              <tr><td><code>seismic_records</code></td><td>Acceleration records for the Newmark analysis.</td></tr>
+              <tr><td><code>region_assignments</code></td><td>One entry per assignment: the point (<code>x</code>, <code>y</code>), the <code>material_id</code> and the outline (<code>footprint</code>, and <code>footprint_holes</code> for a region with lenses) of the region it fell in.</td></tr>
+              <tr><td><code>tension_crack_properties</code></td><td>Water in the tension crack: <code>mode</code>, <code>percent_filled</code>, <code>elevation</code>, <code>depth</code>, <code>piezo_id</code>.</td></tr>
+              <tr><td><code>water_pressure_grid</code></td><td>The water pressure grid, or <code>null</code>.</td></tr>
+              <tr><td><code>fem_mesh</code>, <code>seepage_bcs</code></td><td>The finite-element mesh and the seepage boundary conditions, or <code>null</code>.</td></tr>
+              <tr><td><code>seepage_result</code>, <code>transient_results</code></td><td>The computed steady groundwater field (or <code>null</code>) and the fields of the transient stages. Only the irreducible data are written; the derived fields are rebuilt when the file is read.</td></tr>
+              <tr><td><code>random_variables</code></td><td>The inputs made random for the probabilistic and sensitivity analyses.</td></tr>
+              <tr><td><code>annotations</code></td><td>Drawings, texts and dimensions; the analysis does not read them.</td></tr>
+              <tr><td><code>focus_objects</code></td><td>Focus objects that restrict the search.</td></tr>
+              <tr><td><code>user_surfaces</code></td><td>Circles defined by hand and analysed together with the search. Their ends where they meet the ground are not meaningful in the file: they are a result of the analysis, not an input.</td></tr>
+              <tr><td><code>transient_initial_result</code></td><td>The initial state of a transient analysis. Written only when there is one (since v0.1.307).</td></tr>
+              <tr><td><code>user_polylines</code></td><td>Non-circular surfaces defined by hand, each with <code>type</code> (<code>"polyline"</code>), <code>id</code> and <code>points</code> as [<em>x</em>, <em>y</em>] pairs from left to right, and, when any datum of Sarma's method is given at its interior vertices, <code>sarma</code>: one row per vertex with <code>x</code>, <code>y</code>, <code>angle</code> (degrees counter-clockwise from +<em>x</em>), <code>c</code> (kPa) and <code>phi</code> (degrees), <code>null</code> where not given (since v0.1.465). Written only when there are any (since v0.1.427).</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <div class="note water"><span class="label">The groundwater field is saved</span><p>Since v0.1.78 the computed seepage field is written with the mesh. Before that version a project whose materials take their pore pressure from the finite-element field reopened without it, and an analysis would have reported <span class="m" data-tex="u = 0"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u = 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">u</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span><!--/k--></span> everywhere. A model whose materials use <code>fem</code> pore pressures and has no field is now refused by the analysis instead (<a class="xref" href="cli.html">Section 5.2</a>).</p></div>
+
+      <h2 id="settings"><span class="secnum">5.4.3</span><span class="ht">Settings keys</span><a class="anchor" href="#settings" aria-label="Link to this section">#</a></h2>
+      <figure class="tbl" id="tbl-settings">
+        <figcaption><span class="fignum">Table 5.4.2</span> Keys of <code>settings</code>. Each section is written whole, so every field of a section is present in a saved file. All sections are always written except <code>sarma</code>.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Key</th><th>Content</th><th>Some of its fields</th></tr></thead>
+            <tbody>
+              <tr><td><code>units</code></td><td>Display units and failure direction</td><td><code>system</code>, <code>time</code>, <code>permeability</code>, <code>failure_direction</code> (<code>"L2R"</code> or <code>"R2L"</code>), <code>system_id</code></td></tr>
+              <tr><td><code>methods</code></td><td>Methods and convergence</td><td><code>enabled_methods</code>, <code>num_slices</code>, <code>tolerance</code>, <code>max_iterations</code>, <code>interslice_function</code>, <code>interslice_forces</code></td></tr>
+              <tr><td><code>groundwater</code></td><td>How pore pressure is obtained</td><td><code>method</code>, <code>pore_fluid_unit_weight</code>, <code>rapid_drawdown</code>, <code>rapid_drawdown_method</code>, <code>transient</code>, <code>transient_stages</code>, <code>default_hu</code>, <code>auto_hu</code></td></tr>
+              <tr><td><code>search</code></td><td>Surface type, search method and its options, slope limits, filters</td><td><code>surface_type</code>, <code>search_method</code>, <code>grid_nx</code>, <code>grid_ny</code>, <code>radius_increment</code>, <code>num_surfaces</code>, <code>slope_limit_left</code>, <code>slope_limit_right</code> (72 fields in all)</td></tr>
+              <tr><td><code>statistics</code></td><td>Probabilistic and sensitivity analyses</td><td><code>probabilistic_analysis</code>, <code>sensitivity_analysis</code>, <code>sampling_method</code>, <code>num_samples</code>, <code>analysis_type</code>, <code>seed</code></td></tr>
+              <tr><td><code>back_analysis</code></td><td>Back analysis of the support force</td><td><code>enabled</code>, <code>target_fos</code>, <code>elevation</code>, <code>method_id</code></td></tr>
+              <tr><td><code>random_numbers</code></td><td>Seed of the random searches and of the sampling</td><td><code>method</code>, <code>seed</code>, <code>lhs_correlate</code></td></tr>
+              <tr><td><code>design_standard</code></td><td>Partial factors</td><td><code>enabled</code>, <code>standard</code> (<code>none</code>, <code>eurocode7_da1c1</code>, <code>eurocode7_da1c2</code>, <code>eurocode7_da2</code>, <code>eurocode7_da3</code> or <code>custom</code>), <code>factor_permanent</code> and <code>factor_permanent_favourable</code> (γ<sub>G</sub> unfavourable and favourable, since v0.1.242), <code>factor_variable</code> and <code>factor_variable_favourable</code> (γ<sub>Q</sub>, since v0.1.243), <code>factor_cohesion</code>, <code>factor_friction</code>, <code>factor_unit_weight</code>, <code>factor_resistance</code>, <code>factor_undrained</code>, <code>factor_shear_strength</code>, <code>factor_seismic</code> (since v0.1.245), <code>anchor_permanent_factor</code> (false by default) and <code>single_source_weight</code> (true by default)</td></tr>
+              <tr><td><code>advanced</code></td><td>Admissibility checks, iteration and parallel search</td><td><code>check_tensile_stresses</code>, <code>tensile_percent</code>, <code>check_m_alpha</code>, <code>initial_fos</code>, <code>min_lambda</code>, <code>max_lambda</code>, <code>iterate_steffensen</code>, <code>parallel_search</code>, <code>parallel_cpu_percent</code>, <code>max_base_angle_deg</code> (80 by default), <code>pso_enhanced</code></td></tr>
+              <tr><td><code>seismic</code></td><td>Seismic analysis beyond the factor of safety</td><td><code>compute_ky</code>, <code>ky_target_fos</code>, <code>newmark</code>, <code>record_id</code>, <code>polarity</code>, <code>allow_upslope</code>, <code>scale</code></td></tr>
+              <tr><td><code>summary</code></td><td>Project summary</td><td><code>title</code>, <code>analysis</code>, <code>author</code>, <code>company</code>, <code>date_created</code>, <code>comments</code></td></tr>
+              <tr><td><code>max_materials</code>, <code>max_supports</code></td><td>Limits of the model</td><td>20 each by default</td></tr>
+              <tr><td><code>sarma</code></td><td>Sarma's method (since v0.1.464); written only when the method is enabled or a field differs from its default</td><td><code>num_slices</code> (wedges asked for, 25), <code>tolerance</code> (0.0001), <code>max_iterations</code> (75), <code>slice_angles</code> (<code>bisector</code>, <code>mean_normal</code> or <code>vertical</code>, and since v0.1.471 <code>optimized_global</code> or <code>optimized_all</code>; <code>bisector</code> by default), <code>interslice_strength</code> (<code>materials</code>, <code>given</code> or <code>none</code>; <code>materials</code>), <code>interslice_cohesion</code> and <code>interslice_phi</code> (0, read with <code>given</code>), <code>boundaries_at_materials</code> (true), <code>shear_sense</code> (<code>fixed</code> or <code>kinematic</code>; <code>fixed</code>)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>With Sarma's method enabled and one surface defined by hand, the demo slope saved by v<span data-v>0.1.549</span> ends its <code>settings</code> and the file like this:</p>
+      <div class="code"><pre><code>    "sarma": {
+      "num_slices": 25,
+      "tolerance": 0.0001,
+      "max_iterations": 75,
+      "slice_angles": "bisector",
+      "interslice_strength": "materials",
+      "interslice_cohesion": 0.0,
+      "interslice_phi": 0.0,
+      "boundaries_at_materials": true,
+      "shear_sense": "fixed"
+    }
+  },
+  …
+  "user_polylines": [
+    {
+      "type": "polyline",
+      "id": "4bfd708e-3d17-41fb-8241-61dcfe97835e",
+      "points": [
+        [
+          19.0,
+          25.0
+        ],
+        …
+      ],
+      "sarma": [
+        {
+          "x": 25.0,
+          "y": 18.0,
+          "angle": 70.0,
+          "c": null,
+          "phi": null
+        },
+        {
+          "x": 31.0,
+          "y": 14.5,
+          "angle": null,
+          "c": 5.0,
+          "phi": 25.0
+        }
+      ]
+    }
+  ]
+}</code></pre></div>
+      <p>A vertex datum is checked when the surface is made, not when the file is read: the run checks the stored data again, analyses the polyline with the ones that pass and says how many it left out. A version before v0.1.471 reads <code>optimized_global</code> or <code>optimized_all</code> as a value it cannot take and skips Sarma's method with a note.</p>
+      <p>The meaning of each setting is given where it is set: <a class="xref" href="../user-guide/project-settings.html">Section 2.1</a> for the window, and <code>catalog("settings")</code> or <code>settings_get</code> for the operations layer, which list every setting with its type and options.</p>
+
+      <h2 id="versions"><span class="secnum">5.4.4</span><span class="ht">Versions and compatibility</span><a class="anchor" href="#versions" aria-label="Link to this section">#</a></h2>
+      <p>Every file carries <code>"format_version": "0.1"</code>, the value of <code>FILE_FORMAT_VERSION</code> in the program. The reader does not consult it: an older file is recognised by the keys it carries, a key that is missing takes its default, and a few conventions that changed are converted when the file is read. Those conversions are documented in the code, for example:</p>
+      <ul>
+        <li>a closed boundary that repeats its first vertex at the end, as every DXF import wrote before v0.1.197, is read without the repeated vertex (the same polygon);</li>
+        <li>a rapid-drawdown project saved before the B̄ fields existed (v0.1.62) gets back the behaviour it was computed with;</li>
+        <li>a B̄ rapid-drawdown project drawn with the drawdown convention used before v0.1.69 has its water table and drawdown line exchanged, so that the model means what it meant;</li>
+        <li>a water pressure grid that also declares its own value type sets the groundwater method accordingly (v0.1.202);</li>
+        <li>a design standard saved before v0.1.242–0.1.245 gets the fields it lacks: a named standard takes them from its preset, and DA3, if it still carries the action factors of set A1 (1.35, 1.5), takes those of A2; a <code>custom</code> one keeps its numbers (its favourable γ<sub>Q</sub> takes its γ<sub>Q</sub>), and a unit-weight factor other than 1, which multiplied the unit weight until v0.1.245, is read as its inverse, which divides it to the same value.</li>
+      </ul>
+      <p>The conversion of v0.1.69 changes, on purpose, the factor of safety of the files it applies to, and the changelog of that version says so. An older version of the program is not guaranteed to open a file written by a newer one.</p>
+
+      <h2 id="results"><span class="secnum">5.4.5</span><span class="ht">Results in HDF5</span><a class="anchor" href="#results" aria-label="Link to this section">#</a></h2>
+      <p>The results of a search are written to an HDF5 file, normally beside the project with the same name and the extension <code>.h5</code>. The window writes the result of the first method after each Compute once the project has a file; <code>ogr-slip2d-cli compute</code> writes one file per method (<a class="xref" href="cli.html">Section 5.2</a>); a script uses <code>save_results</code> (<a class="xref" href="python-api.html">Section 5.3</a>). Each file holds one search; an existing file is replaced.</p>
+      <figure class="tbl" id="tbl-hdf5">
+        <figcaption><span class="fignum">Table 5.4.3</span> Layout of a results file.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Path</th><th>Kind</th><th>Content</th></tr></thead>
+            <tbody>
+              <tr><td><code>/</code></td><td>attributes</td><td><code>format_version</code> (<code>"0.1"</code>), <code>project_id</code>, <code>method</code>, <code>n_surfaces</code> (surfaces stored under <code>/surfaces</code>), <code>n_valid</code>, <code>n_invalid</code>, <code>n_attempts</code>, <code>objective</code> (<code>"fos"</code> or <code>"ky"</code>); <code>n_focus_rejected</code> only when a focus object removed candidates, <code>n_user_surfaces</code> only when there are user surfaces.</td></tr>
+              <tr><td><code>/surfaces/surface_00000</code>…</td><td>group per surface</td><td>Attributes <code>fos</code> (absent when there is no factor of safety), <code>converged</code>, <code>iterations</code>, <code>method</code>, <code>is_valid</code>, <code>error</code>, <code>reason</code> (<a class="xref" href="error-codes.html#reasons">Section 5.5.2</a>), <code>surface_type</code>; for circular and composite surfaces <code>centre_x</code>, <code>centre_y</code>, <code>radius</code> and, when known, <code>x_left</code>, <code>x_right</code>; in seismic runs <code>ky</code>, <code>ky_fos</code>, <code>newmark_displacement</code>.</td></tr>
+              <tr><td><code>…/slices</code></td><td>dataset</td><td>One row per slice: <code>index</code>, <code>x_centre</code>, <code>width</code>, <code>base_y_left</code>, <code>base_y_right</code> (m), <code>base_angle_deg</code> (°), <code>base_length</code>, <code>height</code> (m), <code>weight</code> (kN/m), <code>pore_pressure</code> at the base and <code>surface_pressure</code> of the distributed load on top (kPa). Compressed with gzip.</td></tr>
+              <tr><td><code>…/faces</code></td><td>dataset</td><td>Sarma's method only: one row per interslice face, with the columns named in its <code>columns</code> attribute (<code>x_base</code>, <code>y_base</code>, <code>x_top</code>, <code>y_top</code>, <code>length</code>, <code>water_force</code>, <code>angle_deg</code>, <code>cohesion</code>, <code>friction_angle</code>, <code>E</code>, <code>E_effective</code>, <code>X</code>). The surface group then also carries <code>sarma_kc</code>.</td></tr>
+              <tr><td><code>/user_surfaces/…</code></td><td>groups</td><td>The surfaces defined by hand, laid out as <code>/surfaces</code>; present only when there are any.</td></tr>
+              <tr><td><code>/summary/fos_array</code></td><td>dataset</td><td>Factor of safety of each surface of <code>/surfaces</code>, in the same order; NaN where there is no valid factor.</td></tr>
+              <tr><td><code>/summary/centres</code>, <code>/summary/radii</code></td><td>datasets</td><td>Centre (<em>N</em> × 2) and radius of each surface; NaN for surfaces that are not circles.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>Surfaces rejected before they could be sliced are counted in <code>n_valid</code> + <code>n_invalid</code> and <code>n_attempts</code> but have no group, so <code>n_surfaces</code> can be smaller than the number attempted. The file stores one search, not the model: it is read together with the <code>.ogr</code> it came from.</p>
+      <div class="impl">
+        <span class="label">In OGR Slip2D</span>
+        <p>A surface without a factor of safety gets no <code>fos</code> attribute, and its <code>reason</code> instead, so that a reader that forgets to check gets an error naming the surface rather than a number. The module's own header still draws the metadata as a group <code>meta</code> and the surfaces as <code>surface_0000</code>; the code writes the metadata as attributes of the root and numbers the surfaces with five digits, as this page shows.</p>
+        <span class="src">Source: OGR-Core: <a href="https://github.com/samuelsl27/OGR-Core/blob/v0.2.21/ogr_core/project/project.py" target="_blank" rel="noopener">ogr_core/project/project.py</a> · <a href="https://github.com/samuelsl27/OGR-Core/blob/v0.2.21/ogr_core/project/settings.py" target="_blank" rel="noopener">ogr_core/project/settings.py</a> · <a href="https://github.com/samuelsl27/OGR-Core/blob/v0.2.21/ogr_core/project/results_io.py" target="_blank" rel="noopener">ogr_core/project/results_io.py</a></span>
+      </div>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Pages">
+<a class="prev" href="../../../docs/slip2d/reference/python-api.html"><span class="label">← Previous · 5.3</span><b>Python API</b></a>
+<a class="next" href="../../../docs/slip2d/reference/error-codes.html"><span class="label">5.5 · Next →</span><b>Error codes</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/docs/slip2d/reference/file-format.html" target="_blank" rel="noopener">Edit this page ↗</a><a href="https://github.com/samuelsl27/OGR-Slip2D/issues" target="_blank" rel="noopener">Report a problem ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="On this page">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">On this page</span><ul><li class="h2"><a href="#json">5.4.1 A plain JSON document</a></li><li class="h3"><a href="#excerpt">An excerpt</a></li><li class="h2"><a href="#top-level">5.4.2 Top-level keys</a></li><li class="h2"><a href="#settings">5.4.3 Settings keys</a></li><li class="h2"><a href="#versions">5.4.4 Versions and compatibility</a></li><li class="h2"><a href="#results">5.4.5 Results in HDF5</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Print this page</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Project</div><div class="v">OpenGeoRock · open-source geotechnical software</div></div>
+      <div><div class="k">Institution</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Available</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span></div></div>
+      <div><div class="k">Revision</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../index.html" aria-label="OpenGeoRock, home"><img src="../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Open-source geotechnical programs developed at the Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Language"><a href="../../../docs/slip2d/reference/file-format.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/docs/slip2d/reference/file-format.html" hreflang="es" lang="es">ES</a></span>
+      </div>
+      <div>
+        <h5>A · Materials</h5>
+        <ul><li><a href="../../../products/data.html">OGR Data</a></li></ul>
+        <h5 class="mt-m">B · Limit equilibrium</h5>
+        <ul><li><a href="../../../products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5>C · Finite elements</h5>
+        <ul><li><a href="../../../products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="mt-m">D · Wedges and blocks</h5>
+        <ul><li><a href="../../../products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Resources</h5>
+        <ul><li><a href="../../../docs/index.html">Documentation</a></li><li><a href="../../../download/index.html">Downloads</a></li><li><a href="../../../ai/index.html">AI &amp; MCP</a></li><li><a href="../../../verification/index.html">Verification</a></li><li><a href="../../../examples/index.html">Examples</a></li></ul>
+      </div>
+      <div>
+        <h5>Project</h5>
+        <ul><li><a href="../../../about/index.html">About</a></li><li><a href="../../../about/index.html#cite">How to cite</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Email</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · The OpenGeoRock programs are free software under AGPL-3.0-or-later, with no warranty of any kind.</span>
+      <span>Pre-release versions · revised 2026-12-08</span>
+    </div>
+  </div>
+  <div class="lang-hint" role="dialog" aria-label="Idioma" lang="es">
+    ¿Prefieres leer esta web en español?
+    <div class="row"><a class="btn sm primary go" href="../../../es/index.html">Ver en español</a><button class="btn sm" type="button" data-dismiss>No, gracias</button></div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>

@@ -1,0 +1,310 @@
+<!doctype html>
+<html class="no-js" lang="es" data-root="../../../../">
+<head>
+<meta charset="utf-8">
+<title>Estados de rotura, trayectorias y simulaciones — documentación de OGR Data</title>
+<meta name="description" content="Cómo introducir en OGR Data trayectorias de tensión medidas, simular ensayos uniaxiales, triaxiales, biaxiales, de corte simple y generales con ocho de sus criterios, organizar las gráficas Stress Path Graphs y animar un ensayo.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/es/docs/data/user-guide/stress-paths.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/data/user-guide/stress-paths.html">
+<link rel="alternate" hreflang="es" href="https://opengeorock.org/es/docs/data/user-guide/stress-paths.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/data/user-guide/stress-paths.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="Estados de rotura, trayectorias y simulaciones — documentación de OGR Data">
+<meta property="og:description" content="Cómo introducir en OGR Data trayectorias de tensión medidas, simular ensayos uniaxiales, triaxiales, biaxiales, de corte simple y generales con ocho de sus criterios, organizar las gráficas Stress Path Graphs y animar un ensayo.">
+<meta property="og:url" content="https://opengeorock.org/es/docs/data/user-guide/stress-paths.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../../assets/css/docs.css">
+<script src="../../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio">
+      <img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Productos <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Productos · siete programas en cuatro familias</span><a class="label" href="../../../../es/products/index.html">Todos los productos →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col">
+              <div class="fam-label"><span class="code">A</span><b>Materiales</b></div>
+              <a class="mega-item" href="../../../../es/products/data.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Disponible · 0.1.3</span></b><span class="d">Propiedades resistentes de rocas y suelos</span></span></a>
+              <a class="mega-shot" href="../../../../es/products/data.html" tabindex="-1"><img src="../../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, ajustes de laboratorio</p>
+            </div>
+            <div class="mega-col">
+              <div class="fam-label"><span class="code">B</span><b>Equilibrio límite</b></div>
+              <a class="mega-item" href="../../../../es/products/slip2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Disponible · 0.1.549</span></b><span class="d">Estabilidad de taludes en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planificado</span></b><span class="d">Superficies de rotura en 3D</span></span></a>
+            </div>
+            <div class="mega-col">
+              <div class="fam-label"><span class="code">C</span><b>Elementos finitos</b></div>
+              <a class="mega-item" href="../../../../es/products/fem2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">En desarrollo · 0.0.66</span></b><span class="d">Tensión, deformación y túneles en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planificado</span></b><span class="d">Elementos finitos en 3D</span></span></a>
+            </div>
+            <div class="mega-col">
+              <div class="fam-label"><span class="code">D</span><b>Cuñas y bloques</b></div>
+              <a class="mega-item" href="../../../../es/products/suprablock.html"><span class="mk" aria-hidden="true">SB</span><span><b>OGR SupraBlock <span class="st">En desarrollo</span></b><span class="d">Rotura plana, en cuña y por vuelco en taludes de roca</span></span></a>
+              <a class="mega-item" href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">En desarrollo</span></b><span class="d">Cuñas alrededor de excavaciones subterráneas</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Descargas directas</span>
+              <a class="dl" href="../../../../es/download/index.html#slip2d"><span><b>OGR Slip2D</b><br><span class="num">0.1.549 · Windows · 83.5 MB</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="../../../../es/download/index.html#data"><span><b>OGR Data</b><br><span class="num">0.1.3 · Windows · 69.6 MB</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../../es/ai/index.html">IA y servidor MCP <span>→</span></a></li>
+                <li><a href="../../../../es/docs/index.html">Documentación por programa <span>→</span></a></li>
+                <li><a href="../../../../es/verification/index.html">Verificación <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+      <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+      <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+      <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+      <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+      <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/data/user-guide/stress-paths.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/data/user-guide/stress-paths.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock en GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Principal (móvil)">
+    <span class="label">A · Materiales</span>
+    <a href="../../../../es/products/data.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label">B · Equilibrio límite</span>
+    <a href="../../../../es/products/slip2d.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label">C · Elementos finitos</span>
+    <a href="../../../../es/products/fem2d.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.66</small></a>
+    <span class="label">D · Cuñas y bloques</span>
+    <a href="../../../../es/products/suprablock.html"><span class="mk" aria-hidden="true">SB</span>OGR SupraBlock<small>En desarrollo</small></a>
+    <a href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>En desarrollo</small></a>
+    <span class="label">Recursos</span>
+    <a href="../../../../es/products/index.html" data-nav="products">Todos los productos</a>
+    <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+    <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+    <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+    <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+    <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+    <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/data/user-guide/stress-paths.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/data/user-guide/stress-paths.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Buscar en la documentación  /" aria-label="Buscar en la documentación" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programas"><a href="../../../../es/docs/data/index.html" aria-current="true"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../../es/docs/slip2d/index.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><span class="soon" title="En preparación"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>En preparación</small></span><span class="soon" title="En preparación"><span class="mk" aria-hidden="true">SB</span><span>SupraBlock</span><small>En preparación</small></span><span class="soon" title="En preparación"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span><small>En preparación</small></span></nav>
+<nav class="doc-nav" aria-label="Documentación">
+<a class="home" href="../../../../es/docs/data/index.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"> OGR Data</a>
+<span class="prog-links"><a href="../../../../es/download/index.html#data">Descargar</a><a href="https://github.com/samuelsl27/OGR-Data" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span>
+<details open><summary>1 · Primeros pasos</summary><ul>
+<li><a href="../../../../es/docs/data/getting-started/installation.html"><span class="n">1.1</span><span>Instalación</span></a></li>
+<li><a href="../../../../es/docs/data/getting-started/quick-start.html"><span class="n">1.2</span><span>Inicio rápido: tu primer material</span></a></li>
+<li><a href="../../../../es/docs/data/getting-started/interface.html"><span class="n">1.3</span><span>La interfaz</span></a></li>
+</ul></details>
+<details open><summary>2 · Guía de usuario</summary><ul>
+<li><a href="../../../../es/docs/data/user-guide/materials.html"><span class="n">2.1</span><span>Materiales y criterios de rotura</span></a></li>
+<li><a href="../../../../es/docs/data/user-guide/estimation.html"><span class="n">2.2</span><span>Estimación de parámetros sin ensayos</span></a></li>
+<li><a href="../../../../es/docs/data/user-guide/laboratory.html"><span class="n">2.3</span><span>Datos de laboratorio: ajuste y calibración</span></a></li>
+<li><a href="../../../../es/docs/data/user-guide/stress-paths.html" aria-current="page"><span class="n">2.4</span><span>Estados de rotura, trayectorias y simulaciones</span></a></li>
+<li><a href="../../../../es/docs/data/user-guide/soils.html"><span class="n">2.5</span><span>Suelos: clasificación USCS</span></a></li>
+<li><a href="../../../../es/docs/data/user-guide/database.html"><span class="n">2.6</span><span>La base de datos de materiales</span></a></li>
+<li><a href="../../../../es/docs/data/user-guide/export.html"><span class="n">2.7</span><span>Copiar materiales, gráficas e informes</span></a></li>
+</ul></details>
+<details open><summary>3 · Manual de teoría</summary><ul>
+<li><a href="../../../../es/docs/data/theory/hoek-brown.html"><span class="n">3.1</span><span>El criterio de Hoek-Brown generalizado</span></a></li>
+<li><a href="../../../../es/docs/data/theory/rock-mass.html"><span class="n">3.2</span><span>Módulo del macizo y parámetros de Mohr-Coulomb equivalentes</span></a></li>
+<li><a href="../../../../es/docs/data/theory/gsi.html"><span class="n">3.3</span><span>GSI: cartas y cuantificación</span></a></li>
+<li><a href="../../../../es/docs/data/theory/criteria.html"><span class="n">3.4</span><span>Criterios de rotura</span></a></li>
+<li><a href="../../../../es/docs/data/theory/joints.html"><span class="n">3.5</span><span>Resistencia de juntas: Barton-Bandis</span></a></li>
+<li><a href="../../../../es/docs/data/theory/critical-state.html"><span class="n">3.6</span><span>Modelos de estado crítico: Cam-Clay y NorSand</span></a></li>
+<li><a href="../../../../es/docs/data/theory/fitting.html"><span class="n">3.7</span><span>Regresión y calibración</span></a></li>
+</ul></details>
+<details open><summary>4 · Verificación</summary><ul>
+<li><a href="../../../../es/docs/data/verification/validation.html"><span class="n">4.1</span><span>Casos de validación</span></a></li>
+</ul></details>
+<details open><summary>5 · Referencia</summary><ul>
+<li><a href="../../../../es/docs/data/reference/mcp.html"><span class="n">5.1</span><span>Servidor MCP</span></a></li>
+<li><a href="../../../../es/docs/data/reference/python-api.html"><span class="n">5.2</span><span>API de Python</span></a></li>
+<li><a href="../../../../es/docs/data/reference/file-format.html"><span class="n">5.3</span><span>El archivo .ogrdata y el portapapeles</span></a></li>
+<li><a href="../../../../es/docs/data/reference/bibliography.html"><span class="n">5.4</span><span>Bibliografía</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contenido</button>
+<nav class="crumbs label" aria-label="Ruta de navegación"><a href="../../../../es/docs/index.html">Documentación</a><span aria-hidden="true">/</span><a href="../../../../es/docs/data/index.html">OGR Data</a><span aria-hidden="true">/</span><span>2 · Guía de usuario</span></nav>
+<div class="chapter label">2.4</div>
+<h1>Estados de rotura, trayectorias y simulaciones</h1>
+<div class="meta label"><span>Válido para OGR Data <span data-v="data">0.1.3</span></span><span class="meta-links"><a href="../../../../es/download/index.html#data">Descargar</a><a href="https://github.com/samuelsl27/OGR-Data" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <p class="lede">Además de la resistencia de pico de los <a href="laboratory.html#failure-states">estados de rotura</a>, un material puede llevar registros completos de ensayos: trayectorias de tensión medidas, paso a paso, y ensayos simulados con su propio modelo constitutivo. Ambos se dibujan en la pestaña <span class="ui">Stress Path Graphs</span>, donde las simulaciones se comparan con las medidas y se pueden reproducir como una animación de la probeta.</p>
+
+      <figure class="fig shot-fig" id="fig-stress-path-graphs">
+        <div class="art"><img src="../../../../assets/img/shots/data-stress-paths.webp" alt="Pestaña Stress Path Graphs con cuatro gráficas: tensión axial frente a deformación axial, deformación volumétrica frente a deformación axial, q frente a deformación desviadora y q frente a p, para tres ensayos triaxiales drenados en una arena limosa y uno sin drenaje en una arcilla blanda, con el panel de animación" width="1400" height="788" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.4.1</span> La pestaña <span class="ui">Stress Path Graphs</span> con sus cuatro gráficas por defecto: tres simulaciones triaxiales drenadas en una arena limosa y una sin drenaje en una arcilla blanda. Captura del repositorio del programa, versión <span data-v="data">0.1.3</span>.</figcaption>
+      </figure>
+
+      <h2 id="stress-paths"><span class="secnum">2.4.1</span><span class="ht">Trayectorias de tensión medidas</span><a class="anchor" href="#stress-paths" aria-label="Enlace a esta sección">#</a></h2>
+      <p><span class="ui">Tests → Define Stress Paths…</span> abre un diálogo con la misma disposición que el de los estados de rotura: las trayectorias del material a la izquierda y la seleccionada a la derecha. Una trayectoria tiene un tipo de ensayo (<span class="ui">Test Type</span>: <span class="ui">Uniaxial Test</span>, <span class="ui">Triaxial Test</span>, <span class="ui">Biaxial Test</span> o <span class="ui">Simple Shear Test</span>), una condición de drenaje (<span class="ui">Seepage Condition</span>: drenado o sin drenaje), la tensión lateral efectiva inicial y K<sub>0</sub>, y una tabla de lecturas cuyas columnas dependen de la configuración (<a class="xref" href="#tbl-path-columns">Tabla 2.4.1</a>). Fija primero la configuración y después escribe o importa las lecturas.</p>
+
+      <figure class="tbl" id="tbl-path-columns">
+        <figcaption><span class="fignum">Tabla 2.4.1</span> Columnas de la tabla de lecturas de una trayectoria de tensión.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Configuración</th><th>Columnas</th></tr></thead>
+            <tbody>
+              <tr><td>Uniaxial, <span class="ui">Strain Type</span> volumétrica o ninguna</td><td>EpsilonZZ, SigmaZZ, EpsilonV</td></tr>
+              <tr><td>Uniaxial, <span class="ui">Strain Type</span> lateral</td><td>EpsilonZZ, SigmaZZ, EpsilonXX</td></tr>
+              <tr><td>Triaxial o biaxial, <span class="ui">Loading Direction</span> axial</td><td>EpsilonZZ, SigmaZZ, y EpsilonV (drenado) o Pore Water Pressure (sin drenaje)</td></tr>
+              <tr><td>Triaxial o biaxial, <span class="ui">Loading Direction</span> lateral</td><td>EpsilonZZ, SigmaXX, y EpsilonV o Pore Water Pressure</td></tr>
+              <tr><td>Corte simple</td><td>SigmaZY, EpsilonZY, EpsilonZZ</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <p>En una trayectoria triaxial con carga axial, SigmaZZ es la tensión axial aplicada y la tensión radial se queda en la tensión lateral efectiva inicial. Una trayectoria sin drenaje lleva la presión intersticial, y las gráficas muestran tensiones efectivas, σ − u. Las compresiones son positivas y las tensiones se guardan en kPa.</p>
+
+      <div class="note warn"><span class="label">Versión 0.1.3</span><p>Solo se dibujan las trayectorias uniaxiales y las triaxiales con carga axial. Las de carga lateral, las biaxiales y las de corte simple se guardan en el proyecto pero no se dibujan, porque aún no se ha verificado el significado de sus invariantes de tensión; el diálogo lo dice en cada una, y las gráficas las enumeran en la nota bajo cada gráfica.</p></div>
+
+      <h2 id="test-simulations"><span class="secnum">2.4.2</span><span class="ht">Simulación de ensayos</span><a class="anchor" href="#test-simulations" aria-label="Enlace a esta sección">#</a></h2>
+      <p><span class="ui">Tests → Define Test Simulations…</span> define los ensayos que se simulan sobre el material seleccionado (<a class="xref" href="#fig-test-simulations">Figura 2.4.2</a>). Cada ensayo tiene:</p>
+      <ul>
+        <li><span class="ui">Test Type</span>: uniaxial, triaxial, biaxial (deformación plana), corte simple o <span class="ui">General Test</span>, una trayectoria de deformación proporcional en la dirección (<span class="ui">Strain direction</span>) que dan sus seis componentes (por defecto, compresión isótropa: 1, 1, 1, 0, 0, 0).</li>
+        <li><span class="ui">Seepage Condition</span>: drenado, o sin drenaje, en el que el volumen se mantiene constante y se calcula la presión intersticial.</li>
+        <li><span class="ui">Loading Direction</span>: compresión, o tracción (extensión, o corte inverso).</li>
+        <li><span class="ui">Initial Effective Lateral Stress</span> (100 kPa por defecto) e <span class="ui">Initial Effective K0</span> (1 por defecto); la tensión axial inicial es la lateral dividida por K<sub>0</sub>.</li>
+        <li><span class="ui">Maximum Strain</span> (0.1 por defecto, en tanto por uno), <span class="ui">Number of Steps</span> (100 por defecto) y, si se marca, <span class="ui">Cyclic Loading Cycles</span>: cada ciclo carga hasta la deformación máxima y vuelve a cero, con ese número de pasos por semiciclo.</li>
+      </ul>
+
+      <figure class="fig shot-fig" id="fig-test-simulations">
+        <div class="art"><img src="../../../../assets/img/shots/data-test-simulations.webp" alt="Diálogo Define Test Simulations: un ensayo triaxial drenado en compresión con una tensión lateral efectiva inicial de 100 kPa, K0 igual a 1, deformación máxima 0.1 y 100 pasos" width="900" height="560" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.4.2</span> La simulación que trae el material de <span class="ui">Add Soil Template</span>, cambiada a un ensayo triaxial drenado con los valores por defecto. Captura de OGR Data <span data-v="data">0.1.3</span>.</figcaption>
+      </figure>
+
+      <p><span class="ui">Tests → Compute</span> (<kbd>F5</kbd>, o <span class="ui">Compute</span> en la barra de herramientas) integra cada ensayo de cada material con el criterio de ese material y su <a href="materials.html#stiffness">rigidez</a>. Los cálculos largos muestran una barra de progreso y se pueden cancelar; los resultados se conservan hasta que cambia un dato del ensayo o del material. Se pueden simular ocho criterios: Mohr-Coulomb, Hoek-Brown, Hoek-Brown generalizado, Drucker-Prager, Cam-Clay, Cam-Clay modificado, ablandamiento-endurecimiento y NorSand. Los dos criterios de juntas, que no tienen ley tensión-deformación, no.</p>
+      <p>Una comprobación sencilla: el material de <span class="ui">Add Soil Template</span> (Mohr-Coulomb, c = 10.5 kPa, φ = 35°, módulo de Young 20 000 kPa, coeficiente de Poisson 0.3) en un ensayo triaxial drenado a 100 kPa plastifica en el paso 16 y alcanza una tensión desviadora q = 309.4 kPa con un 1.8 % de deformación axial. Es el valor de la solución cerrada, σ<sub>1</sub> − σ<sub>3</sub> = σ<sub>3</sub>(N<sub>φ</sub> − 1) + 2c√N<sub>φ</sub> con N<sub>φ</sub> = (1 + sen φ)/(1 − sen φ).</p>
+
+      <div class="impl">
+        <span class="label">En OGR Data</span>
+        <p><code>core/simulation.py</code> integra los ensayos con control mixto (una componente de deformación impuesta en cada paso) y un retorno de Euler implícito a las superficies de fluencia. Los modelos y sus ecuaciones se describen en <a href="../theory/criteria.html">Criterios de rotura</a> y <a href="../theory/critical-state.html">Modelos de estado crítico</a>. La misma simulación es la operación <code>test_simulation_run</code> de la API.</p>
+        <span class="src">Código: <a href="https://github.com/samuelsl27/OGR-Data/blob/v0.1.3/ogr_data/core/simulation.py" target="_blank" rel="noopener">ogr_data/core/simulation.py</a> · <a href="https://github.com/samuelsl27/OGR-Data/blob/v0.1.3/ogr_data/gui/simulation_dialog.py" target="_blank" rel="noopener">ogr_data/gui/simulation_dialog.py</a></span>
+      </div>
+
+      <h2 id="graphs"><span class="secnum">2.4.3</span><span class="ht">La pestaña Stress Path Graphs</span><a class="anchor" href="#graphs" aria-label="Enlace a esta sección">#</a></h2>
+      <p>La segunda pestaña del centro de la ventana dibuja todas las trayectorias medidas y las simulaciones calculadas visibles de cada material visible, cada una con su color. Empieza con cuatro gráficas: tensión axial frente a deformación axial, deformación volumétrica frente a deformación axial, q frente a deformación desviadora y q frente a p. Cuando el material seleccionado no tiene nada que dibujar, la pestaña lo dice y ofrece los dos botones <span class="ui">Define…</span>.</p>
+      <p>Cada eje puede mostrar cualquiera de 27 variables: las seis componentes de la deformación y las seis de la tensión efectiva, la deformación volumétrica y la desviadora, p, q, σ<sub>1</sub>, σ<sub>2</sub>, σ<sub>3</sub>, la presión intersticial y siete tensiones totales. La variable de un eje se elige en <span class="ui">Axis Type</span> del <span class="ui">Graph Editor…</span> (menú <span class="ui">View</span>). Las gráficas se añaden y se quitan desde <span class="ui">View → Stress Path Graphs</span> (<span class="ui">Add Graph…</span>, <span class="ui">Remove Graph</span>, <span class="ui">Restore Default Graphs</span>) o desde el editor; una gráfica nueva abre el editor para elegir sus ejes. La pestaña tiene entre una y seis. La disposición se guarda con el proyecto, y una nota bajo cada gráfica nombra las series que no dibuja.</p>
+
+      <div class="impl">
+        <span class="label">En OGR Data</span>
+        <p>Cada serie, medida o simulada, se convierte en un mismo estado por paso (seis tensiones efectivas, seis deformaciones y la presión intersticial), y cada una de las 27 variables se calcula a partir de él, de modo que todas las gráficas leen los mismos números. Las deformaciones tangenciales son ingenieriles, γ = 2ε.</p>
+        <span class="src">Código: <a href="https://github.com/samuelsl27/OGR-Data/blob/v0.1.3/ogr_data/core/path_graphs.py" target="_blank" rel="noopener">ogr_data/core/path_graphs.py</a></span>
+      </div>
+
+      <h2 id="animation"><span class="secnum">2.4.4</span><span class="ht">Animar un ensayo</span><a class="anchor" href="#animation" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Bajo las gráficas, el panel <span class="ui">Animation</span> (se pliega con <span class="ui">View → Animation Panel</span>) reproduce una simulación calculada. Un desplegable elige el material y el ensayo, un deslizador recorre los pasos y <span class="ui">▶ Play</span> los reproduce. Un croquis muestra la probeta deformándose, con las deformaciones exageradas de modo que la mayor del ensayo equivalga al 30 % del tamaño de la probeta; el corte simple se dibuja como un paralelogramo cizallado. Mientras tanto cada gráfica marca el paso actual, y la gráfica q-p dibuja la superficie de fluencia actual del modelo.</p>
+
+      <div class="note warn"><span class="label">Criterio de ingeniería</span><p>Un ensayo simulado muestra cómo se comporta el modelo elegido con los parámetros elegidos. Compara las simulaciones con trayectorias medidas del mismo material antes de usar los parámetros en un modelo numérico.</p></div>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Páginas">
+<a class="prev" href="../../../../es/docs/data/user-guide/laboratory.html"><span class="label">← Anterior · 2.3</span><b>Datos de laboratorio: ajuste y calibración</b></a>
+<a class="next" href="../../../../es/docs/data/user-guide/soils.html"><span class="label">2.5 · Siguiente →</span><b>Suelos: clasificación USCS</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/es/docs/data/user-guide/stress-paths.html" target="_blank" rel="noopener">Editar esta página ↗</a><a href="https://github.com/samuelsl27/OGR-Data/issues" target="_blank" rel="noopener">Informar de un problema ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="En esta página">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">En esta página</span><ul><li class="h2"><a href="#stress-paths">2.4.1 Trayectorias de tensión medidas</a></li><li class="h2"><a href="#test-simulations">2.4.2 Simulación de ensayos</a></li><li class="h2"><a href="#graphs">2.4.3 La pestaña Stress Path Graphs</a></li><li class="h2"><a href="#animation">2.4.4 Animar un ensayo</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Imprimir esta página</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Proyecto</div><div class="v">OpenGeoRock · software geotécnico de código abierto</div></div>
+      <div><div class="k">Institución</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Disponibles</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span></div></div>
+      <div><div class="k">Revisión</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio"><img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Programas de geotecnia de código abierto, desarrollados en la Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/data/user-guide/stress-paths.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/data/user-guide/stress-paths.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      </div>
+      <div>
+        <h5>A · Materiales</h5>
+        <ul><li><a href="../../../../es/products/data.html">OGR Data</a></li></ul>
+        <h5 class="mt-m">B · Equilibrio límite</h5>
+        <ul><li><a href="../../../../es/products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5>C · Elementos finitos</h5>
+        <ul><li><a href="../../../../es/products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="mt-m">D · Cuñas y bloques</h5>
+        <ul><li><a href="../../../../es/products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../../es/products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Recursos</h5>
+        <ul><li><a href="../../../../es/docs/index.html">Documentación</a></li><li><a href="../../../../es/download/index.html">Descargas</a></li><li><a href="../../../../es/ai/index.html">IA y MCP</a></li><li><a href="../../../../es/verification/index.html">Verificación</a></li><li><a href="../../../../es/examples/index.html">Ejemplos</a></li></ul>
+      </div>
+      <div>
+        <h5>Proyecto</h5>
+        <ul><li><a href="../../../../es/about/index.html">El proyecto</a></li><li><a href="../../../../es/about/index.html#cite">Cómo citar</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Correo</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · Los programas de OpenGeoRock son software libre (licencia AGPL-3.0 o posterior) y se distribuyen sin ninguna garantía.</span>
+      <span>Versiones preliminares · revisión del 2026-12-08</span>
+    </div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>

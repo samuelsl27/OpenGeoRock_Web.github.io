@@ -1,0 +1,328 @@
+<!doctype html>
+<html class="no-js" lang="es" data-root="../../../../">
+<head>
+<meta charset="utf-8">
+<title>La base de datos de materiales — Documentación de OGR Data</title>
+<meta name="description" content="La base de datos de materiales de OGR Data: 150 registros incluidos de las tablas de Hoek, CANMET 1995 y MnDOT 2018, tus propios registros, la sintaxis de búsqueda, la exportación a CSV y cómo un registro se convierte en material o en estado de rotura.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/es/docs/data/user-guide/database.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/data/user-guide/database.html">
+<link rel="alternate" hreflang="es" href="https://opengeorock.org/es/docs/data/user-guide/database.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/data/user-guide/database.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="La base de datos de materiales — Documentación de OGR Data">
+<meta property="og:description" content="La base de datos de materiales de OGR Data: 150 registros incluidos de las tablas de Hoek, CANMET 1995 y MnDOT 2018, tus propios registros, la sintaxis de búsqueda, la exportación a CSV y cómo un registro se convierte en material o en estado de rotura.">
+<meta property="og:url" content="https://opengeorock.org/es/docs/data/user-guide/database.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../../assets/css/docs.css">
+<script src="../../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio">
+      <img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Productos <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Productos · siete programas en cuatro familias</span><a class="label" href="../../../../es/products/index.html">Todos los productos →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col">
+              <div class="fam-label"><span class="code">A</span><b>Materiales</b></div>
+              <a class="mega-item" href="../../../../es/products/data.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Disponible · 0.1.3</span></b><span class="d">Propiedades resistentes de rocas y suelos</span></span></a>
+              <a class="mega-shot" href="../../../../es/products/data.html" tabindex="-1"><img src="../../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, ajustes de laboratorio</p>
+            </div>
+            <div class="mega-col">
+              <div class="fam-label"><span class="code">B</span><b>Equilibrio límite</b></div>
+              <a class="mega-item" href="../../../../es/products/slip2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Disponible · 0.1.549</span></b><span class="d">Estabilidad de taludes en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planificado</span></b><span class="d">Superficies de rotura en 3D</span></span></a>
+            </div>
+            <div class="mega-col">
+              <div class="fam-label"><span class="code">C</span><b>Elementos finitos</b></div>
+              <a class="mega-item" href="../../../../es/products/fem2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">En desarrollo · 0.0.66</span></b><span class="d">Tensión, deformación y túneles en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planificado</span></b><span class="d">Elementos finitos en 3D</span></span></a>
+            </div>
+            <div class="mega-col">
+              <div class="fam-label"><span class="code">D</span><b>Cuñas y bloques</b></div>
+              <a class="mega-item" href="../../../../es/products/suprablock.html"><span class="mk" aria-hidden="true">SB</span><span><b>OGR SupraBlock <span class="st">En desarrollo</span></b><span class="d">Rotura plana, en cuña y por vuelco en taludes de roca</span></span></a>
+              <a class="mega-item" href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">En desarrollo</span></b><span class="d">Cuñas alrededor de excavaciones subterráneas</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Descargas directas</span>
+              <a class="dl" href="../../../../es/download/index.html#slip2d"><span><b>OGR Slip2D</b><br><span class="num">0.1.549 · Windows · 83.5 MB</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="../../../../es/download/index.html#data"><span><b>OGR Data</b><br><span class="num">0.1.3 · Windows · 69.6 MB</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../../es/ai/index.html">IA y servidor MCP <span>→</span></a></li>
+                <li><a href="../../../../es/docs/index.html">Documentación por programa <span>→</span></a></li>
+                <li><a href="../../../../es/verification/index.html">Verificación <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+      <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+      <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+      <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+      <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+      <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/data/user-guide/database.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/data/user-guide/database.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock en GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Principal (móvil)">
+    <span class="label">A · Materiales</span>
+    <a href="../../../../es/products/data.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label">B · Equilibrio límite</span>
+    <a href="../../../../es/products/slip2d.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label">C · Elementos finitos</span>
+    <a href="../../../../es/products/fem2d.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.66</small></a>
+    <span class="label">D · Cuñas y bloques</span>
+    <a href="../../../../es/products/suprablock.html"><span class="mk" aria-hidden="true">SB</span>OGR SupraBlock<small>En desarrollo</small></a>
+    <a href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>En desarrollo</small></a>
+    <span class="label">Recursos</span>
+    <a href="../../../../es/products/index.html" data-nav="products">Todos los productos</a>
+    <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+    <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+    <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+    <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+    <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+    <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/data/user-guide/database.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/data/user-guide/database.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Buscar en la documentación  /" aria-label="Buscar en la documentación" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programas"><a href="../../../../es/docs/data/index.html" aria-current="true"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../../es/docs/slip2d/index.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><span class="soon" title="En preparación"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>En preparación</small></span><span class="soon" title="En preparación"><span class="mk" aria-hidden="true">SB</span><span>SupraBlock</span><small>En preparación</small></span><span class="soon" title="En preparación"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span><small>En preparación</small></span></nav>
+<nav class="doc-nav" aria-label="Documentación">
+<a class="home" href="../../../../es/docs/data/index.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"> OGR Data</a>
+<span class="prog-links"><a href="../../../../es/download/index.html#data">Descargar</a><a href="https://github.com/samuelsl27/OGR-Data" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span>
+<details open><summary>1 · Primeros pasos</summary><ul>
+<li><a href="../../../../es/docs/data/getting-started/installation.html"><span class="n">1.1</span><span>Instalación</span></a></li>
+<li><a href="../../../../es/docs/data/getting-started/quick-start.html"><span class="n">1.2</span><span>Inicio rápido: tu primer material</span></a></li>
+<li><a href="../../../../es/docs/data/getting-started/interface.html"><span class="n">1.3</span><span>La interfaz</span></a></li>
+</ul></details>
+<details open><summary>2 · Guía de usuario</summary><ul>
+<li><a href="../../../../es/docs/data/user-guide/materials.html"><span class="n">2.1</span><span>Materiales y criterios de rotura</span></a></li>
+<li><a href="../../../../es/docs/data/user-guide/estimation.html"><span class="n">2.2</span><span>Estimación de parámetros sin ensayos</span></a></li>
+<li><a href="../../../../es/docs/data/user-guide/laboratory.html"><span class="n">2.3</span><span>Datos de laboratorio: ajuste y calibración</span></a></li>
+<li><a href="../../../../es/docs/data/user-guide/stress-paths.html"><span class="n">2.4</span><span>Estados de rotura, trayectorias y simulaciones</span></a></li>
+<li><a href="../../../../es/docs/data/user-guide/soils.html"><span class="n">2.5</span><span>Suelos: clasificación USCS</span></a></li>
+<li><a href="../../../../es/docs/data/user-guide/database.html" aria-current="page"><span class="n">2.6</span><span>La base de datos de materiales</span></a></li>
+<li><a href="../../../../es/docs/data/user-guide/export.html"><span class="n">2.7</span><span>Copiar materiales, gráficas e informes</span></a></li>
+</ul></details>
+<details open><summary>3 · Manual de teoría</summary><ul>
+<li><a href="../../../../es/docs/data/theory/hoek-brown.html"><span class="n">3.1</span><span>El criterio de Hoek-Brown generalizado</span></a></li>
+<li><a href="../../../../es/docs/data/theory/rock-mass.html"><span class="n">3.2</span><span>Módulo del macizo y parámetros de Mohr-Coulomb equivalentes</span></a></li>
+<li><a href="../../../../es/docs/data/theory/gsi.html"><span class="n">3.3</span><span>GSI: cartas y cuantificación</span></a></li>
+<li><a href="../../../../es/docs/data/theory/criteria.html"><span class="n">3.4</span><span>Criterios de rotura</span></a></li>
+<li><a href="../../../../es/docs/data/theory/joints.html"><span class="n">3.5</span><span>Resistencia de juntas: Barton-Bandis</span></a></li>
+<li><a href="../../../../es/docs/data/theory/critical-state.html"><span class="n">3.6</span><span>Modelos de estado crítico: Cam-Clay y NorSand</span></a></li>
+<li><a href="../../../../es/docs/data/theory/fitting.html"><span class="n">3.7</span><span>Regresión y calibración</span></a></li>
+</ul></details>
+<details open><summary>4 · Verificación</summary><ul>
+<li><a href="../../../../es/docs/data/verification/validation.html"><span class="n">4.1</span><span>Casos de validación</span></a></li>
+</ul></details>
+<details open><summary>5 · Referencia</summary><ul>
+<li><a href="../../../../es/docs/data/reference/mcp.html"><span class="n">5.1</span><span>Servidor MCP</span></a></li>
+<li><a href="../../../../es/docs/data/reference/python-api.html"><span class="n">5.2</span><span>API de Python</span></a></li>
+<li><a href="../../../../es/docs/data/reference/file-format.html"><span class="n">5.3</span><span>El archivo .ogrdata y el portapapeles</span></a></li>
+<li><a href="../../../../es/docs/data/reference/bibliography.html"><span class="n">5.4</span><span>Bibliografía</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contenido</button>
+<nav class="crumbs label" aria-label="Ruta de navegación"><a href="../../../../es/docs/index.html">Documentación</a><span aria-hidden="true">/</span><a href="../../../../es/docs/data/index.html">OGR Data</a><span aria-hidden="true">/</span><span>2 · Guía de usuario</span></nav>
+<div class="chapter label">2.6</div>
+<h1>La base de datos de materiales</h1>
+<div class="meta label"><span>Válido para OGR Data <span data-v="data">0.1.3</span></span><span class="meta-links"><a href="../../../../es/download/index.html#data">Descargar</a><a href="https://github.com/samuelsl27/OGR-Data" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <p class="lede">La base de datos de materiales reúne resultados de ensayos de roca publicados, cada registro con la referencia de la que sale. OGR Data trae 150 registros de solo lectura y guarda los que añades tú en un archivo propio. Un registro se puede buscar, exportar e imprimir, y convertir en un material de Hoek-Brown generalizado o, cuando recoge probetas individuales, en un estado de rotura.</p>
+
+      <h2 id="window"><span class="secnum">2.6.1</span><span class="ht">La ventana de la base de datos</span><a class="anchor" href="#window" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Se abre desde <span class="ui">Materials → Material Database…</span>. La ventana tiene tres paneles: la búsqueda a la izquierda, la lista de resultados en el centro (14 por página, con los botones <span class="ui">&lt;</span> y <span class="ui">&gt;</span> para cambiar de página) y el registro seleccionado a la derecha, con los botones que actúan sobre él.</p>
+      <figure class="fig shot-fig" id="fig-database">
+        <div class="art"><img src="../../../../assets/img/shots/data-database.webp" alt="Base de datos de materiales de OGR Data: panel de búsqueda a la izquierda, lista de registros en el centro y los detalles de un registro con su referencia a la derecha" width="1400" height="784" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.6.1</span> La base de datos de materiales. Captura del repositorio del programa en la versión <span data-v="data">0.1.3</span>.</figcaption>
+      </figure>
+
+      <h2 id="builtin"><span class="secnum">2.6.2</span><span class="ht">Los registros incluidos</span><a class="anchor" href="#builtin" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Los 150 registros incluidos salen de tablas que el programa ya usa y de dos informes abiertos con datos de ensayo oficiales. Ninguno se puede editar ni borrar; <span class="ui">Copy to New Record…</span> hace una copia editable entre tus registros.</p>
+      <figure class="tbl" id="tbl-sources">
+        <figcaption><span class="fignum">Tabla 2.6.1</span> Fuentes de los registros incluidos, contadas con <code>core.database.builtin_records()</code> de la versión <span data-v="data">0.1.3</span>.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Fuente</th><th>Qué contiene cada registro</th><th class="n">Registros</th></tr></thead>
+            <tbody>
+              <tr><td>Tabla de m<sub>i</sub> de <a class="cite" href="../reference/bibliography.html#hoek2023">Hoek (2023)</a></td><td>Un tipo de roca con su m<sub>i</sub> y su dispersión, y la relación de módulos MR donde la figura de MR la da (39 registros)</td><td class="n">42</td></tr>
+              <tr><td>Estimaciones de campo de la UCS de <a class="cite" href="../reference/bibliography.html#hoek2023">Hoek (2023)</a></td><td>Grados R0 a R6, con el intervalo de resistencia a compresión y un valor representativo</td><td class="n">7</td></tr>
+              <tr><td><a class="cite" href="../reference/bibliography.html#jackson1995">Jackson, Gorski y Gyenge (1995)</a>, CANMET</td><td>Resultados medios de laboratorio de 77 rocas canadienses: resistencia a compresión, resistencia a tracción (en todas menos una), módulo, coeficiente de Poisson, constantes de Hoek-Brown de la roca intacta y, en 26 de ellas, velocidad de las ondas P</td><td class="n">77</td></tr>
+              <tr><td><a class="cite" href="../reference/bibliography.html#folta2018">Folta et al. (2018)</a>, MnDOT</td><td>Testigos de roca de Minnesota: 134 probetas uniaxiales y 29 triaxiales, una a una</td><td class="n">24</td></tr>
+              <tr><td colspan="2">Total</td><td class="n">150</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>Las tablas de CANMET y MnDOT se transcribieron valor a valor de los informes publicados y se cotejaron con las imágenes de sus páginas. Donde un informe se contradice, el registro conserva el valor impreso y sus notas lo dicen; por ejemplo, una probeta de MnDOT cuya resistencia y cuyo módulo no casan con las propias tablas del informe queda fuera de las medias.</p>
+
+      <h3 id="record"><span class="ht">Qué contiene un registro</span><a class="anchor" href="#record" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Un registro tiene nombre y prefijo de la roca, peso específico, densidad, porosidad, fábrica y notas; una ubicación (región, país, ciudad o estado, latitud, longitud, profundidad); y una referencia (tipo, título, autor, editorial, año, páginas, volumen, ISBN, edición y la tabla o figura de la fuente). Los datos de ensayo van en cuatro bloques, cada uno con una calidad de la información de 1 a 10:</p>
+      <ul>
+        <li>Compression: tipo de ensayo, diámetro y longitud del testigo, tensión de confinamiento, ángulo con la fábrica, resistencia a compresión y su intervalo, módulo de Young (tangente al 50 % y secante), coeficiente de Poisson y número de probetas.</li>
+        <li>Tensile: tipo de ensayo y resistencia a tracción.</li>
+        <li>Hoek-Brown: σ<sub>ci</sub>, m<sub>i</sub> y su dispersión, s de la roca intacta, el r² del ajuste, las constantes residuales, el intervalo de tensión de confinamiento del ajuste y la relación de módulos.</li>
+        <li>Velocity: velocidad de las ondas P, velocidad de las ondas P en la roca seca y velocidad de las ondas S.</li>
+      </ul>
+      <p>Los registros de MnDOT recogen además sus probetas una a una, cada una con σ<sub>3</sub> y σ<sub>1</sub> en rotura. Las tensiones de la base de datos se guardan en MPa, como las imprimen las fuentes.</p>
+
+      <h2 id="search"><span class="secnum">2.6.3</span><span class="ht">Buscar</span><a class="anchor" href="#search" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Escribe palabras en la casilla de búsqueda y pulsa <span class="ui">Search</span>; <span class="ui">Reset</span> la vacía. La lista bajo la casilla limita la búsqueda a <span class="ui">All records</span>, <span class="ui">Built-in (bibliography)</span>, <span class="ui">My records</span> o <span class="ui">Favourites</span>. La búsqueda lee el nombre de la roca, el prefijo, la fábrica, las notas, la ubicación y el título, el autor, la editorial y el año de la referencia, sin distinguir mayúsculas y minúsculas:</p>
+      <figure class="tbl" id="tbl-search">
+        <figcaption><span class="fignum">Tabla 2.6.2</span> Sintaxis de búsqueda.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Escribes</th><th>El programa encuentra</th></tr></thead>
+            <tbody>
+              <tr><td><code>granite canada</code></td><td>Los registros que contienen las dos palabras, cada una como palabra completa</td></tr>
+              <tr><td><code>gran*</code></td><td>Las palabras que empiezan por «gran» (granite, granodiorite…); <code>*</code> vale por cualquier letra dentro de una palabra</td></tr>
+              <tr><td><code>"Blue Beach"</code></td><td>La frase exacta</td></tr>
+              <tr><td>(nada)</td><td>Todos los registros</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>Por ejemplo, <code>gran*</code> devuelve 10 de los registros incluidos: las filas de m<sub>i</sub> del granito y la granodiorita, dos grados de las estimaciones de campo cuyos ejemplos nombran el granito, y seis registros de CANMET de granito, granodiorita y una brecha de granito tardío. Los textos de los registros están en inglés, como en sus fuentes.</p>
+      <p><span class="ui">Export Results to Excel (CSV)…</span> escribe todos los resultados de la búsqueda actual, no solo la página visible, en un archivo CSV con una fila por registro y columnas para los campos principales (identificación, ubicación, densidad y peso específico, UCS, módulos, resistencia a tracción, constantes de Hoek-Brown, velocidad de las ondas P y la referencia). El archivo está en UTF-8 con marca de orden de bytes, así que una hoja de cálculo lo abre con sus tildes.</p>
+
+      <h2 id="using"><span class="secnum">2.6.4</span><span class="ht">Usar un registro</span><a class="anchor" href="#using" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Los botones bajo el registro actúan sobre el seleccionado:</p>
+      <ul>
+        <li><span class="ui">Use as Material</span> añade un material de Hoek-Brown generalizado con el nombre del registro. Toma σ<sub>ci</sub> del bloque Hoek-Brown o, si está vacío, la resistencia a compresión del bloque Compression, y m<sub>i</sub> del bloque Hoek-Brown. GSI y D conservan sus valores por defecto (50 y 0), y la barra de estado te recuerda que los fijes para el macizo. El material empieza con la aplicación <span class="ui">General</span>, así que σ<sub>3max</sub> = σ<sub>ci</sub>/4 (<a href="materials.html">Materiales y criterios de rotura</a>).</li>
+        <li><span class="ui">Use as Failure State</span> añade las probetas del registro al material seleccionado como un estado de rotura triaxial. Las probetas que la fuente señala entran como puntos excluidos. El botón necesita un registro con probetas, que en la versión <span data-v="data">0.1.3</span> son los de MnDOT.</li>
+        <li><span class="ui">Copy to Clipboard</span> copia el registro como líneas de nombre y valor separados por tabuladores.</li>
+        <li><span class="ui">☆ Favourite</span> marca el registro, de modo que el filtro <span class="ui">Favourites</span> lo encuentra.</li>
+        <li><span class="ui">Print / PDF…</span> imprime la vista del registro con el diálogo de impresión del sistema; una impresora PDF lo guarda allí como archivo.</li>
+      </ul>
+      <p>Como ejemplo, el registro de CANMET del granito rosa y gris de Pinawa, Manitoba (registro 70), da σ<sub>ci</sub> = 234.15 MPa y m<sub>i</sub> = 27.75 en su bloque Hoek-Brown. <span class="ui">Use as Material</span> crea el material <code>Granite (pink, grey), Canada, Pinawa, Manitoba</code> con esos valores, GSI 50, D 0 y σ<sub>3max</sub> = 58.54 MPa. Calculado con la operación <code>database_use</code> de OGR Data <span data-v="data">0.1.3</span>.</p>
+
+      <div class="note warn"><span class="label">Criterio de ingeniería</span><p>Las constantes de un registro de la base de datos describen probetas intactas de laboratorio de una roca de otro emplazamiento. Son un punto de partida para σ<sub>ci</sub> y m<sub>i</sub>; el GSI y el D del macizo que analizas tienen que salir de tu propia descripción de él.</p></div>
+
+      <h2 id="my-records"><span class="secnum">2.6.5</span><span class="ht">Tus propios registros</span><a class="anchor" href="#my-records" aria-label="Enlace a esta sección">#</a></h2>
+      <p><span class="ui">New Record…</span> abre un registro vacío con tres pestañas (registro, ubicación y referencia) y los cuatro bloques de ensayo. <span class="ui">Edit this Record…</span> y <span class="ui">Delete this Record</span> solo funcionan con tus registros. Un registro solo se guarda con nombre de roca y una referencia con título y autor; la calidad de la información, si se da, debe estar entre 1 y 10.</p>
+      <p>Tus registros y tus favoritos se guardan en un archivo JSON, <code>materials_db.json</code>, en la carpeta <code>OpenGeoRock/OGR-Data</code> de la carpeta de datos del usuario: <code>%LOCALAPPDATA%</code> en Windows, <code>~/Library/Application Support</code> en macOS y <code>$XDG_DATA_HOME</code> (por defecto <code>~/.local/share</code>) en Linux. La API de Python y el servidor MCP leen el mismo archivo salvo que se les indique otro (<a href="../reference/file-format.html">El archivo .ogrdata y el portapapeles</a>).</p>
+
+      <div class="impl">
+        <span class="label">En OGR Data</span>
+        <p><code>MaterialDatabase</code> une los registros incluidos, que se generan al arrancar a partir de las tablas del programa y de los CSV transcritos de <code>ogr_data/data/db_sources/</code>, con los registros del usuario. La búsqueda es <code>matches</code>; las conversiones a material y a estado de rotura son <code>to_material_parameters</code> y <code>specimen_points</code>, que usan <code>material_factory.from_record</code> y <code>state_from_record</code>. Las operaciones <code>database_search</code>, <code>database_get</code> y <code>database_use</code> hacen lo mismo desde scripts y agentes.</p>
+        <span class="src">Código: <a href="https://github.com/samuelsl27/OGR-Data/blob/v0.1.3/ogr_data/core/database.py" target="_blank" rel="noopener">ogr_data/core/database.py</a> · <a href="https://github.com/samuelsl27/OGR-Data/blob/v0.1.3/ogr_data/core/db_sources.py" target="_blank" rel="noopener">ogr_data/core/db_sources.py</a> · <a href="https://github.com/samuelsl27/OGR-Data/blob/v0.1.3/ogr_data/gui/database_dialog.py" target="_blank" rel="noopener">ogr_data/gui/database_dialog.py</a></span>
+      </div>
+
+      <h2 id="references"><span class="secnum">2.6.6</span><span class="ht">Referencias</span><a class="anchor" href="#references" aria-label="Enlace a esta sección">#</a></h2>
+      <ul class="refs">
+        <li><a href="../reference/bibliography.html#folta2018">Folta, B., Sharpe, J., Hu, C. &amp; Labuz, J. (2018)</a>. <em>Development of a Rock Strength Database</em>. Report MN/RC 2018-19, Minnesota Department of Transportation.</li>
+        <li><a href="../reference/bibliography.html#hoek2023">Hoek, E. (2023)</a>. <em>Practical Rock Engineering</em>, 2023 edition. Course notes.</li>
+        <li><a href="../reference/bibliography.html#jackson1995">Jackson, R., Gorski, B. &amp; Gyenge, M. (1995)</a>. <em>Geotechnical Properties of Rock</em>. CANMET, Natural Resources Canada.</li>
+      </ul>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Páginas">
+<a class="prev" href="../../../../es/docs/data/user-guide/soils.html"><span class="label">← Anterior · 2.5</span><b>Suelos: clasificación USCS</b></a>
+<a class="next" href="../../../../es/docs/data/user-guide/export.html"><span class="label">2.7 · Siguiente →</span><b>Copiar materiales, gráficas e informes</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/es/docs/data/user-guide/database.html" target="_blank" rel="noopener">Editar esta página ↗</a><a href="https://github.com/samuelsl27/OGR-Data/issues" target="_blank" rel="noopener">Informar de un problema ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="En esta página">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">En esta página</span><ul><li class="h2"><a href="#window">2.6.1 La ventana de la base de datos</a></li><li class="h2"><a href="#builtin">2.6.2 Los registros incluidos</a></li><li class="h3"><a href="#record">Qué contiene un registro</a></li><li class="h2"><a href="#search">2.6.3 Buscar</a></li><li class="h2"><a href="#using">2.6.4 Usar un registro</a></li><li class="h2"><a href="#my-records">2.6.5 Tus propios registros</a></li><li class="h2"><a href="#references">2.6.6 Referencias</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Imprimir esta página</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Proyecto</div><div class="v">OpenGeoRock · software geotécnico de código abierto</div></div>
+      <div><div class="k">Institución</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Disponibles</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span></div></div>
+      <div><div class="k">Revisión</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio"><img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Programas de geotecnia de código abierto, desarrollados en la Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/data/user-guide/database.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/data/user-guide/database.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      </div>
+      <div>
+        <h5>A · Materiales</h5>
+        <ul><li><a href="../../../../es/products/data.html">OGR Data</a></li></ul>
+        <h5 class="mt-m">B · Equilibrio límite</h5>
+        <ul><li><a href="../../../../es/products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5>C · Elementos finitos</h5>
+        <ul><li><a href="../../../../es/products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="mt-m">D · Cuñas y bloques</h5>
+        <ul><li><a href="../../../../es/products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../../es/products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Recursos</h5>
+        <ul><li><a href="../../../../es/docs/index.html">Documentación</a></li><li><a href="../../../../es/download/index.html">Descargas</a></li><li><a href="../../../../es/ai/index.html">IA y MCP</a></li><li><a href="../../../../es/verification/index.html">Verificación</a></li><li><a href="../../../../es/examples/index.html">Ejemplos</a></li></ul>
+      </div>
+      <div>
+        <h5>Proyecto</h5>
+        <ul><li><a href="../../../../es/about/index.html">El proyecto</a></li><li><a href="../../../../es/about/index.html#cite">Cómo citar</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Correo</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · Los programas de OpenGeoRock son software libre (licencia AGPL-3.0 o posterior) y se distribuyen sin ninguna garantía.</span>
+      <span>Versiones preliminares · revisión del 2026-12-08</span>
+    </div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>

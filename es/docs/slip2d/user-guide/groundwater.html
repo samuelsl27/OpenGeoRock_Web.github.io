@@ -1,0 +1,450 @@
+<!doctype html>
+<html class="no-js" lang="es" data-root="../../../../">
+<head>
+<meta charset="utf-8">
+<title>Agua subterránea por elementos finitos — documentación de OGR Slip2D</title>
+<meta name="description" content="Cálculo de las presiones intersticiales de un talud por filtración con elementos finitos en OGR Slip2D: método, propiedades hidráulicas, malla, condiciones de contorno y embalses, análisis estacionario y transitorio, interpretación, acoplamiento con el análisis de estabilidad y barrido de niveles de desembalse.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/es/docs/slip2d/user-guide/groundwater.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/slip2d/user-guide/groundwater.html">
+<link rel="alternate" hreflang="es" href="https://opengeorock.org/es/docs/slip2d/user-guide/groundwater.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/slip2d/user-guide/groundwater.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="Agua subterránea por elementos finitos — documentación de OGR Slip2D">
+<meta property="og:description" content="Cálculo de las presiones intersticiales de un talud por filtración con elementos finitos en OGR Slip2D: método, propiedades hidráulicas, malla, condiciones de contorno y embalses, análisis estacionario y transitorio, interpretación, acoplamiento con el análisis de estabilidad y barrido de niveles de desembalse.">
+<meta property="og:url" content="https://opengeorock.org/es/docs/slip2d/user-guide/groundwater.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../../assets/css/docs.css">
+<link rel="stylesheet" href="../../../../assets/vendor/katex/katex.min.css">
+<script src="../../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio">
+      <img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Productos <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Productos · siete programas en cuatro familias</span><a class="label" href="../../../../es/products/index.html">Todos los productos →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col">
+              <div class="fam-label"><span class="code">A</span><b>Materiales</b></div>
+              <a class="mega-item" href="../../../../es/products/data.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Disponible · 0.1.3</span></b><span class="d">Propiedades resistentes de rocas y suelos</span></span></a>
+              <a class="mega-shot" href="../../../../es/products/data.html" tabindex="-1"><img src="../../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, ajustes de laboratorio</p>
+            </div>
+            <div class="mega-col">
+              <div class="fam-label"><span class="code">B</span><b>Equilibrio límite</b></div>
+              <a class="mega-item" href="../../../../es/products/slip2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Disponible · 0.1.549</span></b><span class="d">Estabilidad de taludes en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planificado</span></b><span class="d">Superficies de rotura en 3D</span></span></a>
+            </div>
+            <div class="mega-col">
+              <div class="fam-label"><span class="code">C</span><b>Elementos finitos</b></div>
+              <a class="mega-item" href="../../../../es/products/fem2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">En desarrollo · 0.0.66</span></b><span class="d">Tensión, deformación y túneles en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planificado</span></b><span class="d">Elementos finitos en 3D</span></span></a>
+            </div>
+            <div class="mega-col">
+              <div class="fam-label"><span class="code">D</span><b>Cuñas y bloques</b></div>
+              <a class="mega-item" href="../../../../es/products/suprablock.html"><span class="mk" aria-hidden="true">SB</span><span><b>OGR SupraBlock <span class="st">En desarrollo</span></b><span class="d">Rotura plana, en cuña y por vuelco en taludes de roca</span></span></a>
+              <a class="mega-item" href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">En desarrollo</span></b><span class="d">Cuñas alrededor de excavaciones subterráneas</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Descargas directas</span>
+              <a class="dl" href="../../../../es/download/index.html#slip2d"><span><b>OGR Slip2D</b><br><span class="num">0.1.549 · Windows · 83.5 MB</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="../../../../es/download/index.html#data"><span><b>OGR Data</b><br><span class="num">0.1.3 · Windows · 69.6 MB</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../../es/ai/index.html">IA y servidor MCP <span>→</span></a></li>
+                <li><a href="../../../../es/docs/index.html">Documentación por programa <span>→</span></a></li>
+                <li><a href="../../../../es/verification/index.html">Verificación <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+      <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+      <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+      <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+      <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+      <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/slip2d/user-guide/groundwater.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/slip2d/user-guide/groundwater.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock en GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Principal (móvil)">
+    <span class="label">A · Materiales</span>
+    <a href="../../../../es/products/data.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label">B · Equilibrio límite</span>
+    <a href="../../../../es/products/slip2d.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label">C · Elementos finitos</span>
+    <a href="../../../../es/products/fem2d.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.66</small></a>
+    <span class="label">D · Cuñas y bloques</span>
+    <a href="../../../../es/products/suprablock.html"><span class="mk" aria-hidden="true">SB</span>OGR SupraBlock<small>En desarrollo</small></a>
+    <a href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>En desarrollo</small></a>
+    <span class="label">Recursos</span>
+    <a href="../../../../es/products/index.html" data-nav="products">Todos los productos</a>
+    <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+    <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+    <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+    <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+    <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+    <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/slip2d/user-guide/groundwater.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/slip2d/user-guide/groundwater.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Buscar en la documentación  /" aria-label="Buscar en la documentación" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programas"><a href="../../../../es/docs/data/index.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../../es/docs/slip2d/index.html" aria-current="true"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><span class="soon" title="En preparación"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>En preparación</small></span><span class="soon" title="En preparación"><span class="mk" aria-hidden="true">SB</span><span>SupraBlock</span><small>En preparación</small></span><span class="soon" title="En preparación"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span><small>En preparación</small></span></nav>
+<nav class="doc-nav" aria-label="Documentación">
+<a class="home" href="../../../../es/docs/slip2d/index.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"> OGR Slip2D</a>
+<span class="prog-links"><a href="../../../../es/download/index.html#slip2d">Descargar</a><a href="https://github.com/samuelsl27/OGR-Slip2D" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span>
+<details open><summary>1 · Primeros pasos</summary><ul>
+<li><a href="../../../../es/docs/slip2d/getting-started/installation.html"><span class="n">1.1</span><span>Instalación</span></a></li>
+<li><a href="../../../../es/docs/slip2d/getting-started/quick-start.html"><span class="n">1.2</span><span>Inicio rápido: tu primer modelo</span></a></li>
+<li><a href="../../../../es/docs/slip2d/getting-started/interface.html"><span class="n">1.3</span><span>La interfaz</span></a></li>
+</ul></details>
+<details open><summary>2 · Guía de usuario</summary><ul>
+<li><a href="../../../../es/docs/slip2d/user-guide/project-settings.html"><span class="n">2.1</span><span>Configuración del proyecto</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/geometry.html"><span class="n">2.2</span><span>Geometría y contornos</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/materials.html"><span class="n">2.3</span><span>Materiales</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/water.html"><span class="n">2.4</span><span>Agua y presión intersticial</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/loads.html"><span class="n">2.5</span><span>Cargas y acción sísmica</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/supports.html"><span class="n">2.6</span><span>Soportes</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/surfaces.html"><span class="n">2.7</span><span>Superficies de rotura y búsqueda</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/results.html"><span class="n">2.8</span><span>Cálculo e interpretación de resultados</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/groundwater.html" aria-current="page"><span class="n">2.9</span><span>Agua subterránea por elementos finitos</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/probabilistic.html"><span class="n">2.10</span><span>Análisis probabilístico y de sensibilidad</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/design-standards.html"><span class="n">2.11</span><span>Normas de diseño</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/automation.html"><span class="n">2.12</span><span>Informes, scripts y línea de comandos</span></a></li>
+</ul></details>
+<details open><summary>3 · Manual de teoría</summary><ul>
+<li><a href="../../../../es/docs/slip2d/theory/limit-equilibrium.html"><span class="n">3.1</span><span>Equilibrio límite y factor de seguridad</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/methods.html"><span class="n">3.2</span><span>Métodos de dovelas</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/interslice.html"><span class="n">3.3</span><span>Fuerzas entre dovelas, convergencia y admisibilidad</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/search.html"><span class="n">3.4</span><span>Búsqueda de la superficie de rotura</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/strength.html"><span class="n">3.5</span><span>Modelos de resistencia al corte</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/pore-pressure.html"><span class="n">3.6</span><span>Presión intersticial y resistencia de los suelos no saturados</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/seepage.html"><span class="n">3.7</span><span>Filtración por elementos finitos</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/rapid-drawdown.html"><span class="n">3.8</span><span>Desembalse rápido</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/seismic.html"><span class="n">3.9</span><span>Análisis sísmico</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/supports.html"><span class="n">3.10</span><span>Fuerzas de soporte</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/probabilistic.html"><span class="n">3.11</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/partial-factors.html"><span class="n">3.12</span><span>Coeficientes parciales (Eurocódigo 7)</span></a></li>
+</ul></details>
+<details open><summary>4 · Verificación</summary><ul>
+<li><a href="../../../../es/docs/slip2d/verification/methodology.html"><span class="n">4.1</span><span>Metodología de verificación</span></a></li>
+<li><a href="../../../../es/docs/slip2d/verification/slope-benchmarks.html"><span class="n">4.2</span><span>Casos de referencia de equilibrio límite</span></a></li>
+<li><a href="../../../../es/docs/slip2d/verification/analytic-checks.html"><span class="n">4.3</span><span>Agua subterránea y comprobaciones analíticas</span></a></li>
+</ul></details>
+<details open><summary>5 · Referencia</summary><ul>
+<li><a href="../../../../es/docs/slip2d/reference/mcp.html"><span class="n">5.1</span><span>Servidor MCP</span></a></li>
+<li><a href="../../../../es/docs/slip2d/reference/cli.html"><span class="n">5.2</span><span>Interfaz de línea de comandos</span></a></li>
+<li><a href="../../../../es/docs/slip2d/reference/python-api.html"><span class="n">5.3</span><span>API de Python</span></a></li>
+<li><a href="../../../../es/docs/slip2d/reference/file-format.html"><span class="n">5.4</span><span>El formato de archivo .ogr</span></a></li>
+<li><a href="../../../../es/docs/slip2d/reference/error-codes.html"><span class="n">5.5</span><span>Códigos de error</span></a></li>
+<li><a href="../../../../es/docs/slip2d/reference/notation.html"><span class="n">5.6</span><span>Notación y glosario</span></a></li>
+<li><a href="../../../../es/docs/slip2d/reference/bibliography.html"><span class="n">5.7</span><span>Bibliografía</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contenido</button>
+<nav class="crumbs label" aria-label="Ruta de navegación"><a href="../../../../es/docs/index.html">Documentación</a><span aria-hidden="true">/</span><a href="../../../../es/docs/slip2d/index.html">OGR Slip2D</a><span aria-hidden="true">/</span><span>2 · Guía de usuario</span></nav>
+<div class="chapter label">2.9</div>
+<h1>Agua subterránea por elementos finitos</h1>
+<div class="meta label"><span>Válido para OGR Slip2D <span data-v>0.1.549</span></span><span class="meta-links"><a href="../../../../es/download/index.html#slip2d">Descargar</a><a href="https://github.com/samuelsl27/OGR-Slip2D" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <p class="lede">En lugar de dibujar un nivel freático, OGR Slip2D puede calcular las presiones intersticiales del talud con un análisis de filtración por elementos finitos, estacionario o por etapas en el tiempo, y pasárselas al análisis de equilibrio límite. El menú <span class="ui">Groundwater</span> sigue el orden del flujo de trabajo, y cada comando solo está disponible cuando se ha completado el paso anterior. Las ecuaciones están en la <a class="xref" href="../theory/seepage.html">Sección 3.7</a>.</p>
+
+      <h2 id="workflow"><span class="secnum">2.9.1</span><span class="ht">El flujo de trabajo</span><a class="anchor" href="#workflow" aria-label="Enlace a esta sección">#</a></h2>
+      <figure class="tbl" id="tbl-workflow">
+        <figcaption><span class="fignum">Tabla 2.9.1</span> De la geometría al factor de seguridad con un campo de presiones intersticiales por elementos finitos.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th class="n">Paso</th><th>Comando</th><th>Disponible cuando</th></tr></thead>
+            <tbody>
+              <tr><td class="n">1</td><td><span class="ui">Analysis → Project Settings →</span> <span class="ui">Groundwater</span>: Method <code>fea_steady</code> o <code>fea_transient</code></td><td>siempre</td></tr>
+              <tr><td class="n">2</td><td><span class="ui">Properties → Define Materials…</span>: Water Parameters, Type <code>fem</code>, para cada material que toma el campo (<a class="xref" href="#coupling">Sección 2.9.8</a>)</td><td>siempre; véase la nota de esa sección</td></tr>
+              <tr><td class="n">3</td><td><span class="ui">Groundwater →</span> <span class="ui">Define Hydraulic Properties…</span></td><td>el método es de elementos finitos y hay materiales</td></tr>
+              <tr><td class="n">4</td><td><span class="ui">Groundwater → Mesh →</span> <span class="ui">Generate FE Mesh…</span></td><td>siempre (necesita un contorno externo)</td></tr>
+              <tr><td class="n">5</td><td><span class="ui">Groundwater →</span> <span class="ui">Set Boundary Conditions…</span></td><td>hay una malla</td></tr>
+              <tr><td class="n">6</td><td><span class="ui">Groundwater → Transient Groundwater…</span> (solo para un análisis por etapas)</td><td>el método es de elementos finitos</td></tr>
+              <tr><td class="n">7</td><td><span class="ui">Groundwater → Compute Groundwater</span></td><td>hay una malla</td></tr>
+              <tr><td class="n">8</td><td><span class="ui">Groundwater → Interpret Groundwater</span></td><td>hay un resultado de agua subterránea</td></tr>
+              <tr><td class="n">9</td><td><span class="ui">Analysis → Compute</span></td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h2 id="method"><span class="secnum">2.9.2</span><span class="ht">Elección de un método de elementos finitos</span><a class="anchor" href="#method" aria-label="Enlace a esta sección">#</a></h2>
+      <p>En <span class="ui">Analysis → Project Settings →</span> <span class="ui">Groundwater</span>, pon <strong>Method</strong> en <code>fea_steady</code> o <code>fea_transient</code>. El programa trata los dos igual: que el análisis se haga por etapas lo decide el grupo <strong>Advanced</strong> de la misma página, donde <strong>Transient groundwater</strong> es una de cuatro opciones mutuamente excluyentes (junto con <em>None</em>, <em>Calculate Excess Pore Pressure (B-bar method)</em> y <em>Rapid Drawdown analysis</em>). Con un método de elementos finitos:</p>
+      <ul>
+        <li>se habilitan los comandos hidráulicos del menú Groundwater;</li>
+        <li><span class="ui">Properties → Define Materials…</span> muestra dos campos de resistencia no saturada por material, <strong>Unsaturated Shear Strength Angle</strong> (φ<sup>b</sup>) y <strong>Air Entry Value</strong>, ambos con valor 0 por defecto, por lo que la succión no añade resistencia salvo que se pida (<a class="xref" href="../theory/pore-pressure.html">Sección 3.6</a>). <strong>Negative pore pressure cutoff</strong>, en la página Groundwater, limita la succión que se puede usar;</li>
+        <li>un embalse no se dibuja: es la altura total que se prescribe en el contorno, y el análisis de estabilidad aplica el peso del agua en reposo allí donde esa altura queda por encima del terreno. No dibujes encima un nivel freático.</li>
+      </ul>
+
+      <h2 id="hydraulic-properties"><span class="secnum">2.9.3</span><span class="ht">Propiedades hidráulicas</span><a class="anchor" href="#hydraulic-properties" aria-label="Enlace a esta sección">#</a></h2>
+      <p><span class="ui">Groundwater →</span> <span class="ui">Define Hydraulic Properties…</span> muestra a la izquierda la lista de materiales (los nombres y los colores se editan en Define Materials) y a la derecha la permeabilidad del material seleccionado. Los materiales que no se editen aquí conservan los valores por defecto: permeabilidad constante con K<sub>s</sub> = 1 × 10⁻⁶.</p>
+      <figure class="tbl" id="tbl-hydraulic">
+        <figcaption><span class="fignum">Tabla 2.9.2</span> Campos de Define Hydraulic Properties.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Campo</th><th>Significado</th><th>Por defecto</th></tr></thead>
+            <tbody>
+              <tr><td>Saturated permeability Ks</td><td>Permeabilidad K1 del suelo saturado. Se deshabilita con <em>User Defined</em>, que la toma del primer punto de su curva.</td><td class="n">1 × 10⁻⁶</td></tr>
+              <tr><td>K2 / K1</td><td>Anisotropía: cociente entre la segunda permeabilidad principal y la primera.</td><td class="n">1</td></tr>
+              <tr><td>K1 angle (deg from +X)</td><td>Dirección de K1.</td><td class="n">0°</td></tr>
+              <tr><td>Minimum relative permeability kr_min</td><td>Límite inferior de la permeabilidad relativa, mayor que 0 y como mucho 1: kr nunca baja de él, con ningún modelo, así que la zona seca conserva algo de conductividad y el sistema de ecuaciones sigue teniendo solución (en el diálogo desde la versión 0.1.275; véase <a href="#user-curve">La curva del usuario y kr_min</a>).</td><td class="n">1 × 10⁻⁶</td></tr>
+              <tr><td>Model</td><td>Cómo disminuye la permeabilidad en la zona no saturada: <em>Constant</em>, <em>Simple</em> (con un tipo de suelo: General, Sand, Silt, Clay o Loam), <em>Brooks-Corey</em>, <em>Fredlund-Xing</em>, <em>Gardner</em>, <em>van Genuchten</em> o <em>User Defined</em>. Los parámetros del modelo elegido aparecen debajo.</td><td>Constant</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p><strong>Pick…</strong> carga parámetros representativos para Brooks-Corey, Fredlund-Xing, Gardner y van Genuchten (con los demás modelos aparece desactivado), y el encabezado de su lista dice de dónde salen (desde la versión 0.1.279), como recoge la <a class="xref" href="#tbl-pick">Tabla 2.9.3</a>. <strong>Plot…</strong> dibuja la permeabilidad frente a la succión del material que se muestra.</p>
+      <figure class="tbl" id="tbl-pick">
+        <figcaption><span class="fignum">Tabla 2.9.3</span> Las bibliotecas de parámetros de Pick.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Modelo</th><th>Texturas</th><th>Parámetros que carga</th><th>Fuente</th></tr></thead>
+            <tbody>
+              <tr><td>van Genuchten</td><td>8: Sand, Loamy sand, Sandy loam, Loam, Silt, Silt loam, Clay, Silty clay</td><td>α de la página de van Genuchten y n del grupo del contenido de agua</td><td>Los valores medios por textura de <a class="cite" href="../reference/bibliography.html#carsel1988">Carsel y Parrish (1988)</a>, con α pasado de cm⁻¹ a m⁻¹ (arena: 0.145 cm⁻¹ = 14.5 m⁻¹)</td></tr>
+              <tr><td>Brooks-Corey</td><td>11: las texturas del USDA, de Sand a Clay</td><td>Índice de distribución de poros λ y presión de burbujeo</td><td><a class="cite" href="../reference/bibliography.html#rawls1982">Rawls, Brakensiek y Saxton (1982)</a>, medias geométricas de su tabla por textura; la presión de burbujeo, que allí va en cm de agua, se pasa a kPa con 0.0981 kPa por cm (γ<sub>w</sub> = 9.81 kN/m³)</td></tr>
+              <tr><td>Gardner</td><td>3: Sand, Loam, Clay</td><td>a y n</td><td>Ninguna: valores ilustrativos que dan el orden de magnitud, y la lista lo dice</td></tr>
+              <tr><td>Fredlund-Xing</td><td>3: Sand, Loam, Clay</td><td>A, B y C</td><td>Ninguna: valores ilustrativos, y la lista lo dice</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>Los parámetros de las funciones de Gardner y de Fredlund y Xing se ajustan a las medidas de cada suelo, y no se encontró ninguna tabla de medias por textura para ellos, así que sus valores solo sirven de punto de partida. Ajústalos a tus propios datos si los tienes.</p>
+
+      <figure class="fig shot-fig" id="fig-hydraulic-properties">
+        <div class="art"><img src="../../../../assets/img/shots/hydraulic-properties.webp" alt="El diálogo Define Hydraulic Properties: a la izquierda, la lista de materiales; a la derecha, la permeabilidad saturada, la anisotropía, el límite inferior de la permeabilidad relativa y el modelo de permeabilidad no saturada con sus parámetros, en una columna que se desplaza hacia abajo hasta la función de contenido de agua" loading="lazy" width="900" height="650"></div>
+        <figcaption><span class="fignum">Figura 2.9.1</span> Define Hydraulic Properties.</figcaption>
+      </figure>
+
+      <h3 id="user-curve"><span class="ht">La curva del usuario y kr_min</span><a class="anchor" href="#user-curve" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Con el modelo <em>User Defined</em>, la permeabilidad es una tabla que se introduce en el propio diálogo (desde la versión 0.1.275), con las columnas <em>Matric suction (kPa)</em> y <em>Permeability (m/s)</em>. <strong>+ Row</strong> y <strong>− Row</strong> añaden y borran filas, e <strong>Import CSV…</strong> lee las dos columnas de un archivo de texto: los valores se separan con comas, puntos y coma, tabuladores o espacios, se saltan las líneas que no son dos números (una cabecera, un comentario que empieza por <code>#</code>) y se ignoran las columnas de más. Una coma decimal escrita en la tabla se lee como punto. Las filas se guardan ordenadas por succión.</p>
+      <ul>
+        <li>El primer punto, el de menor succión, es la permeabilidad saturada: el campo <strong>Saturated permeability Ks</strong> queda desactivado y la muestra.</li>
+        <li>Entre dos puntos, la permeabilidad se interpola linealmente en la succión y logarítmicamente en la permeabilidad. Por debajo de la primera succión vale lo mismo que saturada, y más allá de la última conserva el último valor.</li>
+        <li>La tabla necesita al menos dos puntos, ninguna succión negativa, ningún par de puntos con la misma succión y todas las permeabilidades positivas.</li>
+      </ul>
+      <p>La permeabilidad relativa, el valor de la tabla dividido entre el primero, nunca se toma por debajo de <strong>kr_min</strong>. Por eso los puntos de la tabla que quedan por debajo de kr_min por la primera permeabilidad se dibujan con Plot pero no cambian nada; baja kr_min para usarlos. Lo que deja el material inservible, y los puntos que no cambian nada, se escriben en rojo al pie del diálogo mientras editas, sin impedir el OK.</p>
+
+      <h3 id="water-content"><span class="ht">La función de contenido de agua</span><a class="anchor" href="#water-content" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Debajo del modelo de permeabilidad, el grupo <strong>Water content function (transient analysis)</strong> contiene la curva de retención que lee un análisis transitorio para el agua almacenada en el suelo (desde la versión 0.1.268). Es la curva de <a class="cite" href="../reference/bibliography.html#vangenuchten1980">van Genuchten (1980)</a> con cualquier modelo de permeabilidad, lo cual es un convenio de OGR Slip2D, y el diálogo lo dice: el modelo de permeabilidad fija lo deprisa que se mueve el agua, y esta curva cuánta se almacena (<a class="xref" href="../theory/seepage.html#transient-analysis">Sección 3.7.8</a>).</p>
+      <figure class="tbl" id="tbl-water-content">
+        <figcaption><span class="fignum">Tabla 2.9.4</span> Campos de la función de contenido de agua.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Campo</th><th>Significado</th><th>Por defecto</th></tr></thead>
+            <tbody>
+              <tr><td>Saturated water content (θs)</td><td>Contenido volumétrico de agua del suelo saturado</td><td class="n">0.4</td></tr>
+              <tr><td>Residual water content (θr)</td><td>Contenido volumétrico de agua que queda con succiones muy altas</td><td class="n">0.05</td></tr>
+              <tr><td>alpha (1/m)</td><td>α de la curva (<code>wc_alpha</code>), para todos los modelos salvo van Genuchten, cuya curva usa el α de su propia página</td><td class="n">0.036</td></tr>
+              <tr><td>n</td><td>Exponente n de la curva, compartido con la permeabilidad de van Genuchten</td><td class="n">1.56</td></tr>
+              <tr><td>Custom m</td><td>Desmarcada: m = 1 − 1/n. Marcada: la m del campo de al lado</td><td>desmarcada (0.359)</td></tr>
+              <tr><td>Specific storage Ss (1/m)</td><td>Almacenamiento elástico del suelo saturado, por debajo del nivel freático</td><td class="n">1 × 10⁻⁵</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>Desde la versión 0.1.278, el α de este grupo es un parámetro propio. Su valor por defecto, 0.036 m⁻¹, es un convenio del programa y no corresponde a ninguna textura de suelo. El 3.6 m⁻¹ de la página de van Genuchten es otra cosa, el suelo franco de <a class="cite" href="../reference/bibliography.html#carsel1988">Carsel y Parrish (1988)</a>. Con el modelo de van Genuchten, un solo α sirve a la vez para la permeabilidad y para la retención, como en la deducción original, así que el α de este grupo aparece desactivado. Un campo aparece desactivado siempre que no cambia nada para el modelo que se muestra y el análisis del proyecto: θs, θr, Ss y el α del grupo solo los lee un análisis transitorio, y n y m también la permeabilidad de van Genuchten. Da a la curva los valores de tu suelo antes de fiarte de un análisis transitorio.</p>
+      <div class="impl">
+        <span class="label">En OGR Slip2D</span>
+        <p>El diálogo escribe las propiedades hidráulicas de cada material al pulsar OK; Cancel descarta todos los cambios. Pick solo rellena los campos del modelo que se muestra y del grupo del contenido de agua; no cambia ningún otro material.</p>
+        <span class="src">Código: <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/main/ogr_gui/dialogs/hydraulic_properties_dialog.py" target="_blank" rel="noopener">ogr_gui/dialogs/hydraulic_properties_dialog.py</a> · OGR-Core: <a href="https://github.com/samuelsl27/OGR-Core/blob/v0.2.21/ogr_core/hydraulic/permeability_models.py" target="_blank" rel="noopener">ogr_core/hydraulic/permeability_models.py</a> · <a href="https://github.com/samuelsl27/OGR-Core/blob/v0.2.21/ogr_core/hydraulic/hydraulic_properties.py" target="_blank" rel="noopener">ogr_core/hydraulic/hydraulic_properties.py</a></span>
+      </div>
+
+      <div class="note warn"><span class="label">Las unidades no se convierten</span><p>El programa no convierte ni K<sub>s</sub> ni los tiempos de las etapas: <em>Permeability Units</em> y <em>Time Units</em>, en la página General de Project Settings, solo los rotulan, y el diálogo no muestra ninguna unidad. Un análisis estacionario no depende de la unidad siempre que todos los materiales usen la misma, pero uno transitorio sí: da los tiempos de las etapas en la unidad de tiempo de K<sub>s</sub> (segundos si K<sub>s</sub> está en m/s). Ten en cuenta que, por defecto, las dos etiquetas son m/s y días.</p></div>
+
+      <h2 id="mesh"><span class="secnum">2.9.4</span><span class="ht">La malla de elementos finitos</span><a class="anchor" href="#mesh" aria-label="Enlace a esta sección">#</a></h2>
+      <p><span class="ui">Groundwater → Mesh →</span> <span class="ui">Generate FE Mesh…</span> pide el <strong>número aproximado de elementos</strong> (1000 por defecto; de 20 a 200 000) y construye en cada región de material una malla de triángulos de tres nodos, con nodos comunes en los contactos, de modo que cada elemento toma el material que el análisis de equilibrio límite lee para esa región. La barra de estado indica el número de elementos y de nodos y el menor ángulo de la malla.</p>
+      <p>Las condiciones de contorno van ligadas a los números de los nodos, así que una malla nueva (o <span class="ui">Groundwater → Mesh → Reset FE Mesh</span>) elimina las condiciones de contorno, el campo calculado, los resultados transitorios y las condiciones guardadas con las etapas transitorias, y lo indica en la barra de estado. Las etapas en sí conservan sus tiempos, sus etiquetas y sus indicadores.</p>
+
+      <h2 id="boundary-conditions"><span class="secnum">2.9.5</span><span class="ht">Condiciones de contorno</span><a class="anchor" href="#boundary-conditions" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Una malla nueva parte de unas condiciones por defecto: <em>Unknown (P=0 or Q=0)</em> en la superficie del terreno, incluida la cara del talud, y caudal nodal nulo en los bordes izquierdo, derecho e inferior. Estas condiciones no prescriben ninguna altura en ningún punto, y un problema estacionario sin altura prescrita no tiene solución, así que hay que fijar al menos una altura antes de calcular.</p>
+      <p><span class="ui">Groundwater →</span> <span class="ui">Set Boundary Conditions…</span> asigna una condición a todo un lado del modelo cada vez. Elige el <strong>Type</strong>, introduce el <strong>Value</strong> si el tipo lo requiere, selecciona el destino en <strong>Apply to</strong> (<em>Left edge</em>, <em>Right edge</em>, <em>Bottom edge</em> o <em>Ground surface</em>, cada uno con su número de nodos) y pulsa <strong>Assign</strong>. <strong>Restore defaults</strong> vuelve a las condiciones por defecto. La línea de resumen cuenta los nodos de cada tipo.</p>
+      <figure class="tbl" id="tbl-bc-types">
+        <figcaption><span class="fignum">Tabla 2.9.5</span> Tipos de condición de contorno.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Tipo</th><th>Valor</th><th>Superficie de rezume</th></tr></thead>
+            <tbody>
+              <tr><td>Total Head</td><td>altura H (m)</td><td>—</td></tr>
+              <tr><td>Pressure Head</td><td>altura P (m)</td><td>—</td></tr>
+              <tr><td>Zero Pressure</td><td>—</td><td>—</td></tr>
+              <tr><td>Nodal Flow Rate</td><td>caudal en cada nodo</td><td>permitida</td></tr>
+              <tr><td>Infiltration</td><td>flujo en los segmentos del contorno; se aplica solo a segmentos</td><td>permitida</td></tr>
+              <tr><td>Unknown (P=0 or Q=0)</td><td>—</td><td>la decide el motor de cálculo nodo a nodo: P = 0 donde el agua rezuma y Q = 0 en el resto</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>Otros dos destinos al final de la lista prescriben un <strong>embalse</strong>: <em>Reservoir on the left, at Value</em> y <em>Reservoir on the right, at Value</em>. Introduce el nivel del agua como Value y pulsa Assign: todo nodo del contorno al que llega el agua (el borde vertical de ese lado y la superficie del terreno hacia el interior, mientras se mantenga a la cota del nivel o por debajo) recibe una altura total igual al nivel, y el diálogo indica cuántos nodos han quedado sumergidos. Si el embalse alcanza solo uno o dos nodos, suele deberse a un nivel introducido por debajo del pie.</p>
+
+      <figure class="fig shot-fig" id="fig-boundary-conditions">
+        <div class="art"><img src="../../../../assets/img/shots/boundary-conditions.webp" alt="El diálogo Set Boundary Conditions: tipo de condición, valor y opción de superficie de rezume, la lista de lados y de destinos de embalse, y el resumen de condiciones por tipo" loading="lazy" width="700" height="650"></div>
+        <figcaption><span class="fignum">Figura 2.9.2</span> Set Boundary Conditions, con los destinos de embalse al final de la lista.</figcaption>
+      </figure>
+
+      <div class="note"><span class="label">Nota</span><p>En la versión 0.1.549, el selector <strong>Pick by</strong> del diálogo (<em>Line segments</em> o <em>Nodes</em>) no tiene efecto: una condición va siempre a todos los nodos del lado elegido, y la infiltración, a sus segmentos. OK conserva las condiciones; Cancel descarta todo lo asignado desde que se abrió el diálogo.</p></div>
+
+      <h2 id="compute-groundwater"><span class="secnum">2.9.6</span><span class="ht">Cálculo del campo</span><a class="anchor" href="#compute-groundwater" aria-label="Enlace a esta sección">#</a></h2>
+      <p><span class="ui">Groundwater → Compute Groundwater</span> resuelve el campo estacionario o, si hay un análisis transitorio configurado, las etapas de este. En un cálculo estacionario, la barra de estado indica el número de iteraciones y el intervalo de presión intersticial, y nombra los materiales que han usado las propiedades hidráulicas por defecto; si no converge, la barra de estado explica por qué. El campo se guarda en el archivo <code>.ogr</code>, así que al reabrir un proyecto no hace falta volver a calcularlo.</p>
+      <div class="impl">
+        <span class="label">En OGR Slip2D</span>
+        <p>El análisis estacionario calcula la altura total sobre triángulos lineales, con la permeabilidad reducida en la zona no saturada según el modelo de cada material, mediante iteración de Picard con subrelajación (relajación 0.4, 200 iteraciones como máximo, tolerancia 10⁻⁵ m). Los nodos de tipo <em>Unknown</em> alternan entre superficie de rezume y flujo nulo hasta que se estabilizan <a class="cite" href="../reference/bibliography.html#neuman1973">(Neuman, 1973)</a>. Un bucle que no converge, o que se detiene con la superficie de rezume sin asentar, pasa a un rescate que busca la misma solución por otros caminos antes de dar el cálculo por no convergido (<a class="xref" href="../theory/seepage.html#picard-iteration">Sección 3.7.6</a>). El análisis transitorio resuelve la ecuación de Richards en forma mixta, con pasos de tiempo implícitos <a class="cite" href="../reference/bibliography.html#celia1990">(Celia, Bouloutas y Zarba, 1990)</a>.</p>
+        <span class="src">Código: <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/main/ogr_slip2d/transient_stability.py" target="_blank" rel="noopener">ogr_slip2d/transient_stability.py</a> · OGR-Core: <a href="https://github.com/samuelsl27/OGR-Core/tree/v0.2.2/ogr_core/fem" target="_blank" rel="noopener">ogr_core/fem/</a></span>
+      </div>
+
+      <h2 id="interpret-groundwater"><span class="secnum">2.9.7</span><span class="ht">Interpretación del campo</span><a class="anchor" href="#interpret-groundwater" aria-label="Enlace a esta sección">#</a></h2>
+      <p><span class="ui">Groundwater → Interpret Groundwater</span> abre la ventana <em>Interpret Groundwater</em>, cuya barra ofrece:</p>
+      <ul>
+        <li><strong>Field</strong>: isolíneas rellenas de <em>Total Head H</em>, <em>Pressure Head P</em> o <em>Pore Pressure u</em>, con la succión como valores negativos;</li>
+        <li><strong>Flow vectors</strong> (activado): la velocidad de Darcy en los elementos;</li>
+        <li><strong>Free surface (P=0)</strong> (activado): la línea de presión nula;</li>
+        <li><strong>Mesh</strong> (desactivado): los lados de los elementos;</li>
+        <li><strong>Discharge section…</strong>: pide una sección en la forma <code>x0,y0,x1,y1</code> y da el caudal que la atraviesa por unidad de ancho, positivo hacia la normal de la sección (la dirección del primer punto al segundo girada 90° en sentido antihorario);</li>
+        <li>en una ejecución transitoria, una lista <strong>Stage</strong>, con <em>[SF]</em> en las etapas en las que se calculó un factor de seguridad, y <strong>FoS vs time…</strong>. La primera entrada de la lista, <em>0: t = 0 (initial state)</em>, es el campo estacionario del que partió el cálculo (desde la versión 0.1.307), y le sigue una entrada por etapa.</li>
+      </ul>
+      <p>La línea situada bajo el gráfico indica el número de nodos, los intervalos de altura y de presión intersticial, las iteraciones, los nodos de la superficie de rezume y, en una etapa, su tiempo y sus factores de seguridad; si la resolución no ha convergido, aparece <em>NOT CONVERGED</em>.</p>
+      <figure class="fig shot-fig" id="fig-groundwater-interpret">
+        <div class="art"><img src="../../../../assets/img/shots/groundwater-interpret.webp" alt="La ventana Interpret Groundwater: isolíneas del campo de agua subterránea sobre la malla de elementos finitos, vectores de flujo y superficie libre, con el selector de campo y las opciones en la parte superior" loading="lazy" width="1600" height="635"></div>
+        <figcaption><span class="fignum">Figura 2.9.3</span> La ventana Interpret Groundwater.</figcaption>
+      </figure>
+      <p>Los campos de agua subterránea también se pueden representar con isolíneas sobre los resultados de estabilidad, en la ventana Interpret de <span class="ui">Analysis → Interpret</span>, con <span class="ui">View → Contour Options…</span>; su menú <span class="ui">Groundwater</span> añade el historial de iteraciones, un gráfico de convergencia, la consulta de la altura en un punto y la exportación a CSV con <em>Export All Nodal Values…</em> (<a class="xref" href="results.html">Sección 2.8</a>).</p>
+
+      <h3 id="iteration-history"><span class="ht">Historial de iteraciones y convergencia</span><a class="anchor" href="#iteration-history" aria-label="Enlace a esta sección">#</a></h3>
+      <p>El menú <span class="ui">Groundwater</span> de la ventana Interpret tiene dos gráficos de cómo convergió la última solución de agua subterránea, desactivados mientras no haya un resultado de agua subterránea:</p>
+      <ul>
+        <li><strong>Iteration History…</strong> representa, frente al número de iteración, el mayor cambio de altura piezométrica entre una iteración y la siguiente, antes de relajar, en metros.</li>
+        <li><strong>Convergence Plot…</strong> representa la misma serie en escala logarítmica, con el umbral en el que se detuvo cada parte: la tolerancia dividida entre el factor de relajación para el bucle de Picard, que comprueba el cambio relajado, y la propia tolerancia para el rescate.</li>
+      </ul>
+      <p>Cuando el bucle de Picard de un análisis estacionario no converge y el programa prueba otros caminos hacia la misma solución (<a href="../theory/seepage.html#picard-rescue">el rescate</a>), cada uno es una serie propia, con su nombre en la leyenda: <em>Picard loop</em>, <em>Rescue: Anderson acceleration (depth 5)</em> y <em>(depth 20)</em>, <em>Rescue: continuation with Newton's method</em> y <em>Rescue: continuation followed across the kinks of the curves</em>. Las iteraciones se cuentan desde 1 a lo largo de todo el cálculo. Tras un análisis transitorio, el campo guardado es el de la última etapa, y los gráficos muestran su último paso de tiempo. Un campo calculado por una versión que no guardaba el historial solo da el número de iteraciones y si convergió.</p>
+
+      <h2 id="coupling"><span class="secnum">2.9.8</span><span class="ht">Uso del campo en el análisis de estabilidad</span><a class="anchor" href="#coupling" aria-label="Enlace a esta sección">#</a></h2>
+      <p>El campo calculado solo llega al análisis de equilibrio límite en los materiales cuyo <strong>Water Parameters → Type</strong> es <code>fem</code>: en la base de cada dovela de uno de esos materiales, la presión intersticial se interpola a partir de los valores nodales del elemento que la contiene. Una base de dovela fuera de la malla no recibe presión intersticial. Un material con cualquier otro tipo ignora por completo el campo.</p>
+      <div class="note warn"><span class="label">Fija el tipo antes de elegir el método</span><p>En la versión 0.1.549, Define Materials oculta todo el grupo <em>Water Parameters</em> mientras el método de agua subterránea es <code>fea_steady</code> o <code>fea_transient</code>, por lo que entonces no se puede cambiar el Type. Fija Type en <code>fem</code> en los materiales afectados <em>antes</em> de elegir el método de elementos finitos, o vuelve a poner un momento el método anterior para cambiarlo. El mismo acoplamiento puede establecerse con el servidor MCP o con la API de Python (<a class="xref" href="../reference/mcp.html">Sección 5.1</a>).</p></div>
+      <p>Compute no se ejecuta mientras un material de tipo <code>fem</code> no tenga un campo calculado que leer; así se evita dar la presión intersticial como cero, lo que parecería un talud seco. Al generar una malla nueva se borra el campo, por lo que hay que volver a calcular el agua subterránea tras rehacer la malla. Después de un análisis transitorio, el campo guardado en el proyecto es el de la última etapa.</p>
+
+      <h2 id="transient"><span class="secnum">2.9.9</span><span class="ht">Análisis transitorio</span><a class="anchor" href="#transient" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Un análisis por etapas se configura en <span class="ui">Groundwater → Transient Groundwater…</span>. Su primera casilla equivale a elegir <strong>Transient groundwater</strong> en el grupo Advanced de <span class="ui">Analysis → Project Settings →</span> <span class="ui">Groundwater</span>.</p>
+      <ul>
+        <li><strong>Transient groundwater analysis</strong> activa o desactiva el análisis por etapas; al activarlo se desactiva la otra opción avanzada, si había alguna elegida.</li>
+        <li><strong>Stages</strong>: una tabla con <em>Time</em>, <em>Calculate SF</em> y <em>Label</em>. <strong>Add stage</strong> añade una fila con el doble del último tiempo (1 para la primera) y <strong>Delete stage</strong> elimina las filas seleccionadas. Los tiempos deben ser positivos y distintos; las etapas se ordenan por tiempo.</li>
+        <li><strong>Capture current BCs</strong> guarda en la etapa seleccionada las condiciones vigentes en Set Boundary Conditions, y la etapa queda marcada con <em>[BC]</em>. Una etapa sin condiciones propias usa las actuales, y el campo solo evoluciona donde las condiciones de una etapa difieren de las iniciales.</li>
+        <li><strong>Capture as initial state</strong> guarda las condiciones actuales como estado inicial, es decir, el campo estacionario del que parte la ejecución. Si no se captura un estado inicial, se toman las condiciones actuales, de modo que el modelo parte en equilibrio con ellas.</li>
+        <li><strong>Transient FEA options</strong>: <em>Tolerance</em> (1 × 10⁻⁵), <em>Maximum iterations</em> (30) y <em>Number of time steps</em> por etapa (por defecto <em>Auto</em>, que se deduce del tamaño de los elementos y del almacenamiento para que el frente de agua recorra aproximadamente un elemento por paso). Los mismos tres están en la página Transient de Project Settings, que aparece en gris salvo que la opción transitoria esté activada.</li>
+      </ul>
+      <p>Para un desembalse, por ejemplo, asigna un embalse al nivel inicial y captúralo como estado inicial. Después pulsa <strong>Restore defaults</strong> en Set Boundary Conditions (asignar un embalse más bajo no borra las alturas de los nodos a los que ya no llega), asigna el embalse al nivel más bajo y, de nuevo, cualquier otra condición, selecciona una etapa y captura las condiciones. Compute Groundwater resuelve las etapas en orden y calcula el factor de seguridad, con todos los métodos activados, en las etapas marcadas como <em>Calculate SF</em>. Los factores se representan en función del tiempo con <strong>FoS vs time…</strong> en Interpret Groundwater y con <span class="ui">Data → Graph SF with Time…</span> en la ventana Interpret. Si ningún material es de tipo <code>fem</code>, la ejecución avisa de que los factores de las etapas ignorarían las presiones calculadas.</p>
+      <p>Cuando al menos una etapa está marcada como <em>Calculate SF</em>, se analiza también el estado inicial, con las condiciones de contorno con las que se resolvió (desde la versión 0.1.309): una búsqueda más, que da el factor de seguridad en <span class="m" data-tex="t = 0"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t = 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span><!--/k--></span>. Se muestra en la entrada <em>0: t = 0 (initial state)</em> de Interpret Groundwater, sus notas aparecen bajo ese mismo encabezado en Analysis Notes y las dos curvas del factor frente al tiempo empiezan en él. Ningún número de etapa cambia.</p>
+      <div class="note"><span class="label">Nota</span><p>El análisis transitorio lee además la función de contenido de agua de cada material, con cualquier modelo de permeabilidad (<a href="#water-content">La función de contenido de agua</a>). Sus valores por defecto son un convenio del programa y no describen ningún suelo concreto.</p></div>
+
+      <h2 id="drawdown-sweep"><span class="secnum">2.9.10</span><span class="ht">Drawdown Level Sweep</span><a class="anchor" href="#drawdown-sweep" aria-label="Enlace a esta sección">#</a></h2>
+      <p><span class="ui">Groundwater → Drawdown Level Sweep…</span> pertenece al análisis de desembalse rápido por equilibrio límite, no al de elementos finitos: necesita tener seleccionado <em>Rapid Drawdown analysis</em> en el grupo Advanced, un método de agua subterránea basado en superficies de agua y al menos un material con comportamiento sin drenaje (<a class="xref" href="water.html">Sección 2.4</a>, <a class="xref" href="../theory/rapid-drawdown.html">Sección 3.8</a>). El barrido es necesario porque el nivel crítico del embalse no siempre es el más bajo.</p>
+      <p>El diálogo pide el <strong>Number of levels</strong> (11 por defecto; de 2 a 101), repartidos uniformemente desde el nivel freático inicial hasta el punto más bajo del terreno del modelo, y si se incluye el desembalse total (<strong>Include total drawdown</strong>, marcado por defecto). Cada nivel es una búsqueda completa con todos los métodos activados, por lo que el coste de la ejecución crece con el número de niveles. Después, la barra de estado indica el nivel crítico y su factor de seguridad (y, si el desembalse total lo sobrestimara, en cuánto), y un gráfico representa el factor de seguridad en función del nivel de desembalse.</p>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Páginas">
+<a class="prev" href="../../../../es/docs/slip2d/user-guide/results.html"><span class="label">← Anterior · 2.8</span><b>Cálculo e interpretación de resultados</b></a>
+<a class="next" href="../../../../es/docs/slip2d/user-guide/probabilistic.html"><span class="label">2.10 · Siguiente →</span><b>Análisis probabilístico y de sensibilidad</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/es/docs/slip2d/user-guide/groundwater.html" target="_blank" rel="noopener">Editar esta página ↗</a><a href="https://github.com/samuelsl27/OGR-Slip2D/issues" target="_blank" rel="noopener">Informar de un problema ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="En esta página">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">En esta página</span><ul><li class="h2"><a href="#workflow">2.9.1 El flujo de trabajo</a></li><li class="h2"><a href="#method">2.9.2 Elección de un método de elementos finitos</a></li><li class="h2"><a href="#hydraulic-properties">2.9.3 Propiedades hidráulicas</a></li><li class="h3"><a href="#user-curve">La curva del usuario y kr_min</a></li><li class="h3"><a href="#water-content">La función de contenido de agua</a></li><li class="h2"><a href="#mesh">2.9.4 La malla de elementos finitos</a></li><li class="h2"><a href="#boundary-conditions">2.9.5 Condiciones de contorno</a></li><li class="h2"><a href="#compute-groundwater">2.9.6 Cálculo del campo</a></li><li class="h2"><a href="#interpret-groundwater">2.9.7 Interpretación del campo</a></li><li class="h3"><a href="#iteration-history">Historial de iteraciones y convergencia</a></li><li class="h2"><a href="#coupling">2.9.8 Uso del campo en el análisis de estabilidad</a></li><li class="h2"><a href="#transient">2.9.9 Análisis transitorio</a></li><li class="h2"><a href="#drawdown-sweep">2.9.10 Drawdown Level Sweep</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Imprimir esta página</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Proyecto</div><div class="v">OpenGeoRock · software geotécnico de código abierto</div></div>
+      <div><div class="k">Institución</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Disponibles</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span></div></div>
+      <div><div class="k">Revisión</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio"><img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Programas de geotecnia de código abierto, desarrollados en la Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/slip2d/user-guide/groundwater.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/slip2d/user-guide/groundwater.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      </div>
+      <div>
+        <h5>A · Materiales</h5>
+        <ul><li><a href="../../../../es/products/data.html">OGR Data</a></li></ul>
+        <h5 class="mt-m">B · Equilibrio límite</h5>
+        <ul><li><a href="../../../../es/products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5>C · Elementos finitos</h5>
+        <ul><li><a href="../../../../es/products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="mt-m">D · Cuñas y bloques</h5>
+        <ul><li><a href="../../../../es/products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../../es/products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Recursos</h5>
+        <ul><li><a href="../../../../es/docs/index.html">Documentación</a></li><li><a href="../../../../es/download/index.html">Descargas</a></li><li><a href="../../../../es/ai/index.html">IA y MCP</a></li><li><a href="../../../../es/verification/index.html">Verificación</a></li><li><a href="../../../../es/examples/index.html">Ejemplos</a></li></ul>
+      </div>
+      <div>
+        <h5>Proyecto</h5>
+        <ul><li><a href="../../../../es/about/index.html">El proyecto</a></li><li><a href="../../../../es/about/index.html#cite">Cómo citar</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Correo</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · Los programas de OpenGeoRock son software libre (licencia AGPL-3.0 o posterior) y se distribuyen sin ninguna garantía.</span>
+      <span>Versiones preliminares · revisión del 2026-12-08</span>
+    </div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>

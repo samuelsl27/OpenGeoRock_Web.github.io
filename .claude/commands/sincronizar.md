@@ -36,11 +36,11 @@ paso 4.**
    - la licencia (portada, `products/`, `about/`, pie) y los números que se repiten:
      métodos, búsquedas, modelos de resistencia, herramientas MCP, tests y casos
      de validación (portada, `products/slip2d.html`, `ai/`, `verification/`,
-     `docs/reference/mcp.html`…);
+     `docs/slip2d/reference/mcp.html`…);
    - el estado «available» / «planned» de cada programa (`products/index.html`,
      portada, menú);
    - los ejemplos y las figuras calculadas: ¿cambia algún resultado con la versión
-     nueva? (`examples/`, héroe, figuras de `docs/theory/`).
+     nueva? (`examples/`, héroe, figuras de `docs/slip2d/theory/`).
 
 3. **Preséntame una tabla de diferencias**: dato · lo que dice la web · lo que dice
    el programa (con su fuente) · dónde está (ruta de la página, en inglés y en

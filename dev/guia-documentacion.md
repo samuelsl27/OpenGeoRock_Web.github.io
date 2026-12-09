@@ -126,9 +126,9 @@ las etiquetas (`Note` → `Nota`, `In OGR Slip2D` → `En OGR Slip2D`,
 - Cada cual edita **solo sus páginas**. No se tocan `assets/css`, `assets/js`,
   `tools/partials`, `tools/site.json` ni páginas ajenas: si hace falta un
   componente nuevo, se pide.
-- Ecuaciones: `node tools/render_math.cjs docs/theory/mi-pagina.html` (solo
+- Ecuaciones: `node tools/render_math.cjs docs/slip2d/theory/mi-pagina.html` (solo
   tus archivos).
-- Sincronizar: `python tools/sitio.py --only docs/theory/mi-pagina.html`
+- Sincronizar: `python tools/sitio.py --only docs/slip2d/theory/mi-pagina.html`
   (**nunca sin `--only`** mientras otros trabajan: reescribiría sus páginas).
 - Comprobar: `python tools/sitio.py --only … --check` lista los problemas de
   todo el sitio; mira solo los tuyos.
@@ -138,7 +138,7 @@ las etiquetas (`Note` → `Nota`, `In OGR Slip2D` → `En OGR Slip2D`,
 
 ## 7. Claves de la bibliografía
 
-`docs/reference/bibliography.html` define cada entrada con `id` = clave. Usa
+`docs/slip2d/reference/bibliography.html` define cada entrada con `id` = clave. Usa
 solo estas (añadir una clave = añadirla a la bibliografía; la versión ES se
 monta desde la EN). Lista generada de la bibliografía el 2026-10-02
 (90 claves):
