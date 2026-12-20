@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>MCP server — OGR FEM2D documentation</title>
-<meta name="description" content="The MCP server of OGR FEM2D, ogr-fem2d-mcp: one tool per operation (149 in version 0.0.179), how to install it with the [mcp] extra, how to register it in Claude Desktop and Claude Code, and the agent bridge that lets an agent work on the open window.">
+<meta name="description" content="Reference of ogr-fem2d-mcp, the MCP server of OGR FEM2D: options, the agent bridge of the window, and its 149 tools for finite-element models, stages, supports, flow, heat, dynamics and results.">
 <!-- @inc head -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>document.documentElement.classList.replace("no-js", "js")</script>
@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="OpenGeoRock">
 <meta property="og:title" content="MCP server — OGR FEM2D documentation">
-<meta property="og:description" content="The MCP server of OGR FEM2D, ogr-fem2d-mcp: one tool per operation (149 in version 0.0.179), how to install it with the [mcp] extra, how to register it in Claude Desktop and Claude Code, and the agent bridge that lets an agent work on the open window.">
+<meta property="og:description" content="Reference of ogr-fem2d-mcp, the MCP server of OGR FEM2D: options, the agent bridge of the window, and its 149 tools for finite-element models, stages, supports, flow, heat, dynamics and results.">
 <meta property="og:url" content="https://opengeorock.org/docs/fem2d/reference/mcp.html">
 <meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
 <meta property="og:locale" content="en_GB">
@@ -183,7 +183,7 @@
 <li><a href="../../../docs/fem2d/reference/file-format.html"><span class="n">5.1</span><span>File formats</span></a></li>
 <li><a href="../../../docs/fem2d/reference/python-api.html"><span class="n">5.2</span><span>Python API</span></a></li>
 <li><a href="../../../docs/fem2d/reference/cli.html"><span class="n">5.3</span><span>Command line</span></a></li>
-<li><a href="../../../docs/fem2d/reference/mcp.html" aria-current="page"><span class="n">5.4</span><span>MCP server</span></a><ol class="subs"><li><a href="#what-it-offers"><span class="n">5.4.1</span><span>What it offers</span></a></li><li><a href="#install"><span class="n">5.4.2</span><span>Installing and starting it</span></a></li><li><a href="#register"><span class="n">5.4.3</span><span>Registering it in a client</span></a></li><li><a href="#bridge"><span class="n">5.4.4</span><span>The agent bridge: working on the open window</span></a></li><li><a href="#tools"><span class="n">5.4.5</span><span>The tools</span></a></li></ol></li>
+<li><a href="../../../docs/fem2d/reference/mcp.html" aria-current="page"><span class="n">5.4</span><span>MCP server</span></a><ol class="subs"><li><a href="#overview"><span class="n">5.4.1</span><span>What it is</span></a></li><li><a href="#installation"><span class="n">5.4.2</span><span>Installation</span></a></li><li><a href="#options"><span class="n">5.4.3</span><span>Command-line options</span></a></li><li><a href="#window"><span class="n">5.4.4</span><span>The agent bridge of the window</span></a></li><li><a href="#guide"><span class="n">5.4.5</span><span>Instructions for the model</span></a></li><li><a href="#tools"><span class="n">5.4.6</span><span>Tools</span></a></li></ol></li>
 <li><a href="../../../docs/fem2d/reference/notation.html"><span class="n">5.5</span><span>Notation, units and signs</span></a></li>
 <li><a href="../../../docs/fem2d/reference/bibliography.html"><span class="n">5.6</span><span>Bibliography</span></a></li>
 </ul></details>
@@ -208,71 +208,54 @@
     </header>
 
     <article class="doc prose">
-      <p class="lede">OGR FEM2D includes a server of the Model Context Protocol (MCP), so that an AI agent can build, mesh, calculate and read a model with the same operations as the window and the command line. With the agent bridge turned on in the window, the agent works on the model the user has open, and every edit it makes is drawn at once and can be undone.</p>
+      <p class="lede"><code>ogr-fem2d-mcp</code> is the official MCP server of OGR FEM2D. Through it, an AI agent builds a finite-element model, sets its stages, meshes and calculates it, and reads the results with the same operations as the window and the command line. This page lists its options and its 149 tools; how to connect a client is explained in the <a href="../../../ai/install.html">installation guide</a>.</p>
+      <div class="note warn"><span class="label">No release yet</span><p>OGR FEM2D has no release yet. This page describes the server of the source code at version 0.0.179, and its tools may change before the first version.</p></div>
 
-      <h2 id="what-it-offers"><span class="secnum">5.4.1</span><span class="ht">What it offers</span><a class="anchor" href="#what-it-offers" aria-label="Link to this section">#</a></h2>
-      <p>The server has one tool per operation of <a href="python-api.html">the Python API</a>: 149 tools in version 0.0.179. They are made from the registry when the server starts, not written by hand: each tool takes the operation's own parameters with their types, and its description is the operation's docstring, so the tools and the operations cannot drift apart, and a test checks that they are exactly the same. Each tool says in its annotations whether it only reads: 39 do; the other 110 edit a model, write a file (save, report, table) or start or stop a process (calculate, cancel).</p>
-      <p>When it connects, an agent also receives the server's instructions: the units the model keeps (m, kN, kPa, kN/m³, degrees; x to the right, y up), the conventions (field stress compression positive, a normal load positive into the ground, results compression positive) and the usual order of work, from <code>project_new</code> to <code>results_query</code>.</p>
+      <h2 id="overview"><span class="secnum">5.4.1</span><span class="ht">What it is</span><a class="anchor" href="#overview" aria-label="Link to this section">#</a></h2>
       <ul>
-        <li>Errors come back as tool errors with the coded text of the operation, <code>[E_NOT_FOUND] Unknown … Did you mean …? Hint: …</code>, which is what lets an agent correct itself; anything else as <code>[E_INTERNAL]</code> with its type.</li>
-        <li>An argument the tool does not take is refused by its name. The MCP SDK checks arguments against the schema but drops a name it does not know without a word; the server checks first, as <code>api.call</code> does, so a misspelt <code>name</code> never gives a model without one.</li>
-        <li>The transport is standard input and output, on the models of a working folder, with no authentication; it is meant to run on the user's own computer.</li>
+        <li>One tool for each operation of the program's Python API, <code>ogr_fem2d.api</code>, made from the operation's registry: each tool takes the operation's own parameters with their types, and its description is the operation's documentation. A test checks that the tools are exactly the operations.</li>
+        <li>It opens <code>.ogrfem2d</code> models, and converts an OGR Slip2D <code>.ogr</code> file or a DXF drawing into a new model.</li>
+        <li>Values in m, kN, kPa, kN/m³ and degrees, whatever units the model shows, with <i>x</i> to the right and <i>y</i> up. Field stresses and results are compression positive, and a normal load is positive into the ground.</li>
+        <li>An analysis runs in a child process that can be cancelled, and writes its results beside the model's file. Every edit is a step of <code>project_history</code>.</li>
+        <li>Results that are not valid (stale or incomplete) are read only when the call asks for them with <code>allow_invalid</code>, and then every answer says their state.</li>
+        <li>Standard input and output (stdio) only.</li>
       </ul>
 
-      <h2 id="install"><span class="secnum">5.4.2</span><span class="ht">Installing and starting it</span><a class="anchor" href="#install" aria-label="Link to this section">#</a></h2>
-      <p>The server needs the MCP SDK, which is an optional extra of the package: <code>[mcp]</code>, which asks for <code>mcp&gt;=2.1,&lt;3</code> (MIT licence). The program's own interface and engine do not need it, and <code>ogr_fem2d.api</code> never imports it. Installed with the extra, the command is</p>
-      <pre><code>ogr-fem2d-mcp --workdir FOLDER</code></pre>
-      <p>and from a copy of the source tree, with its Python environment,</p>
-      <pre><code>python -m ogr_fem2d.mcp --workdir FOLDER</code></pre>
-      <p><code>--workdir</code> is the folder that relative paths mean. <code>--attach</code> makes the server work only on an open window (see <a href="#bridge">the agent bridge</a>) and say what to open when there is none.</p>
-      <div class="note warn"><span class="label">Version 0.0.179</span><p>OGR FEM2D is pre-release: there is no published package yet, and the installers built so far are local. Until there is one, the server runs from the source tree with the project's environment, as in the examples below.</p></div>
+      <h2 id="installation"><span class="secnum">5.4.2</span><span class="ht">Installation</span><a class="anchor" href="#installation" aria-label="Link to this section">#</a></h2>
+      <p>The server is installed from a clone of the repository, with Python 3.11 to 3.13, Git and Rust (the engine is compiled on your machine; on Windows Rust needs the Visual Studio Build Tools with the C++ workload):</p>
+      <div class="code"><pre><code>git clone https://github.com/samuelsl27/OGR-FEM2D.git
+cd OGR-FEM2D
+python -m venv .venv
+.venv\Scripts\python -m pip install -e ".[mcp]"
+.venv\Scripts\ogr-fem2d-mcp --help</code></pre></div>
+      <p>The <code>[mcp]</code> extra adds the MCP SDK for Python (<code>mcp</code> 2.1 or later and below 3, MIT licence). The server also runs from the source folder without being installed, as <code>python -m ogr_fem2d.mcp</code>; a client then needs <code>PYTHONPATH</code> set to that folder.</p>
 
-      <h2 id="register"><span class="secnum">5.4.3</span><span class="ht">Registering it in a client</span><a class="anchor" href="#register" aria-label="Link to this section">#</a></h2>
-      <p>An MCP client starts the server itself and talks to it over standard input and output. It needs the command, its arguments and nothing else. In the examples, <code>C:\OGR-FEM2D</code> stands for the folder of the source tree and <code>C:\Projects</code> for the folder with the models; on Linux or macOS the Python of the environment is <code>.venv/bin/python</code>.</p>
-      <h3 id="claude-desktop"><span class="ht">Claude Desktop</span><a class="anchor" href="#claude-desktop" aria-label="Link to this section">#</a></h3>
-      <p>Add an entry to <code>mcpServers</code> in the configuration file of Claude Desktop (<code>claude_desktop_config.json</code>, which the application opens from its settings, under Developer), and restart the application:</p>
-      <pre><code>{
-  "mcpServers": {
-    "ogr-fem2d": {
-      "command": "C:\\OGR-FEM2D\\.venv\\Scripts\\python.exe",
-      "args": ["-m", "ogr_fem2d.mcp", "--workdir", "C:\\Projects"]
-    }
-  }
-}</code></pre>
-      <h3 id="claude-code"><span class="ht">Claude Code</span><a class="anchor" href="#claude-code" aria-label="Link to this section">#</a></h3>
-      <p>From a terminal:</p>
-      <pre><code>claude mcp add ogr-fem2d -- C:\OGR-FEM2D\.venv\Scripts\python.exe -m ogr_fem2d.mcp --workdir C:\Projects</code></pre>
-      <p>With an installed package the command is simply <code>ogr-fem2d-mcp</code> with the same <code>--workdir</code>. Either client then lists the 149 tools under the server's name.</p>
+      <h2 id="options"><span class="secnum">5.4.3</span><span class="ht">Command-line options</span><a class="anchor" href="#options" aria-label="Link to this section">#</a></h2>
+      <figure class="tbl" id="tbl-options">
+        <figcaption><span class="fignum">Table 5.4.1</span> Options of <code>ogr-fem2d-mcp</code>.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Option</th><th>Default</th><th>Meaning</th></tr></thead>
+            <tbody>
+              <tr><td><code>--workdir DIR</code></td><td><code>.</code></td><td>The folder that relative paths mean.</td></tr>
+              <tr><td><code>--attach</code></td><td>off</td><td>Work only on an open window with its agent bridge on; with none, say what to open.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
 
-      <h2 id="bridge"><span class="secnum">5.4.4</span><span class="ht">The agent bridge: working on the open window</span><a class="anchor" href="#bridge" aria-label="Link to this section">#</a></h2>
-      <p>Without a window the server works on its own models, opened from files. With an OGR FEM2D window open and <span class="ui">Tools → Agent Bridge (MCP)</span> turned on, every call goes to that window instead:</p>
-      <ul>
-        <li>The window serves its model on a local port (127.0.0.1 only). The port and a secret token are announced in a file that only the user can read, in <code>.ogr-fem2d/bridges</code> under the user's home folder, and the file is removed when the bridge stops or the window closes. The server finds the window there and greets it with the token.</li>
-        <li>Each call runs through the window's own session, as a menu would: an edit by the agent is drawn at once and is one step of the window's history, undone with <span class="ui">Edit → Undo</span>.</li>
-        <li>While a calculation is running, an edit is refused as busy: the results being written belong to the model as it was when the calculation started, and an agent that went on editing would leave them stale without knowing it. Questions are answered, and <code>job_get</code>, <code>job_cancel</code> and <code>job_list</code> work.</li>
-        <li>A call that names a model or a job of the server's own stays with the server.</li>
-        <li>The bridge has its own name (<code>ogr-fem2d-bridge/1</code>), so an OGR Slip2D window and an OGR FEM2D one never attach to each other's server.</li>
-      </ul>
-      <div class="impl"><span class="label">In OGR FEM2D</span><p>The server is <code>ogr_fem2d/mcp/server.py</code> (one tool per registered operation, the read-only annotations, the refusal of unknown arguments); the window's side of the bridge is <code>ogr_fem2d/gui/agent_bridge.py</code>, on the protocol of the shared core (<code>ogr_core.api.bridge</code>). The operations that edit nothing but write a file or stop a process are listed in <code>WRITES</code> and are not marked read-only either.</p><span class="src">Source: <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/ogr_fem2d/mcp/server.py" target="_blank" rel="noopener">ogr_fem2d/mcp/server.py</a></span></div>
+      <h2 id="window"><span class="secnum">5.4.4</span><span class="ht">The agent bridge of the window</span><a class="anchor" href="#window" aria-label="Link to this section">#</a></h2>
+      <p><span class="ui">Tools &gt; Agent Bridge (MCP)</span> lets the server work on the model of an open window. It starts unticked. Ticked, the window listens on 127.0.0.1 with a random key, announced in a file only you can read, and every call of the server goes to that window, where it is drawn and undone with <span class="ui">Edit &gt; Undo</span>. A call that names a model or a job of the server's own stays with the server. Without a window, the server works on its own models.</p>
+      <p>While the window calculates, an agent can ask about the calculation and follow it, but not edit: the results being written are those of the model as it was.</p>
 
-      <h2 id="tools"><span class="secnum">5.4.5</span><span class="ht">The tools</span><a class="anchor" href="#tools" aria-label="Link to this section">#</a></h2>
-      <p>The tools are the operations, grouped in the eleven toolsets of <a href="python-api.html#tbl-toolsets">the Python API</a>, with the same names and arguments. A typical session follows the order of the server's instructions:</p>
-      <ol>
-        <li><code>project_new</code>, or <code>project_open</code> on a <code>.ogrfem2d</code>, an OGR Slip2D <code>.ogr</code> or a DXF;</li>
-        <li><code>boundary_add</code> and <code>boundary_circle</code> for the external boundary, the excavations, the materials and the stages;</li>
-        <li><code>material_set</code> (E and ν have no default) and <code>material_assign</code> at a point of each region;</li>
-        <li><code>field_set</code>, <code>condition_set</code> and <code>load_set</code>;</li>
-        <li><code>mesh_settings</code> and <code>mesh_generate</code>;</li>
-        <li><code>project_save</code>, then <code>analysis_run</code>, waiting some seconds or following the job with <code>job_get</code>;</li>
-        <li><code>results_open</code>, then <code>results_query</code>, <code>results_summary</code> or <code>results_report</code>.</li>
-      </ol>
-      <p><code>project_validate</code> says why a model cannot be calculated. Results that are not valid (stale or incomplete) are read only with <code>allow_invalid=true</code>, and every answer then says their state.</p>
-      <div class="note warn"><span class="label">Known limitation</span><p>The instructions the server sends to an agent in version 0.0.179 still describe the program as elastic only; the tools themselves cover every law, the strength reduction, water, heat and dynamics. An agent should rely on the description of each tool.</p></div>
+      <h2 id="guide"><span class="secnum">5.4.5</span><span class="ht">Instructions for the model</span><a class="anchor" href="#guide" aria-label="Link to this section">#</a></h2>
+      <p>When a client connects, the server sends instructions with the units, the sign conventions and the order of work, from <code>project_new</code> to <code>results_report</code>. There is no separate guide resource: the description of each tool is the documentation of its operation.</p>
 
+      <h2 id="tools"><span class="secnum">5.4.6</span><span class="ht">Tools</span><a class="anchor" href="#tools" aria-label="Link to this section">#</a></h2>
       <p>The server publishes 149 tools, 39 of them read-only. The hint column gives what the tool tells the client: <i>read-only</i> tools change nothing, and <i>edit</i> tools change a model, write a file or stop a process. The server marks none of them as destructive.</p>
       <h3 id="tools-projects"><span class="ht">Projects and history (9)</span><a class="anchor" href="#tools-projects" aria-label="Link to this section">#</a></h3>
       <figure class="tbl" id="tbl-tools-projects">
-        <figcaption><span class="fignum">Table 5.4.1</span> Projects and history: the tools.</figcaption>
+        <figcaption><span class="fignum">Table 5.4.2</span> Projects and history: the tools.</figcaption>
         <div class="table-wrap">
           <table class="data">
             <thead><tr><th>Tool</th><th>Hint</th><th>What it does</th></tr></thead>
@@ -292,7 +275,7 @@
       </figure>
       <h3 id="tools-geometry"><span class="ht">Geometry (7)</span><a class="anchor" href="#tools-geometry" aria-label="Link to this section">#</a></h3>
       <figure class="tbl" id="tbl-tools-geometry">
-        <figcaption><span class="fignum">Table 5.4.2</span> Geometry: the tools.</figcaption>
+        <figcaption><span class="fignum">Table 5.4.3</span> Geometry: the tools.</figcaption>
         <div class="table-wrap">
           <table class="data">
             <thead><tr><th>Tool</th><th>Hint</th><th>What it does</th></tr></thead>
@@ -310,7 +293,7 @@
       </figure>
       <h3 id="tools-materials"><span class="ht">Materials (5)</span><a class="anchor" href="#tools-materials" aria-label="Link to this section">#</a></h3>
       <figure class="tbl" id="tbl-tools-materials">
-        <figcaption><span class="fignum">Table 5.4.3</span> Materials: the tools.</figcaption>
+        <figcaption><span class="fignum">Table 5.4.4</span> Materials: the tools.</figcaption>
         <div class="table-wrap">
           <table class="data">
             <thead><tr><th>Tool</th><th>Hint</th><th>What it does</th></tr></thead>
@@ -326,7 +309,7 @@
       </figure>
       <h3 id="tools-stages"><span class="ht">Stages (8)</span><a class="anchor" href="#tools-stages" aria-label="Link to this section">#</a></h3>
       <figure class="tbl" id="tbl-tools-stages">
-        <figcaption><span class="fignum">Table 5.4.4</span> Stages: the tools.</figcaption>
+        <figcaption><span class="fignum">Table 5.4.5</span> Stages: the tools.</figcaption>
         <div class="table-wrap">
           <table class="data">
             <thead><tr><th>Tool</th><th>Hint</th><th>What it does</th></tr></thead>
@@ -345,7 +328,7 @@
       </figure>
       <h3 id="tools-loads"><span class="ht">Field stress, boundary conditions and loads (8)</span><a class="anchor" href="#tools-loads" aria-label="Link to this section">#</a></h3>
       <figure class="tbl" id="tbl-tools-loads">
-        <figcaption><span class="fignum">Table 5.4.5</span> Field stress, boundary conditions and loads: the tools.</figcaption>
+        <figcaption><span class="fignum">Table 5.4.6</span> Field stress, boundary conditions and loads: the tools.</figcaption>
         <div class="table-wrap">
           <table class="data">
             <thead><tr><th>Tool</th><th>Hint</th><th>What it does</th></tr></thead>
@@ -364,7 +347,7 @@
       </figure>
       <h3 id="tools-support-results"><span class="ht">Results of supports and joints (6)</span><a class="anchor" href="#tools-support-results" aria-label="Link to this section">#</a></h3>
       <figure class="tbl" id="tbl-tools-support-results">
-        <figcaption><span class="fignum">Table 5.4.6</span> Results of supports and joints: the tools.</figcaption>
+        <figcaption><span class="fignum">Table 5.4.7</span> Results of supports and joints: the tools.</figcaption>
         <div class="table-wrap">
           <table class="data">
             <thead><tr><th>Tool</th><th>Hint</th><th>What it does</th></tr></thead>
@@ -381,7 +364,7 @@
       </figure>
       <h3 id="tools-supports"><span class="ht">Liners, bolts and piles (15)</span><a class="anchor" href="#tools-supports" aria-label="Link to this section">#</a></h3>
       <figure class="tbl" id="tbl-tools-supports">
-        <figcaption><span class="fignum">Table 5.4.7</span> Liners, bolts and piles: the tools.</figcaption>
+        <figcaption><span class="fignum">Table 5.4.8</span> Liners, bolts and piles: the tools.</figcaption>
         <div class="table-wrap">
           <table class="data">
             <thead><tr><th>Tool</th><th>Hint</th><th>What it does</th></tr></thead>
@@ -407,7 +390,7 @@
       </figure>
       <h3 id="tools-joints"><span class="ht">Joints and interfaces (12)</span><a class="anchor" href="#tools-joints" aria-label="Link to this section">#</a></h3>
       <figure class="tbl" id="tbl-tools-joints">
-        <figcaption><span class="fignum">Table 5.4.8</span> Joints and interfaces: the tools.</figcaption>
+        <figcaption><span class="fignum">Table 5.4.9</span> Joints and interfaces: the tools.</figcaption>
         <div class="table-wrap">
           <table class="data">
             <thead><tr><th>Tool</th><th>Hint</th><th>What it does</th></tr></thead>
@@ -430,7 +413,7 @@
       </figure>
       <h3 id="tools-mesh"><span class="ht">Mesh (5)</span><a class="anchor" href="#tools-mesh" aria-label="Link to this section">#</a></h3>
       <figure class="tbl" id="tbl-tools-mesh">
-        <figcaption><span class="fignum">Table 5.4.9</span> Mesh: the tools.</figcaption>
+        <figcaption><span class="fignum">Table 5.4.10</span> Mesh: the tools.</figcaption>
         <div class="table-wrap">
           <table class="data">
             <thead><tr><th>Tool</th><th>Hint</th><th>What it does</th></tr></thead>
@@ -446,7 +429,7 @@
       </figure>
       <h3 id="tools-analysis"><span class="ht">Analysis and jobs (9)</span><a class="anchor" href="#tools-analysis" aria-label="Link to this section">#</a></h3>
       <figure class="tbl" id="tbl-tools-analysis">
-        <figcaption><span class="fignum">Table 5.4.10</span> Analysis and jobs: the tools.</figcaption>
+        <figcaption><span class="fignum">Table 5.4.11</span> Analysis and jobs: the tools.</figcaption>
         <div class="table-wrap">
           <table class="data">
             <thead><tr><th>Tool</th><th>Hint</th><th>What it does</th></tr></thead>
@@ -466,7 +449,7 @@
       </figure>
       <h3 id="tools-water"><span class="ht">Groundwater and flow (19)</span><a class="anchor" href="#tools-water" aria-label="Link to this section">#</a></h3>
       <figure class="tbl" id="tbl-tools-water">
-        <figcaption><span class="fignum">Table 5.4.11</span> Groundwater and flow: the tools.</figcaption>
+        <figcaption><span class="fignum">Table 5.4.12</span> Groundwater and flow: the tools.</figcaption>
         <div class="table-wrap">
           <table class="data">
             <thead><tr><th>Tool</th><th>Hint</th><th>What it does</th></tr></thead>
@@ -496,7 +479,7 @@
       </figure>
       <h3 id="tools-thermal"><span class="ht">Heat (13)</span><a class="anchor" href="#tools-thermal" aria-label="Link to this section">#</a></h3>
       <figure class="tbl" id="tbl-tools-thermal">
-        <figcaption><span class="fignum">Table 5.4.12</span> Heat: the tools.</figcaption>
+        <figcaption><span class="fignum">Table 5.4.13</span> Heat: the tools.</figcaption>
         <div class="table-wrap">
           <table class="data">
             <thead><tr><th>Tool</th><th>Hint</th><th>What it does</th></tr></thead>
@@ -520,7 +503,7 @@
       </figure>
       <h3 id="tools-dynamic"><span class="ht">Dynamic analysis (15)</span><a class="anchor" href="#tools-dynamic" aria-label="Link to this section">#</a></h3>
       <figure class="tbl" id="tbl-tools-dynamic">
-        <figcaption><span class="fignum">Table 5.4.13</span> Dynamic analysis: the tools.</figcaption>
+        <figcaption><span class="fignum">Table 5.4.14</span> Dynamic analysis: the tools.</figcaption>
         <div class="table-wrap">
           <table class="data">
             <thead><tr><th>Tool</th><th>Hint</th><th>What it does</th></tr></thead>
@@ -546,7 +529,7 @@
       </figure>
       <h3 id="tools-statistics"><span class="ht">Probabilistic analysis (8)</span><a class="anchor" href="#tools-statistics" aria-label="Link to this section">#</a></h3>
       <figure class="tbl" id="tbl-tools-statistics">
-        <figcaption><span class="fignum">Table 5.4.14</span> Probabilistic analysis: the tools.</figcaption>
+        <figcaption><span class="fignum">Table 5.4.15</span> Probabilistic analysis: the tools.</figcaption>
         <div class="table-wrap">
           <table class="data">
             <thead><tr><th>Tool</th><th>Hint</th><th>What it does</th></tr></thead>
@@ -565,7 +548,7 @@
       </figure>
       <h3 id="tools-results"><span class="ht">Results (8)</span><a class="anchor" href="#tools-results" aria-label="Link to this section">#</a></h3>
       <figure class="tbl" id="tbl-tools-results">
-        <figcaption><span class="fignum">Table 5.4.15</span> Results: the tools.</figcaption>
+        <figcaption><span class="fignum">Table 5.4.16</span> Results: the tools.</figcaption>
         <div class="table-wrap">
           <table class="data">
             <thead><tr><th>Tool</th><th>Hint</th><th>What it does</th></tr></thead>
@@ -584,7 +567,7 @@
       </figure>
       <h3 id="tools-annotations"><span class="ht">Annotations (2)</span><a class="anchor" href="#tools-annotations" aria-label="Link to this section">#</a></h3>
       <figure class="tbl" id="tbl-tools-annotations">
-        <figcaption><span class="fignum">Table 5.4.16</span> Annotations: the tools.</figcaption>
+        <figcaption><span class="fignum">Table 5.4.17</span> Annotations: the tools.</figcaption>
         <div class="table-wrap">
           <table class="data">
             <thead><tr><th>Tool</th><th>Hint</th><th>What it does</th></tr></thead>
@@ -609,7 +592,7 @@
   <aside class="doc-toc" aria-label="On this page">
     <div class="toc-inner">
 <!-- @inc pagetoc -->
-<span class="label">On this page</span><ul><li class="h2"><a href="#what-it-offers">5.4.1 What it offers</a></li><li class="h2"><a href="#install">5.4.2 Installing and starting it</a></li><li class="h2"><a href="#register">5.4.3 Registering it in a client</a></li><li class="h3"><a href="#claude-desktop">Claude Desktop</a></li><li class="h3"><a href="#claude-code">Claude Code</a></li><li class="h2"><a href="#bridge">5.4.4 The agent bridge: working on the open window</a></li><li class="h2"><a href="#tools">5.4.5 The tools</a></li><li class="h3"><a href="#tools-projects">Projects and history (9)</a></li><li class="h3"><a href="#tools-geometry">Geometry (7)</a></li><li class="h3"><a href="#tools-materials">Materials (5)</a></li><li class="h3"><a href="#tools-stages">Stages (8)</a></li><li class="h3"><a href="#tools-loads">Field stress, boundary conditions and loads (8)</a></li><li class="h3"><a href="#tools-support-results">Results of supports and joints (6)</a></li><li class="h3"><a href="#tools-supports">Liners, bolts and piles (15)</a></li><li class="h3"><a href="#tools-joints">Joints and interfaces (12)</a></li><li class="h3"><a href="#tools-mesh">Mesh (5)</a></li><li class="h3"><a href="#tools-analysis">Analysis and jobs (9)</a></li><li class="h3"><a href="#tools-water">Groundwater and flow (19)</a></li><li class="h3"><a href="#tools-thermal">Heat (13)</a></li><li class="h3"><a href="#tools-dynamic">Dynamic analysis (15)</a></li><li class="h3"><a href="#tools-statistics">Probabilistic analysis (8)</a></li><li class="h3"><a href="#tools-results">Results (8)</a></li><li class="h3"><a href="#tools-annotations">Annotations (2)</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Print this page</button>
+<span class="label">On this page</span><ul><li class="h2"><a href="#overview">5.4.1 What it is</a></li><li class="h2"><a href="#installation">5.4.2 Installation</a></li><li class="h2"><a href="#options">5.4.3 Command-line options</a></li><li class="h2"><a href="#window">5.4.4 The agent bridge of the window</a></li><li class="h2"><a href="#guide">5.4.5 Instructions for the model</a></li><li class="h2"><a href="#tools">5.4.6 Tools</a></li><li class="h3"><a href="#tools-projects">Projects and history (9)</a></li><li class="h3"><a href="#tools-geometry">Geometry (7)</a></li><li class="h3"><a href="#tools-materials">Materials (5)</a></li><li class="h3"><a href="#tools-stages">Stages (8)</a></li><li class="h3"><a href="#tools-loads">Field stress, boundary conditions and loads (8)</a></li><li class="h3"><a href="#tools-support-results">Results of supports and joints (6)</a></li><li class="h3"><a href="#tools-supports">Liners, bolts and piles (15)</a></li><li class="h3"><a href="#tools-joints">Joints and interfaces (12)</a></li><li class="h3"><a href="#tools-mesh">Mesh (5)</a></li><li class="h3"><a href="#tools-analysis">Analysis and jobs (9)</a></li><li class="h3"><a href="#tools-water">Groundwater and flow (19)</a></li><li class="h3"><a href="#tools-thermal">Heat (13)</a></li><li class="h3"><a href="#tools-dynamic">Dynamic analysis (15)</a></li><li class="h3"><a href="#tools-statistics">Probabilistic analysis (8)</a></li><li class="h3"><a href="#tools-results">Results (8)</a></li><li class="h3"><a href="#tools-annotations">Annotations (2)</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Print this page</button>
 <!-- @end pagetoc -->
     </div>
   </aside>
