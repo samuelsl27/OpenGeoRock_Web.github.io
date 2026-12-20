@@ -12,6 +12,25 @@ son el índice de cada archivo: busca por ellos, no por número de línea.
 afirma de la estructura se puede comprobar con `python tools/sitio.py --check` y con
 `tools/site.json`.
 
+> **v5 «Atlas» (2026-12-20).** Lo que ha cambiado desde que se escribió este mapa, en resumen
+> (detalle en `dev/changelog/2026-12-20-web-v5.md` y `spec/features/001-web-v5/`):
+>
+> - **Páginas de familia** `products/materials.html`, `products/limit-equilibrium.html`,
+>   `products/finite-elements.html` y `products/blocks.html` (EN y ES), enlazadas desde el rótulo
+>   de cada familia del megamenú, el pie y el catálogo. Secciones: CABECERA DE LA FAMILIA ·
+>   PROGRAMAS · (QUÉ PROGRAMA) · TEORÍA · TUTORIALES.
+> - **Fichas** `products/<programa>.html`: CABECERA DE LA FICHA · `nav.prod-tabs` · RESUMEN
+>   (`#overview`) · las secciones de antes dentro de `.prod-main` · TARJETA LATERAL
+>   (`aside.prod-card`).
+> - **Descargas** `download/index.html`: MATRIZ (`#matrix`, una fila por programa con `id` =
+>   clave del programa) y, debajo, la instalación de cada programa (`#install-slip2d`,
+>   `#install-data`), sin firmar, desde el código y en desarrollo.
+> - **Portada**: HÉROE: ATLAS DE FAMILIAS · POR PROBLEMA · IA Y MCP · DOCUMENTACIÓN · DESCARGAS.
+> - **Documentación**: grupo `tutorials` en el árbol de cada programa (sin número a la vista) y
+>   esqueleto de los manuales de FEM2D, SupraBlock e InfraBlock en `site.json`; las páginas del
+>   árbol que aún no existen salen sin enlace.
+> - Sin rejilla, sin regla 1–8, sin «§ 0X»/«Hoja 0X» y sin letras de familia.
+
 ## 1. Cómo está montado
 
 ```
@@ -186,7 +205,15 @@ Es idempotente: se puede lanzar cuantas veces se quiera.
 | `dochead` | `sitio.py` | páginas de `docs/`, en `header.doc-head` | botón «Contents», migas, nº de capítulo, `h1` y «Describes OGR Slip2D 0.1.481» |
 | `docfoot` | `sitio.py` | páginas de `docs/`, tras `</article>` | anterior/siguiente, «Edit this page», «Report a problem» |
 | `pagetoc` | `sitio.py` | páginas de `docs/`, en `aside.doc-toc` | «En esta página» (h2 y h3) y botón de imprimir |
-| `docgroups` | `sitio.py` | `docs/index.html` | las tarjetas de los cinco capítulos |
+| `docgroups` | `sitio.py` | `docs/<programa>/index.html` | las tarjetas de los capítulos del manual (un grupo vacío dice «In preparation») |
+| `docportal` | `sitio.py` | `docs/index.html` | una ficha por programa con sus capítulos |
+| `dl:clave` | `sitio.py` (`programs.<clave>.release`) | fichas con tabla de descarga | lista `.dl-rows` de los instaladores de la versión documentada |
+| `dlmatrix` | `sitio.py` (`programs.*`) | `download/index.html` | matriz programa × (Latest · Windows · macOS · Linux) con tamaño y SHA-256; un programa sin `release` lleva el botón bloqueado y el enlace a sus *releases* |
+| `latest:clave` | `sitio.py` | `aside.prod-card` de cada ficha | botón a `<repo>/releases/latest` y enlace a la matriz, o el botón bloqueado |
+| `latestrow` | `sitio.py` | portada | `.latest-row`: un botón «Latest version» por programa con `release` |
+
+En la documentación `pagetoc` añade además «Code cited on this page» (`.cited`) con los enlaces de
+los `.ic-foot` del artículo, y `docnav` despliega los apartados de la página abierta (`ol.subs`).
 
 Además, en cada página `sitio.py`:
 

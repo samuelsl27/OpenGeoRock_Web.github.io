@@ -46,7 +46,7 @@ literal.**
 --crit-soft:  #f5e1d7
 --water:      #2f6fb3                /* agua: nivel freático, estanque, .note.water */
 --water-soft: #dfe9f3
---sand #e8d9bd · --clay #d6bb98 · --gravel #c6c1ab · --rock #b4ad9f   /* estratos: solo rellenos de figuras */
+--sand #e8d9bd · --clay #d6bb98 · --gravel #c6c1ab · --rock #b4ad9f   /* estratos: rellenos de figuras y, desde la v5, tinte de familia */
 
 --radius: 6px · --radius-lg: 10px
 --sheet-shadow: 8px 8px 0 var(--paper-3)
@@ -87,13 +87,13 @@ mitad va en `<em>`: *«Checked against references, <em>not believed.</em>»*.
 
 Lo que da a la web su aire de cuaderno técnico. Reutilízalos tal cual:
 
-- **Rejilla de papel** de 32 px: `.hero::before` y `.page-hero::before` (se
-  desvanece con una máscara) y la utilidad `.paper-grid`.
+- **Papel liso.** La rejilla de fondo de la v3/v4 se quitó en la v5 (Samuel,
+  2026-12-20): no hay `.paper-grid` ni pseudo-elementos de fondo en los héroes.
 - **Lámina** `.sheet`: borde de tinta, sombra dura desplazada
   (`--sheet-shadow`, que comparten `.shot`, `.tabs`, `.chat`, `.mega` y el
-  aviso de idioma), esquina `.corner` («Sheet 01») y **cajetín** `.titleblock`
+  aviso de idioma), sello `.corner.stamp` (solo para un estado: «Preview · in development») y **cajetín** `.titleblock`
   con pares clave/valor en mono; el factor de seguridad, en bermellón (`.v.fos`).
-- **Numeración de sección** `§ 01 — …` en `.sec-num` y etiquetas `.label` en
+- **Rótulo de sección** en `.sec-bar` / `.sec-num`, solo con su nombre (sin «§ 01 —», sin «Hoja 0X»: la v5 quitó la numeración de cuaderno), y etiquetas `.label` en
   mayúsculas mono.
 - **Barras de título de ventana** con tres puntos (`.shot .bar`, `.chat .bar`).
 - **Convenciones de dibujo** en las figuras: nivel freático discontinuo azul con
@@ -116,7 +116,7 @@ Antes de crear marcado nuevo, comprueba si alguno sirve. «Necesito… → uso�
 | Principios numerados con icono | `.feature-grid` > `.feature` (`.ic`, `h4`, `p`) | De 3 en 3 |
 | Cifras destacadas | `.metrics` > `.metric` (`.v` serif, `.k` mono) | 6 en la fila |
 | Ficha técnica clave/valor | `dl.spec-list` > `div` > `dt.label` + `dd`; `.one` para una columna | De dos en dos |
-| Una figura calculada con su cajetín | `figure.sheet` > `.corner`, `.fig` (SVG) y `.titleblock` | Ver «Figuras» |
+| Una figura calculada con su cajetín | `figure.sheet` > `.fig` (SVG) y `.titleblock` | Ver «Figuras» |
 | Una captura del programa | `figure.shot` > `.bar` + `<img>` + `figcaption` | Capturas en inglés |
 | Pasos de una instalación | `ol.steps` > `li` > `h4` + texto | Numera solo (01, 02…) |
 | Variantes por sistema o cliente | `.tabs[data-group]` > `.tablist` + `.tabpanel` | Ver «Pestañas» |
@@ -126,7 +126,7 @@ Antes de crear marcado nuevo, comprueba si alguno sirve. «Necesito… → uso�
 | Una sesión de agente | `.chat` > `.msg.user` / `.msg.agent` / `.tool` | Solo en `ai/` y la portada |
 | Etiquetas y estado | `.tag` (`.live`, `.soon`, `.crit`, `.water`), `.chips`, `.eyebrow` con `.dot` | |
 | Botones | `.btn` (`.primary`, `.green`, `.lg`, `.sm`), `.cta-row`; lo no disponible, `.btn.locked` o `aria-disabled="true"` | |
-| Subnavegación de una ficha | `.subnav` (fija bajo la cabecera, con la sección activa) | Solo `products/slip2d.html` |
+| Subnavegación de una ficha | `.prod-tabs` (pestañas-ancla fijas, con la sección activa) | Las fichas `products/<programa>.html` (v5); `.subnav` queda de la v4 |
 | Equipo y afiliaciones | `.people` > `.person`, `.avatar`, `.affil` | Solo `about/` |
 | Lista con marcas | `ul.ticks` | |
 
@@ -250,13 +250,11 @@ Mismos tokens que v3 más `--on-ink`, `--on-ink-2` y `--on-ink-rule` (texto y fi
 
 | Componente | Para qué | Dónde se ve |
 |---|---|---|
-| `.ruler` | Regla de zonas 1–8 en el borde superior de un héroe | portada, páginas de entrada |
-| `.page-hero.paper-grid` + `.crumbs` | Cabecera de página interior con rejilla de papel | catálogo, descargas, docs |
-| `.sec-bar` (+ `.sheet-no`) y `.sec-head` | Barra «§ 0X — …/Hoja 0X» y título + texto de sección | todas |
+| `.page-hero` + `.crumbs` | Cabecera de página interior (papel liso) | catálogo, descargas, docs |
+| `.sec-bar` y `.sec-head` | Barra con el rótulo de la sección y título + texto | todas |
 | `.sheet` + `.corner` + `.bar` + `.titleblock` (`--cols`) | Lámina con cajetín para capturas y figuras | portada, fichas |
 | `.callouts` (SVG) | Rótulos con línea de referencia sobre una captura; ocultos < 720 px | héroe de la portada |
 | `.metrics` / `.spec-strip` | Franja de cifras grandes | portada, fichas, descargas |
-| `.fam-index` | Índice de familias A/B/C | portada, catálogo |
 | `.family` + `.fam-side` + `.fam-grid` + `.pcard` (`.hi`, `.planned`, `.wide`) + `.pc-tb` | Catálogo por familias | portada, catálogo |
 | `.mk` (`.lg`) | Marcador tipográfico de un programa sin icono (SB, IB) | megamenú, fichas |
 | `.dl-grid` (`.dl-one`) + `.dl-sheet` + `.dl-head` + `.dl-rows` + `.pick` | Descargas: la lista `.dl-rows` la genera `sitio.py` en `<!-- @inc dl:clave -->` | descargas, portada |
@@ -269,3 +267,37 @@ Mismos tokens que v3 más `--on-ink`, `--on-ink-2` y `--on-ink-rule` (texto y fi
 
 Estados de un programa: `.tag.live` disponible, `.tag.dev` en desarrollo, `.tag.plan` planificado
 (y `.pcard.planned`). Nada «en desarrollo» lleva botón de descarga.
+
+## Componentes v5 «Atlas» (2026-12-20)
+
+Aprobados por Samuel con la maqueta `../desarrollo/propuestas/v5/B-atlas/` (la página de familia
+sigue el diseño de la maqueta A; mírala antes de maquetar una página nueva). Viven en la capa «v5»
+al final de `site.css`; lo de la documentación, al final de `docs.css`. Sin letras de familia, sin
+numeración de cuaderno y sin rejilla.
+
+**Tinte de familia.** `.fam-materials`, `.fam-limit-equilibrium`, `.fam-finite-elements` y
+`.fam-blocks` fijan `--fam` (arena, arcilla, grava, roca). Lo usan la banda fina (`--band`, 6 px)
+de `.atlas`, `.fam-banded`, `.prod-banner`, `.prod-card`, `.family` y `.dl-matrix`, y el cuadrado
+`.fam-key` delante del nombre de la familia (megamenú, menú móvil, pie). El tinte solo marca la
+familia; no se usa como fondo de texto ni para otra cosa.
+
+| Componente | Para qué | Dónde se ve |
+|---|---|---|
+| `.atlas-hero` + `.atlas` | Titular y las cuatro familias con captura y banda | portada |
+| `.finder` | «What are you analysing?»: problema → programa | portada |
+| `.mcp-feature` + `.mcp-servers` (+ `.chat`) | Bloque del MCP sobre tinta con los cinco servidores y la afirmación fechada | portada |
+| `.latest-row` | Botones «última versión»; lo genera `sitio.py` (`<!-- @inc latestrow -->`) | portada |
+| `.fam-banded` + `.fam-top` + `table.compare` + `.theory-list` | Página de familia: cabecera con lámina, tabla «Which program», teoría con fuentes | `products/<familia>.html` |
+| `.prod-banner` + `.prod-tabs` + `.prod-layout` (`.prod-main` + `.prod-card`) | Ficha: cabecera, pestañas-ancla fijas, columna principal y tarjeta lateral fija (en móvil sube arriba). El bloque de descarga de la tarjeta lo genera `sitio.py` (`<!-- @inc latest:clave -->`) | `products/<programa>.html` |
+| `.dl-matrix` | Matriz programa × (Latest · Windows · macOS · Linux); en móvil, una ficha por programa. La genera `sitio.py` (`<!-- @inc dlmatrix -->`) | descargas |
+| `.viewer` | Galería con visor y miniaturas (radios, sin JS); hasta ocho capturas | fichas (fases 5–8) |
+| `.guided` + `.pin` + `.g-keys` | Tutorial con capturas y marcas numeradas | fichas y tutoriales (fases 5–8) |
+| `.v-big` | Tres cifras grandes de validación | fichas (fases 5–8) |
+| `.impl-code` (`.ic-head`, `.ic-step`, `.ic-src`, `.ic-foot`) | «How it is implemented»: el paso o la ecuación, el extracto del código sobre papel con números de línea y el enlace fijado a la etiqueta o al commit | teoría de los manuales |
+| `.cited` | «Code cited on this page» en la columna derecha; lo genera `sitio.py` desde los `.ic-foot` | teoría |
+| `ol.subs` | Subapartados de la página abierta en el árbol; lo genera `sitio.py` | documentación |
+| `.pend` | Página del árbol aún sin escribir, sin enlace; lo genera `sitio.py` | documentación |
+
+Los bloques de la v4 que caen dentro de `.prod-main` (`.ai-grid`, `.dl-grid`, `.prev-grid`,
+`.copy-band`, `.feature-grid`…) pasan a una o dos columnas allí; una sección sobre tinta dentro de la
+ficha es `section.section.ink`.

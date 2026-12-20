@@ -177,6 +177,7 @@
   }
   spy($$('.doc-toc a[href^="#"]'));
   spy($$('.subnav a[href^="#"]'));
+  spy($$('.prod-tabs a[href^="#"]'));
   var printBtn = $(".doc-toc .print");
   if (printBtn) printBtn.addEventListener("click", function () { window.print(); });
 

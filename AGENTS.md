@@ -2,10 +2,11 @@
 
 Sitio público de la suite **OpenGeoRock** en [opengeorock.org](https://opengeorock.org).
 Sitio estático **multipágina y bilingüe** (inglés en `/`, español en `/es/`):
-presenta la suite y sus programas por familias de método de cálculo (A
-Materiales: Data · B Equilibrio límite: Slip2D, Slip3D · C Elementos finitos:
-FEM2D, FEM3D · D Cuñas y bloques: SupraBlock, InfraBlock; en ese orden), las descargas directas de los que ya tienen instaladores
-(**OGR Slip2D** y **OGR Data**), sus servidores MCP para agentes de IA,
+presenta la suite y sus programas por familias de método de cálculo, cada una
+con su página (Materiales: Data · Equilibrio límite: Slip2D, Slip3D · Elementos
+finitos: FEM2D, FEM3D · Cuñas y bloques: SupraBlock, InfraBlock; en ese orden;
+las familias se nombran, sin letras), las descargas de los que ya tienen
+instaladores (**OGR Slip2D** y **OGR Data**), sus servidores MCP para agentes de IA,
 ejemplos, la verificación y una documentación científica **por programa**, cada
 una en cinco capítulos (primeros pasos, guía de usuario, manual de teoría,
 verificación y referencia).
@@ -15,7 +16,7 @@ verificación y referencia).
 | Repositorio | Qué es |
 |---|---|
 | `OpenGeoRock_Web.github.io` | **este**: la web. HTML estático, sin build de despliegue |
-| [`OGR-Slip2D`](https://github.com/samuelsl27/OGR-Slip2D), [`OGR-Data`](https://github.com/samuelsl27/OGR-Data), `OGR-FEM2D`, `OGR-SupraBlock`, `OGR-InfraBlock` (privado), `OGR-CoreBlock`, `OGR-Core` | los programas. Cada uno es la **fuente de verdad** de sus datos técnicos (lista y carpetas en `../../suite.toml`) |
+| [`OGR-Slip2D`](https://github.com/samuelsl27/OGR-Slip2D), [`OGR-Data`](https://github.com/samuelsl27/OGR-Data), `OGR-FEM2D`, `OGR-SupraBlock`, `OGR-InfraBlock`, `OGR-CoreBlock`, `OGR-Core` | los programas. Cada uno es la **fuente de verdad** de sus datos técnicos (lista y carpetas en `../../suite.toml`) |
 
 Autor y titular del copyright: Samuel Sáez López (UPCT).
 Los programas son AGPL-3.0-or-later; esta web documenta ese hecho, no lo decide.
@@ -93,8 +94,8 @@ intermedio. Revisa en local antes (`/revisar`, `/publicar`).
 | Ruta | Contenido |
 |---|---|
 | `index.html` | Portada |
-| `products/`, `ai/`, `examples/`, `verification/`, `download/`, `about/` | Páginas principales (`products/index.html` es el catálogo; `products/<programa>.html`, la ficha de cada programa) |
-| `docs/` | Portal (`docs/index.html`, región `docportal`) y un manual por programa en `docs/<programa>/`, con cinco capítulos: `getting-started/`, `user-guide/`, `theory/`, `verification/`, `reference/`. Árbol, títulos EN/ES y orden: `tools/site.json` → `programs.<clave>.docs`. Las rutas antiguas `docs/<capítulo>/…` (anteriores a la v4) son páginas de redirección a `docs/slip2d/…`: no se editan ni entran en el buscador ni en el sitemap |
+| `products/`, `ai/`, `examples/`, `verification/`, `download/`, `about/` | Páginas principales (`products/index.html` es el catálogo; `products/<familia>.html` —`materials`, `limit-equilibrium`, `finite-elements`, `blocks`— la página de cada familia; `products/<programa>.html`, la ficha de cada programa) |
+| `docs/` | Portal (`docs/index.html`, región `docportal`) y un manual por programa en `docs/<programa>/`, con cinco capítulos: `getting-started/`, `user-guide/`, `theory/`, `verification/`, `reference/`, más `tutorials/` (un tutorial por página, sin número a la vista). Árbol, títulos EN/ES y orden: `tools/site.json` → `programs.<clave>.docs`; una página del árbol que aún no existe sale sin enlace. Las rutas antiguas `docs/<capítulo>/…` (anteriores a la v4) son páginas de redirección a `docs/slip2d/…`: no se editan ni entran en el buscador ni en el sitemap |
 | `es/` | La copia en español, con **las mismas rutas**. Es la salida de `traduccion.py montar` |
 | `404.html` | Página de error de GitHub Pages (rutas desde la raíz) |
 | `assets/css/`, `assets/js/` | `site.css`, `docs.css`, `site.js` y los índices de búsqueda `search-index.{en,es}.js` (generados) |
@@ -125,8 +126,8 @@ los flujos de traducción y de figuras dependen de ella. Sus carpetas:
 - `traduccion/`: el trabajo de traducción por página y `INSTRUCCIONES.md`, con el
   glosario.
 - `capturas-raw/`, `capturas-web/`, `propuestas/`: capturas del programa sin
-  optimizar, capturas de la web para revisarla y las propuestas visuales A/B/C
-  (se eligió la A).
+  optimizar, capturas de la web para revisarla y las propuestas visuales (v3: se
+  eligió la A; v4: `propuestas/v4/`; v5: `propuestas/v5/`, se eligió la B «Atlas»).
 
 ---
 
@@ -137,10 +138,20 @@ los flujos de traducción y de figuras dependen de ella. Sus carpetas:
 El diseño es la dirección **A «Cuaderno técnico»**, en su versión v4
 **«Cuaderno técnico 2.0»** (aprobada el 2026-12-08: megamenú por familias,
 catálogo, láminas con cajetín, tablas de descarga, bloque MCP, documentación por
-programa; capa «v4» al final de `site.css`, maqueta de referencia en
-`../desarrollo/propuestas/v4/A-cuaderno-2/`), y está cerrado: papel cálido,
-tinta, un verde de marca, el bermellón reservado a la superficie crítica de
-rotura, tres tipografías con papeles fijos y solo modo claro. Sus tokens están
+programa; capa «v4» de `site.css`) y ampliada en la v5 **«Atlas»** (aprobada el
+2026-12-20: páginas de familia, ficha con tarjeta lateral y pestañas-ancla,
+matriz de descargas con el botón «última versión», código citado en la
+documentación; capa «v5» al final de `site.css` y de `docs.css`, maqueta de
+referencia en `../desarrollo/propuestas/v5/B-atlas/`). Está cerrado: papel
+cálido y **liso** (sin rejilla de fondo), tinta, un verde de marca, el bermellón
+reservado a la superficie crítica de rotura, tres tipografías con papeles fijos
+y solo modo claro. Sin numeración de cuaderno (ni «§ 0X», ni «Hoja 0X», ni regla
+1–8, ni códigos como «D-1») y sin letras de familia; la documentación sí
+conserva su numeración (3.6.1, figuras, ecuaciones). Ampliación de la paleta
+aprobada por Samuel el 2026-12-20: los cuatro tintes de estrato marcan también
+la familia (Materiales arena, Equilibrio límite arcilla, Elementos finitos
+grava, Cuñas y bloques roca) en bandas finas y en un cuadrado delante de su
+nombre; no se añade ningún color. Sus tokens están
 en el `:root` de `assets/css/site.css`. **No propongas ni apliques rediseños,
 modo oscuro, librerías de UI, animaciones nuevas ni cambios de paleta,
 tipografía, espaciado o layout por iniciativa propia.**
@@ -189,10 +200,14 @@ publicar. Ojo con dos trampas ya sufridas:
   existe ahí. Los correos van en `mailto:` planos.
 - Lo que aún no existe se marca como tal —`.tag.soon`, `.card.planned`,
   `.btn.locked` o `aria-disabled="true"`, con un texto que diga cuándo llega— y
-  **nunca** lleva un enlace vivo. Estado a 2026-12-08: OGR Slip2D (0.1.549) y
+  **nunca** lleva un enlace vivo. El botón «última versión» abre
+  `<repo>/releases/latest` (no hay que tocarlo al subir de versión) y lo genera
+  `sitio.py` solo para los programas con `release` en `site.json`; los demás
+  llevan el botón bloqueado. Estado a 2026-12-20: OGR Slip2D (0.1.549) y
   OGR Data (0.1.3) son *disponibles · pre-release*, con instaladores en GitHub
-  Releases; OGR SupraBlock, OGR InfraBlock y OGR FEM2D están *en desarrollo*
-  (sin descargas); OGR Slip3D y OGR FEM3D, *planificados*.
+  Releases; OGR SupraBlock (primera versión en preparación), OGR InfraBlock y
+  OGR FEM2D están *en desarrollo* (sin descargas); OGR Slip3D y OGR FEM3D,
+  *planificados*.
 
 ### 4. Cada página existe en inglés y en español
 
@@ -323,9 +338,10 @@ por qué. Los originales sin optimizar no entran al repo.
 - **Nombres**: *OpenGeoRock* es la suite; *OGR Slip2D*, *OGR Data*, *OGR SupraBlock*,
   *OGR InfraBlock*, *OGR FEM2D*… son los programas; `ogr-slip2d` y `ogr-data` son los
   paquetes instalables, con los comandos `ogr-slip2d`, `ogr-slip2d-cli`,
-  `ogr-slip2d-mcp`, `ogr-data` y `ogr-data-mcp`. No se mezclan. SupraBlock e
-  InfraBlock no tienen icono: se marcan con `.mk` (SB, IB), nunca con un logotipo
-  inventado.
+  `ogr-slip2d-mcp`, `ogr-data` y `ogr-data-mcp`. No se mezclan. Cada programa
+  usa el icono de su repositorio (el de SupraBlock, de su spec 020, en
+  `assets/img/iconos/ogr-suprablock.svg`); InfraBlock aún no tiene y se marca con
+  `.mk` (IB), nunca con un logotipo inventado.
 - HTML indentado a 2 espacios, atributos en minúscula, comillas dobles.
 - Los comentarios `<!-- ====== SECCIÓN ====== -->` separan las secciones de las
   páginas principales. Son el índice de navegación del archivo: mantenlos.

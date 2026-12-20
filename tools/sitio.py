@@ -20,7 +20,16 @@ Qué hace (idempotente, se puede lanzar cuantas veces se quiera):
 * Rellena ``<span data-v></span>`` con la versión de OGR Slip2D y
   ``<span data-v="data"></span>`` con la del programa que se nombre.
 * Rellena las tablas de descarga ``<!-- @inc dl:PROGRAMA -->`` con los archivos
-  de la última versión de cada programa (``programs.*.release`` de site.json).
+  de la última versión de cada programa (``programs.*.release`` de site.json),
+  la matriz programa × sistema ``<!-- @inc dlmatrix -->``, la fila de botones
+  ``<!-- @inc latestrow -->`` y el bloque de descarga de una ficha
+  ``<!-- @inc latest:PROGRAMA -->``. El botón «última versión» abre
+  ``<repo>/releases/latest``; un programa sin release lo lleva bloqueado.
+* En la documentación, una página del árbol cuyo archivo aún no existe sale
+  sin enlace (``.pend``); el grupo de tutoriales no lleva número.
+* «Code cited on this page»: los enlaces de los ``.ic-foot`` del artículo, en
+  la columna «en esta página»; y el árbol despliega los apartados de la página
+  abierta (``ol.subs``).
 * Las páginas de redirección (``<meta http-equiv="refresh">``) no se tocan ni
   entran en el buscador ni en el sitemap.
 * Genera el índice de búsqueda (``assets/js/search-index.{en,es}.js``) y
@@ -67,7 +76,12 @@ L = {
         "docs_home": "Documentation home", "contents": "Contents", "search": "Search the documentation",
         "anchor": "Link to this section", "lang": "Language", "chapter": "Chapter",
         "crumbs": "Breadcrumb", "pager": "Pages", "programs": "Programs", "soon": "In preparation",
-        "download": "Download", "source": "Source code on GitHub", "private": "Private repository", "os": {"windows": "Windows", "macos": "macOS", "linux": "Linux"},
+        "download": "Download", "source": "Source code on GitHub", "os": {"windows": "Windows", "macos": "macOS", "linux": "Linux"},
+        "program": "Program", "latest": "Latest", "latest_v": "Latest version", "latest_dl": "Download the latest version",
+        "first": "First release in preparation", "all_inst": "All installers and checksums",
+        "from_src": "From the source code", "dev": "In development",
+        "no_inst": "No installers yet: it runs from the source code. Its first release will appear on its",
+        "rel_page": "releases page", "cited": "Code cited on this page", "lines": "lines", "empty": "In preparation.",
         "kind": {"setup": "Installer", "msi": "MSI package", "zip": "Portable ZIP", "pkg": "Installer package",
                  "dmg": "Disk image", "deb": "Debian · Ubuntu", "rpm": "Fedora · RHEL", "tar": "Portable archive"},
     },
@@ -78,7 +92,12 @@ L = {
         "docs_home": "Portada de la documentación", "contents": "Contenido", "search": "Buscar en la documentación",
         "anchor": "Enlace a esta sección", "lang": "Idioma", "chapter": "Capítulo",
         "crumbs": "Ruta de navegación", "pager": "Páginas", "programs": "Programas", "soon": "En preparación",
-        "download": "Descargar", "source": "Código fuente en GitHub", "private": "Repositorio privado", "os": {"windows": "Windows", "macos": "macOS", "linux": "Linux"},
+        "download": "Descargar", "source": "Código fuente en GitHub", "os": {"windows": "Windows", "macos": "macOS", "linux": "Linux"},
+        "program": "Programa", "latest": "Última", "latest_v": "Última versión", "latest_dl": "Descargar la última versión",
+        "first": "Primera versión en preparación", "all_inst": "Todos los instaladores y sus sumas",
+        "from_src": "Desde el código fuente", "dev": "En desarrollo",
+        "no_inst": "Aún no tiene instaladores: funciona desde el código fuente. Su primera versión aparecerá en su",
+        "rel_page": "página de versiones", "cited": "Código citado en esta página", "lines": "líneas", "empty": "En preparación.",
         "kind": {"setup": "Instalador", "msi": "Paquete MSI", "zip": "ZIP portátil", "pkg": "Paquete instalador",
                  "dmg": "Imagen de disco", "deb": "Debian · Ubuntu", "rpm": "Fedora · RHEL", "tar": "Archivo portátil"},
     },
@@ -147,6 +166,25 @@ for _k in DOC_PROGS:
         for _p in _g["pages"]:
             DOC_PAGES.append({**_p, "group": _g, "prog": _k, "rel": f"docs/{_k}/{_g['dir']}/{_p['slug']}.html"})
 DOC_BY_REL = {d["rel"]: d for d in DOC_PAGES}
+
+
+def written(rel: str, lang: str) -> bool:
+    """¿Existe ya esta página (del árbol de site.json) en ese idioma? Las que no, salen sin enlace."""
+    return (ROOT / localized(rel, lang)).exists()
+
+
+def doc_live(key: str, lang: str) -> bool:
+    """Un manual se enlaza cuando existe su portada en ese idioma."""
+    return key in DOC_PROGS and written(f"docs/{key}/index.html", lang)
+
+
+def gtitle(g: dict, lang: str) -> str:
+    """Título de un capítulo: «3 · Theory manual»; el grupo de tutoriales no lleva número."""
+    return f'{g["n"]} · {g[lang]}' if g["n"] else g[lang]
+
+
+def nspan(n: str) -> str:
+    return f'<span class="n">{n}</span>' if n else ""
 
 
 def prog_of(rel: str) -> str | None:
@@ -308,6 +346,89 @@ def downloads_html(rel: str, key: str) -> str:
     return "\n".join(rows)
 
 
+def fam_class(key: str) -> str:
+    """Clase del tinte de familia de un programa (.fam-blocks…)."""
+    return f'fam-{PROGS[key]["family"]}'
+
+
+def latest_url(key: str) -> str:
+    """La última release publicada: GitHub redirige siempre a ella, no hay que tocarla al subir de versión."""
+    return f'{PROGS[key]["repo"]}/releases/latest'
+
+
+def ext_link(href: str, text: str, cls: str = "") -> str:
+    c = f' class="{cls}"' if cls else ""
+    return f'<a{c} href="{href}" target="_blank" rel="noopener">{text}</a>'
+
+
+def latest_html(rel: str, key: str) -> str:
+    """Bloque de descarga de la tarjeta lateral de una ficha (region latest:clave)."""
+    lang, root = lang_of(rel), root_of(rel)
+    t, pr = L[lang], PROGS[key]
+    if pr.get("release"):
+        return (ext_link(latest_url(key), f'{t["latest_dl"]} <span class="arrow">↗</span>', "btn primary") + "\n"
+                f'<a class="btn sm" href="{root}{localized("download/index.html", lang)}#{key}">{t["all_inst"]}</a>')
+    return (f'<span class="btn primary locked" aria-disabled="true">{t["first"]}</span>\n'
+            f'<p>{t["no_inst"]} {ext_link(pr["repo"] + "/releases", t["rel_page"] + " ↗")}.</p>')
+
+
+def systems(key: str, lang: str) -> str:
+    oss = [a["os"] for a in PROGS[key].get("release", {}).get("assets", [])]
+    return " · ".join(L[lang]["os"][o] for o in ("windows", "macos", "linux") if o in oss)
+
+
+def latestrow_html(rel: str) -> str:
+    """Fila de botones «última versión»: un programa por casilla, solo los que tienen release."""
+    lang, root = lang_of(rel), root_of(rel)
+    t = L[lang]
+    out = ['<div class="latest-row">']
+    for k, pr in PROGS.items():
+        if not pr.get("release"):
+            continue
+        out.append(f'<div class="{fam_class(k)}"><div class="who">{prog_mark(k, root, 40)}<div><b>{pr["name"]}</b>'
+                   f'<small>{systems(k, lang)}</small></div></div>'
+                   + ext_link(latest_url(k), f'{t["latest_v"]} <span class="arrow">↗</span>', "btn primary") + "</div>")
+    out.append("</div>")
+    return "\n".join(out)
+
+
+def dlmatrix_html(rel: str) -> str:
+    """Matriz programa × sistema de la página de descargas (region dlmatrix)."""
+    lang, root = lang_of(rel), root_of(rel)
+    t = L[lang]
+    oss = ("windows", "macos", "linux")
+    out = ['<div class="dl-matrix-wrap">', '<table class="dl-matrix">',
+           f'<thead><tr><th>{t["program"]}</th><th>{t["latest"]}</th>'
+           + "".join(f'<th>{t["os"][o]}</th>' for o in oss) + "</tr></thead>", "<tbody>"]
+    for k, pr in PROGS.items():
+        if pr["status"] == "planned" or not pr.get("repo"):
+            continue
+        rl = pr.get("release")
+        sub = f'{pr["version"]} · {pr.get("date", "")}' if rl else t["dev"]
+        row = [f'<tr class="{fam_class(k)}" id="{k}"><th scope="row"><div class="who">{prog_mark(k, root, 34)}'
+               f'<div><b>{pr["name"]}</b><small>{sub}</small></div></div></th>']
+        if rl:
+            row.append(f'<td class="latest-c" data-os="{t["latest"]}">'
+                       + ext_link(latest_url(k), f'{t["latest"]} ↗', "btn sm primary") + "</td>")
+            url = f'{pr["repo"]}/releases/download/{rl["tag"]}/'
+            for o in oss:
+                files = [a for a in rl["assets"] if a["os"] == o]
+                if not files:
+                    row.append(f'<td class="none" data-os="{t["os"][o]}">{t["from_src"]}</td>')
+                    continue
+                cell = "".join(
+                    f'<a class="f" href="{url}{a["file"]}">{a["file"]}</a>'
+                    f'<span class="meta">{t["kind"][a["kind"]]} · {mb(a["bytes"])}<br>sha256 {a["sha256"]}</span>'
+                    for a in files)
+                row.append(f'<td data-os="{t["os"][o]}">{cell}</td>')
+        else:
+            row.append(f'<td class="latest-c" data-os="{t["latest"]}"><span class="btn sm locked" aria-disabled="true">{t["first"]}</span></td>')
+            row.append(f'<td class="none" colspan="3">{t["no_inst"]} {ext_link(pr["repo"] + "/releases", t["rel_page"] + " ↗")}.</td>')
+        out.append("".join(row) + "</tr>")
+    out += ["</tbody>", "</table>", "</div>"]
+    return "\n".join(out)
+
+
 # ---------------------------------------------------------------------------
 # documentación
 
@@ -332,8 +453,6 @@ def prog_links(key: str, rel: str, cls: str = "prog-links") -> str:
         out.append(f'<a href="{root}{localized("download/index.html", lang)}#{key}">{t["download"]}</a>')
     if pr.get("repo"):
         out.append(f'<a href="{pr["repo"]}" target="_blank" rel="noopener">{t["source"]} ↗</a>')
-    elif pr.get("repo_private"):
-        out.append(f'<span>{t["private"]}</span>')
     return f'<span class="{cls}">' + "".join(out) + "</span>" if out else ""
 
 
@@ -347,7 +466,7 @@ def progswitch_html(rel: str) -> str:
         if pr["status"] == "planned":
             continue
         name = pr["name"].replace("OGR ", "")
-        if k in DOC_PROGS:
+        if doc_live(k, lang):
             ac = ' aria-current="true"' if k == cur else ""
             ver = f'<small>{pr["version"]}</small>' if pr.get("version") else ""
             out.append(f'<a href="{root}{localized(f"docs/{k}/index.html", lang)}"{ac}>{prog_mark(k, root, 22)}<span>{name}</span>{ver}</a>')
@@ -357,7 +476,18 @@ def progswitch_html(rel: str) -> str:
     return "".join(out)
 
 
-def docnav_html(rel: str) -> str:
+def doc_item(root: str, lang: str, d: dict, extra: str = "", li_extra: str = "") -> str:
+    """Una página del árbol: enlazada si ya existe en ese idioma; si no, sin enlace (.pend)."""
+    n = d["n"]
+    cls = "" if n else ' class="nonum"'
+    inner = f'{nspan(n)}<span>{d[lang]}</span>'
+    if written(d["rel"], lang):
+        return f'<li><a{cls} href="{doc_link(root, lang, d)}"{extra}>{inner}</a>{li_extra}</li>'
+    pc = "pend nonum" if not n else "pend"
+    return f'<li><span class="{pc}">{inner}</span></li>'
+
+
+def docnav_html(rel: str, toc=None) -> str:
     lang, root, b = lang_of(rel), root_of(rel), base_rel(rel)
     t = L[lang]
     key = prog_of(rel)
@@ -372,14 +502,27 @@ def docnav_html(rel: str) -> str:
         pr = PROGS[key]
         home = localized(f"docs/{key}/index.html", lang)
         hc = ' aria-current="page"' if b == f"docs/{key}/index.html" else ""
-        out.append(f'<a class="home" href="{root}{home}"{hc}>{prog_mark(key, root, 22)} {pr["name"]}</a>')
+        if written(f"docs/{key}/index.html", lang):
+            out.append(f'<a class="home" href="{root}{home}"{hc}>{prog_mark(key, root, 22)} {pr["name"]}</a>')
+        else:
+            out.append(f'<span class="home">{prog_mark(key, root, 22)} {pr["name"]}</span>')
         out.append(prog_links(key, rel))
         for g in pr["docs"]:
-            out.append(f'<details open><summary>{g["n"]} · {g[lang]}</summary><ul>')
+            if not g["pages"]:
+                continue
+            out.append(f'<details open><summary>{gtitle(g, lang)}</summary><ul>')
             for p in g["pages"]:
                 d = DOC_BY_REL[f"docs/{key}/{g['dir']}/{p['slug']}.html"]
-                cur = ' aria-current="page"' if d["rel"] == b else ""
-                out.append(f'<li><a href="{doc_link(root, lang, d)}"{cur}><span class="n">{p["n"]}</span><span>{p[lang]}</span></a></li>')
+                if d["rel"] == b:
+                    subs = ""
+                    h2 = [x for x in (toc or []) if x[0] == "h2"]
+                    if h2:
+                        subs = ('<ol class="subs">' + "".join(
+                            f'<li><a href="#{i}">{nspan(n)}<span>{htmlmod.escape(x)}</span></a></li>'
+                            for _, i, x, n in h2) + "</ol>")
+                    out.append(doc_item(root, lang, d, ' aria-current="page"', subs))
+                else:
+                    out.append(doc_item(root, lang, d))
             out.append("</ul></details>")
     else:
         out.append(f'<a class="home" href="{root}{localized("docs/index.html", lang)}">{ICON["book"]} {t["docs_home"]}</a>')
@@ -396,9 +539,10 @@ def dochead_html(rel: str) -> str:
     return (
         f'<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false">{ICON["list"]} {t["contents"]}</button>\n'
         f'<nav class="crumbs label" aria-label="{t["crumbs"]}"><a href="{root}{localized("docs/index.html", lang)}">{t["docs"]}</a>'
-        f'<span aria-hidden="true">/</span><a href="{root}{localized(f"docs/{key}/index.html", lang)}">{pr["name"]}</a>'
-        f'<span aria-hidden="true">/</span><span>{g["n"]} · {g[lang]}</span></nav>\n'
-        f'<div class="chapter label">{d["n"]}</div>\n'
+        + (f'<span aria-hidden="true">/</span><a href="{root}{localized(f"docs/{key}/index.html", lang)}">{pr["name"]}</a>'
+           if written(f"docs/{key}/index.html", lang) else f'<span aria-hidden="true">/</span><span>{pr["name"]}</span>')
+        + f'<span aria-hidden="true">/</span><span>{gtitle(g, lang)}</span></nav>\n'
+        f'<div class="chapter label">{d["n"] or g[lang]}</div>\n'
         f'<h1>{d[lang]}</h1>\n'
         f'<div class="meta label"><span>{t["describes"]} {pr["name"]} <span data-v{vattr}>{pr.get("version", "")}</span></span>{prog_links(key, rel, "meta-links")}</div>'
     )
@@ -408,15 +552,17 @@ def docfoot_html(rel: str) -> str:
     lang, root, b = lang_of(rel), root_of(rel), base_rel(rel)
     t = L[lang]
     key = DOC_BY_REL[b]["prog"]
-    pages = [d for d in DOC_PAGES if d["prog"] == key]
+    pages = [d for d in DOC_PAGES if d["prog"] == key and (d["rel"] == b or written(d["rel"], lang))]
     i = next(k for k, d in enumerate(pages) if d["rel"] == b)
     parts = [f'<nav class="doc-pager" aria-label="{t["pager"]}">']
     if i > 0:
         p = pages[i - 1]
-        parts.append(f'<a class="prev" href="{doc_link(root, lang, p)}"><span class="label">← {t["prev"]} · {p["n"]}</span><b>{p[lang]}</b></a>')
+        pn = f' · {p["n"]}' if p["n"] else ""
+        parts.append(f'<a class="prev" href="{doc_link(root, lang, p)}"><span class="label">← {t["prev"]}{pn}</span><b>{p[lang]}</b></a>')
     if i < len(pages) - 1:
         n = pages[i + 1]
-        parts.append(f'<a class="next" href="{doc_link(root, lang, n)}"><span class="label">{n["n"]} · {t["next"]} →</span><b>{n[lang]}</b></a>')
+        nn = f'{n["n"]} · ' if n["n"] else ""
+        parts.append(f'<a class="next" href="{doc_link(root, lang, n)}"><span class="label">{nn}{t["next"]} →</span><b>{n[lang]}</b></a>')
     parts.append("</nav>")
     parts.append(
         f'<div class="doc-edit label"><a href="{CFG["repo_web"]}/blob/main/{rel}" target="_blank" rel="noopener">{t["edit"]} ↗</a>'
@@ -427,14 +573,18 @@ def docfoot_html(rel: str) -> str:
 
 def docgroups_html(rel: str) -> str:
     lang, root = lang_of(rel), root_of(rel)
+    t = L[lang]
     key = prog_of(rel) or "slip2d"
     out = ['<div class="groups">']
     for g in PROGS[key]["docs"]:
-        out.append(f'<section class="group" id="g-{g["dir"]}"><h3><span class="n">{g["n"]}</span>{g[lang]}</h3>')
-        out.append(f'<p>{g.get("d_" + lang, "")}</p><ul>')
+        out.append(f'<section class="group" id="g-{g["dir"]}"><h3>{nspan(g["n"])}{g[lang]}</h3>')
+        out.append(f'<p>{g.get("d_" + lang, "")}</p>')
+        if not g["pages"]:
+            out.append(f'<p class="empty">{t["empty"]}</p></section>')
+            continue
+        out.append("<ul>")
         for p in g["pages"]:
-            d = DOC_BY_REL[f"docs/{key}/{g['dir']}/{p['slug']}.html"]
-            out.append(f'<li><a href="{doc_link(root, lang, d)}"><span class="n">{p["n"]}</span><span>{p[lang]}</span></a></li>')
+            out.append(doc_item(root, lang, DOC_BY_REL[f"docs/{key}/{g['dir']}/{p['slug']}.html"]))
         out.append("</ul></section>")
     out.append("</div>")
     return "\n".join(out)
@@ -464,7 +614,7 @@ def docportal_html(rel: str) -> str:
     for k, pr in PROGS.items():
         if pr["status"] == "planned":
             continue
-        has = k in DOC_PROGS
+        has = doc_live(k, lang)
         st = {"available": f'<span class="tag live">{P["available"]}</span>', "dev": f'<span class="tag dev">{P["dev"]}</span>'}[pr["status"]]
         ver = f'<span class="label">{pr["version"]}</span>' if pr.get("version") else ""
         mark = prog_mark(k, root, 60).replace('class="mk"', 'class="mk lg"').replace("<img ", '<img class="pc-ic" ')
@@ -474,9 +624,13 @@ def docportal_html(rel: str) -> str:
         if has:
             out.append('<ul class="chapters">')
             for g in pr["docs"]:
-                first = g["pages"][0]
-                href = f'{root}{localized(f"docs/{k}/{g["dir"]}/{first["slug"]}.html", lang)}'
-                out.append(f'<li><a href="{href}"><span class="n">{g["n"]}</span><span>{g[lang]}</span></a></li>')
+                first = next((p for p in g["pages"] if written(f"docs/{k}/{g['dir']}/{p['slug']}.html", lang)), None)
+                inner = f'{nspan(g["n"])}<span>{g[lang]}</span>'
+                if first:
+                    href = f'{root}{localized(f"docs/{k}/{g["dir"]}/{first["slug"]}.html", lang)}'
+                    out.append(f'<li><a href="{href}">{inner}</a></li>')
+                else:
+                    out.append(f'<li><span class="pend">{inner}</span></li>')
             out.append(f'</ul><p class="mt-m"><a class="btn sm primary" href="{root}{localized(f"docs/{k}/index.html", lang)}">{P["open"]} <span class="arrow">→</span></a></p>')
         else:
             out.append(f'<p class="desc">{P["soon_d"]}</p>')
@@ -495,6 +649,7 @@ def number_article(body: str, num: str, lang: str):
     toc: list[tuple[str, str, str]] = []
     t = L[lang]
     counters = {"sec": 0, "eq": 0, "fig": 0, "tbl": 0}
+    pre = f"{num}." if num else ""  # los tutoriales no llevan número de capítulo
 
     def heading(m):
         level, attrs, inner = m.group(1), m.group(2), m.group(3)
@@ -511,12 +666,12 @@ def number_article(body: str, num: str, lang: str):
         num_html = ""
         if level == "2":
             counters["sec"] += 1
-            sn = f"{num}.{counters['sec']}"
+            sn = f"{pre}{counters['sec']}"
             labels[hid] = ("sec", sn)
-            toc.append(("h2", hid, f"{sn} {text}"))
+            toc.append(("h2", hid, text, sn))
             num_html = f'<span class="secnum">{sn}</span>'
         else:
-            toc.append(("h3", hid, text))
+            toc.append(("h3", hid, text, ""))
         anchor = f'<a class="anchor" href="#{hid}" aria-label="{t["anchor"]}">#</a>'
         return f'<h{level}{attrs}>{num_html}<span class="ht">{inner}</span>{anchor}</h{level}>'
 
@@ -530,7 +685,7 @@ def number_article(body: str, num: str, lang: str):
         if "eq" not in classes(tag):
             return tag
         counters["eq"] += 1
-        n = f"{num}.{counters['eq']}"
+        n = f"{pre}{counters['eq']}"
         eid = attr(tag, "id")
         if eid:
             labels[eid] = ("eq", n)
@@ -546,7 +701,7 @@ def number_article(body: str, num: str, lang: str):
             return whole
         kind = "tbl" if "tbl" in cls else "fig"
         counters[kind] += 1
-        n = f"{num}.{counters[kind]}"
+        n = f"{pre}{counters[kind]}"
         fid = attr(open_tag, "id")
         if fid:
             labels[fid] = (kind, n)
@@ -562,11 +717,35 @@ def number_article(body: str, num: str, lang: str):
     return body, labels, toc
 
 
-def pagetoc_html(rel: str, toc) -> str:
+CITED_RE = re.compile(r'<footer class="ic-foot"><a href="(https://github\.com/[^"]+)"')
+BLOB_RE = re.compile(r"https://github\.com/[^/]+/([^/]+)/blob/([^/]+)/([^#]+)(?:#L(\d+)(?:-L(\d+))?)?")
+
+
+def cited_html(lang: str, body: str) -> str:
+    """«Code cited on this page»: los enlaces fijados de las cajas .impl-code del artículo."""
+    t = L[lang]
+    items, seen = [], set()
+    for url in CITED_RE.findall(body):
+        m = BLOB_RE.match(url)
+        if not m or url in seen:
+            continue
+        seen.add(url)
+        repo, ref, path, a, b = m.groups()
+        parts = path.split("/")
+        short = "/".join(parts[1:]) if len(parts) > 2 else path
+        lines = f'{t["lines"]} {a}–{b}' if b else (f'{t["lines"][:-1]} {a}' if a else "")
+        meta = " · ".join(x for x in (lines, f'{repo.replace("-", " ")} {ref}') if x)
+        items.append(f'<li><a href="{url}" target="_blank" rel="noopener">{short}</a><small>{meta}</small></li>')
+    if not items:
+        return ""
+    return f'<div class="cited"><span class="label">{t["cited"]}</span><ul>' + "".join(items) + "</ul></div>"
+
+
+def pagetoc_html(rel: str, toc, body: str = "") -> str:
     t = L[lang_of(rel)]
-    items = "".join(f'<li class="{lv}"><a href="#{i}">{htmlmod.escape(x)}</a></li>' for lv, i, x in toc)
-    return (f'<span class="label">{t["on_page"]}</span><ul>{items}</ul>'
-            f'<button class="print" type="button">{ICON["print"]} {t["print"]}</button>')
+    items = "".join(f'<li class="{lv}"><a href="#{i}">{htmlmod.escape(f"{n} {x}".strip())}</a></li>' for lv, i, x, n in toc)
+    return (f'<span class="label">{t["on_page"]}</span><ul>{items}</ul>' + cited_html(lang_of(rel), body)
+            + f'<button class="print" type="button">{ICON["print"]} {t["print"]}</button>')
 
 
 def fill_xrefs(rel: str, text: str, all_labels: dict) -> tuple[str, list[str]]:
@@ -585,13 +764,14 @@ def fill_xrefs(rel: str, text: str, all_labels: dict) -> tuple[str, list[str]]:
         if frag:
             lab = all_labels.get(target, {}).get(frag)
         elif base_rel(target) in DOC_BY_REL:
-            lab = ("page", DOC_BY_REL[base_rel(target)]["n"])
+            dp = DOC_BY_REL[base_rel(target)]
+            lab = ("page", dp["n"]) if dp["n"] else ("title", dp[lang])
         if not lab:
             problems.append(f"{rel}: referencia cruzada sin destino numerado: {href}")
             return m.group(0)
         kind, n = lab
         label = {"eq": f"{t['eq']} ({n})", "fig": f"{t['fig']} {n}", "tbl": f"{t['tbl']} {n}",
-                 "sec": f"{t['sec']} {n}", "page": f"{t['sec']} {n}"}[kind]
+                 "sec": f"{t['sec']} {n}", "page": f"{t['sec']} {n}", "title": n}[kind]
         return f"{tag}{label}</a>"
 
     text = re.sub(r'(<a class="xref"[^>]*>)(.*?)</a>', rep, text, flags=re.S)
@@ -607,7 +787,7 @@ def search_entries(rel: str, text: str) -> list[dict]:
     lang = lang_of(rel)
     if b in DOC_BY_REL:
         d = DOC_BY_REL[b]
-        page_title = f'{PROGS[d["prog"]]["name"].replace("OGR ", "")} · {d["n"]} {d[lang]}'
+        page_title = f'{PROGS[d["prog"]]["name"].replace("OGR ", "")} · {d["n"]} {d[lang]}'.replace(" ·  ", " · ")
     else:
         page_title = re.sub(r"\s*[—|-]\s*OpenGeoRock.*$", "", title_of(text)).strip() or title_of(text)
     m = ARTICLE_RE.search(text) or re.search(r"(<main[^>]*>)(.*?)(</main>)", text, re.S)
@@ -712,11 +892,13 @@ def check(pages: list[str]) -> int:
         warns.append(f"falta la versión ES de {p}")
     for p in sorted(es - en):
         warns.append(f"falta la versión EN de es/{p}")
+    pend: dict[tuple[str, str], int] = {}
     for d in DOC_PAGES:
         for lang in ("en", "es"):
-            r = localized(d["rel"], lang)
-            if r not in parsed:
-                warns.append(f"página de la documentación pendiente: {r}")
+            if localized(d["rel"], lang) not in parsed:
+                pend[(d["prog"], lang)] = pend.get((d["prog"], lang), 0) + 1
+    for (k, lang), n in sorted(pend.items()):
+        warns.append(f"manual de {k} ({lang}): {n} páginas del árbol aún sin escribir (salen sin enlace)")
     for img in (ROOT / "assets").rglob("*"):
         if img.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp", ".gif") and img.stat().st_size > IMG_BUDGET:
             warns.append(f"imagen de más de 300 KB: {img.relative_to(ROOT).as_posix()} ({img.stat().st_size // 1024} KB)")
@@ -762,17 +944,24 @@ def main() -> int:
         for k in PROGS:
             if PROGS[k].get("release") and has_region(text, f"dl:{k}"):
                 text = region(text, f"dl:{k}", downloads_html(rel, k))
+            if PROGS[k].get("repo") and has_region(text, f"latest:{k}"):
+                text = region(text, f"latest:{k}", latest_html(rel, k))
+        if has_region(text, "dlmatrix"):
+            text = region(text, "dlmatrix", dlmatrix_html(rel))
+        if has_region(text, "latestrow"):
+            text = region(text, "latestrow", latestrow_html(rel))
         b = base_rel(rel)
         if b in DOC_BY_REL:
-            text = region(text, "docnav", docnav_html(rel))
-            text = region(text, "dochead", dochead_html(rel))
-            text = region(text, "docfoot", docfoot_html(rel))
+            toc = []
             m = ARTICLE_RE.search(text)
             if m:
                 body, labels, toc = number_article(m.group(2), DOC_BY_REL[b]["n"], lang)
                 text = text[: m.start(2)] + body + text[m.end(2):]
                 all_labels[rel] = labels
                 tocs[rel] = toc
+            text = region(text, "docnav", docnav_html(rel, toc))
+            text = region(text, "dochead", dochead_html(rel))
+            text = region(text, "docfoot", docfoot_html(rel))
         elif has_region(text, "docnav"):
             text = region(text, "docnav", docnav_html(rel))
         if has_region(text, "docportal"):
@@ -787,7 +976,8 @@ def main() -> int:
         text, probs = fill_xrefs(rel, text, all_labels)
         problems += probs
         if rel in tocs:
-            text = region(text, "pagetoc", pagetoc_html(rel, tocs[rel]))
+            am = ARTICLE_RE.search(text)
+            text = region(text, "pagetoc", pagetoc_html(rel, tocs[rel], am.group(2) if am else ""))
         texts[rel] = text
         if base_rel(rel) != "404.html":
             index[lang_of(rel)] += search_entries(rel, text)
