@@ -1,0 +1,455 @@
+<!doctype html>
+<html class="no-js" lang="es" data-root="../../../../">
+<head>
+<meta charset="utf-8">
+<title>Desembalse rápido de una presa de tierra — documentación de OGR Slip2D</title>
+<meta name="description" content="Tutorial paso a paso: baja el embalse de una presa de tierra de 13 m a 1 m en ocho días como un problema de filtración transitoria, calcula el factor de seguridad del talud de aguas arriba en cada etapa y encuentra su mínimo, 1.469, dos días después de que el nivel deje de bajar.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/es/docs/slip2d/tutorials/05-rapid-drawdown.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/slip2d/tutorials/05-rapid-drawdown.html">
+<link rel="alternate" hreflang="es" href="https://opengeorock.org/es/docs/slip2d/tutorials/05-rapid-drawdown.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/slip2d/tutorials/05-rapid-drawdown.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="Desembalse rápido de una presa de tierra — documentación de OGR Slip2D">
+<meta property="og:description" content="Tutorial paso a paso: baja el embalse de una presa de tierra de 13 m a 1 m en ocho días como un problema de filtración transitoria, calcula el factor de seguridad del talud de aguas arriba en cada etapa y encuentra su mínimo, 1.469, dos días después de que el nivel deje de bajar.">
+<meta property="og:url" content="https://opengeorock.org/es/docs/slip2d/tutorials/05-rapid-drawdown.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../../assets/css/docs.css">
+<link rel="stylesheet" href="../../../../assets/vendor/katex/katex.min.css">
+<script src="../../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio">
+      <img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Productos <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Productos · siete programas en cuatro familias</span><a class="label" href="../../../../es/products/index.html">Todos los productos →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col fam-materials">
+              <a class="fam-label fam-key" href="../../../../es/products/materials.html"><b>Materiales</b></a>
+              <a class="mega-item" href="../../../../es/products/data.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Disponible · 0.1.3</span></b><span class="d">Propiedades resistentes de rocas y suelos</span></span></a>
+              <a class="mega-shot" href="../../../../es/products/data.html" tabindex="-1"><img src="../../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, ajustes de laboratorio</p>
+            </div>
+            <div class="mega-col fam-limit-equilibrium">
+              <a class="fam-label fam-key" href="../../../../es/products/limit-equilibrium.html"><b>Equilibrio límite</b></a>
+              <a class="mega-item" href="../../../../es/products/slip2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Disponible · 0.1.549</span></b><span class="d">Estabilidad de taludes en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planificado</span></b><span class="d">Superficies de rotura en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-finite-elements">
+              <a class="fam-label fam-key" href="../../../../es/products/finite-elements.html"><b>Elementos finitos</b></a>
+              <a class="mega-item" href="../../../../es/products/fem2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">En desarrollo · 0.0.179</span></b><span class="d">Tensión, deformación y túneles en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planificado</span></b><span class="d">Elementos finitos en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-blocks">
+              <a class="fam-label fam-key" href="../../../../es/products/blocks.html"><b>Cuñas y bloques</b></a>
+              <a class="mega-item" href="../../../../es/products/suprablock.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="34" height="34"><span><b>OGR SupraBlock <span class="st live">Disponible · 0.1.0</span></b><span class="d">Rotura plana, en cuña y por vuelco en taludes de roca</span></span></a>
+              <a class="mega-item" href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">En desarrollo</span></b><span class="d">Cuñas alrededor de excavaciones subterráneas</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Últimas versiones</span>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Slip2D/releases/latest" target="_blank" rel="noopener"><span><b>OGR Slip2D</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Data/releases/latest" target="_blank" rel="noopener"><span><b>OGR Data</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-SupraBlock/releases/latest" target="_blank" rel="noopener"><span><b>OGR SupraBlock</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../../es/download/index.html">Todas las descargas <span>→</span></a></li>
+                <li><a href="../../../../es/ai/index.html">IA y servidor MCP <span>→</span></a></li>
+                <li><a href="../../../../es/docs/index.html">Documentación por programa <span>→</span></a></li>
+                <li><a href="../../../../es/verification/index.html">Verificación <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+      <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+      <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+      <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+      <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+      <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/slip2d/tutorials/05-rapid-drawdown.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/slip2d/tutorials/05-rapid-drawdown.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock en GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Principal (móvil)">
+    <span class="label fam-key fam-materials">Materiales</span>
+    <a href="../../../../es/products/data.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label fam-key fam-limit-equilibrium">Equilibrio límite</span>
+    <a href="../../../../es/products/slip2d.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label fam-key fam-finite-elements">Elementos finitos</span>
+    <a href="../../../../es/products/fem2d.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.179</small></a>
+    <span class="label fam-key fam-blocks">Cuñas y bloques</span>
+    <a href="../../../../es/products/suprablock.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="28" height="28">OGR SupraBlock<small>0.1.0</small></a>
+    <a href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>En desarrollo</small></a>
+    <span class="label">Recursos</span>
+    <a href="../../../../es/products/index.html" data-nav="products">Todos los productos</a>
+    <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+    <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+    <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+    <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+    <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+    <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/slip2d/tutorials/05-rapid-drawdown.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/slip2d/tutorials/05-rapid-drawdown.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Buscar en la documentación  /" aria-label="Buscar en la documentación" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programas"><a href="../../../../es/docs/data/index.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../../es/docs/slip2d/index.html" aria-current="true"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><span class="soon" title="En preparación"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>En preparación</small></span><a href="../../../../es/docs/suprablock/index.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>0.1.0</small></a><a href="../../../../es/docs/infrablock/index.html"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
+<nav class="doc-nav" aria-label="Documentación">
+<a class="home" href="../../../../es/docs/slip2d/index.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"> OGR Slip2D</a>
+<span class="prog-links"><a href="../../../../es/download/index.html#slip2d">Descargar</a><a href="https://github.com/samuelsl27/OGR-Slip2D" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span>
+<details open><summary>1 · Primeros pasos</summary><ul>
+<li><a href="../../../../es/docs/slip2d/getting-started/installation.html"><span class="n">1.1</span><span>Instalación</span></a></li>
+<li><a href="../../../../es/docs/slip2d/getting-started/quick-start.html"><span class="n">1.2</span><span>Inicio rápido: tu primer modelo</span></a></li>
+<li><a href="../../../../es/docs/slip2d/getting-started/interface.html"><span class="n">1.3</span><span>La interfaz</span></a></li>
+</ul></details>
+<details open><summary>2 · Guía de usuario</summary><ul>
+<li><a href="../../../../es/docs/slip2d/user-guide/project-settings.html"><span class="n">2.1</span><span>Configuración del proyecto</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/geometry.html"><span class="n">2.2</span><span>Geometría y contornos</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/materials.html"><span class="n">2.3</span><span>Materiales</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/water.html"><span class="n">2.4</span><span>Agua y presión intersticial</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/loads.html"><span class="n">2.5</span><span>Cargas y acción sísmica</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/supports.html"><span class="n">2.6</span><span>Soportes</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/surfaces.html"><span class="n">2.7</span><span>Superficies de rotura y búsqueda</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/results.html"><span class="n">2.8</span><span>Cálculo e interpretación de resultados</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/groundwater.html"><span class="n">2.9</span><span>Agua subterránea por elementos finitos</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/probabilistic.html"><span class="n">2.10</span><span>Análisis probabilístico y de sensibilidad</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/design-standards.html"><span class="n">2.11</span><span>Normas de diseño</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/automation.html"><span class="n">2.12</span><span>Informes, scripts y línea de comandos</span></a></li>
+</ul></details>
+<details open><summary>3 · Manual de teoría</summary><ul>
+<li><a href="../../../../es/docs/slip2d/theory/limit-equilibrium.html"><span class="n">3.1</span><span>Equilibrio límite y factor de seguridad</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/methods.html"><span class="n">3.2</span><span>Métodos de dovelas</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/interslice.html"><span class="n">3.3</span><span>Fuerzas entre dovelas, convergencia y admisibilidad</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/search.html"><span class="n">3.4</span><span>Búsqueda de la superficie de rotura</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/strength.html"><span class="n">3.5</span><span>Modelos de resistencia al corte</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/pore-pressure.html"><span class="n">3.6</span><span>Presión intersticial y resistencia de los suelos no saturados</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/seepage.html"><span class="n">3.7</span><span>Filtración por elementos finitos</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/rapid-drawdown.html"><span class="n">3.8</span><span>Desembalse rápido</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/seismic.html"><span class="n">3.9</span><span>Análisis sísmico</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/supports.html"><span class="n">3.10</span><span>Fuerzas de soporte</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/probabilistic.html"><span class="n">3.11</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/partial-factors.html"><span class="n">3.12</span><span>Coeficientes parciales (Eurocódigo 7)</span></a></li>
+</ul></details>
+<details open><summary>4 · Verificación</summary><ul>
+<li><a href="../../../../es/docs/slip2d/verification/methodology.html"><span class="n">4.1</span><span>Metodología de verificación</span></a></li>
+<li><a href="../../../../es/docs/slip2d/verification/slope-benchmarks.html"><span class="n">4.2</span><span>Casos de referencia de equilibrio límite</span></a></li>
+<li><a href="../../../../es/docs/slip2d/verification/analytic-checks.html"><span class="n">4.3</span><span>Agua subterránea y comprobaciones analíticas</span></a></li>
+</ul></details>
+<details open><summary>5 · Referencia</summary><ul>
+<li><a href="../../../../es/docs/slip2d/reference/mcp.html"><span class="n">5.1</span><span>Servidor MCP</span></a></li>
+<li><a href="../../../../es/docs/slip2d/reference/cli.html"><span class="n">5.2</span><span>Interfaz de línea de comandos</span></a></li>
+<li><a href="../../../../es/docs/slip2d/reference/python-api.html"><span class="n">5.3</span><span>API de Python</span></a></li>
+<li><a href="../../../../es/docs/slip2d/reference/file-format.html"><span class="n">5.4</span><span>El formato de archivo .ogr</span></a></li>
+<li><a href="../../../../es/docs/slip2d/reference/error-codes.html"><span class="n">5.5</span><span>Códigos de error</span></a></li>
+<li><a href="../../../../es/docs/slip2d/reference/notation.html"><span class="n">5.6</span><span>Notación y glosario</span></a></li>
+<li><a href="../../../../es/docs/slip2d/reference/bibliography.html"><span class="n">5.7</span><span>Bibliografía</span></a></li>
+</ul></details>
+<details open><summary>Tutoriales</summary><ul>
+<li><a class="nonum" href="../../../../es/docs/slip2d/tutorials/01-slope-water-table.html"><span>Un talud con nivel freático</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/slip2d/tutorials/02-probabilistic-slope.html"><span>Un análisis probabilístico de un talud</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/slip2d/tutorials/03-embankment-weak-seam.html"><span>Un terraplén sobre una capa débil</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/slip2d/tutorials/04-earth-dam-seepage.html"><span>Una presa de tierra con filtración estacionaria</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/slip2d/tutorials/05-rapid-drawdown.html" aria-current="page"><span>Desembalse rápido de una presa de tierra</span></a><ol class="subs"><li><a href="#problem"><span class="n">1</span><span>El problema</span></a></li><li><a href="#data"><span class="n">2</span><span>Los datos</span></a></li><li><a href="#steps"><span class="n">3</span><span>Paso a paso</span></a></li><li><a href="#results"><span class="n">4</span><span>Los resultados</span></a></li><li><a href="#download"><span class="n">5</span><span>El modelo</span></a></li><li><a href="#further"><span class="n">6</span><span>Para seguir</span></a></li><li><a href="#references"><span class="n">7</span><span>Referencias</span></a></li></ol></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contenido</button>
+<nav class="crumbs label" aria-label="Ruta de navegación"><a href="../../../../es/docs/index.html">Documentación</a><span aria-hidden="true">/</span><a href="../../../../es/docs/slip2d/index.html">OGR Slip2D</a><span aria-hidden="true">/</span><span>Tutoriales</span></nav>
+<div class="chapter label">Tutoriales</div>
+<h1>Desembalse rápido de una presa de tierra</h1>
+<div class="meta label"><span>Válido para OGR Slip2D <span data-v>0.1.549</span></span><span class="meta-links"><a href="../../../../es/download/index.html#slip2d">Descargar</a><a href="https://github.com/samuelsl27/OGR-Slip2D" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <p class="lede">En este tutorial vas a tomar la presa del <a href="04-earth-dam-seepage.html">tutorial 4</a> y a bajar su embalse de 13 m a 1 m en ocho días. El análisis por elementos finitos sigue al agua mientras sale del relleno, etapa a etapa, y una búsqueda completa obtiene el factor de seguridad del talud de aguas arriba al final de cada etapa. El factor baja de 2.604 con el embalse lleno a 1.469 el día 10, dos días después de que el nivel deje de bajar, y luego se recupera. Se parte del archivo del modelo y se tarda unos quince minutos.</p>
+
+      <h2 id="problem"><span class="secnum">1</span><span class="ht">El problema</span><a class="anchor" href="#problem" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Mientras el embalse está lleno, el agua apoyada en el talud de aguas arriba empuja sobre él y contribuye a sostenerlo. Cuando el nivel baja, ese apoyo desaparece de inmediato, pero el agua del interior del relleno solo puede salir tan deprisa como lo permite la permeabilidad. Durante un tiempo, el talud soporta presiones intersticiales altas sin agua delante: es el desembalse rápido, una de las situaciones de proyecto de una presa de materiales sueltos (<a href="../theory/rapid-drawdown.html#problem">Desembalse rápido</a>).</p>
+      <p>Los procedimientos habituales suponen que el relleno no drena nada durante el desembalse. Si se conocen la velocidad del desembalse y la permeabilidad, el desembalse se puede seguir, en cambio, como un problema de filtración transitoria (<a href="../theory/rapid-drawdown.html#transient-alternative">La filtración transitoria como alternativa</a>). Cada etapa baja el embalse mediante sus condiciones de contorno; el programa resuelve el flujo en el tiempo y calcula la estabilidad en tensiones efectivas con las presiones intersticiales de cada etapa. El resultado es el factor de seguridad en función del tiempo. El ejemplo se preparó para el programa y no hay ningún valor publicado con el que compararlo.</p>
+
+      <h2 id="data"><span class="secnum">2</span><span class="ht">Los datos</span><a class="anchor" href="#data" aria-label="Enlace a esta sección">#</a></h2>
+      <p>La presa, el relleno, la malla y el dren son los del <a href="04-earth-dam-seepage.html#data">tutorial 4</a>. El análisis transitorio necesita dos propiedades más del relleno: cuánta agua libera cuando baja la presión, que fija su almacenamiento específico S<sub>s</sub> = 10⁻⁵ m⁻¹, y su función de contenido de agua, de 0.40 en saturación a 0.05 residual, con los parámetros de van Genuchten del tutorial 4.</p>
+      <figure class="tbl" id="tbl-t5-stages">
+        <figcaption><span class="fignum">Tabla 1</span> Las siete etapas del desembalse. El embalse baja 2.4 m al comienzo de cada una de las cinco primeras etapas y después se mantiene a 1 m. Cada etapa aplica su nivel desde el final de la anterior.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th class="n">Etapa</th><th class="n">Termina en (días)</th><th class="n">Termina en (s)</th><th class="n">Embalse (m)</th><th>Calculate SF</th></tr></thead>
+            <tbody>
+              <tr><td class="n">inicial</td><td class="n">0</td><td class="n">0</td><td class="n">13.0</td><td>sí</td></tr>
+              <tr><td class="n">1</td><td class="n">2</td><td class="n">172 800</td><td class="n">10.6</td><td>sí</td></tr>
+              <tr><td class="n">2</td><td class="n">4</td><td class="n">345 600</td><td class="n">8.2</td><td>sí</td></tr>
+              <tr><td class="n">3</td><td class="n">6</td><td class="n">518 400</td><td class="n">5.8</td><td>sí</td></tr>
+              <tr><td class="n">4</td><td class="n">8</td><td class="n">691 200</td><td class="n">3.4</td><td>sí</td></tr>
+              <tr><td class="n">5</td><td class="n">10</td><td class="n">864 000</td><td class="n">1.0</td><td>sí</td></tr>
+              <tr><td class="n">6</td><td class="n">20</td><td class="n">1 728 000</td><td class="n">1.0</td><td>sí</td></tr>
+              <tr><td class="n">7</td><td class="n">50</td><td class="n">4 320 000</td><td class="n">1.0</td><td>sí</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <figure class="tbl" id="tbl-t5-settings">
+        <figcaption><span class="fignum">Tabla 2</span> Análisis y búsqueda.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Elemento</th><th>Valor</th></tr></thead>
+            <tbody>
+              <tr><td>Agua subterránea</td><td>Finite Element: Steady State, con <em>Transient groundwater</em> en el grupo Advanced</td></tr>
+              <tr><td>Opciones del análisis transitorio</td><td>tolerancia de 10⁻⁵ m, 60 iteraciones de Picard por paso, 20 pasos de tiempo por etapa</td></tr>
+              <tr><td>Dirección de rotura</td><td>Right to Left (el talud de aguas arriba)</td></tr>
+              <tr><td>Método</td><td>Spencer; 30 dovelas</td></tr>
+              <tr><td>Búsqueda</td><td>Circular, Grid Search, incremento de radio 10; centros de <span class="m" data-tex="x"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span><!--/k--></span> = 5 a 55 y de <span class="m" data-tex="y"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi></mrow><annotation encoding="application/x-tex">y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span></span></span></span><!--/k--></span> = 17 a 55, nx = ny = 12: 169 centros</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h2 id="steps"><span class="secnum">3</span><span class="ht">Paso a paso</span><a class="anchor" href="#steps" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Abre <a href="../../../../assets/models/ej05-earth-dam-drawdown.ogr" download>ej05-earth-dam-drawdown.ogr</a> con <span class="ui">File → Open…</span> (<kbd>Ctrl</kbd>+<kbd>O</kbd>). Los números de cada captura corresponden a las notas que la acompañan.</p>
+      <ol class="guided">
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">01<small>File → Open… · Ctrl+O</small></span>
+            <h3 id="open-the-model"><span class="ht">Abre el modelo</span><a class="anchor" href="#open-the-model" aria-label="Enlace a esta sección">#</a></h3>
+            <p>Es la presa del tutorial 4 con el embalse a 13 m. Ahora la rejilla de centros está sobre el talud de aguas arriba, y la dirección de rotura es Right to Left.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>El embalse a 13 m, el estado inicial del desembalse.</span></li>
+              <li><b>2</b><span>La rejilla de centros sobre el talud de aguas arriba.</span></li>
+              <li><b>3</b><span>El dren de pie, que funciona durante todo el desembalse.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/slip2d/slip2d-t05-01-modelo.webp" alt="La presa de tierra del tutorial 4 preparada para el desembalse: el embalse contra el paramento de aguas arriba y una rejilla de centros sobre el talud de aguas arriba" width="1400" height="840" loading="lazy"><span class="pin" style="--x:15%;--y:37.5%">1</span><span class="pin" style="--x:36.4%;--y:18.8%">2</span><span class="pin" style="--x:82.8%;--y:49.6%">3</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">02<small>Analysis → Project Settings… → Groundwater</small></span>
+            <h3 id="switch-the-analysis-to-transient"><span class="ht">Pasa el análisis a transitorio</span><a class="anchor" href="#switch-the-analysis-to-transient" aria-label="Enlace a esta sección">#</a></h3>
+            <p>El método sigue siendo <em>Finite Element: Steady State</em>. Lo que hace que el análisis se resuelva por etapas es el grupo Advanced de la misma página, donde <em>Transient groundwater</em> es una de cuatro opciones excluyentes (<a href="../user-guide/groundwater.html#transient">Análisis transitorio</a>).</p>
+            <ol class="g-keys">
+              <li><b>1</b><span><em>Method</em>: Finite Element: Steady State.</span></li>
+              <li><b>2</b><span><em>Advanced</em>: Transient groundwater.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/slip2d/slip2d-t05-02-proyecto-agua.webp" alt="Página Groundwater de Project Settings con el método de elementos finitos y Transient groundwater elegido en el grupo Advanced" width="1000" height="608" loading="lazy"><span class="pin" style="--x:85%;--y:15%">1</span><span class="pin" style="--x:37.3%;--y:70.6%">2</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">03<small>Groundwater → Transient Groundwater…</small></span>
+            <h3 id="the-stages"><span class="ht">Las etapas</span><a class="anchor" href="#the-stages" aria-label="Enlace a esta sección">#</a></h3>
+            <p>El diálogo enumera las siete etapas de la <a class="xref" href="#tbl-t5-stages">Tabla 1</a>. Los tiempos están en segundos: 172 800 s son dos días. Cada etapa lleva sus propias condiciones de contorno (<em>captured</em>) y todas están marcadas como <em>Calculate SF</em>, de modo que el programa hace una búsqueda completa al final de cada una. Como no hay condiciones iniciales guardadas, el estado inicial es el campo estacionario de las condiciones actuales, con el embalse a 13 m.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span><em>Transient groundwater analysis</em>: activado.</span></li>
+              <li><b>2</b><span>El final de la etapa 5, el día 10: el embalse lleva dos días a 1 m.</span></li>
+              <li><b>3</b><span><em>Calculate SF</em>: un factor de seguridad al final de la etapa.</span></li>
+              <li><b>4</b><span>Las condiciones guardadas con cada etapa.</span></li>
+              <li><b>5</b><span><em>Capture current BCs</em> guarda en la etapa seleccionada las condiciones del diálogo Set Boundary Conditions.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/slip2d/slip2d-t05-04-etapas.webp" alt="Diálogo Transient Groundwater con el análisis activado, la tabla de etapas con sus tiempos en segundos, etiquetas y condiciones capturadas, y las opciones del análisis transitorio" width="780" height="918" loading="lazy"><span class="pin" style="--x:4.4%;--y:3.8%">1</span><span class="pin" style="--x:24%;--y:41.6%">2</span><span class="pin" style="--x:36.8%;--y:22.1%">3</span><span class="pin" style="--x:80.4%;--y:22.1%">4</span><span class="pin" style="--x:29.3%;--y:57.3%">5</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">04<small>Analysis → Project Settings… → Transient</small></span>
+            <h3 id="the-time-steps"><span class="ht">Los pasos de tiempo</span><a class="anchor" href="#the-time-steps" aria-label="Enlace a esta sección">#</a></h3>
+            <p>Cada etapa se divide en 20 pasos de tiempo iguales, y cada paso se itera hasta que la altura cambia menos de 10⁻⁵ m, con 60 iteraciones de Picard como máximo. El valor por defecto, <em>Auto</em>, elige el número de pasos a partir del tamaño de los elementos y del almacenamiento, de modo que un frente de humedecimiento recorra aproximadamente un elemento por paso (<a href="../theory/seepage.html#stages">Etapas y pasos de tiempo</a>).</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>Siete etapas, todas con factor de seguridad.</span></li>
+              <li><b>2</b><span><em>Tolerance</em>: 10⁻⁵ m.</span></li>
+              <li><b>3</b><span><em>Maximum iterations</em>: 60 por paso de tiempo.</span></li>
+              <li><b>4</b><span><em>Number of time steps</em>: 20 por etapa.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/slip2d/slip2d-t05-03-proyecto-transitorio.webp" alt="Página Transient de Project Settings: 7 etapas, tolerancia 0.00001, 60 iteraciones como máximo y 20 pasos de tiempo" width="1000" height="608" loading="lazy"><span class="pin" style="--x:63%;--y:12.9%">1</span><span class="pin" style="--x:65.9%;--y:18.8%">2</span><span class="pin" style="--x:65.9%;--y:26.3%">3</span><span class="pin" style="--x:65.9%;--y:33.7%">4</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">05<small>Groundwater → Set Boundary Conditions…</small></span>
+            <h3 id="how-a-stage-gets-its-level"><span class="ht">Cómo recibe cada etapa su nivel</span><a class="anchor" href="#how-a-stage-gets-its-level" aria-label="Enlace a esta sección">#</a></h3>
+            <p>Las condiciones de cada etapa se prepararon en este diálogo. Para bajar el embalse, pulsa primero <span class="ui">Restore defaults</span>, porque asignar un embalse más bajo no borra las alturas de los nodos a los que ya no llega. Después asigna el embalse al nuevo nivel y otra vez el dren, cierra el diálogo, selecciona la etapa en <span class="ui">Transient Groundwater…</span> y pulsa <span class="ui">Capture current BCs</span>. Como en el tutorial 4, el dren solo ocupa parte del borde inferior, así que se asigna con <code>seepage_bc_set</code> y <code>along</code>. El diálogo muestra las condiciones actuales, que son las del estado inicial.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span><em>Value</em>: el nivel del embalse en la etapa.</span></li>
+              <li><b>2</b><span><em>Reservoir on the left, at Value</em>.</span></li>
+              <li><b>3</b><span><em>Restore defaults</em>, antes de cada nivel nuevo.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/slip2d/slip2d-t05-05-condiciones-contorno.webp" alt="Diálogo Set Boundary Conditions con los destinos de embalse y el botón Restore defaults" width="840" height="690" loading="lazy"><span class="pin" style="--x:51.3%;--y:18.5%">1</span><span class="pin" style="--x:39%;--y:73.5%">2</span><span class="pin" style="--x:38%;--y:82.5%">3</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">06<small>Groundwater → Compute Groundwater, y después Interpret Groundwater</small></span>
+            <h3 id="solve-the-drawdown"><span class="ht">Resuelve el desembalse</span><a class="anchor" href="#solve-the-drawdown" aria-label="Enlace a esta sección">#</a></h3>
+            <p><span class="ui">Compute Groundwater</span> resuelve el estado estacionario inicial y después las etapas por orden, y calcula el factor de Spencer al final de cada una. Tarda alrededor de un minuto. En <span class="ui">Interpret Groundwater</span>, la lista <em>Stage</em> muestra el estado inicial y cada una de las etapas. Elige la etapa 5, a los 10 días, y el campo <em>Pressure Head P</em>: el embalse está a 1 m, pero buena parte del relleno bajo el talud de aguas arriba sigue con presión positiva.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>La etapa que se muestra: 864 000 s, 10 días.</span></li>
+              <li><b>2</b><span><em>FoS vs time…</em>, el paso siguiente.</span></li>
+              <li><b>3</b><span>La línea de estado: el factor de Spencer en esta etapa, 1.4688, y NOT CONVERGED.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/slip2d/slip2d-t05-06-campo-dia-10.webp" alt="Interpret Groundwater en la etapa 5, a los 10 días: la altura de presión en la presa con el embalse a 1 m y una línea de estado con el factor de Spencer, 1.4688, y NOT CONVERGED" width="1400" height="560" loading="lazy"><span class="pin" style="--x:10%;--y:9%">1</span><span class="pin" style="--x:21%;--y:9%">2</span><span class="pin" style="--x:55%;--y:94.7%">3</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">07<small>Interpret Groundwater: FoS vs time…</small></span>
+            <h3 id="the-factor-of-safety-against-time"><span class="ht">El factor de seguridad frente al tiempo</span><a class="anchor" href="#the-factor-of-safety-against-time" aria-label="Enlace a esta sección">#</a></h3>
+            <p>El gráfico representa el factor de seguridad de cada etapa marcada como <em>Calculate SF</em>, empezando por el estado inicial. El eje de tiempos está en segundos. El mismo gráfico está en la ventana Interpret, en <span class="ui">Data → Graph SF with Time…</span>.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>El embalse lleno: 2.604.</span></li>
+              <li><b>2</b><span>El mínimo, 1.469, a los 10 días.</span></li>
+              <li><b>3</b><span>A los 50 días, la presa ha drenado y el factor vuelve a 1.641.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/slip2d/slip2d-t05-07-fs-tiempo.webp" alt="Gráfico del factor de seguridad de Spencer frente al tiempo en segundos: de 2.6 en el instante cero baja hasta 1.47 aproximadamente a los 864000 s y sube a 1.64 a los 4320000 s" width="1000" height="655" loading="lazy"><span class="pin" style="--x:11.2%;--y:7.7%">1</span><span class="pin" style="--x:27.7%;--y:86.6%">2</span><span class="pin" style="--x:93.5%;--y:74.6%">3</span></div></figure>
+        </li>
+      </ol>
+
+      <h2 id="results"><span class="secnum">4</span><span class="ht">Los resultados</span><a class="anchor" href="#results" aria-label="Enlace a esta sección">#</a></h2>
+      <figure class="tbl" id="tbl-t5-result">
+        <figcaption><span class="fignum">Tabla 3</span> Factor de seguridad del talud de aguas arriba al final de cada etapa (Spencer, búsqueda en rejilla completa), calculado con OGR Slip2D 0.1.591 a partir del modelo descargable.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th class="n">Día</th><th class="n">Embalse (m)</th><th class="n">F (Spencer)</th><th>Solución de filtración</th></tr></thead>
+            <tbody>
+              <tr><td class="n">0</td><td class="n">13.0, estacionario</td><td class="n">2.604</td><td>convergida</td></tr>
+              <tr><td class="n">2</td><td class="n">10.6</td><td class="n">2.193</td><td>convergida</td></tr>
+              <tr><td class="n">4</td><td class="n">8.2</td><td class="n">1.851</td><td>convergida</td></tr>
+              <tr><td class="n">6</td><td class="n">5.8</td><td class="n">1.650</td><td>convergida</td></tr>
+              <tr><td class="n">8</td><td class="n">3.4</td><td class="n">1.519</td><td>convergida</td></tr>
+              <tr><td class="n">10</td><td class="n">1.0</td><td class="n">1.469</td><td>no convergida</td></tr>
+              <tr><td class="n">20</td><td class="n">1.0</td><td class="n">1.526</td><td>no convergida</td></tr>
+              <tr><td class="n">50</td><td class="n">1.0</td><td class="n">1.641</td><td>convergida</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>Mientras baja el embalse, el factor de seguridad cae un 42 %, hasta 1.519 el día 8, y sigue bajando durante dos días después de que el nivel se detenga, porque la presión intersticial del relleno va con retraso respecto al embalse. El mínimo, 1.469, se alcanza el día 10. A partir de ahí el relleno drena por el dren de aguas abajo y por el paramento de aguas arriba, y el factor se recupera: 1.526 a los 20 días y 1.641 a los 50. Una comprobación hecha solo al final del desembalse, el día 8, se habría quedado 0.050 por encima del mínimo.</p>
+      <div class="note warn"><b>Dos etapas que no convergen</b> En la etapa del día 8 al día 10, tres de sus 20 pasos de tiempo agotan las 60 iteraciones de Picard sin alcanzar la tolerancia, y en la etapa del día 10 al día 20 le ocurre a uno. El programa marca las dos etapas como NOT CONVERGED en Interpret Groundwater y aun así calcula sus factores de seguridad sobre esos campos. Antes de fiarte de los valores a 10 y 20 días, prueba con más pasos de tiempo o más iteraciones por paso, que se fijan en el paso 04 (<a href="../theory/rapid-drawdown.html#transient-alternative">Sección 3.8.7</a>).</div>
+      <p>La misma curva, junto con el nivel del embalse, es la <a href="../theory/rapid-drawdown.html#fig-dd-time">Figura 3.8.4</a> del manual de teoría. Los procedimientos que suponen un comportamiento sin drenaje del relleno durante el desembalse, y que no necesitan la permeabilidad, se describen en <a href="../theory/rapid-drawdown.html#procedures">Desembalse rápido</a>.</p>
+
+      <h3 id="checks"><span class="ht">Qué comprobar en tus propios desembalses</span><a class="anchor" href="#checks" aria-label="Enlace a esta sección">#</a></h3>
+      <ul>
+        <li>Cada etapa tiene sus propias condiciones, con las de por defecto restauradas antes de cada nivel nuevo. Una etapa sin condiciones propias usa las actuales.</li>
+        <li>El cálculo sigue lo bastante tiempo después de que el nivel se detenga como para mostrar el mínimo. Aquí llega dos días después del último descenso.</li>
+        <li>Las etapas convergen. Una etapa marcada como NOT CONVERGED necesita más pasos de tiempo o más iteraciones por paso.</li>
+        <li>Los parámetros de almacenamiento son realistas. El resultado depende tanto de la permeabilidad y del almacenamiento del relleno como de su resistencia.</li>
+      </ul>
+
+      <h2 id="download"><span class="secnum">5</span><span class="ht">El modelo</span><a class="anchor" href="#download" aria-label="Enlace a esta sección">#</a></h2>
+      <p><a href="../../../../assets/models/ej05-earth-dam-drawdown.ogr" download>ej05-earth-dam-drawdown.ogr</a> es el modelo de estos pasos, con la malla, las condiciones de cada etapa y resultados calculados con una versión anterior. <span class="ui">Compute Groundwater</span> sustituye esos resultados, y OGR Slip2D 0.1.591 da los números de la <a class="xref" href="#tbl-t5-result">Tabla 3</a>.</p>
+
+      <h2 id="further"><span class="secnum">6</span><span class="ht">Para seguir</span><a class="anchor" href="#further" aria-label="Enlace a esta sección">#</a></h2>
+      <div class="cards-doc">
+        <a href="../theory/rapid-drawdown.html#transient-alternative"><b>El desembalse como filtración transitoria</b><span>Qué supone este camino y qué necesita.</span></a>
+        <a href="../theory/seepage.html#transient-analysis"><b>Filtración transitoria</b><span>Almacenamiento, integración en el tiempo y etapas.</span></a>
+        <a href="../theory/rapid-drawdown.html#procedures"><b>Procedimientos de desembalse</b><span>Los procedimientos sin drenaje, que no usan permeabilidades.</span></a>
+        <a href="04-earth-dam-seepage.html"><b>Tutorial 4</b><span>La misma presa con filtración estacionaria.</span></a>
+      </div>
+
+      <h2 id="references"><span class="secnum">7</span><span class="ht">Referencias</span><a class="anchor" href="#references" aria-label="Enlace a esta sección">#</a></h2>
+      <ul class="refs">
+        <li><a href="../reference/bibliography.html#duncan1990">Duncan, J.M., Wright, S.G. &amp; Wong, K.S. (1990)</a>. Slope stability during rapid drawdown. <em>Proceedings of the H. Bolton Seed Memorial Symposium</em>, Vol. 2, 253–272.</li>
+        <li><a href="../reference/bibliography.html#neuman1973">Neuman, S.P. (1973)</a>. Saturated-unsaturated seepage by finite elements. <em>Journal of the Hydraulics Division, ASCE</em>, 99(HY12), 2233–2250.</li>
+        <li><a href="../reference/bibliography.html#vangenuchten1980">van Genuchten, M.Th. (1980)</a>. A closed-form equation for predicting the hydraulic conductivity of unsaturated soils. <em>Soil Science Society of America Journal</em>, 44(5), 892–898.</li>
+        <li><a href="../reference/bibliography.html#spencer1967">Spencer, E. (1967)</a>. A method of analysis of the stability of embankments assuming parallel inter-slice forces. <em>Géotechnique</em>, 17(1), 11–26.</li>
+      </ul>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Páginas">
+<a class="prev" href="../../../../es/docs/slip2d/tutorials/04-earth-dam-seepage.html"><span class="label">← Anterior</span><b>Una presa de tierra con filtración estacionaria</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/es/docs/slip2d/tutorials/05-rapid-drawdown.html" target="_blank" rel="noopener">Editar esta página ↗</a><a href="https://github.com/samuelsl27/OGR-Slip2D/issues" target="_blank" rel="noopener">Informar de un problema ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="En esta página">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">En esta página</span><ul><li class="h2"><a href="#problem">1 El problema</a></li><li class="h2"><a href="#data">2 Los datos</a></li><li class="h2"><a href="#steps">3 Paso a paso</a></li><li class="h3"><a href="#open-the-model">Abre el modelo</a></li><li class="h3"><a href="#switch-the-analysis-to-transient">Pasa el análisis a transitorio</a></li><li class="h3"><a href="#the-stages">Las etapas</a></li><li class="h3"><a href="#the-time-steps">Los pasos de tiempo</a></li><li class="h3"><a href="#how-a-stage-gets-its-level">Cómo recibe cada etapa su nivel</a></li><li class="h3"><a href="#solve-the-drawdown">Resuelve el desembalse</a></li><li class="h3"><a href="#the-factor-of-safety-against-time">El factor de seguridad frente al tiempo</a></li><li class="h2"><a href="#results">4 Los resultados</a></li><li class="h3"><a href="#checks">Qué comprobar en tus propios desembalses</a></li><li class="h2"><a href="#download">5 El modelo</a></li><li class="h2"><a href="#further">6 Para seguir</a></li><li class="h2"><a href="#references">7 Referencias</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Imprimir esta página</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Proyecto</div><div class="v">OpenGeoRock · software geotécnico de código abierto</div></div>
+      <div><div class="k">Institución</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Disponibles</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span> · SupraBlock <span data-v="suprablock">0.1.0</span></div></div>
+      <div><div class="k">Revisión</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio"><img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Programas de geotecnia de código abierto, desarrollados en la Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/slip2d/tutorials/05-rapid-drawdown.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/slip2d/tutorials/05-rapid-drawdown.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      </div>
+      <div>
+        <h5 class="fam-key fam-materials"><a href="../../../../es/products/materials.html">Materiales</a></h5>
+        <ul><li><a href="../../../../es/products/data.html">OGR Data</a></li></ul>
+        <h5 class="fam-key fam-limit-equilibrium mt-m"><a href="../../../../es/products/limit-equilibrium.html">Equilibrio límite</a></h5>
+        <ul><li><a href="../../../../es/products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5 class="fam-key fam-finite-elements"><a href="../../../../es/products/finite-elements.html">Elementos finitos</a></h5>
+        <ul><li><a href="../../../../es/products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="fam-key fam-blocks mt-m"><a href="../../../../es/products/blocks.html">Cuñas y bloques</a></h5>
+        <ul><li><a href="../../../../es/products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../../es/products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Recursos</h5>
+        <ul><li><a href="../../../../es/docs/index.html">Documentación</a></li><li><a href="../../../../es/download/index.html">Descargas</a></li><li><a href="../../../../es/ai/index.html">IA y MCP</a></li><li><a href="../../../../es/examples/index.html">Ejemplos</a></li><li><a href="../../../../es/verification/index.html">Verificación</a></li></ul>
+      </div>
+      <div>
+        <h5>Proyecto</h5>
+        <ul><li><a href="../../../../es/about/index.html">El proyecto</a></li><li><a href="../../../../es/about/index.html#cite">Cómo citar</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Correo</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · Los programas de OpenGeoRock son software libre (licencia AGPL-3.0 o posterior) y se distribuyen sin ninguna garantía.</span>
+      <span>Versiones preliminares · revisión del 2026-12-08</span>
+    </div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>

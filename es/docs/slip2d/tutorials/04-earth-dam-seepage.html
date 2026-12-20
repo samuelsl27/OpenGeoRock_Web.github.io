@@ -1,0 +1,511 @@
+<!doctype html>
+<html class="no-js" lang="es" data-root="../../../../">
+<head>
+<meta charset="utf-8">
+<title>Una presa de tierra con filtración estacionaria — documentación de OGR Slip2D</title>
+<meta name="description" content="Tutorial paso a paso: resuelve por elementos finitos la filtración estacionaria a través de una presa de tierra homogénea con dren de pie, pasa las presiones intersticiales al análisis de equilibrio límite y obtén un factor de seguridad de 1.80 para el talud de aguas abajo.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/es/docs/slip2d/tutorials/04-earth-dam-seepage.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/slip2d/tutorials/04-earth-dam-seepage.html">
+<link rel="alternate" hreflang="es" href="https://opengeorock.org/es/docs/slip2d/tutorials/04-earth-dam-seepage.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/slip2d/tutorials/04-earth-dam-seepage.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="Una presa de tierra con filtración estacionaria — documentación de OGR Slip2D">
+<meta property="og:description" content="Tutorial paso a paso: resuelve por elementos finitos la filtración estacionaria a través de una presa de tierra homogénea con dren de pie, pasa las presiones intersticiales al análisis de equilibrio límite y obtén un factor de seguridad de 1.80 para el talud de aguas abajo.">
+<meta property="og:url" content="https://opengeorock.org/es/docs/slip2d/tutorials/04-earth-dam-seepage.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../../assets/css/docs.css">
+<link rel="stylesheet" href="../../../../assets/vendor/katex/katex.min.css">
+<script src="../../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio">
+      <img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Productos <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Productos · siete programas en cuatro familias</span><a class="label" href="../../../../es/products/index.html">Todos los productos →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col fam-materials">
+              <a class="fam-label fam-key" href="../../../../es/products/materials.html"><b>Materiales</b></a>
+              <a class="mega-item" href="../../../../es/products/data.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Disponible · 0.1.3</span></b><span class="d">Propiedades resistentes de rocas y suelos</span></span></a>
+              <a class="mega-shot" href="../../../../es/products/data.html" tabindex="-1"><img src="../../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, ajustes de laboratorio</p>
+            </div>
+            <div class="mega-col fam-limit-equilibrium">
+              <a class="fam-label fam-key" href="../../../../es/products/limit-equilibrium.html"><b>Equilibrio límite</b></a>
+              <a class="mega-item" href="../../../../es/products/slip2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Disponible · 0.1.549</span></b><span class="d">Estabilidad de taludes en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planificado</span></b><span class="d">Superficies de rotura en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-finite-elements">
+              <a class="fam-label fam-key" href="../../../../es/products/finite-elements.html"><b>Elementos finitos</b></a>
+              <a class="mega-item" href="../../../../es/products/fem2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">En desarrollo · 0.0.179</span></b><span class="d">Tensión, deformación y túneles en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planificado</span></b><span class="d">Elementos finitos en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-blocks">
+              <a class="fam-label fam-key" href="../../../../es/products/blocks.html"><b>Cuñas y bloques</b></a>
+              <a class="mega-item" href="../../../../es/products/suprablock.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="34" height="34"><span><b>OGR SupraBlock <span class="st live">Disponible · 0.1.0</span></b><span class="d">Rotura plana, en cuña y por vuelco en taludes de roca</span></span></a>
+              <a class="mega-item" href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">En desarrollo</span></b><span class="d">Cuñas alrededor de excavaciones subterráneas</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Últimas versiones</span>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Slip2D/releases/latest" target="_blank" rel="noopener"><span><b>OGR Slip2D</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Data/releases/latest" target="_blank" rel="noopener"><span><b>OGR Data</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-SupraBlock/releases/latest" target="_blank" rel="noopener"><span><b>OGR SupraBlock</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../../es/download/index.html">Todas las descargas <span>→</span></a></li>
+                <li><a href="../../../../es/ai/index.html">IA y servidor MCP <span>→</span></a></li>
+                <li><a href="../../../../es/docs/index.html">Documentación por programa <span>→</span></a></li>
+                <li><a href="../../../../es/verification/index.html">Verificación <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+      <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+      <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+      <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+      <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+      <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/slip2d/tutorials/04-earth-dam-seepage.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/slip2d/tutorials/04-earth-dam-seepage.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock en GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Principal (móvil)">
+    <span class="label fam-key fam-materials">Materiales</span>
+    <a href="../../../../es/products/data.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label fam-key fam-limit-equilibrium">Equilibrio límite</span>
+    <a href="../../../../es/products/slip2d.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label fam-key fam-finite-elements">Elementos finitos</span>
+    <a href="../../../../es/products/fem2d.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.179</small></a>
+    <span class="label fam-key fam-blocks">Cuñas y bloques</span>
+    <a href="../../../../es/products/suprablock.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="28" height="28">OGR SupraBlock<small>0.1.0</small></a>
+    <a href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>En desarrollo</small></a>
+    <span class="label">Recursos</span>
+    <a href="../../../../es/products/index.html" data-nav="products">Todos los productos</a>
+    <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+    <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+    <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+    <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+    <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+    <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/slip2d/tutorials/04-earth-dam-seepage.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/slip2d/tutorials/04-earth-dam-seepage.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Buscar en la documentación  /" aria-label="Buscar en la documentación" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programas"><a href="../../../../es/docs/data/index.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../../es/docs/slip2d/index.html" aria-current="true"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><span class="soon" title="En preparación"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>En preparación</small></span><a href="../../../../es/docs/suprablock/index.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>0.1.0</small></a><a href="../../../../es/docs/infrablock/index.html"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
+<nav class="doc-nav" aria-label="Documentación">
+<a class="home" href="../../../../es/docs/slip2d/index.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"> OGR Slip2D</a>
+<span class="prog-links"><a href="../../../../es/download/index.html#slip2d">Descargar</a><a href="https://github.com/samuelsl27/OGR-Slip2D" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span>
+<details open><summary>1 · Primeros pasos</summary><ul>
+<li><a href="../../../../es/docs/slip2d/getting-started/installation.html"><span class="n">1.1</span><span>Instalación</span></a></li>
+<li><a href="../../../../es/docs/slip2d/getting-started/quick-start.html"><span class="n">1.2</span><span>Inicio rápido: tu primer modelo</span></a></li>
+<li><a href="../../../../es/docs/slip2d/getting-started/interface.html"><span class="n">1.3</span><span>La interfaz</span></a></li>
+</ul></details>
+<details open><summary>2 · Guía de usuario</summary><ul>
+<li><a href="../../../../es/docs/slip2d/user-guide/project-settings.html"><span class="n">2.1</span><span>Configuración del proyecto</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/geometry.html"><span class="n">2.2</span><span>Geometría y contornos</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/materials.html"><span class="n">2.3</span><span>Materiales</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/water.html"><span class="n">2.4</span><span>Agua y presión intersticial</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/loads.html"><span class="n">2.5</span><span>Cargas y acción sísmica</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/supports.html"><span class="n">2.6</span><span>Soportes</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/surfaces.html"><span class="n">2.7</span><span>Superficies de rotura y búsqueda</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/results.html"><span class="n">2.8</span><span>Cálculo e interpretación de resultados</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/groundwater.html"><span class="n">2.9</span><span>Agua subterránea por elementos finitos</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/probabilistic.html"><span class="n">2.10</span><span>Análisis probabilístico y de sensibilidad</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/design-standards.html"><span class="n">2.11</span><span>Normas de diseño</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/automation.html"><span class="n">2.12</span><span>Informes, scripts y línea de comandos</span></a></li>
+</ul></details>
+<details open><summary>3 · Manual de teoría</summary><ul>
+<li><a href="../../../../es/docs/slip2d/theory/limit-equilibrium.html"><span class="n">3.1</span><span>Equilibrio límite y factor de seguridad</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/methods.html"><span class="n">3.2</span><span>Métodos de dovelas</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/interslice.html"><span class="n">3.3</span><span>Fuerzas entre dovelas, convergencia y admisibilidad</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/search.html"><span class="n">3.4</span><span>Búsqueda de la superficie de rotura</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/strength.html"><span class="n">3.5</span><span>Modelos de resistencia al corte</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/pore-pressure.html"><span class="n">3.6</span><span>Presión intersticial y resistencia de los suelos no saturados</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/seepage.html"><span class="n">3.7</span><span>Filtración por elementos finitos</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/rapid-drawdown.html"><span class="n">3.8</span><span>Desembalse rápido</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/seismic.html"><span class="n">3.9</span><span>Análisis sísmico</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/supports.html"><span class="n">3.10</span><span>Fuerzas de soporte</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/probabilistic.html"><span class="n">3.11</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/partial-factors.html"><span class="n">3.12</span><span>Coeficientes parciales (Eurocódigo 7)</span></a></li>
+</ul></details>
+<details open><summary>4 · Verificación</summary><ul>
+<li><a href="../../../../es/docs/slip2d/verification/methodology.html"><span class="n">4.1</span><span>Metodología de verificación</span></a></li>
+<li><a href="../../../../es/docs/slip2d/verification/slope-benchmarks.html"><span class="n">4.2</span><span>Casos de referencia de equilibrio límite</span></a></li>
+<li><a href="../../../../es/docs/slip2d/verification/analytic-checks.html"><span class="n">4.3</span><span>Agua subterránea y comprobaciones analíticas</span></a></li>
+</ul></details>
+<details open><summary>5 · Referencia</summary><ul>
+<li><a href="../../../../es/docs/slip2d/reference/mcp.html"><span class="n">5.1</span><span>Servidor MCP</span></a></li>
+<li><a href="../../../../es/docs/slip2d/reference/cli.html"><span class="n">5.2</span><span>Interfaz de línea de comandos</span></a></li>
+<li><a href="../../../../es/docs/slip2d/reference/python-api.html"><span class="n">5.3</span><span>API de Python</span></a></li>
+<li><a href="../../../../es/docs/slip2d/reference/file-format.html"><span class="n">5.4</span><span>El formato de archivo .ogr</span></a></li>
+<li><a href="../../../../es/docs/slip2d/reference/error-codes.html"><span class="n">5.5</span><span>Códigos de error</span></a></li>
+<li><a href="../../../../es/docs/slip2d/reference/notation.html"><span class="n">5.6</span><span>Notación y glosario</span></a></li>
+<li><a href="../../../../es/docs/slip2d/reference/bibliography.html"><span class="n">5.7</span><span>Bibliografía</span></a></li>
+</ul></details>
+<details open><summary>Tutoriales</summary><ul>
+<li><a class="nonum" href="../../../../es/docs/slip2d/tutorials/01-slope-water-table.html"><span>Un talud con nivel freático</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/slip2d/tutorials/02-probabilistic-slope.html"><span>Un análisis probabilístico de un talud</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/slip2d/tutorials/03-embankment-weak-seam.html"><span>Un terraplén sobre una capa débil</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/slip2d/tutorials/04-earth-dam-seepage.html" aria-current="page"><span>Una presa de tierra con filtración estacionaria</span></a><ol class="subs"><li><a href="#problem"><span class="n">1</span><span>El problema</span></a></li><li><a href="#data"><span class="n">2</span><span>Los datos</span></a></li><li><a href="#steps"><span class="n">3</span><span>Paso a paso</span></a></li><li><a href="#results"><span class="n">4</span><span>Los resultados</span></a></li><li><a href="#download"><span class="n">5</span><span>El modelo</span></a></li><li><a href="#further"><span class="n">6</span><span>Para seguir</span></a></li><li><a href="#references"><span class="n">7</span><span>Referencias</span></a></li></ol></li>
+<li><a class="nonum" href="../../../../es/docs/slip2d/tutorials/05-rapid-drawdown.html"><span>Desembalse rápido de una presa de tierra</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contenido</button>
+<nav class="crumbs label" aria-label="Ruta de navegación"><a href="../../../../es/docs/index.html">Documentación</a><span aria-hidden="true">/</span><a href="../../../../es/docs/slip2d/index.html">OGR Slip2D</a><span aria-hidden="true">/</span><span>Tutoriales</span></nav>
+<div class="chapter label">Tutoriales</div>
+<h1>Una presa de tierra con filtración estacionaria</h1>
+<div class="meta label"><span>Válido para OGR Slip2D <span data-v>0.1.549</span></span><span class="meta-links"><a href="../../../../es/download/index.html#slip2d">Descargar</a><a href="https://github.com/samuelsl27/OGR-Slip2D" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <p class="lede">En este tutorial vas a resolver por elementos finitos el flujo estacionario del agua a través de una presa de tierra homogénea y a usar las presiones intersticiales resultantes en el análisis de estabilidad del talud de aguas abajo. Un dren en el pie de aguas abajo mantiene el agua lejos del paramento. Los métodos de Bishop y de Spencer dan los dos un factor de seguridad de 1.80. Se parte del archivo del modelo, que ya tiene la malla y las condiciones de contorno, y se repasan todos los ajustes antes de calcular. Se tarda unos quince minutos.</p>
+
+      <h2 id="problem"><span class="secnum">1</span><span class="ht">El problema</span><a class="anchor" href="#problem" aria-label="Enlace a esta sección">#</a></h2>
+      <p>La presa tiene 15 m de altura, una coronación de 6 m de ancho, el paramento de aguas arriba a 3 en horizontal por 1 en vertical y el de aguas abajo a 2.5 por 1. Está construida con una sola arena arcillosa compactada y se apoya en un cimiento impermeable. El embalse está a 13 m. Bajo el pie de aguas abajo, sobre el cimiento, hay un dren horizontal de 16 m de longitud. Se trata de comprobar la estabilidad del talud de aguas abajo con filtración estacionaria a largo plazo, en tensiones efectivas.</p>
+      <p>Por debajo de una superficie freática, la presión intersticial sería hidrostática, pero en una presa la superficie freática no se conoce de antemano: es un resultado del flujo. Por eso el programa resuelve primero la filtración a través de la sección, sobre una malla de triángulos, y toma de ese campo la presión intersticial en la base de cada dovela. El ejemplo se preparó para el programa y no hay ningún valor publicado con el que compararlo. La comprobación es interna: el campo tiene que converger, el agua tiene que salir por el dren y no por el paramento, y dos métodos de dovelas tienen que coincidir.</p>
+      <p>Las ecuaciones de la filtración y su resolución se explican en <a href="../theory/seepage.html">Filtración por elementos finitos</a>; las condiciones de contorno, en <a href="../theory/seepage.html#boundary-conditions">Condiciones de contorno</a>, y la forma en que el campo llega a las dovelas, en <a href="../theory/pore-pressure.html#finite-element-field">Presión intersticial</a>. El flujo de trabajo completo del menú Groundwater está en <a href="../user-guide/groundwater.html">Agua subterránea por elementos finitos</a>.</p>
+
+      <h2 id="data"><span class="secnum">2</span><span class="ht">Los datos</span><a class="anchor" href="#data" aria-label="Enlace a esta sección">#</a></h2>
+      <figure class="tbl" id="tbl-t4-geometry">
+        <figcaption><span class="fignum">Tabla 1</span> Geometría. Coordenadas en metros, con <span class="m" data-tex="x"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span><!--/k--></span> hacia la derecha e <span class="m" data-tex="y"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi></mrow><annotation encoding="application/x-tex">y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span></span></span></span><!--/k--></span> hacia arriba, y el embalse a la izquierda.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Elemento</th><th>Valor</th></tr></thead>
+            <tbody>
+              <tr><td>Contorno externo</td><td><code>0,0</code> · <code>88.5,0</code> · <code>51,15</code> · <code>45,15</code></td></tr>
+              <tr><td>Embalse</td><td>nivel a 13 m, sobre el paramento de aguas arriba</td></tr>
+              <tr><td>Dren de pie</td><td>en la base, de <span class="m" data-tex="x = 72.5"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>72.5</mn></mrow><annotation encoding="application/x-tex">x = 72.5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">72.5</span></span></span></span><!--/k--></span> a 88.5 m</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <figure class="tbl" id="tbl-t4-material">
+        <figcaption><span class="fignum">Tabla 2</span> El relleno, en <span class="ui">Properties → Define Materials…</span> y en <span class="ui">Groundwater → Define Hydraulic Properties…</span>.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Propiedad</th><th class="n">Valor</th></tr></thead>
+            <tbody>
+              <tr><td>Nombre</td><td class="n">Compacted clayey sand</td></tr>
+              <tr><td>Peso específico</td><td class="n">20 kN/m³</td></tr>
+              <tr><td>Resistencia</td><td class="n">Mohr-Coulomb, c′ = 8 kPa, φ′ = 30°</td></tr>
+              <tr><td>Permeabilidad saturada K<sub>s</sub></td><td class="n">10⁻⁶ m/s, isótropa (K2/K1 = 1)</td></tr>
+              <tr><td>Permeabilidad no saturada</td><td class="n">van Genuchten, α = 3.6 m⁻¹, n = 1.56</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <figure class="tbl" id="tbl-t4-bcs">
+        <figcaption><span class="fignum">Tabla 3</span> Condiciones de contorno del análisis de filtración, tal como las lleva el modelo (la <a href="../theory/seepage.html#boundary-conditions">Tabla 3.7.1</a> recoge los tipos).</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Dónde</th><th>Condición</th><th class="n">Nodos</th></tr></thead>
+            <tbody>
+              <tr><td>Paramento de aguas arriba y esquina izquierda, por debajo de 13 m</td><td>Total Head, 13 m</td><td class="n">41</td></tr>
+              <tr><td>Base bajo el dren</td><td>Zero Pressure</td><td class="n">17</td></tr>
+              <tr><td>Resto de la base</td><td>Nodal Flow Rate, 0 (impermeable)</td><td class="n">72</td></tr>
+              <tr><td>Coronación, paramento de aguas arriba por encima de 13 m, paramento de aguas abajo</td><td>Unknown (P=0 or Q=0), posible superficie de rezume</td><td class="n">52</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <figure class="tbl" id="tbl-t4-settings">
+        <figcaption><span class="fignum">Tabla 4</span> Análisis y búsqueda.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Elemento</th><th>Valor</th></tr></thead>
+            <tbody>
+              <tr><td>Método de agua subterránea</td><td>Finite Element: Steady State</td></tr>
+              <tr><td>Dirección de rotura</td><td>Left to Right (el talud de aguas abajo)</td></tr>
+              <tr><td>Métodos</td><td>Bishop Simplified, Spencer; 30 dovelas</td></tr>
+              <tr><td>Búsqueda</td><td>Circular, Grid Search, incremento de radio 10</td></tr>
+              <tr><td>Rejilla de centros</td><td><span class="m" data-tex="x"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span><!--/k--></span> de 50 a 105, <span class="m" data-tex="y"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi></mrow><annotation encoding="application/x-tex">y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span></span></span></span><!--/k--></span> de 18 a 60, nx = 22, ny = 21: 23 × 22 = 506 centros</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h2 id="steps"><span class="secnum">3</span><span class="ht">Paso a paso</span><a class="anchor" href="#steps" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Abre <a href="../../../../assets/models/ej03-earth-dam-toe-drain.ogr" download>ej03-earth-dam-toe-drain.ogr</a> con <span class="ui">File → Open…</span> (<kbd>Ctrl</kbd>+<kbd>O</kbd>). Los números de cada captura corresponden a las notas que la acompañan.</p>
+      <ol class="guided">
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">01<small>File → Open… · Ctrl+O</small></span>
+            <h3 id="open-the-model"><span class="ht">Abre el modelo</span><a class="anchor" href="#open-the-model" aria-label="Enlace a esta sección">#</a></h3>
+            <p>El lienzo muestra la presa con la malla dibujada encima en trazo tenue, el agua apoyada en el paramento de aguas arriba y la rejilla de centros sobre el talud de aguas abajo. El modelo aún no se ha calculado.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>La malla: 1562 triángulos de tres nodos y 873 nodos, de 1 m de tamaño aproximadamente.</span></li>
+              <li><b>2</b><span>El embalse, dibujado a partir de la altura total del paramento de aguas arriba.</span></li>
+              <li><b>3</b><span>El dren de pie, en la base, bajo el pie de aguas abajo.</span></li>
+              <li><b>4</b><span>La rejilla de centros.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/slip2d/slip2d-t04-01-modelo.webp" alt="La presa de tierra abierta en OGR Slip2D: la sección triangular con su malla, líneas verticales que marcan el agua contra el paramento de aguas arriba y una rejilla de centros sobre el talud de aguas abajo" width="1400" height="840" loading="lazy"><span class="pin" style="--x:45.7%;--y:41.9%">1</span><span class="pin" style="--x:22.5%;--y:44.9%">2</span><span class="pin" style="--x:82.8%;--y:49.6%">3</span><span class="pin" style="--x:78.2%;--y:17.2%">4</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">02<small>Analysis → Project Settings… → Groundwater</small></span>
+            <h3 id="the-groundwater-method"><span class="ht">El método de agua subterránea</span><a class="anchor" href="#the-groundwater-method" aria-label="Enlace a esta sección">#</a></h3>
+            <p>En la página <em>Groundwater</em>, el método es <em>Finite Element: Steady State</em> y la opción avanzada, <em>None</em>. En la página <em>General</em>, la dirección de rotura es Left to Right, hacia el pie de aguas abajo.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span><em>Method</em>: Finite Element: Steady State.</span></li>
+              <li><b>2</b><span><em>Advanced</em>: None, un único campo estacionario.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/slip2d/slip2d-t04-02-proyecto-agua.webp" alt="Página Groundwater de Project Settings con el método Finite Element: Steady State y la opción avanzada None" width="1000" height="608" loading="lazy"><span class="pin" style="--x:85%;--y:15%">1</span><span class="pin" style="--x:37.3%;--y:64.4%">2</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">03<small>Properties → Define Materials…</small></span>
+            <h3 id="the-fill"><span class="ht">El relleno</span><a class="anchor" href="#the-fill" aria-label="Enlace a esta sección">#</a></h3>
+            <p>El relleno es un material de Mohr-Coulomb con c′ = 8 kPa y φ′ = 30°. Con un método de elementos finitos, el diálogo oculta el grupo <em>Water Parameters</em>: el material toma la presión intersticial del campo. Eso funciona solo porque su tipo de agua se puso en el campo de elementos finitos antes de cambiar de método, como explica la <a href="../user-guide/groundwater.html#method">Sección 2.9.2</a> para esta versión.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>Peso específico: 20 kN/m³.</span></li>
+              <li><b>2</b><span><em>Unsaturated Shear Strength Angle</em> y <em>Air Entry Value</em>, para la resistencia que añade la succión por encima de la superficie freática (<a href="../theory/pore-pressure.html#unsaturated-strength">Resistencia de los suelos no saturados</a>). Con 0 no añade ninguna.</span></li>
+              <li><b>3</b><span><em>Strength Type</em>: Mohr-Coulomb.</span></li>
+              <li><b>4</b><span>c′ = 8 kPa y φ′ = 30°.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/slip2d/slip2d-t04-03-materiales.webp" alt="Diálogo Define Materials de la arena arcillosa compactada: peso específico 20 kN/m3, Mohr-Coulomb con c' = 8 kPa y phi' = 30 grados" width="1000" height="660" loading="lazy"><span class="pin" style="--x:55%;--y:18.1%">1</span><span class="pin" style="--x:66%;--y:29%">2</span><span class="pin" style="--x:33.9%;--y:45.4%">3</span><span class="pin" style="--x:66%;--y:51.8%">4</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">04<small>Groundwater → Define Hydraulic Properties…</small></span>
+            <h3 id="the-permeability"><span class="ht">La permeabilidad</span><a class="anchor" href="#the-permeability" aria-label="Enlace a esta sección">#</a></h3>
+            <p>El relleno tiene una permeabilidad saturada de 10⁻⁶ m/s, igual en todas las direcciones. Por encima de la superficie freática, el suelo no está saturado y conduce menos agua; el modelo de van Genuchten da esa reducción en función de la succión (<a href="../theory/seepage.html#permeability-functions">Funciones de permeabilidad</a>). En un análisis estacionario no intervienen los parámetros de almacenamiento que aparecen más abajo en el diálogo.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>El material cuyas propiedades se muestran.</span></li>
+              <li><b>2</b><span>Permeabilidad saturada K<sub>s</sub> = 10⁻⁶ m/s, con K2/K1 = 1.</span></li>
+              <li><b>3</b><span>Modelo de permeabilidad no saturada: van Genuchten.</span></li>
+              <li><b>4</b><span>α = 3.6 m⁻¹; n = 1.56 está más abajo, en el grupo del contenido de agua.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/slip2d/slip2d-t04-04-hidraulicas.webp" alt="Diálogo Define Hydraulic Properties: permeabilidad saturada 1e-06 m/s, K2/K1 = 1, modelo de van Genuchten con alfa 3.6 por metro" width="1000" height="722" loading="lazy"><span class="pin" style="--x:23%;--y:9.6%">1</span><span class="pin" style="--x:76.8%;--y:12.5%">2</span><span class="pin" style="--x:59.5%;--y:54.6%">3</span><span class="pin" style="--x:67.8%;--y:62.9%">4</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">05<small>Groundwater → Set Boundary Conditions…</small></span>
+            <h3 id="the-boundary-conditions"><span class="ht">Las condiciones de contorno</span><a class="anchor" href="#the-boundary-conditions" aria-label="Enlace a esta sección">#</a></h3>
+            <p>La línea de resumen cuenta las condiciones de la <a class="xref" href="#tbl-t4-bcs">Tabla 3</a>. El embalse es una entrada de la lista: <em>Reservoir on the left, at Value</em>, con el valor 13, prescribe una altura total de 13 m en todos los nodos del contorno que deja sumergidos. El diálogo asigna las demás condiciones a lados enteros, y el dren solo ocupa parte del borde inferior, así que el modelo ya lo trae asignado. Para asignarlo tú, usa la operación <code>seepage_bc_set</code> del servidor MCP o de la API de Python con <code>bc_type="zero_pressure"</code> y <code>along=[[72.5, 0], [88.5, 0]]</code>. Partiendo de las condiciones por defecto, esas dos asignaciones reproducen exactamente las condiciones del modelo. No generes una malla nueva: las condiciones van ligadas a los números de nodo, y con una malla nueva se pierden.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>El tipo de condición que se asigna.</span></li>
+              <li><b>2</b><span>La superficie del terreno, que recibe la condición por defecto <em>Unknown</em> al generar la malla.</span></li>
+              <li><b>3</b><span>Los destinos de embalse.</span></li>
+              <li><b>4</b><span>El resumen: Total Head 41, Zero Pressure 17, Nodal Flow Rate 72, Unknown 52.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/slip2d/slip2d-t04-05-condiciones-contorno.webp" alt="Diálogo Set Boundary Conditions con la lista de lados y de destinos de embalse y el resumen Total Head 41, Zero Pressure 17, Nodal Flow Rate 72, Unknown 52" width="840" height="690" loading="lazy"><span class="pin" style="--x:51.3%;--y:11.3%">1</span><span class="pin" style="--x:33%;--y:66.8%">2</span><span class="pin" style="--x:39%;--y:73.5%">3</span><span class="pin" style="--x:91%;--y:87.5%">4</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">06<small>Groundwater → Compute Groundwater, y después Interpret Groundwater</small></span>
+            <h3 id="solve-the-seepage"><span class="ht">Resuelve la filtración</span><a class="anchor" href="#solve-the-seepage" aria-label="Enlace a esta sección">#</a></h3>
+            <p><span class="ui">Compute Groundwater</span> resuelve el flujo, y <span class="ui">Interpret Groundwater</span> dibuja el campo. Elige <em>Pore Pressure u</em> en <em>Field</em>. La iteración de Picard converge en 25 iteraciones. La presión intersticial llega a 127.5 kPa en el pie de aguas arriba, 13 m de agua, y es negativa por encima de la superficie freática. La superficie freática desciende a través de la presa y termina en el dren, y ningún nodo del paramento de aguas abajo pasa a ser de superficie de rezume.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>El campo que se muestra.</span></li>
+              <li><b>2</b><span>La superficie freática, donde la presión es nula.</span></li>
+              <li><b>3</b><span>La escala de colores, de −48.9 a 127.5 kPa.</span></li>
+              <li><b>4</b><span>La línea de estado: 873 nodos, altura de 0 a 13 m, 25 iteraciones.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/slip2d/slip2d-t04-07-presion-intersticial.webp" alt="Interpret Groundwater: la presión intersticial en la presa, de -48.9 a 127.5 kPa, la superficie freática en trazo discontinuo, que baja hasta el dren de pie, y los vectores de flujo" width="1400" height="560" loading="lazy"><span class="pin" style="--x:3%;--y:9%">1</span><span class="pin" style="--x:52.5%;--y:46.9%">2</span><span class="pin" style="--x:86.3%;--y:46.9%">3</span><span class="pin" style="--x:25%;--y:97.2%">4</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">07<small>Surfaces → Surface Options…</small></span>
+            <h3 id="the-search"><span class="ht">La búsqueda</span><a class="anchor" href="#the-search" aria-label="Enlace a esta sección">#</a></h3>
+            <p>Superficies circulares y búsqueda en rejilla, con un incremento de radio de 10: cada uno de los 506 centros de la rejilla prueba 11 radios, 5566 círculos en total (<a href="../theory/search.html#grid-search">La búsqueda en rejilla</a>).</p>
+            <ol class="g-keys">
+              <li><b>1</b><span><em>Surface Type</em>: Circular.</span></li>
+              <li><b>2</b><span><em>Search Method</em>: Grid Search.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/slip2d/slip2d-t04-08-opciones-superficies.webp" alt="Diálogo Surface Options con superficies circulares y Grid Search" width="897" height="990" loading="lazy"><span class="pin" style="--x:24%;--y:19%">1</span><span class="pin" style="--x:40%;--y:25.1%">2</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">08<small>Analysis → Compute · Ctrl+T</small></span>
+            <h3 id="compute-the-stability"><span class="ht">Calcula la estabilidad</span><a class="anchor" href="#compute-the-stability" aria-label="Enlace a esta sección">#</a></h3>
+            <p>Cada dovela toma la presión intersticial del campo en el punto medio de su base. De los 5566 círculos, 3488 son válidos para los dos métodos.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>El círculo crítico del método de Bishop, de la coronación al pie de aguas abajo.</span></li>
+              <li><b>2</b><span>La rejilla coloreada según el menor factor de cada centro.</span></li>
+              <li><b>3</b><span>El panel de resultados: factor crítico 1.800 con el método de Bishop.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/slip2d/slip2d-t04-09-calcular.webp" alt="La presa tras Compute: los círculos válidos del talud de aguas abajo, el crítico en rojo y la rejilla de centros coloreada según el factor de seguridad" width="1400" height="840" loading="lazy"><span class="pin" style="--x:61.3%;--y:41.7%">1</span><span class="pin" style="--x:75%;--y:14.6%">2</span><span class="pin" style="--x:22%;--y:74.5%">3</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">09<small>Analysis → Interpret</small></span>
+            <h3 id="read-the-result"><span class="ht">Lee el resultado</span><a class="anchor" href="#read-the-result" aria-label="Enlace a esta sección">#</a></h3>
+            <p>El círculo crítico del método de Bishop tiene el centro en (80.00, 42.00) y un radio de 41.87 m. Entra por la coronación en <span class="m" data-tex="x = 48.0"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>48.0</mn></mrow><annotation encoding="application/x-tex">x = 48.0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">48.0</span></span></span></span><!--/k--></span> m y sale en 86.8 m, 1.7 m antes del pie de aguas abajo. Las 14 dovelas centrales de las 30 tienen la base por debajo de la superficie freática, con presiones intersticiales de hasta 26.8 kPa; las dovelas próximas a la coronación y al pie quedan por encima, y su presión intersticial figura como nula.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>El resumen: factor 1.800, centro y radio.</span></li>
+              <li><b>2</b><span>El círculo crítico.</span></li>
+              <li><b>3</b><span>La superficie freática del campo.</span></li>
+              <li><b>4</b><span>La rejilla de centros: el centro crítico queda dentro de ella, no en el borde.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/slip2d/slip2d-t04-10-interpretar.webp" alt="La ventana Interpret de la presa: el círculo crítico del método de Bishop, factor 1.800, la superficie freática y la rejilla de centros coloreada según el factor de seguridad" width="1400" height="840" loading="lazy"><span class="pin" style="--x:96%;--y:17%">1</span><span class="pin" style="--x:71.4%;--y:44.9%">2</span><span class="pin" style="--x:45.9%;--y:32.9%">3</span><span class="pin" style="--x:62.5%;--y:12.5%">4</span></div></figure>
+        </li>
+      </ol>
+
+      <h2 id="results"><span class="secnum">4</span><span class="ht">Los resultados</span><a class="anchor" href="#results" aria-label="Enlace a esta sección">#</a></h2>
+      <figure class="tbl" id="tbl-t4-result">
+        <figcaption><span class="fignum">Tabla 5</span> Filtración estacionaria y estabilidad del talud de aguas abajo, calculadas con OGR Slip2D 0.1.591 a partir del modelo descargable.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Resultado</th><th class="n">Valor</th></tr></thead>
+            <tbody>
+              <tr><td>Malla</td><td class="n">1562 triángulos, 873 nodos</td></tr>
+              <tr><td>Iteraciones de Picard</td><td class="n">25, con convergencia</td></tr>
+              <tr><td>Presión intersticial en la presa</td><td class="n">de −48.9 a 127.5 kPa</td></tr>
+              <tr><td>Nodos de superficie de rezume en el paramento de aguas abajo</td><td class="n">0</td></tr>
+              <tr><td>Bishop simplificado</td><td class="n">1.800; centro (80.00, 42.00), radio 41.87 m</td></tr>
+              <tr><td>Spencer</td><td class="n">1.799, λ = 0.317; centro (80.00, 44.00), radio 43.82 m</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>Los dos métodos coinciden con una diferencia de 0.001, como suele ocurrir con el método simplificado de Bishop y el de Spencer en superficies circulares (<a href="../theory/methods.html#choosing">Elección de un método</a>). El agua sale por el dren y la superficie freática se queda dentro de la presa, sin superficie de rezume en el talud de aguas abajo. La malla, el campo de alturas y la presión intersticial en las dovelas de esta presa se representan en la <a href="../theory/seepage.html#fig-dam-mesh">Figura 3.7.1</a> y en la <a href="../theory/seepage.html#fig-dam-u">Figura 3.7.5</a>.</p>
+
+      <div class="impl">
+        <span class="label">En OGR Slip2D</span>
+        <p>Si se rehacen las condiciones a partir de las de por defecto, con el embalse a 13 m a la izquierda y el dren asignado a lo largo de la base de 72.5 a 88.5 m, se obtienen los 41 y 17 nodos del modelo, y el mismo campo y los mismos factores de seguridad hasta la última cifra. El análisis de estabilidad interpola la presión intersticial del campo en el punto medio de la base de cada dovela; un material solo recibe el campo si su tipo de agua es el de elementos finitos.</p>
+        <span class="src">Código: <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/e3454f4/ogr_api/ops/groundwater.py" target="_blank" rel="noopener">ogr_api/ops/groundwater.py</a></span>
+      </div>
+
+      <h3 id="checks"><span class="ht">Qué comprobar en tus propias presas</span><a class="anchor" href="#checks" aria-label="Enlace a esta sección">#</a></h3>
+      <ul>
+        <li>El campo converge. Si Interpret Groundwater marca un campo como NOT CONVERGED, sus presiones intersticiales no son fiables.</li>
+        <li>El agua sale por donde debe. Si hay nodos de superficie de rezume en el paramento de aguas abajo, la superficie freática llega al paramento, y el dren es demasiado corto o falta.</li>
+        <li>Los materiales toman la presión intersticial del campo. Un material con otro tipo de agua lo ignora, y el talud se calcula como si estuviera seco.</li>
+        <li>Una malla nueva borra las condiciones de contorno. Después de <span class="ui">Generate FE Mesh…</span>, vuelve a fijarlas antes de calcular.</li>
+      </ul>
+
+      <h2 id="download"><span class="secnum">5</span><span class="ht">El modelo</span><a class="anchor" href="#download" aria-label="Enlace a esta sección">#</a></h2>
+      <p><a href="../../../../assets/models/ej03-earth-dam-toe-drain.ogr" download>ej03-earth-dam-toe-drain.ogr</a> es el modelo de estos pasos, con su malla y sus condiciones de contorno. Guarda también un campo de filtración calculado con una versión anterior; <span class="ui">Compute Groundwater</span> lo sustituye, y OGR Slip2D 0.1.591 da los números de la <a class="xref" href="#tbl-t4-result">Tabla 5</a>. El <a href="05-rapid-drawdown.html">tutorial 5</a> baja el embalse de esta misma presa.</p>
+
+      <h2 id="further"><span class="secnum">6</span><span class="ht">Para seguir</span><a class="anchor" href="#further" aria-label="Enlace a esta sección">#</a></h2>
+      <div class="cards-doc">
+        <a href="../theory/seepage.html"><b>Filtración por elementos finitos</b><span>La ecuación de Richards, la malla y la iteración de Picard.</span></a>
+        <a href="../theory/seepage.html#boundary-conditions"><b>Condiciones de contorno</b><span>Los seis tipos, las condiciones por defecto y el embalse.</span></a>
+        <a href="../theory/pore-pressure.html#finite-element-field"><b>Presión intersticial a partir del campo</b><span>Cómo leen las dovelas el campo de elementos finitos.</span></a>
+        <a href="05-rapid-drawdown.html"><b>Tutorial 5</b><span>La misma presa durante un desembalse rápido.</span></a>
+      </div>
+
+      <h2 id="references"><span class="secnum">7</span><span class="ht">Referencias</span><a class="anchor" href="#references" aria-label="Enlace a esta sección">#</a></h2>
+      <ul class="refs">
+        <li><a href="../reference/bibliography.html#richards1931">Richards, L.A. (1931)</a>. Capillary conduction of liquids through porous mediums. <em>Physics</em>, 1(5), 318–333.</li>
+        <li><a href="../reference/bibliography.html#neuman1973">Neuman, S.P. (1973)</a>. Saturated-unsaturated seepage by finite elements. <em>Journal of the Hydraulics Division, ASCE</em>, 99(HY12), 2233–2250.</li>
+        <li><a href="../reference/bibliography.html#vangenuchten1980">van Genuchten, M.Th. (1980)</a>. A closed-form equation for predicting the hydraulic conductivity of unsaturated soils. <em>Soil Science Society of America Journal</em>, 44(5), 892–898.</li>
+        <li><a href="../reference/bibliography.html#bishop1955">Bishop, A.W. (1955)</a>. The use of the slip circle in the stability analysis of slopes. <em>Géotechnique</em>, 5(1), 7–17.</li>
+        <li><a href="../reference/bibliography.html#spencer1967">Spencer, E. (1967)</a>. A method of analysis of the stability of embankments assuming parallel inter-slice forces. <em>Géotechnique</em>, 17(1), 11–26.</li>
+      </ul>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Páginas">
+<a class="prev" href="../../../../es/docs/slip2d/tutorials/03-embankment-weak-seam.html"><span class="label">← Anterior</span><b>Un terraplén sobre una capa débil</b></a>
+<a class="next" href="../../../../es/docs/slip2d/tutorials/05-rapid-drawdown.html"><span class="label">Siguiente →</span><b>Desembalse rápido de una presa de tierra</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/es/docs/slip2d/tutorials/04-earth-dam-seepage.html" target="_blank" rel="noopener">Editar esta página ↗</a><a href="https://github.com/samuelsl27/OGR-Slip2D/issues" target="_blank" rel="noopener">Informar de un problema ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="En esta página">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">En esta página</span><ul><li class="h2"><a href="#problem">1 El problema</a></li><li class="h2"><a href="#data">2 Los datos</a></li><li class="h2"><a href="#steps">3 Paso a paso</a></li><li class="h3"><a href="#open-the-model">Abre el modelo</a></li><li class="h3"><a href="#the-groundwater-method">El método de agua subterránea</a></li><li class="h3"><a href="#the-fill">El relleno</a></li><li class="h3"><a href="#the-permeability">La permeabilidad</a></li><li class="h3"><a href="#the-boundary-conditions">Las condiciones de contorno</a></li><li class="h3"><a href="#solve-the-seepage">Resuelve la filtración</a></li><li class="h3"><a href="#the-search">La búsqueda</a></li><li class="h3"><a href="#compute-the-stability">Calcula la estabilidad</a></li><li class="h3"><a href="#read-the-result">Lee el resultado</a></li><li class="h2"><a href="#results">4 Los resultados</a></li><li class="h3"><a href="#checks">Qué comprobar en tus propias presas</a></li><li class="h2"><a href="#download">5 El modelo</a></li><li class="h2"><a href="#further">6 Para seguir</a></li><li class="h2"><a href="#references">7 Referencias</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Imprimir esta página</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Proyecto</div><div class="v">OpenGeoRock · software geotécnico de código abierto</div></div>
+      <div><div class="k">Institución</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Disponibles</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span> · SupraBlock <span data-v="suprablock">0.1.0</span></div></div>
+      <div><div class="k">Revisión</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio"><img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Programas de geotecnia de código abierto, desarrollados en la Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/slip2d/tutorials/04-earth-dam-seepage.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/slip2d/tutorials/04-earth-dam-seepage.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      </div>
+      <div>
+        <h5 class="fam-key fam-materials"><a href="../../../../es/products/materials.html">Materiales</a></h5>
+        <ul><li><a href="../../../../es/products/data.html">OGR Data</a></li></ul>
+        <h5 class="fam-key fam-limit-equilibrium mt-m"><a href="../../../../es/products/limit-equilibrium.html">Equilibrio límite</a></h5>
+        <ul><li><a href="../../../../es/products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5 class="fam-key fam-finite-elements"><a href="../../../../es/products/finite-elements.html">Elementos finitos</a></h5>
+        <ul><li><a href="../../../../es/products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="fam-key fam-blocks mt-m"><a href="../../../../es/products/blocks.html">Cuñas y bloques</a></h5>
+        <ul><li><a href="../../../../es/products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../../es/products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Recursos</h5>
+        <ul><li><a href="../../../../es/docs/index.html">Documentación</a></li><li><a href="../../../../es/download/index.html">Descargas</a></li><li><a href="../../../../es/ai/index.html">IA y MCP</a></li><li><a href="../../../../es/examples/index.html">Ejemplos</a></li><li><a href="../../../../es/verification/index.html">Verificación</a></li></ul>
+      </div>
+      <div>
+        <h5>Proyecto</h5>
+        <ul><li><a href="../../../../es/about/index.html">El proyecto</a></li><li><a href="../../../../es/about/index.html#cite">Cómo citar</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Correo</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · Los programas de OpenGeoRock son software libre (licencia AGPL-3.0 o posterior) y se distribuyen sin ninguna garantía.</span>
+      <span>Versiones preliminares · revisión del 2026-12-08</span>
+    </div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>

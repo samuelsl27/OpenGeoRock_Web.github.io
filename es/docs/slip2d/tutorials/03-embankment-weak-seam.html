@@ -1,0 +1,552 @@
+<!doctype html>
+<html class="no-js" lang="es" data-root="../../../../">
+<head>
+<meta charset="utf-8">
+<title>Un terraplén sobre una capa débil — documentación de OGR Slip2D</title>
+<meta name="description" content="Tutorial paso a paso: construye desde un proyecto vacío un terraplén de 6 m sobre arcilla blanda con una capa débil, analízalo con una búsqueda por bloques a lo largo de la capa y comprueba cómo una berma de pie sube el factor de seguridad de Spencer de 0.991 a 1.184.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/es/docs/slip2d/tutorials/03-embankment-weak-seam.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/slip2d/tutorials/03-embankment-weak-seam.html">
+<link rel="alternate" hreflang="es" href="https://opengeorock.org/es/docs/slip2d/tutorials/03-embankment-weak-seam.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/slip2d/tutorials/03-embankment-weak-seam.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="Un terraplén sobre una capa débil — documentación de OGR Slip2D">
+<meta property="og:description" content="Tutorial paso a paso: construye desde un proyecto vacío un terraplén de 6 m sobre arcilla blanda con una capa débil, analízalo con una búsqueda por bloques a lo largo de la capa y comprueba cómo una berma de pie sube el factor de seguridad de Spencer de 0.991 a 1.184.">
+<meta property="og:url" content="https://opengeorock.org/es/docs/slip2d/tutorials/03-embankment-weak-seam.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../../assets/css/docs.css">
+<link rel="stylesheet" href="../../../../assets/vendor/katex/katex.min.css">
+<script src="../../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio">
+      <img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Productos <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Productos · siete programas en cuatro familias</span><a class="label" href="../../../../es/products/index.html">Todos los productos →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col fam-materials">
+              <a class="fam-label fam-key" href="../../../../es/products/materials.html"><b>Materiales</b></a>
+              <a class="mega-item" href="../../../../es/products/data.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Disponible · 0.1.3</span></b><span class="d">Propiedades resistentes de rocas y suelos</span></span></a>
+              <a class="mega-shot" href="../../../../es/products/data.html" tabindex="-1"><img src="../../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, ajustes de laboratorio</p>
+            </div>
+            <div class="mega-col fam-limit-equilibrium">
+              <a class="fam-label fam-key" href="../../../../es/products/limit-equilibrium.html"><b>Equilibrio límite</b></a>
+              <a class="mega-item" href="../../../../es/products/slip2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Disponible · 0.1.549</span></b><span class="d">Estabilidad de taludes en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planificado</span></b><span class="d">Superficies de rotura en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-finite-elements">
+              <a class="fam-label fam-key" href="../../../../es/products/finite-elements.html"><b>Elementos finitos</b></a>
+              <a class="mega-item" href="../../../../es/products/fem2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">En desarrollo · 0.0.179</span></b><span class="d">Tensión, deformación y túneles en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planificado</span></b><span class="d">Elementos finitos en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-blocks">
+              <a class="fam-label fam-key" href="../../../../es/products/blocks.html"><b>Cuñas y bloques</b></a>
+              <a class="mega-item" href="../../../../es/products/suprablock.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="34" height="34"><span><b>OGR SupraBlock <span class="st live">Disponible · 0.1.0</span></b><span class="d">Rotura plana, en cuña y por vuelco en taludes de roca</span></span></a>
+              <a class="mega-item" href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">En desarrollo</span></b><span class="d">Cuñas alrededor de excavaciones subterráneas</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Últimas versiones</span>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Slip2D/releases/latest" target="_blank" rel="noopener"><span><b>OGR Slip2D</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Data/releases/latest" target="_blank" rel="noopener"><span><b>OGR Data</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-SupraBlock/releases/latest" target="_blank" rel="noopener"><span><b>OGR SupraBlock</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../../es/download/index.html">Todas las descargas <span>→</span></a></li>
+                <li><a href="../../../../es/ai/index.html">IA y servidor MCP <span>→</span></a></li>
+                <li><a href="../../../../es/docs/index.html">Documentación por programa <span>→</span></a></li>
+                <li><a href="../../../../es/verification/index.html">Verificación <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+      <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+      <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+      <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+      <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+      <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/slip2d/tutorials/03-embankment-weak-seam.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/slip2d/tutorials/03-embankment-weak-seam.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock en GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Principal (móvil)">
+    <span class="label fam-key fam-materials">Materiales</span>
+    <a href="../../../../es/products/data.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label fam-key fam-limit-equilibrium">Equilibrio límite</span>
+    <a href="../../../../es/products/slip2d.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label fam-key fam-finite-elements">Elementos finitos</span>
+    <a href="../../../../es/products/fem2d.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.179</small></a>
+    <span class="label fam-key fam-blocks">Cuñas y bloques</span>
+    <a href="../../../../es/products/suprablock.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="28" height="28">OGR SupraBlock<small>0.1.0</small></a>
+    <a href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>En desarrollo</small></a>
+    <span class="label">Recursos</span>
+    <a href="../../../../es/products/index.html" data-nav="products">Todos los productos</a>
+    <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+    <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+    <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+    <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+    <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+    <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/slip2d/tutorials/03-embankment-weak-seam.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/slip2d/tutorials/03-embankment-weak-seam.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Buscar en la documentación  /" aria-label="Buscar en la documentación" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programas"><a href="../../../../es/docs/data/index.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../../es/docs/slip2d/index.html" aria-current="true"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><span class="soon" title="En preparación"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>En preparación</small></span><a href="../../../../es/docs/suprablock/index.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>0.1.0</small></a><a href="../../../../es/docs/infrablock/index.html"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
+<nav class="doc-nav" aria-label="Documentación">
+<a class="home" href="../../../../es/docs/slip2d/index.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"> OGR Slip2D</a>
+<span class="prog-links"><a href="../../../../es/download/index.html#slip2d">Descargar</a><a href="https://github.com/samuelsl27/OGR-Slip2D" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span>
+<details open><summary>1 · Primeros pasos</summary><ul>
+<li><a href="../../../../es/docs/slip2d/getting-started/installation.html"><span class="n">1.1</span><span>Instalación</span></a></li>
+<li><a href="../../../../es/docs/slip2d/getting-started/quick-start.html"><span class="n">1.2</span><span>Inicio rápido: tu primer modelo</span></a></li>
+<li><a href="../../../../es/docs/slip2d/getting-started/interface.html"><span class="n">1.3</span><span>La interfaz</span></a></li>
+</ul></details>
+<details open><summary>2 · Guía de usuario</summary><ul>
+<li><a href="../../../../es/docs/slip2d/user-guide/project-settings.html"><span class="n">2.1</span><span>Configuración del proyecto</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/geometry.html"><span class="n">2.2</span><span>Geometría y contornos</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/materials.html"><span class="n">2.3</span><span>Materiales</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/water.html"><span class="n">2.4</span><span>Agua y presión intersticial</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/loads.html"><span class="n">2.5</span><span>Cargas y acción sísmica</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/supports.html"><span class="n">2.6</span><span>Soportes</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/surfaces.html"><span class="n">2.7</span><span>Superficies de rotura y búsqueda</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/results.html"><span class="n">2.8</span><span>Cálculo e interpretación de resultados</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/groundwater.html"><span class="n">2.9</span><span>Agua subterránea por elementos finitos</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/probabilistic.html"><span class="n">2.10</span><span>Análisis probabilístico y de sensibilidad</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/design-standards.html"><span class="n">2.11</span><span>Normas de diseño</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/automation.html"><span class="n">2.12</span><span>Informes, scripts y línea de comandos</span></a></li>
+</ul></details>
+<details open><summary>3 · Manual de teoría</summary><ul>
+<li><a href="../../../../es/docs/slip2d/theory/limit-equilibrium.html"><span class="n">3.1</span><span>Equilibrio límite y factor de seguridad</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/methods.html"><span class="n">3.2</span><span>Métodos de dovelas</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/interslice.html"><span class="n">3.3</span><span>Fuerzas entre dovelas, convergencia y admisibilidad</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/search.html"><span class="n">3.4</span><span>Búsqueda de la superficie de rotura</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/strength.html"><span class="n">3.5</span><span>Modelos de resistencia al corte</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/pore-pressure.html"><span class="n">3.6</span><span>Presión intersticial y resistencia de los suelos no saturados</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/seepage.html"><span class="n">3.7</span><span>Filtración por elementos finitos</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/rapid-drawdown.html"><span class="n">3.8</span><span>Desembalse rápido</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/seismic.html"><span class="n">3.9</span><span>Análisis sísmico</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/supports.html"><span class="n">3.10</span><span>Fuerzas de soporte</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/probabilistic.html"><span class="n">3.11</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/partial-factors.html"><span class="n">3.12</span><span>Coeficientes parciales (Eurocódigo 7)</span></a></li>
+</ul></details>
+<details open><summary>4 · Verificación</summary><ul>
+<li><a href="../../../../es/docs/slip2d/verification/methodology.html"><span class="n">4.1</span><span>Metodología de verificación</span></a></li>
+<li><a href="../../../../es/docs/slip2d/verification/slope-benchmarks.html"><span class="n">4.2</span><span>Casos de referencia de equilibrio límite</span></a></li>
+<li><a href="../../../../es/docs/slip2d/verification/analytic-checks.html"><span class="n">4.3</span><span>Agua subterránea y comprobaciones analíticas</span></a></li>
+</ul></details>
+<details open><summary>5 · Referencia</summary><ul>
+<li><a href="../../../../es/docs/slip2d/reference/mcp.html"><span class="n">5.1</span><span>Servidor MCP</span></a></li>
+<li><a href="../../../../es/docs/slip2d/reference/cli.html"><span class="n">5.2</span><span>Interfaz de línea de comandos</span></a></li>
+<li><a href="../../../../es/docs/slip2d/reference/python-api.html"><span class="n">5.3</span><span>API de Python</span></a></li>
+<li><a href="../../../../es/docs/slip2d/reference/file-format.html"><span class="n">5.4</span><span>El formato de archivo .ogr</span></a></li>
+<li><a href="../../../../es/docs/slip2d/reference/error-codes.html"><span class="n">5.5</span><span>Códigos de error</span></a></li>
+<li><a href="../../../../es/docs/slip2d/reference/notation.html"><span class="n">5.6</span><span>Notación y glosario</span></a></li>
+<li><a href="../../../../es/docs/slip2d/reference/bibliography.html"><span class="n">5.7</span><span>Bibliografía</span></a></li>
+</ul></details>
+<details open><summary>Tutoriales</summary><ul>
+<li><a class="nonum" href="../../../../es/docs/slip2d/tutorials/01-slope-water-table.html"><span>Un talud con nivel freático</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/slip2d/tutorials/02-probabilistic-slope.html"><span>Un análisis probabilístico de un talud</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/slip2d/tutorials/03-embankment-weak-seam.html" aria-current="page"><span>Un terraplén sobre una capa débil</span></a><ol class="subs"><li><a href="#problem"><span class="n">1</span><span>El problema</span></a></li><li><a href="#data"><span class="n">2</span><span>Los datos</span></a></li><li><a href="#steps"><span class="n">3</span><span>Paso a paso</span></a></li><li><a href="#results"><span class="n">4</span><span>Los resultados</span></a></li><li><a href="#download"><span class="n">5</span><span>Los modelos</span></a></li><li><a href="#further"><span class="n">6</span><span>Para seguir</span></a></li><li><a href="#references"><span class="n">7</span><span>Referencias</span></a></li></ol></li>
+<li><a class="nonum" href="../../../../es/docs/slip2d/tutorials/04-earth-dam-seepage.html"><span>Una presa de tierra con filtración estacionaria</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/slip2d/tutorials/05-rapid-drawdown.html"><span>Desembalse rápido de una presa de tierra</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contenido</button>
+<nav class="crumbs label" aria-label="Ruta de navegación"><a href="../../../../es/docs/index.html">Documentación</a><span aria-hidden="true">/</span><a href="../../../../es/docs/slip2d/index.html">OGR Slip2D</a><span aria-hidden="true">/</span><span>Tutoriales</span></nav>
+<div class="chapter label">Tutoriales</div>
+<h1>Un terraplén sobre una capa débil</h1>
+<div class="meta label"><span>Válido para OGR Slip2D <span data-v>0.1.549</span></span><span class="meta-links"><a href="../../../../es/download/index.html#slip2d">Descargar</a><a href="https://github.com/samuelsl27/OGR-Slip2D" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <p class="lede">En este tutorial vas a construir, a partir de un proyecto vacío, un terraplén sobre arcilla blanda. Por la arcilla pasa una capa débil delgada, y la superficie crítica no es un círculo: desliza a lo largo de la capa. Una búsqueda por bloques la encuentra, con un factor de seguridad de 0.991 por el método de Spencer. El remedio habitual es una berma al pie, y los últimos pasos muestran que con ella el factor sube a 1.184. Se tarda unos veinte minutos, y los dos modelos se pueden <a href="#download">descargar</a>.</p>
+
+      <h2 id="problem"><span class="secnum">1</span><span class="ht">El problema</span><a class="anchor" href="#problem" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Un terraplén de 6 m de altura, con taludes de 2 en horizontal por 1 en vertical, se apoya en 8 m de arcilla blanda que descansan sobre arcilla firme. La resistencia sin drenaje de la arcilla blanda es de 18 kPa en la superficie del terreno y aumenta 1.5 kPa por metro de profundidad, como en un depósito normalmente consolidado. A 4.5 m de profundidad, la arcilla tiene intercalada una capa delgada cuya resistencia sin drenaje es de solo 12 kPa. El análisis se hace en tensiones totales, para el final de la construcción, así que no hay presión intersticial: las arcillas se describen por su resistencia sin drenaje y el relleno por sus parámetros efectivos.</p>
+      <p>Un círculo no puede seguir una capa horizontal, de modo que la superficie crítica hay que buscarla entre superficies no circulares. La búsqueda por bloques las construye a partir de una línea dibujada a lo largo de la capa: cada superficie de prueba sube desde la capa hasta el terreno con un ángulo fijo a cada lado, una cuña activa bajo el terraplén y una pasiva más allá del pie. El ejemplo se preparó para el programa y no hay ningún valor publicado con el que compararlo; la comprobación consiste en que dos búsquedas distintas, la búsqueda por bloques y la búsqueda de camino, encuentren el mismo mecanismo.</p>
+      <p>La búsqueda por bloques y las capas débiles se explican en <a href="../theory/search.html#block-search">Búsqueda por bloques</a> y en <a href="../theory/search.html#weak-layers">Capas débiles</a>; la resistencia sin drenaje que crece con la profundidad, en <a href="../theory/strength.html#undrained-depth">Resistencia sin drenaje variable con la profundidad</a>, y el método de Spencer, en <a href="../theory/methods.html#spencer">Métodos de dovelas</a>.</p>
+
+      <h2 id="data"><span class="secnum">2</span><span class="ht">Los datos</span><a class="anchor" href="#data" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Las coordenadas están en metros, con <span class="m" data-tex="x"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span><!--/k--></span> hacia la derecha e <span class="m" data-tex="y"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi></mrow><annotation encoding="application/x-tex">y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span></span></span></span><!--/k--></span> hacia arriba, y el terreno original en <span class="m" data-tex="y = 0"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y = 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span><!--/k--></span>. El terraplén mira a la derecha: su coronación termina en (10, 6) y el pie está en (22, 0).</p>
+      <figure class="tbl" id="tbl-t3-geometry">
+        <figcaption><span class="fignum">Tabla 1</span> Las líneas del modelo 2a, sin berma, cada una en el orden en que se dibuja.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Línea</th><th>Menú</th><th>Vértices (x, y), m</th></tr></thead>
+            <tbody>
+              <tr><td>Contorno externo</td><td>Boundaries → Add External Boundary</td><td><code>0,-12</code> · <code>60,-12</code> · <code>60,0</code> · <code>22,0</code> · <code>10,6</code> · <code>0,6</code></td></tr>
+              <tr><td>Base del terraplén</td><td>Boundaries → Add Material Boundary</td><td><code>0,0</code> · <code>22,0</code></td></tr>
+              <tr><td>Techo de la arcilla firme</td><td>Boundaries → Add Material Boundary</td><td><code>0,-8</code> · <code>60,-8</code></td></tr>
+              <tr><td>Capa débil</td><td>Boundaries → Add Weak Layer</td><td><code>0,-4.5</code> · <code>60,-4.5</code></td></tr>
+              <tr><td>Polilínea de la búsqueda por bloques</td><td>Surfaces → Add Block Search Polyline</td><td><code>10,-4.6</code> · <code>24,-4.6</code> · <code>36,-4.6</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <figure class="tbl" id="tbl-t3-materials">
+        <figcaption><span class="fignum">Tabla 2</span> Los cuatro materiales, en el orden de <span class="ui">Properties → Define Materials…</span>. El material Weak seam no se asigna a ninguna región: es el de la capa débil.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Nombre</th><th class="n">Peso específico (kN/m³)</th><th>Strength Type</th><th>Parámetros</th></tr></thead>
+            <tbody>
+              <tr><td>Embankment fill</td><td class="n">20</td><td>Mohr-Coulomb</td><td>c′ = 5 kPa, φ′ = 32°</td></tr>
+              <tr><td>Soft clay</td><td class="n">16.5</td><td>Undrained, c(depth below datum)</td><td>18 kPa en la cota de referencia, 1.5 kPa/m, cota de referencia 0 m, sin tope</td></tr>
+              <tr><td>Weak seam</td><td class="n">16</td><td>Undrained (φ=0)</td><td>c<sub>u</sub> = 12 kPa</td></tr>
+              <tr><td>Firm clay</td><td class="n">19</td><td>Undrained (φ=0)</td><td>c<sub>u</sub> = 60 kPa</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <figure class="tbl" id="tbl-t3-settings">
+        <figcaption><span class="fignum">Tabla 3</span> Análisis y búsqueda. Todo lo demás conserva el valor por defecto del programa.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Elemento</th><th>Valor</th><th>Por defecto</th></tr></thead>
+            <tbody>
+              <tr><td>Unidades</td><td>Metric, stress as kPa</td><td>igual</td></tr>
+              <tr><td>Dirección de rotura</td><td>Left to Right</td><td>Right to Left</td></tr>
+              <tr><td>Métodos</td><td>Spencer, GLE / Morgenstern-Price, Janbu Corrected</td><td>Bishop Simplified, Janbu Simplified</td></tr>
+              <tr><td>Número de dovelas</td><td>40</td><td>25</td></tr>
+              <tr><td>Tipo de superficie y búsqueda</td><td>Non-Circular, Block Search</td><td>Circular, Grid Search</td></tr>
+              <tr><td>Número de superficies</td><td>2000</td><td>5000</td></tr>
+              <tr><td>Ángulos de proyección</td><td>135° a la izquierda, 45° a la derecha</td><td>igual</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h2 id="steps"><span class="secnum">3</span><span class="ht">Paso a paso</span><a class="anchor" href="#steps" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Cada paso indica la entrada del menú y su atajo de teclado. Los números de cada captura corresponden a las notas que la acompañan. Como en el <a href="01-slope-water-table.html">tutorial 1</a>, los puntos se escriben en el campo <span class="ui">Enter X,Y</span>, en el extremo derecho de la barra de estado, de vértice en vértice, y cada uno se confirma con <kbd>Enter</kbd>. Empieza con <span class="ui">File → New Project</span> (<kbd>Ctrl</kbd>+<kbd>N</kbd>).</p>
+      <ol class="guided">
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">01<small>Analysis → Project Settings… · Ctrl+J</small></span>
+            <h3 id="set-the-failure-direction"><span class="ht">Fija la dirección de rotura</span><a class="anchor" href="#set-the-failure-direction" aria-label="Enlace a esta sección">#</a></h3>
+            <p>En la página <em>General</em>, deja las unidades como están y elige <em>Left to Right</em>: el terraplén se levanta a la izquierda y la masa desliza hacia el pie, a la derecha. Con la dirección equivocada, la búsqueda prueba superficies en el lado equivocado del talud.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span><em>Units</em>: Metric, stress as kPa.</span></li>
+              <li><b>2</b><span><em>Failure Direction</em>: Left to Right.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/slip2d/slip2d-t03-01-proyecto-general.webp" alt="Página General de Project Settings: unidades métricas con tensiones en kPa y dirección de rotura Left to Right" width="1000" height="608" loading="lazy"><span class="pin" style="--x:62%;--y:15%">1</span><span class="pin" style="--x:36.5%;--y:53.8%">2</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">02<small>Project Settings → Methods</small></span>
+            <h3 id="choose-the-methods-and-the-number-of-slices"><span class="ht">Elige los métodos y el número de dovelas</span><a class="anchor" href="#choose-the-methods-and-the-number-of-slices" aria-label="Enlace a esta sección">#</a></h3>
+            <p>En la página <em>Methods</em>, desmarca Bishop Simplified y Janbu Simplified, que vienen marcados por defecto, y marca Spencer, GLE / Morgenstern-Price y Janbu Corrected. Spencer y GLE cumplen a la vez el equilibrio de fuerzas y el de momentos, lo que importa en una superficie con esquinas; el método simplificado de Bishop solo cumple el de momentos (<a href="../theory/methods.html#bishop-noncircular">Métodos de dovelas</a>). Más abajo en la página, fija el número de dovelas en 40 y pulsa <span class="ui">OK</span>.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>Bishop Simplified, sin marcar.</span></li>
+              <li><b>2</b><span>Janbu Corrected, un método de equilibrio de fuerzas, para comparar.</span></li>
+              <li><b>3</b><span>Spencer: el método cuyos resultados da este tutorial.</span></li>
+              <li><b>4</b><span>GLE / Morgenstern-Price, con la función de fuerzas entre dovelas por defecto, el medio seno.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/slip2d/slip2d-t03-02-proyecto-metodos.webp" alt="Página Methods de Project Settings con Janbu Corrected, Spencer y GLE / Morgenstern-Price marcados y los demás métodos sin marcar" width="1000" height="608" loading="lazy"><span class="pin" style="--x:23.3%;--y:14.9%">1</span><span class="pin" style="--x:23.3%;--y:27.4%">2</span><span class="pin" style="--x:23.3%;--y:46.1%">3</span><span class="pin" style="--x:23.3%;--y:52.4%">4</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">03<small>Boundaries → Add External Boundary · Ctrl+1</small></span>
+            <h3 id="draw-the-section"><span class="ht">Dibuja la sección</span><a class="anchor" href="#draw-the-section" aria-label="Enlace a esta sección">#</a></h3>
+            <p>Escribe los seis vértices del contorno externo de la <a class="xref" href="#tbl-t3-geometry">Tabla 1</a> y después pulsa <kbd>Enter</kbd> con el cursor sobre el lienzo o elige <span class="ui">Close Boundary</span> en el menú del clic derecho. Por ahora toda la sección es una sola región, rellena con el color del primer material.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>La coronación del terraplén, en (10, 6).</span></li>
+              <li><b>2</b><span>El pie, en (22, 0).</span></li>
+              <li><b>3</b><span>La base del modelo, 12 m por debajo del terreno; ahí la arcilla firme es lo bastante resistente para que no llegue ninguna superficie.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/slip2d/slip2d-t03-03-contorno-externo.webp" alt="El contorno externo del terraplén y de su cimiento dibujado en el lienzo como una sola región" width="1400" height="840" loading="lazy"><span class="pin" style="--x:25.5%;--y:20%">1</span><span class="pin" style="--x:40%;--y:32.1%">2</span><span class="pin" style="--x:85.8%;--y:56.2%">3</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">04<small>Boundaries → Add Material Boundary · Ctrl+2</small></span>
+            <h3 id="separate-the-three-soils"><span class="ht">Separa los tres suelos</span><a class="anchor" href="#separate-the-three-soils" aria-label="Enlace a esta sección">#</a></h3>
+            <p>Dibuja los dos contornos de material de la <a class="xref" href="#tbl-t3-geometry">Tabla 1</a> y termina cada uno con <kbd>Enter</kbd>: la base del terraplén, desde el borde izquierdo hasta el pie, y el techo de la arcilla firme, de lado a lado del modelo. Cada uno tiene que ir de contorno a contorno, para que corte la sección en regiones cerradas.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>La base del terraplén, en <span class="m" data-tex="y = 0"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y = 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span><!--/k--></span>, que termina en el vértice del pie.</span></li>
+              <li><b>2</b><span>El techo de la arcilla firme, en <span class="m" data-tex="y = -8"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mo>−</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">y = -8</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">8</span></span></span></span><!--/k--></span>.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/slip2d/slip2d-t03-04-contornos-materiales.webp" alt="La sección dividida en tres regiones por dos contornos de material horizontales, las tres todavía con el color del primer material" width="1400" height="840" loading="lazy"><span class="pin" style="--x:19.5%;--y:32.1%">1</span><span class="pin" style="--x:67.7%;--y:48.1%">2</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">05<small>Properties → Define Materials…</small></span>
+            <h3 id="define-the-four-materials"><span class="ht">Define los cuatro materiales</span><a class="anchor" href="#define-the-four-materials" aria-label="Enlace a esta sección">#</a></h3>
+            <p>Introduce los materiales de la <a class="xref" href="#tbl-t3-materials">Tabla 2</a> en ese orden y añade cada uno con <span class="ui">+ Add</span>. El relleno del terraplén tiene que quedar el primero. La arcilla blanda lleva el tipo de resistencia <em>Undrained, c(depth below datum)</em>: su resistencia es <span class="m" data-tex="c_u = 18 + 1.5\,(0 - y)"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>u</mi></msub><mo>=</mo><mn>18</mn><mo>+</mo><mn>1.5</mn><mtext> </mtext><mo stretchy="false">(</mo><mn>0</mn><mo>−</mo><mi>y</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">c_u = 18 + 1.5\,(0 - y)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">u</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">18</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1.5</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">(</span><span class="mord">0</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mclose">)</span></span></span></span><!--/k--></span> kPa a la cota <span class="m" data-tex="y"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi></mrow><annotation encoding="application/x-tex">y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span></span></span></span><!--/k--></span> de cada base de dovela, es decir, 18 kPa en el terreno y 30 kPa en el techo de la arcilla firme. Deja sin marcar <em>Apply cutoff</em> y el tipo de agua en <em>None</em>.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>La lista de materiales; el primero es el de toda región sin asignar.</span></li>
+              <li><b>2</b><span><em>Strength Type</em>: Undrained, c(depth below datum), con su fórmula al lado.</span></li>
+              <li><b>3</b><span>Cohesión sin drenaje en la cota de referencia: 18 kPa.</span></li>
+              <li><b>4</b><span>Variación con la profundidad bajo la cota de referencia: 1.5 kPa/m.</span></li>
+              <li><b>5</b><span>Cota de referencia: 0 m, el terreno original.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/slip2d/slip2d-t03-05-materiales-arcilla-blanda.webp" alt="Diálogo Define Materials con Soft clay seleccionado: peso específico 16.5 kN/m3, tipo de resistencia Undrained c(depth below datum) con 18 kPa en la cota de referencia, 1.5 kPa/m y cota de referencia 0 m" width="1000" height="660" loading="lazy"><span class="pin" style="--x:14%;--y:8.8%">1</span><span class="pin" style="--x:46%;--y:34.5%">2</span><span class="pin" style="--x:83.3%;--y:41.1%">3</span><span class="pin" style="--x:83.3%;--y:46.6%">4</span><span class="pin" style="--x:83.3%;--y:52%">5</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">06<small>Properties → Assign Materials Panel…</small></span>
+            <h3 id="give-each-region-its-soil"><span class="ht">Asigna a cada región su suelo</span><a class="anchor" href="#give-each-region-its-soil" aria-label="Enlace a esta sección">#</a></h3>
+            <p>El terraplén ya tiene el material correcto, porque el relleno es el primero de la lista. En el panel <em>Assign Materials</em>, selecciona <code>Soft clay</code> y haz clic en la región del medio; después, <code>Firm clay</code> y clic en la de abajo. Cierra el panel. Cada región muestra ya el color de su material.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>Relleno del terraplén.</span></li>
+              <li><b>2</b><span>Arcilla blanda, de 0 a −8 m.</span></li>
+              <li><b>3</b><span>Arcilla firme, por debajo de −8 m.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/slip2d/slip2d-t03-06-materiales-asignados.webp" alt="Las tres regiones coloreadas según su material: el relleno del terraplén, la arcilla blanda y la arcilla firme" width="1400" height="840" loading="lazy"><span class="pin" style="--x:19.5%;--y:26%">1</span><span class="pin" style="--x:61.7%;--y:40.1%">2</span><span class="pin" style="--x:61.7%;--y:52.2%">3</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">07<small>Boundaries → Add Weak Layer · Ctrl+7</small></span>
+            <h3 id="draw-the-weak-seam"><span class="ht">Dibuja la capa débil</span><a class="anchor" href="#draw-the-weak-seam" aria-label="Enlace a esta sección">#</a></h3>
+            <p>Escribe los dos extremos de la capa, <code>0,-4.5</code> y <code>60,-4.5</code>, y pulsa <kbd>Enter</kbd>. Se abre solo el diálogo <em>Assign Material</em>: elige <code>Weak seam</code> y pulsa <span class="ui">OK</span>. Elígelo en ese momento, porque en esta versión el material de una capa débil solo se puede fijar al dibujar la línea. Una capa débil no divide la arcilla en regiones. Toda superficie de prueba que la alcanza se recorta para que discurra por ella, con la resistencia de la capa en ese tramo (<a href="../theory/search.html#weak-layers">Capas débiles</a>).</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>La capa débil, 4.5 m por debajo del terreno, dentro de la arcilla blanda.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/slip2d/slip2d-t03-07-capa-debil.webp" alt="La sección con la capa débil dibujada como una línea horizontal que atraviesa la arcilla blanda" width="1400" height="840" loading="lazy"><span class="pin" style="--x:67.7%;--y:41.1%">1</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">08<small>Surfaces → Surface Options…</small></span>
+            <h3 id="choose-a-block-search"><span class="ht">Elige una búsqueda por bloques</span><a class="anchor" href="#choose-a-block-search" aria-label="Enlace a esta sección">#</a></h3>
+            <p>Elige <em>Non-Circular</em> y el método <em>Block Search</em>, pon <em>Number of Surfaces</em> en 2000 y deja los ángulos de proyección como están. Con 135° a la izquierda y 45° a la derecha, cada superficie sale de la capa a 45° con la horizontal por los dos lados: sube hacia la coronación por la izquierda y hacia el terreno, más allá del pie, por la derecha.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span><em>Surface Type</em>: Non-Circular.</span></li>
+              <li><b>2</b><span><em>Search Method</em>: Block Search.</span></li>
+              <li><b>3</b><span><em>Number of Surfaces</em>: 2000.</span></li>
+              <li><b>4</b><span>Los ángulos de proyección, medidos en sentido antihorario desde el eje <span class="m" data-tex="x"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span><!--/k--></span> positivo.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/slip2d/slip2d-t03-08-opciones-superficies.webp" alt="Diálogo Surface Options: superficies no circulares, Block Search, 2000 superficies, ángulo de proyección izquierdo de 135 grados y derecho de 45 grados" width="897" height="990" loading="lazy"><span class="pin" style="--x:36.8%;--y:19%">1</span><span class="pin" style="--x:40%;--y:25.1%">2</span><span class="pin" style="--x:55.7%;--y:35.9%">3</span><span class="pin" style="--x:36%;--y:55.6%">4</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">09<small>Surfaces → Add Block Search Polyline</small></span>
+            <h3 id="tell-the-search-where-to-look"><span class="ht">Indica a la búsqueda dónde buscar</span><a class="anchor" href="#tell-the-search-where-to-look" aria-label="Enlace a esta sección">#</a></h3>
+            <p>Escribe los tres vértices de la polilínea, <code>10,-4.6</code> · <code>24,-4.6</code> · <code>36,-4.6</code>, de izquierda a derecha, y pulsa <kbd>Enter</kbd>. Para cada superficie de prueba, la búsqueda toma dos puntos de la polilínea y hace que la superficie la siga entre ellos; desde cada extremo, la superficie sube hasta el terreno con el ángulo de proyección. La polilínea queda 0.1 m por debajo de la capa, y la capa débil sube hasta ella toda superficie que la cruza.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>El extremo izquierdo, bajo la coronación del terraplén.</span></li>
+              <li><b>2</b><span>El vértice central, justo pasado el pie.</span></li>
+              <li><b>3</b><span>El extremo derecho, 14 m más allá del pie.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/slip2d/slip2d-t03-09-modelo-completo.webp" alt="El modelo 2a terminado: el terraplén, los tres suelos, la capa débil y, justo debajo, la polilínea de la búsqueda por bloques" width="1400" height="840" loading="lazy"><span class="pin" style="--x:25.5%;--y:37.5%">1</span><span class="pin" style="--x:42.4%;--y:37.5%">2</span><span class="pin" style="--x:56.8%;--y:37.5%">3</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">10<small>Analysis → Compute · Ctrl+T</small></span>
+            <h3 id="compute"><span class="ht">Calcula</span><a class="anchor" href="#compute" aria-label="Enlace a esta sección">#</a></h3>
+            <p>Elige <span class="ui">Analysis → Compute</span>. El lienzo muestra las superficies válidas del primer método y la crítica en rojo. El cálculo deja además dos notas: el ajuste <em>Implicit Region Bands</em> no tiene efecto cuando hay dibujado un objeto de Block Search, y en una superficie recortada por una capa débil en un suelo con <span class="m" data-tex="\phi = 0"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\phi = 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">ϕ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span><!--/k--></span> la comprobación de <span class="m" data-tex="m_\alpha"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>α</mi></msub></mrow><annotation encoding="application/x-tex">m_\alpha</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">m</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0037em;">α</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span> limita la inclinación de la base a 78.5° (<a href="../theory/interslice.html#m-alpha">La comprobación de m-alfa</a>). Ninguna de las dos afecta a este modelo, cuyas superficies suben a 45°.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>La superficie crítica del método de Spencer: baja a 45° bajo el terraplén, sigue la capa y sube a 45° hasta el terreno, más allá del pie.</span></li>
+              <li><b>2</b><span>Las superficies de prueba válidas.</span></li>
+              <li><b>3</b><span>El panel de resultados: 1322 superficies válidas de 2000 y el factor crítico, 0.991.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/slip2d/slip2d-t03-10-calcular.webp" alt="El terraplén tras Compute: las superficies de bloque válidas en verde a lo largo de la capa débil, la crítica en rojo y la tabla de resultados con el factor de Spencer, 0.991" width="1400" height="840" loading="lazy"><span class="pin" style="--x:19.5%;--y:29.3%">1</span><span class="pin" style="--x:49.6%;--y:36.1%">2</span><span class="pin" style="--x:18.5%;--y:74.5%">3</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">11<small>Analysis → Interpret</small></span>
+            <h3 id="read-the-critical-surface"><span class="ht">Lee la superficie crítica</span><a class="anchor" href="#read-the-critical-surface" aria-label="Enlace a esta sección">#</a></h3>
+            <p><span class="ui">Interpret</span> abre los resultados de cada método. Una superficie no circular no tiene centro ni radio, así que el resumen deja esos campos en blanco. La superficie crítica entra por la coronación en <span class="m" data-tex="x = 0.41"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0.41</mn></mrow><annotation encoding="application/x-tex">x = 0.41</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.41</span></span></span></span><!--/k--></span> m, llega a la capa en <span class="m" data-tex="x = 10.9"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>10.9</mn></mrow><annotation encoding="application/x-tex">x = 10.9</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">10.9</span></span></span></span><!--/k--></span> m, la sigue a lo largo de 10.1 m y sale en <span class="m" data-tex="x = 25.6"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>25.6</mn></mrow><annotation encoding="application/x-tex">x = 25.6</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">25.6</span></span></span></span><!--/k--></span> m, 3.6 m más allá del pie.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>El método que se muestra y su factor de seguridad.</span></li>
+              <li><b>2</b><span>El resumen: 1322 superficies válidas de 2000 y el factor 0.991 tras 4 iteraciones.</span></li>
+              <li><b>3</b><span>La superficie crítica.</span></li>
+              <li><b>4</b><span>Las superficies, ordenadas por factor: las cuatro siguientes quedan a menos de 0.0013 del mínimo.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/slip2d/slip2d-t03-11-interpretar.webp" alt="La ventana Interpret del modelo 2a con la superficie crítica de Spencer a lo largo de la capa débil, factor de seguridad 0.991, el resumen y la tabla de superficies" width="1400" height="840" loading="lazy"><span class="pin" style="--x:56.5%;--y:5.2%">1</span><span class="pin" style="--x:96%;--y:17%">2</span><span class="pin" style="--x:16.5%;--y:26.7%">3</span><span class="pin" style="--x:88%;--y:42.9%">4</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">12<small>File → Open… · Ctrl+O</small></span>
+            <h3 id="add-the-berm-and-compute-again"><span class="ht">Añade la berma y vuelve a calcular</span><a class="anchor" href="#add-the-berm-and-compute-again" aria-label="Enlace a esta sección">#</a></h3>
+            <p>El modelo 2b añade al pie una berma de 12 m de ancho y 2 m de altura, del mismo relleno. Solo cambian dos líneas (<a class="xref" href="#tbl-t3-berm">Tabla 4</a>): el contorno externo incluye la berma, y la base del terraplén se prolonga hasta el nuevo pie, en (34, 0). Abre el archivo del modelo 2b, o edita los vértices del modelo 2a con <span class="ui">Boundaries → Edit</span>, y calcula.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>La berma, de <span class="m" data-tex="x = 18"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>18</mn></mrow><annotation encoding="application/x-tex">x = 18</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">18</span></span></span></span><!--/k--></span> a 30 m, en <span class="m" data-tex="y = 2"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">y = 2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span><!--/k--></span>.</span></li>
+              <li><b>2</b><span>La superficie crítica sigue ahora la capa a lo largo de 22.9 m y sale más allá del pie de la berma.</span></li>
+              <li><b>3</b><span>El factor de Spencer: 1.184.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/slip2d/slip2d-t03-13-berma-calcular.webp" alt="El modelo 2b tras Compute: el terraplén con una berma de pie, las superficies válidas a lo largo de la capa y la crítica en rojo, con el factor de Spencer, 1.184" width="1400" height="840" loading="lazy"><span class="pin" style="--x:42.4%;--y:28.1%">1</span><span class="pin" style="--x:56.6%;--y:36.7%">2</span><span class="pin" style="--x:18.5%;--y:74.5%">3</span></div></figure>
+        </li>
+      </ol>
+
+      <figure class="tbl" id="tbl-t3-berm">
+        <figcaption><span class="fignum">Tabla 4</span> Las dos líneas que cambian en el modelo 2b. La capa débil, la polilínea de la búsqueda por bloques y los materiales son los del modelo 2a.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Línea</th><th>Vértices (x, y), m</th></tr></thead>
+            <tbody>
+              <tr><td>Contorno externo</td><td><code>0,-12</code> · <code>60,-12</code> · <code>60,0</code> · <code>34,0</code> · <code>30,2</code> · <code>18,2</code> · <code>10,6</code> · <code>0,6</code></td></tr>
+              <tr><td>Base del terraplén</td><td><code>0,0</code> · <code>34,0</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h2 id="results"><span class="secnum">4</span><span class="ht">Los resultados</span><a class="anchor" href="#results" aria-label="Enlace a esta sección">#</a></h2>
+      <figure class="tbl" id="tbl-t3-result">
+        <figcaption><span class="fignum">Tabla 5</span> Factores de seguridad críticos de los dos modelos, calculados con OGR Slip2D 0.1.591 a partir de los modelos descargables. La fila de la búsqueda de camino usa el modelo 2a con <em>Search Method</em> en Path Search y las 5000 superficies que da por defecto.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Modelo</th><th>Búsqueda</th><th class="n">Spencer</th><th class="n">GLE</th><th class="n">Janbu corregido</th></tr></thead>
+            <tbody>
+              <tr><td>2a, sin berma</td><td>Por bloques, polilínea a lo largo de la capa</td><td class="n">0.991</td><td class="n">0.993</td><td class="n">0.985</td></tr>
+              <tr><td>2a, sin berma</td><td>De camino, 5000 superficies</td><td class="n">0.978</td><td class="n">0.985</td><td class="n">0.967</td></tr>
+              <tr><td>2b, berma de 12 × 2 m</td><td>Por bloques, polilínea a lo largo de la capa</td><td class="n">1.184</td><td class="n">1.169</td><td class="n">1.180</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>Sin la berma, el terraplén rompe a lo largo de la capa, con un factor inferior a 1 por los tres métodos. La berma añade peso sobre el lado pasivo del mecanismo y desplaza la salida de la superficie 12.6 m hacia fuera, de modo que el tramo de superficie que sigue la capa se alarga a más del doble: el factor de Spencer sube un 19 %, de 0.991 a 1.184. Las fuerzas entre dovelas del método de Spencer quedan casi horizontales: <span class="m" data-tex="\lambda = 0.073"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0.073</mn></mrow><annotation encoding="application/x-tex">\lambda = 0.073</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">λ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.073</span></span></span></span><!--/k--></span> sin la berma y 0.065 con ella.</p>
+      <p>La búsqueda de camino genera sus superficies tramo a tramo, sin saber dónde está la capa (<a href="../theory/search.html#path-search">Búsqueda de camino</a>). Encuentra el mismo mecanismo, con un factor de Spencer un 1.3 % menor que el de la búsqueda por bloques. Sus lados no están fijados a 45°: la superficie crítica entra por la coronación en <span class="m" data-tex="x = 2.4"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>2.4</mn></mrow><annotation encoding="application/x-tex">x = 2.4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">2.4</span></span></span></span><!--/k--></span> m, sigue la capa a lo largo de 8.7 m y sale en 26.5 m, con el lado activo más inclinado y el pasivo más tendido. Que dos búsquedas que construyen sus superficies de maneras tan distintas coincidan indica que se ha encontrado el mínimo.</p>
+
+      <figure class="fig shot-fig" id="fig-t3-berm">
+        <div class="art"><img src="../../../../assets/img/shots/slip2d/slip2d-t03-14-berma-interpretar.webp" alt="La ventana Interpret del modelo 2b: la superficie crítica baja desde la coronación hasta la capa, la sigue bajo la berma y sube más allá del pie de la berma, con factor de seguridad 1.184" width="1400" height="840" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 1</span> El modelo 2b en Interpret: la superficie crítica de Spencer deja la capa en <span class="m" data-tex="x = 33.5"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>33.5</mn></mrow><annotation encoding="application/x-tex">x = 33.5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">33.5</span></span></span></span><!--/k--></span> m y llega al terreno en 38.1 m, 4.1 m más allá del pie de la berma.</figcaption>
+      </figure>
+
+      <div class="impl">
+        <span class="label">En OGR Slip2D</span>
+        <p>Una polilínea de Block Search aporta a cada superficie de prueba dos puntos tomados sobre ella y todos los vértices de la polilínea que quedan entre ambos; la superficie sigue la polilínea entre los dos puntos y desde cada uno sube hasta el terreno con su ángulo de proyección. Después, la capa débil sustituye cada superficie por la más alta de las dos, ella misma o la capa. De las 2000 superficies del modelo 2a, son válidas 1322 para el método de Spencer, 1300 para GLE y 1576 para el método corregido de Janbu. Los recuentos difieren porque un método puede no dar una solución válida en una superficie en la que otro sí la da.</p>
+        <span class="src">Código: <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/e3454f4/ogr_slip2d/search.py" target="_blank" rel="noopener">ogr_slip2d/search.py</a>, <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/e3454f4/ogr_slip2d/weak_layers.py" target="_blank" rel="noopener">ogr_slip2d/weak_layers.py</a></span>
+      </div>
+
+      <h3 id="checks"><span class="ht">Qué comprobar en tus propios modelos</span><a class="anchor" href="#checks" aria-label="Enlace a esta sección">#</a></h3>
+      <ul>
+        <li>La dirección de rotura corresponde a hacia dónde mira el talud. Con la contraria, la búsqueda prueba superficies detrás de la coronación.</li>
+        <li>Cada región tiene su material. Una región sin asignar es del primer material de la lista, y el programa no avisa.</li>
+        <li>La capa débil tiene su material. Sin él, la capa cambia la forma de las superficies que recorta, pero no les da una resistencia propia.</li>
+        <li>Una segunda búsqueda de otro tipo encuentra un factor parecido. Si encuentra uno mucho menor, los objetos de la búsqueda por bloques están mal colocados.</li>
+      </ul>
+
+      <h2 id="download"><span class="secnum">5</span><span class="ht">Los modelos</span><a class="anchor" href="#download" aria-label="Enlace a esta sección">#</a></h2>
+      <p><a href="../../../../assets/models/ej02a-embankment-no-berm.ogr" download>ej02a-embankment-no-berm.ogr</a> y <a href="../../../../assets/models/ej02b-embankment-berm.ogr" download>ej02b-embankment-berm.ogr</a> son los dos modelos de este tutorial, todavía sin calcular: abre uno y pulsa <kbd>Ctrl</kbd>+<kbd>T</kbd>. Se guardaron con una versión anterior y dan los números de la <a class="xref" href="#tbl-t3-result">Tabla 5</a> en OGR Slip2D 0.1.591.</p>
+
+      <h2 id="further"><span class="secnum">6</span><span class="ht">Para seguir</span><a class="anchor" href="#further" aria-label="Enlace a esta sección">#</a></h2>
+      <div class="cards-doc">
+        <a href="../theory/search.html#block-search"><b>La búsqueda por bloques</b><span>Cómo se convierten los objetos en superficies de prueba.</span></a>
+        <a href="../theory/search.html#weak-layers"><b>Capas débiles</b><span>Cómo se recorta una superficie para que siga una capa.</span></a>
+        <a href="../theory/methods.html#spencer"><b>El método de Spencer</b><span>Equilibrio de fuerzas y de momentos con fuerzas entre dovelas paralelas.</span></a>
+        <a href="../theory/strength.html#undrained-depth"><b>Resistencia sin drenaje con la profundidad</b><span>Los tres modelos de una resistencia que crece con la profundidad.</span></a>
+      </div>
+
+      <h2 id="references"><span class="secnum">7</span><span class="ht">Referencias</span><a class="anchor" href="#references" aria-label="Enlace a esta sección">#</a></h2>
+      <ul class="refs">
+        <li><a href="../reference/bibliography.html#spencer1967">Spencer, E. (1967)</a>. A method of analysis of the stability of embankments assuming parallel inter-slice forces. <em>Géotechnique</em>, 17(1), 11–26.</li>
+        <li><a href="../reference/bibliography.html#morgenstern1965">Morgenstern, N.R. &amp; Price, V.E. (1965)</a>. The analysis of the stability of general slip surfaces. <em>Géotechnique</em>, 15(1), 79–93.</li>
+        <li><a href="../reference/bibliography.html#ladd1974">Ladd, C.C. &amp; Foott, R. (1974)</a>. New design procedure for stability of soft clays. <em>Journal of the Geotechnical Engineering Division, ASCE</em>, 100(GT7), 763–786.</li>
+        <li><a href="../reference/bibliography.html#boutrup1980">Boutrup, E. &amp; Lovell, C.W. (1980)</a>. Searching techniques in slope stability analysis. <em>Engineering Geology</em>, 16(1–2), 51–61.</li>
+      </ul>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Páginas">
+<a class="prev" href="../../../../es/docs/slip2d/tutorials/02-probabilistic-slope.html"><span class="label">← Anterior</span><b>Un análisis probabilístico de un talud</b></a>
+<a class="next" href="../../../../es/docs/slip2d/tutorials/04-earth-dam-seepage.html"><span class="label">Siguiente →</span><b>Una presa de tierra con filtración estacionaria</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/es/docs/slip2d/tutorials/03-embankment-weak-seam.html" target="_blank" rel="noopener">Editar esta página ↗</a><a href="https://github.com/samuelsl27/OGR-Slip2D/issues" target="_blank" rel="noopener">Informar de un problema ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="En esta página">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">En esta página</span><ul><li class="h2"><a href="#problem">1 El problema</a></li><li class="h2"><a href="#data">2 Los datos</a></li><li class="h2"><a href="#steps">3 Paso a paso</a></li><li class="h3"><a href="#set-the-failure-direction">Fija la dirección de rotura</a></li><li class="h3"><a href="#choose-the-methods-and-the-number-of-slices">Elige los métodos y el número de dovelas</a></li><li class="h3"><a href="#draw-the-section">Dibuja la sección</a></li><li class="h3"><a href="#separate-the-three-soils">Separa los tres suelos</a></li><li class="h3"><a href="#define-the-four-materials">Define los cuatro materiales</a></li><li class="h3"><a href="#give-each-region-its-soil">Asigna a cada región su suelo</a></li><li class="h3"><a href="#draw-the-weak-seam">Dibuja la capa débil</a></li><li class="h3"><a href="#choose-a-block-search">Elige una búsqueda por bloques</a></li><li class="h3"><a href="#tell-the-search-where-to-look">Indica a la búsqueda dónde buscar</a></li><li class="h3"><a href="#compute">Calcula</a></li><li class="h3"><a href="#read-the-critical-surface">Lee la superficie crítica</a></li><li class="h3"><a href="#add-the-berm-and-compute-again">Añade la berma y vuelve a calcular</a></li><li class="h2"><a href="#results">4 Los resultados</a></li><li class="h3"><a href="#checks">Qué comprobar en tus propios modelos</a></li><li class="h2"><a href="#download">5 Los modelos</a></li><li class="h2"><a href="#further">6 Para seguir</a></li><li class="h2"><a href="#references">7 Referencias</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Imprimir esta página</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Proyecto</div><div class="v">OpenGeoRock · software geotécnico de código abierto</div></div>
+      <div><div class="k">Institución</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Disponibles</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span> · SupraBlock <span data-v="suprablock">0.1.0</span></div></div>
+      <div><div class="k">Revisión</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio"><img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Programas de geotecnia de código abierto, desarrollados en la Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/slip2d/tutorials/03-embankment-weak-seam.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/slip2d/tutorials/03-embankment-weak-seam.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      </div>
+      <div>
+        <h5 class="fam-key fam-materials"><a href="../../../../es/products/materials.html">Materiales</a></h5>
+        <ul><li><a href="../../../../es/products/data.html">OGR Data</a></li></ul>
+        <h5 class="fam-key fam-limit-equilibrium mt-m"><a href="../../../../es/products/limit-equilibrium.html">Equilibrio límite</a></h5>
+        <ul><li><a href="../../../../es/products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5 class="fam-key fam-finite-elements"><a href="../../../../es/products/finite-elements.html">Elementos finitos</a></h5>
+        <ul><li><a href="../../../../es/products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="fam-key fam-blocks mt-m"><a href="../../../../es/products/blocks.html">Cuñas y bloques</a></h5>
+        <ul><li><a href="../../../../es/products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../../es/products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Recursos</h5>
+        <ul><li><a href="../../../../es/docs/index.html">Documentación</a></li><li><a href="../../../../es/download/index.html">Descargas</a></li><li><a href="../../../../es/ai/index.html">IA y MCP</a></li><li><a href="../../../../es/examples/index.html">Ejemplos</a></li><li><a href="../../../../es/verification/index.html">Verificación</a></li></ul>
+      </div>
+      <div>
+        <h5>Proyecto</h5>
+        <ul><li><a href="../../../../es/about/index.html">El proyecto</a></li><li><a href="../../../../es/about/index.html#cite">Cómo citar</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Correo</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · Los programas de OpenGeoRock son software libre (licencia AGPL-3.0 o posterior) y se distribuyen sin ninguna garantía.</span>
+      <span>Versiones preliminares · revisión del 2026-12-08</span>
+    </div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>
