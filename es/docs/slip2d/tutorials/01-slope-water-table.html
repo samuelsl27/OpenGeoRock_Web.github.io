@@ -1,0 +1,550 @@
+<!doctype html>
+<html class="no-js" lang="es" data-root="../../../../">
+<head>
+<meta charset="utf-8">
+<title>Un talud con nivel freático — documentación de OGR Slip2D</title>
+<meta name="description" content="Tutorial paso a paso: construye el ejemplo 3 de Arai y Tagyo (1985), un talud homogéneo con nivel freático, analízalo con una búsqueda de círculos en rejilla y compara el factor de seguridad de Bishop, 1.120, con el publicado, 1.138.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/es/docs/slip2d/tutorials/01-slope-water-table.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/slip2d/tutorials/01-slope-water-table.html">
+<link rel="alternate" hreflang="es" href="https://opengeorock.org/es/docs/slip2d/tutorials/01-slope-water-table.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/slip2d/tutorials/01-slope-water-table.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="Un talud con nivel freático — documentación de OGR Slip2D">
+<meta property="og:description" content="Tutorial paso a paso: construye el ejemplo 3 de Arai y Tagyo (1985), un talud homogéneo con nivel freático, analízalo con una búsqueda de círculos en rejilla y compara el factor de seguridad de Bishop, 1.120, con el publicado, 1.138.">
+<meta property="og:url" content="https://opengeorock.org/es/docs/slip2d/tutorials/01-slope-water-table.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../../assets/css/docs.css">
+<link rel="stylesheet" href="../../../../assets/vendor/katex/katex.min.css">
+<script src="../../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio">
+      <img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Productos <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Productos · siete programas en cuatro familias</span><a class="label" href="../../../../es/products/index.html">Todos los productos →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col fam-materials">
+              <a class="fam-label fam-key" href="../../../../es/products/materials.html"><b>Materiales</b></a>
+              <a class="mega-item" href="../../../../es/products/data.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Disponible · 0.1.3</span></b><span class="d">Propiedades resistentes de rocas y suelos</span></span></a>
+              <a class="mega-shot" href="../../../../es/products/data.html" tabindex="-1"><img src="../../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, ajustes de laboratorio</p>
+            </div>
+            <div class="mega-col fam-limit-equilibrium">
+              <a class="fam-label fam-key" href="../../../../es/products/limit-equilibrium.html"><b>Equilibrio límite</b></a>
+              <a class="mega-item" href="../../../../es/products/slip2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Disponible · 0.1.549</span></b><span class="d">Estabilidad de taludes en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planificado</span></b><span class="d">Superficies de rotura en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-finite-elements">
+              <a class="fam-label fam-key" href="../../../../es/products/finite-elements.html"><b>Elementos finitos</b></a>
+              <a class="mega-item" href="../../../../es/products/fem2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">En desarrollo · 0.0.179</span></b><span class="d">Tensión, deformación y túneles en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planificado</span></b><span class="d">Elementos finitos en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-blocks">
+              <a class="fam-label fam-key" href="../../../../es/products/blocks.html"><b>Cuñas y bloques</b></a>
+              <a class="mega-item" href="../../../../es/products/suprablock.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="34" height="34"><span><b>OGR SupraBlock <span class="st live">Disponible · 0.1.0</span></b><span class="d">Rotura plana, en cuña y por vuelco en taludes de roca</span></span></a>
+              <a class="mega-item" href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">En desarrollo</span></b><span class="d">Cuñas alrededor de excavaciones subterráneas</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Últimas versiones</span>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Slip2D/releases/latest" target="_blank" rel="noopener"><span><b>OGR Slip2D</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Data/releases/latest" target="_blank" rel="noopener"><span><b>OGR Data</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-SupraBlock/releases/latest" target="_blank" rel="noopener"><span><b>OGR SupraBlock</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../../es/download/index.html">Todas las descargas <span>→</span></a></li>
+                <li><a href="../../../../es/ai/index.html">IA y servidor MCP <span>→</span></a></li>
+                <li><a href="../../../../es/docs/index.html">Documentación por programa <span>→</span></a></li>
+                <li><a href="../../../../es/verification/index.html">Verificación <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+      <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+      <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+      <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+      <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+      <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/slip2d/tutorials/01-slope-water-table.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/slip2d/tutorials/01-slope-water-table.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock en GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Principal (móvil)">
+    <span class="label fam-key fam-materials">Materiales</span>
+    <a href="../../../../es/products/data.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label fam-key fam-limit-equilibrium">Equilibrio límite</span>
+    <a href="../../../../es/products/slip2d.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label fam-key fam-finite-elements">Elementos finitos</span>
+    <a href="../../../../es/products/fem2d.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.179</small></a>
+    <span class="label fam-key fam-blocks">Cuñas y bloques</span>
+    <a href="../../../../es/products/suprablock.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="28" height="28">OGR SupraBlock<small>0.1.0</small></a>
+    <a href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>En desarrollo</small></a>
+    <span class="label">Recursos</span>
+    <a href="../../../../es/products/index.html" data-nav="products">Todos los productos</a>
+    <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+    <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+    <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+    <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+    <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+    <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/slip2d/tutorials/01-slope-water-table.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/slip2d/tutorials/01-slope-water-table.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Buscar en la documentación  /" aria-label="Buscar en la documentación" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programas"><a href="../../../../es/docs/data/index.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../../es/docs/slip2d/index.html" aria-current="true"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><span class="soon" title="En preparación"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>En preparación</small></span><span class="soon" title="En preparación"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>En preparación</small></span><span class="soon" title="En preparación"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span><small>En preparación</small></span></nav>
+<nav class="doc-nav" aria-label="Documentación">
+<a class="home" href="../../../../es/docs/slip2d/index.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"> OGR Slip2D</a>
+<span class="prog-links"><a href="../../../../es/download/index.html#slip2d">Descargar</a><a href="https://github.com/samuelsl27/OGR-Slip2D" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span>
+<details open><summary>1 · Primeros pasos</summary><ul>
+<li><a href="../../../../es/docs/slip2d/getting-started/installation.html"><span class="n">1.1</span><span>Instalación</span></a></li>
+<li><a href="../../../../es/docs/slip2d/getting-started/quick-start.html"><span class="n">1.2</span><span>Inicio rápido: tu primer modelo</span></a></li>
+<li><a href="../../../../es/docs/slip2d/getting-started/interface.html"><span class="n">1.3</span><span>La interfaz</span></a></li>
+</ul></details>
+<details open><summary>2 · Guía de usuario</summary><ul>
+<li><a href="../../../../es/docs/slip2d/user-guide/project-settings.html"><span class="n">2.1</span><span>Configuración del proyecto</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/geometry.html"><span class="n">2.2</span><span>Geometría y contornos</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/materials.html"><span class="n">2.3</span><span>Materiales</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/water.html"><span class="n">2.4</span><span>Agua y presión intersticial</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/loads.html"><span class="n">2.5</span><span>Cargas y acción sísmica</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/supports.html"><span class="n">2.6</span><span>Soportes</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/surfaces.html"><span class="n">2.7</span><span>Superficies de rotura y búsqueda</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/results.html"><span class="n">2.8</span><span>Cálculo e interpretación de resultados</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/groundwater.html"><span class="n">2.9</span><span>Agua subterránea por elementos finitos</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/probabilistic.html"><span class="n">2.10</span><span>Análisis probabilístico y de sensibilidad</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/design-standards.html"><span class="n">2.11</span><span>Normas de diseño</span></a></li>
+<li><a href="../../../../es/docs/slip2d/user-guide/automation.html"><span class="n">2.12</span><span>Informes, scripts y línea de comandos</span></a></li>
+</ul></details>
+<details open><summary>3 · Manual de teoría</summary><ul>
+<li><a href="../../../../es/docs/slip2d/theory/limit-equilibrium.html"><span class="n">3.1</span><span>Equilibrio límite y factor de seguridad</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/methods.html"><span class="n">3.2</span><span>Métodos de dovelas</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/interslice.html"><span class="n">3.3</span><span>Fuerzas entre dovelas, convergencia y admisibilidad</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/search.html"><span class="n">3.4</span><span>Búsqueda de la superficie de rotura</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/strength.html"><span class="n">3.5</span><span>Modelos de resistencia al corte</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/pore-pressure.html"><span class="n">3.6</span><span>Presión intersticial y resistencia de los suelos no saturados</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/seepage.html"><span class="n">3.7</span><span>Filtración por elementos finitos</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/rapid-drawdown.html"><span class="n">3.8</span><span>Desembalse rápido</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/seismic.html"><span class="n">3.9</span><span>Análisis sísmico</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/supports.html"><span class="n">3.10</span><span>Fuerzas de soporte</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/probabilistic.html"><span class="n">3.11</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/slip2d/theory/partial-factors.html"><span class="n">3.12</span><span>Coeficientes parciales (Eurocódigo 7)</span></a></li>
+</ul></details>
+<details open><summary>4 · Verificación</summary><ul>
+<li><a href="../../../../es/docs/slip2d/verification/methodology.html"><span class="n">4.1</span><span>Metodología de verificación</span></a></li>
+<li><a href="../../../../es/docs/slip2d/verification/slope-benchmarks.html"><span class="n">4.2</span><span>Casos de referencia de equilibrio límite</span></a></li>
+<li><a href="../../../../es/docs/slip2d/verification/analytic-checks.html"><span class="n">4.3</span><span>Agua subterránea y comprobaciones analíticas</span></a></li>
+</ul></details>
+<details open><summary>5 · Referencia</summary><ul>
+<li><a href="../../../../es/docs/slip2d/reference/mcp.html"><span class="n">5.1</span><span>Servidor MCP</span></a></li>
+<li><a href="../../../../es/docs/slip2d/reference/cli.html"><span class="n">5.2</span><span>Interfaz de línea de comandos</span></a></li>
+<li><a href="../../../../es/docs/slip2d/reference/python-api.html"><span class="n">5.3</span><span>API de Python</span></a></li>
+<li><a href="../../../../es/docs/slip2d/reference/file-format.html"><span class="n">5.4</span><span>El formato de archivo .ogr</span></a></li>
+<li><a href="../../../../es/docs/slip2d/reference/error-codes.html"><span class="n">5.5</span><span>Códigos de error</span></a></li>
+<li><a href="../../../../es/docs/slip2d/reference/notation.html"><span class="n">5.6</span><span>Notación y glosario</span></a></li>
+<li><a href="../../../../es/docs/slip2d/reference/bibliography.html"><span class="n">5.7</span><span>Bibliografía</span></a></li>
+</ul></details>
+<details open><summary>Tutoriales</summary><ul>
+<li><a class="nonum" href="../../../../es/docs/slip2d/tutorials/01-slope-water-table.html" aria-current="page"><span>Un talud con nivel freático</span></a><ol class="subs"><li><a href="#problem"><span class="n">1</span><span>El problema</span></a></li><li><a href="#data"><span class="n">2</span><span>Los datos</span></a></li><li><a href="#steps"><span class="n">3</span><span>Paso a paso</span></a></li><li><a href="#results"><span class="n">4</span><span>El resultado frente a la referencia</span></a></li><li><a href="#download"><span class="n">5</span><span>El modelo</span></a></li><li><a href="#further"><span class="n">6</span><span>Para seguir</span></a></li><li><a href="#references"><span class="n">7</span><span>Referencias</span></a></li></ol></li>
+<li><a class="nonum" href="../../../../es/docs/slip2d/tutorials/02-probabilistic-slope.html"><span>Un análisis probabilístico de un talud</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contenido</button>
+<nav class="crumbs label" aria-label="Ruta de navegación"><a href="../../../../es/docs/index.html">Documentación</a><span aria-hidden="true">/</span><a href="../../../../es/docs/slip2d/index.html">OGR Slip2D</a><span aria-hidden="true">/</span><span>Tutoriales</span></nav>
+<div class="chapter label">Tutoriales</div>
+<h1>Un talud con nivel freático</h1>
+<div class="meta label"><span>Válido para OGR Slip2D <span data-v>0.1.549</span></span><span class="meta-links"><a href="../../../../es/download/index.html#slip2d">Descargar</a><a href="https://github.com/samuelsl27/OGR-Slip2D" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <p class="lede">En este tutorial vas a construir, a partir de un proyecto vacío, un talud homogéneo con nivel freático; después lo analizarás con una búsqueda de círculos en rejilla y leerás la superficie crítica dovela a dovela. El talud es el ejemplo 3 de Arai y Tagyo (1985), que dan un factor de seguridad de Bishop simplificado de 1.138; OGR Slip2D obtiene 1.120. Se tarda unos veinte minutos, y el modelo terminado se puede <a href="#download">descargar</a>.</p>
+
+      <h2 id="problem"><span class="secnum">1</span><span class="ht">El problema</span><a class="anchor" href="#problem" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Un talud de 20 m de altura, con una inclinación de 2V:3H (33.7°), se apoya en un estrato de 15 m de espesor. El suelo es homogéneo, con cohesión efectiva <span class="m" data-tex="c' = 41.65"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>c</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo>=</mo><mn>41.65</mn></mrow><annotation encoding="application/x-tex">c&#x27; = 41.65</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7519em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">41.65</span></span></span></span><!--/k--></span> kPa, ángulo de rozamiento <span class="m" data-tex="\phi' = 15^\circ"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>ϕ</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo>=</mo><msup><mn>15</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">\phi&#x27; = 15^\circ</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.9463em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">ϕ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6741em;"></span><span class="mord">1</span><span class="mord"><span class="mord">5</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6741em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span></span><!--/k--></span> y peso específico 18.82 kN/m³. Un nivel freático entra en el talud por el pie y sube por su interior hasta quedar 3 m por debajo de la coronación en el borde derecho del modelo. La presión intersticial es hidrostática por debajo del nivel freático y nula por encima.</p>
+      <p>El problema es el ejemplo 3 de <a class="cite" href="../reference/bibliography.html#arai1985">Arai y Tagyo (1985)</a>. Su ejemplo 1 es el mismo talud sin agua, así que entre los dos aíslan el efecto de la presión intersticial: el factor de Bishop publicado baja de 1.451 a 1.138. Ambos forman parte de los casos de validación del programa (casos 004 y 005 de <a href="../verification/slope-benchmarks.html">Casos de referencia de equilibrio límite</a>).</p>
+      <p>El método de dovelas y el método simplificado de Bishop se explican en <a href="../theory/limit-equilibrium.html">Equilibrio límite</a> y en <a href="../theory/methods.html#bishop">Métodos de dovelas</a>; la presión intersticial bajo un nivel freático, en <a href="../theory/pore-pressure.html">Presión intersticial</a>, y la búsqueda en rejilla, en <a href="../theory/search.html#grid-search">Búsqueda de la superficie de rotura</a>.</p>
+
+      <h2 id="data"><span class="secnum">2</span><span class="ht">Los datos</span><a class="anchor" href="#data" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Las coordenadas están en metros, con <span class="m" data-tex="x"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span><!--/k--></span> hacia la derecha e <span class="m" data-tex="y"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi></mrow><annotation encoding="application/x-tex">y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span></span></span></span><!--/k--></span> hacia arriba. El talud mira a la izquierda: el pie está en (18, 15) y la coronación en (48, 35).</p>
+      <figure class="tbl" id="tbl-t1-geometry">
+        <figcaption><span class="fignum">Tabla 1</span> El contorno externo y el nivel freático, cada uno en el orden en que se dibuja.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Línea</th><th>Vértices (x, y), m</th></tr></thead>
+            <tbody>
+              <tr><td>Contorno externo</td><td><code>0,0</code> · <code>66,0</code> · <code>66,35</code> · <code>48,35</code> · <code>18,15</code> · <code>0,15</code></td></tr>
+              <tr><td>Nivel freático</td><td><code>0,15</code> · <code>18,15</code> · <code>30,23</code> · <code>48,29</code> · <code>66,32</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <figure class="tbl" id="tbl-t1-material">
+        <figcaption><span class="fignum">Tabla 2</span> El suelo, tal como se introduce en <span class="ui">Properties → Define Materials…</span>.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Campo</th><th class="n">Valor</th></tr></thead>
+            <tbody>
+              <tr><td>Name</td><td class="n">soil</td></tr>
+              <tr><td>Unit Weight</td><td class="n">18.82 kN/m³</td></tr>
+              <tr><td>Strength Type</td><td class="n">Mohr-Coulomb</td></tr>
+              <tr><td>Cohesión efectiva c′</td><td class="n">41.65 kPa</td></tr>
+              <tr><td>Ángulo de rozamiento efectivo φ′</td><td class="n">15°</td></tr>
+              <tr><td>Water Parameters, Type</td><td class="n">Water Table</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <figure class="tbl" id="tbl-t1-settings">
+        <figcaption><span class="fignum">Tabla 3</span> Análisis y búsqueda. Todo lo demás conserva el valor por defecto del programa.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Elemento</th><th>Valor</th><th>Por defecto</th></tr></thead>
+            <tbody>
+              <tr><td>Unidades</td><td>Metric, stress as kPa</td><td>igual</td></tr>
+              <tr><td>Dirección de rotura</td><td>Right to Left</td><td>igual</td></tr>
+              <tr><td>Métodos</td><td>Bishop Simplified, Janbu Simplified, Janbu Corrected</td><td>los dos primeros</td></tr>
+              <tr><td>Número de dovelas</td><td>30</td><td>25</td></tr>
+              <tr><td>Tipo de superficie y búsqueda</td><td>Circular, Grid Search</td><td>igual</td></tr>
+              <tr><td>Incremento de radio</td><td>12</td><td>10</td></tr>
+              <tr><td>Rejilla de centros</td><td><span class="m" data-tex="x"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span><!--/k--></span> de 10 a 70, <span class="m" data-tex="y"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi></mrow><annotation encoding="application/x-tex">y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span></span></span></span><!--/k--></span> de 35 a 90, nx = ny = 25</td><td>automática, 12 × 12</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h2 id="steps"><span class="secnum">3</span><span class="ht">Paso a paso</span><a class="anchor" href="#steps" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Cada paso indica la entrada del menú y su atajo de teclado. Los números de cada captura corresponden a las notas que la acompañan. Los puntos se escriben en el campo <span class="ui">Enter X,Y</span>, en el extremo derecho de la barra de estado, de vértice en vértice, y cada uno se confirma con <kbd>Enter</kbd>.</p>
+      <ol class="guided">
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">01<small>File → New Project · Ctrl+N</small></span>
+            <h3 id="start-an-empty-project"><span class="ht">Empieza un proyecto vacío</span><a class="anchor" href="#start-an-empty-project" aria-label="Enlace a esta sección">#</a></h3>
+            <p>Arranca el programa y elige <span class="ui">File → New Project</span>. El lienzo está vacío, y el panel de resultados de debajo indica que todavía no hay resultados.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span><span class="ui">New Project</span>, el primer botón de la barra de herramientas.</span></li>
+              <li><b>2</b><span><span class="ui">Project Settings</span>, el paso siguiente.</span></li>
+              <li><b>3</b><span>El campo donde se escriben los vértices.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/slip2d/slip2d-t01-01-proyecto-nuevo.webp" alt="Ventana principal de OGR Slip2D con un proyecto vacío: menús, barra de herramientas, una cuadrícula vacía y el panel de resultados" width="1400" height="840" loading="lazy"><span class="pin" style="--x:1.3%;--y:5.3%">1</span><span class="pin" style="--x:20.2%;--y:5.3%">2</span><span class="pin" style="--x:89.5%;--y:98.4%">3</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">02<small>Analysis → Project Settings… · Ctrl+J</small></span>
+            <h3 id="check-the-units-and-the-failure-direction"><span class="ht">Comprueba las unidades y la dirección de rotura</span><a class="anchor" href="#check-the-units-and-the-failure-direction" aria-label="Enlace a esta sección">#</a></h3>
+            <p>La página <em>General</em> ya tiene lo que este talud necesita: unidades SI con las tensiones en kPa, y la masa deslizando de derecha a izquierda, que es hacia donde mira el talud.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span><em>Units</em>: Metric, stress as kPa (m, kN, kN/m, kPa, kN/m³).</span></li>
+              <li><b>2</b><span><em>Failure Direction</em>: Right to Left.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/slip2d/slip2d-t01-08-dialogo-proyecto.webp" alt="Página General de Project Settings: unidades métricas con tensiones en kPa y dirección de rotura Right to Left" width="1000" height="608" loading="lazy"><span class="pin" style="--x:60%;--y:15%">1</span><span class="pin" style="--x:36.5%;--y:47.5%">2</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">03<small>Project Settings → Methods</small></span>
+            <h3 id="choose-the-methods-and-the-number-of-slices"><span class="ht">Elige los métodos y el número de dovelas</span><a class="anchor" href="#choose-the-methods-and-the-number-of-slices" aria-label="Enlace a esta sección">#</a></h3>
+            <p>En la página <em>Methods</em>, marca también <em>Janbu Corrected</em> (Bishop Simplified y Janbu Simplified vienen marcados por defecto) y fija el número de dovelas en 30, el que usa el caso de validación. Pulsa <span class="ui">OK</span>.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>Bishop Simplified: el método del que dan resultado Arai y Tagyo.</span></li>
+              <li><b>2</b><span>Janbu Simplified y Janbu Corrected, calculados para comparar; el artículo no da ningún valor para ellos.</span></li>
+              <li><b>3</b><span>Janbu Generalized queda sin marcar. Más abajo en la página, <em>Number of slices</em>: 30; la tolerancia de convergencia (0.005) y el límite de iteraciones (50) conservan sus valores por defecto.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/slip2d/slip2d-t01-03-proyecto-metodos-0.1.591.webp" alt="Página Methods de Project Settings con Bishop Simplified, Janbu Simplified y Janbu Corrected marcados; Janbu Generalized y los demás métodos, sin marcar" width="1000" height="608" loading="lazy"><span class="pin" style="--x:23.3%;--y:14.9%">1</span><span class="pin" style="--x:23.3%;--y:27.4%">2</span><span class="pin" style="--x:23.3%;--y:33.7%">3</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">04<small>Boundaries → Add External Boundary · Ctrl+1</small></span>
+            <h3 id="draw-the-slope"><span class="ht">Dibuja el talud</span><a class="anchor" href="#draw-the-slope" aria-label="Enlace a esta sección">#</a></h3>
+            <p>Escribe los seis vértices del contorno externo de la <a class="xref" href="#tbl-t1-geometry">Tabla 1</a>: <code>0,0</code> · <code>66,0</code> · <code>66,35</code> · <code>48,35</code> · <code>18,15</code> · <code>0,15</code>. Después, haz clic derecho en el lienzo y elige <span class="ui">Close Boundary</span>, o pulsa <kbd>Enter</kbd> con el cursor sobre el lienzo. <span class="ui">Undo last vertex</span>, en el mismo menú, deshace un error, y <kbd>Esc</kbd> cancela el dibujo.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>El pie, en (18, 15).</span></li>
+              <li><b>2</b><span>La coronación, en (48, 35).</span></li>
+              <li><b>3</b><span>Mientras no se defina una rejilla, el programa coloca una automática sobre el talud, dibujada con cruces.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/slip2d/slip2d-t01-02-contorno-externo.webp" alt="El contorno externo del talud dibujado en el lienzo, relleno con el color del suelo, con la rejilla automática de centros encima" width="1400" height="840" loading="lazy"><span class="pin" style="--x:38.4%;--y:41.2%">1</span><span class="pin" style="--x:60.9%;--y:16.2%">2</span><span class="pin" style="--x:49.6%;--y:11.8%">3</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">05<small>Properties → Define Materials…</small></span>
+            <h3 id="define-the-soil"><span class="ht">Define el suelo</span><a class="anchor" href="#define-the-soil" aria-label="Enlace a esta sección">#</a></h3>
+            <p>Una región a la que nadie asigna material toma el primero de la lista, así que aquí no hay nada que asignar: introduce los valores de la <a class="xref" href="#tbl-t1-material">Tabla 2</a> en el primer material. De momento, deja <em>Water Parameters</em> como están; los fija el paso 07, y la captura muestra el diálogo tal como queda después de ese paso.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>El nombre, <code>soil</code>.</span></li>
+              <li><b>2</b><span>El peso específico. El peso específico saturado solo se usa si su casilla está marcada.</span></li>
+              <li><b>3</b><span><em>Strength Type</em>: Mohr-Coulomb, con c′ = 41.65 kPa y φ′ = 15°.</span></li>
+              <li><b>4</b><span><em>Water Parameters</em>: el material toma la presión intersticial del primer nivel freático del modelo.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/slip2d/slip2d-t01-09-dialogo-materiales.webp" alt="Diálogo Define Materials con el suelo: 18.82 kN/m3, Mohr-Coulomb con c' = 41.65 kPa y phi' = 15 grados, parámetros de agua Water Table" width="1000" height="869" loading="lazy"><span class="pin" style="--x:75%;--y:8.3%">1</span><span class="pin" style="--x:66.7%;--y:19.2%">2</span><span class="pin" style="--x:74%;--y:46%">3</span><span class="pin" style="--x:72%;--y:62%">4</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">06<small>Boundaries → Add Water Table · Ctrl+3</small></span>
+            <h3 id="draw-the-water-table"><span class="ht">Dibuja el nivel freático</span><a class="anchor" href="#draw-the-water-table" aria-label="Enlace a esta sección">#</a></h3>
+            <p>Escribe los cinco vértices del nivel freático de la <a class="xref" href="#tbl-t1-geometry">Tabla 1</a>, de izquierda a derecha, y termina con <span class="ui">Done</span> en el menú del clic derecho o con <kbd>Enter</kbd> sobre el lienzo. Un nivel freático es una línea abierta y tiene que cruzar todo el ancho del modelo.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>El nivel freático sigue el terreno desde el borde izquierdo hasta el pie y después sube por el interior del talud.</span></li>
+              <li><b>2</b><span>La letra W y el círculo identifican la línea como nivel freático (una línea piezométrica lleva una P).</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/slip2d/slip2d-t01-04-nivel-freatico.webp" alt="El talud con el nivel freático dibujado como una línea azul desde el borde izquierdo, por el pie, hasta el borde derecho, 3 m por debajo de la coronación" width="1400" height="840" loading="lazy"><span class="pin" style="--x:54.2%;--y:27.4%">1</span><span class="pin" style="--x:49.3%;--y:30.2%">2</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">07<small>Properties → Assign Water Surface…</small></span>
+            <h3 id="tell-the-soil-to-use-the-water-table"><span class="ht">Indica al suelo que use el nivel freático</span><a class="anchor" href="#tell-the-soil-to-use-the-water-table" aria-label="Enlace a esta sección">#</a></h3>
+            <p>Un nivel freático no tiene ningún efecto hasta que un material remite a él. Al terminar la línea se abre solo el diálogo <em>Assign Water Surface</em> (también está en el menú <span class="ui">Properties</span>): marca <code>soil</code> y pulsa <span class="ui">OK</span>. El tipo de agua del material pasa a ser <em>Water Table</em>, que es lo que muestra el diálogo del paso 05.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>La superficie de agua que se asigna.</span></li>
+              <li><b>2</b><span>Los materiales que tomarán de ella la presión intersticial.</span></li>
+              <li><b>3</b><span>La superficie que usa ahora cada material: todavía ninguna.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/slip2d/slip2d-t01-05-asignar-nivel-freatico.webp" alt="Diálogo Assign Water Surface con el nivel freático seleccionado y el material soil en la lista" width="840" height="510" loading="lazy"><span class="pin" style="--x:57%;--y:7%">1</span><span class="pin" style="--x:10%;--y:37.5%">2</span><span class="pin" style="--x:85%;--y:37.5%">3</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">08<small>Surfaces → Add Grid…</small></span>
+            <h3 id="place-the-grid-of-centres"><span class="ht">Coloca la rejilla de centros</span><a class="anchor" href="#place-the-grid-of-centres" aria-label="Enlace a esta sección">#</a></h3>
+            <p>Escribe los límites de la rejilla y el número de intervalos, y pulsa <span class="ui">OK</span>. El programa cuenta <em>nx</em> y <em>ny</em> como intervalos, así que 25 da 26 columnas y 26 filas: 676 centros. <span class="ui">Pick rectangle on canvas</span> dibuja el mismo rectángulo con dos clics.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span><span class="m" data-tex="x"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span><!--/k--></span> de 10 a 70 m.</span></li>
+              <li><b>2</b><span><span class="m" data-tex="y"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi></mrow><annotation encoding="application/x-tex">y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span></span></span></span><!--/k--></span> de 35 a 90 m, por encima de la coronación.</span></li>
+              <li><b>3</b><span>25 intervalos en cada dirección.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/slip2d/slip2d-t01-06-dialogo-rejilla.webp" alt="Diálogo Add Grid: X de 10 a 70, Y de 35 a 90, nx y ny iguales a 25" width="660" height="849" loading="lazy"><span class="pin" style="--x:54.5%;--y:32.4%">1</span><span class="pin" style="--x:54.5%;--y:52.2%">2</span><span class="pin" style="--x:54.5%;--y:72%">3</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">09<small>Surfaces → Surface Options…</small></span>
+            <h3 id="set-the-radius-increment"><span class="ht">Fija el incremento de radio</span><a class="anchor" href="#set-the-radius-increment" aria-label="Enlace a esta sección">#</a></h3>
+            <p>Deja las superficies circulares y la búsqueda en rejilla, y pon <em>Radius Increment</em> en 12. Para cada centro, el programa prueba 13 radios, repartidos entre el del círculo que apenas toca la superficie del talud y el del círculo que pasa por el extremo más cercano del talud; en total, la búsqueda forma 676 × 13 = 8788 círculos.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span><em>Surface Type</em>: Circular.</span></li>
+              <li><b>2</b><span><em>Search Method</em>: Grid Search.</span></li>
+              <li><b>3</b><span><em>Radius Increment</em>: 12, el número de pasos entre el radio menor y el mayor.</span></li>
+              <li><b>4</b><span><em>Create tension crack for reverse curvature</em>: activada por defecto, y se deja así.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/slip2d/slip2d-t01-10-dialogo-superficies.webp" alt="Diálogo Surface Options: superficies circulares, Grid Search, incremento de radio 12" width="897" height="990" loading="lazy"><span class="pin" style="--x:24%;--y:19%">1</span><span class="pin" style="--x:56%;--y:25%">2</span><span class="pin" style="--x:53.5%;--y:35.9%">3</span><span class="pin" style="--x:24%;--y:47.9%">4</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">10<small>Analysis → Compute · Ctrl+T</small></span>
+            <h3 id="compute"><span class="ht">Calcula</span><a class="anchor" href="#compute" aria-label="Enlace a esta sección">#</a></h3>
+            <p>El modelo está completo (<a class="xref" href="#fig-t1-model">Figura 1</a>). Elige <span class="ui">Analysis → Compute</span>. El lienzo muestra entonces los círculos válidos del primer método, el crítico en rojo, y cada celda de la rejilla coloreada según el menor factor obtenido desde ese centro.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>El círculo crítico del método de Bishop.</span></li>
+              <li><b>2</b><span>La rejilla coloreada según el factor mínimo de cada centro: los valores bajos (en rojo) forman una franja por encima de la mitad del talud.</span></li>
+              <li><b>3</b><span>El panel de resultados: 5928 círculos válidos, factor crítico 1.120 y las mejores superficies, ordenadas.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/slip2d/slip2d-t01-11-calcular.webp" alt="El talud tras Compute: los círculos válidos en verde, el círculo crítico en rojo, la rejilla de centros coloreada según el factor de seguridad y la tabla de resultados" width="1400" height="840" loading="lazy"><span class="pin" style="--x:48%;--y:43.8%">1</span><span class="pin" style="--x:46%;--y:12.5%">2</span><span class="pin" style="--x:15.8%;--y:74.5%">3</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">11<small>Analysis → Interpret</small></span>
+            <h3 id="read-the-critical-surface"><span class="ht">Lee la superficie crítica</span><a class="anchor" href="#read-the-critical-surface" aria-label="Enlace a esta sección">#</a></h3>
+            <p><span class="ui">Interpret</span> abre los resultados en una ventana propia, que solo lee el modelo. La lista de métodos de la parte superior cambia entre los tres métodos.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>El método que se muestra y su factor de seguridad.</span></li>
+              <li><b>2</b><span>El resumen: 5928 superficies válidas de 8788 intentos, factor 1.120 tras 3 iteraciones, centro (29.20, 43.80), radio 30.86 m.</span></li>
+              <li><b>3</b><span>La escala de colores de la rejilla.</span></li>
+              <li><b>4</b><span>Las superficies, ordenadas por factor.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/slip2d/slip2d-t01-12-interpretar.webp" alt="La ventana Interpret: el círculo crítico con factor de seguridad 1.120, la leyenda de colores, el resumen con centro (29.20, 43.80) y radio 30.86 m, y la tabla de superficies" width="1400" height="840" loading="lazy"><span class="pin" style="--x:26.7%;--y:5.2%">1</span><span class="pin" style="--x:88%;--y:23.3%">2</span><span class="pin" style="--x:2.5%;--y:34.7%">3</span><span class="pin" style="--x:88%;--y:52%">4</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">12<small>Interpret: Query → Show Slices</small></span>
+            <h3 id="look-at-the-slices"><span class="ht">Mira las dovelas</span><a class="anchor" href="#look-at-the-slices" aria-label="Enlace a esta sección">#</a></h3>
+            <p><span class="ui">Query → Show Slices</span> dibuja las 30 dovelas del círculo crítico. Después, <span class="ui">Query → Query Slice Data</span> llena el panel <em>Slice Data</em> con la geometría, las fuerzas y la presión intersticial de la dovela en la que hagas clic. La <a class="xref" href="#tbl-t1-slices">Tabla 5</a> recoge algunas.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>Las dovelas, entre la superficie del talud y el círculo.</span></li>
+              <li><b>2</b><span>El panel <em>Slice Data</em>, vacío hasta que se hace clic en una dovela en modo de consulta.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/slip2d/slip2d-t01-13-dovelas.webp" alt="La ventana Interpret con las 30 dovelas del círculo crítico dibujadas como líneas verticales y el panel Slice Data debajo" width="1400" height="840" loading="lazy"><span class="pin" style="--x:47.9%;--y:34.7%">1</span><span class="pin" style="--x:25%;--y:78.5%">2</span></div></figure>
+        </li>
+      </ol>
+
+      <figure class="fig shot-fig" id="fig-t1-model">
+        <div class="art"><img src="../../../../assets/img/shots/slip2d/slip2d-t01-07-modelo-completo.webp" alt="El modelo terminado: el talud, el nivel freático y la rejilla de centros por encima de la coronación" width="1400" height="840" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 1</span> El modelo terminado, antes de calcular: el contorno externo, el nivel freático (en azul) y la rejilla de 26 × 26 centros sobre el talud.</figcaption>
+      </figure>
+
+      <h2 id="results"><span class="secnum">4</span><span class="ht">El resultado frente a la referencia</span><a class="anchor" href="#results" aria-label="Enlace a esta sección">#</a></h2>
+      <figure class="tbl" id="tbl-t1-result">
+        <figcaption><span class="fignum">Tabla 4</span> Círculos críticos hallados por la búsqueda en rejilla, calculados con OGR Slip2D 0.1.591 a partir del modelo del tutorial. La versión 0.1.549 dio los mismos números hasta la última cifra. La referencia es el ejemplo 3 de Arai y Tagyo (1985), que solo da el valor de Bishop.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Método</th><th class="n">F, OGR Slip2D</th><th class="n">F, referencia</th><th class="n">Diferencia</th><th class="n">Centro (m)</th><th class="n">Radio (m)</th></tr></thead>
+            <tbody>
+              <tr><td>Bishop simplificado</td><td class="n">1.120</td><td class="n">1.138</td><td class="n">−1.6 %</td><td class="n">(29.20, 43.80)</td><td class="n">30.86</td></tr>
+              <tr><td>Janbu simplificado</td><td class="n">1.046</td><td class="n">—</td><td class="n">—</td><td class="n">(29.20, 41.60)</td><td class="n">31.56</td></tr>
+              <tr><td>Janbu corregido</td><td class="n">1.131</td><td class="n">—</td><td class="n">—</td><td class="n">(29.20, 43.80)</td><td class="n">32.39</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>Los casos de validación del programa admiten en este caso una diferencia del 2.5 %. La tolerancia sale de la propia fuente: el valor de 1985 y los reanálisis posteriores recogidos en el archivo del caso difieren un 1.9 %, y el resultado del programa queda del lado de los reanálisis (<a href="../verification/methodology.html">Metodología de verificación</a>).</p>
+      <p>Sin el nivel freático, el mismo talud da 1.451 en el artículo (caso 004 de los casos de validación). La caída del 22 % se debe solo a la presión intersticial, porque los dos modelos comparten geometría y suelo.</p>
+      <p>El método simplificado de Janbu encuentra su mínimo en un círculo más superficial que el de Bishop. Cada método recorre la rejilla completa por separado, así que los tres círculos críticos no tienen por qué coincidir; para comparar dos métodos sobre el mismo círculo, evalúa ese círculo con los dos (<a href="../user-guide/surfaces.html">Superficies de rotura</a>).</p>
+
+      <figure class="tbl" id="tbl-t1-slices">
+        <figcaption><span class="fignum">Tabla 5</span> Algunas dovelas del círculo crítico de Bishop, numeradas desde el pie, tal como las calcula el programa (OGR Slip2D 0.1.591). <span class="m" data-tex="\alpha"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi></mrow><annotation encoding="application/x-tex">\alpha</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span></span></span></span><!--/k--></span> es la inclinación de la base, negativa donde la base sube hacia el pie; <span class="m" data-tex="u"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi></mrow><annotation encoding="application/x-tex">u</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">u</span></span></span></span><!--/k--></span> es la presión intersticial en el punto medio de la base.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th class="n">Dovela</th><th class="n">x (m)</th><th class="n">b (m)</th><th class="n">α (°)</th><th class="n">W (kN/m)</th><th class="n">u (kPa)</th></tr></thead>
+            <tbody>
+              <tr><td class="n">1</td><td class="n">18.72</td><td class="n">1.34</td><td class="n">−19.9</td><td class="n">17.5</td><td class="n">6.8</td></tr>
+              <tr><td class="n">6</td><td class="n">25.44</td><td class="n">1.34</td><td class="n">−7.0</td><td class="n">171.6</td><td class="n">66.5</td></tr>
+              <tr><td class="n">11</td><td class="n">32.17</td><td class="n">1.34</td><td class="n">5.5</td><td class="n">287.3</td><td class="n">104.3</td></tr>
+              <tr><td class="n">16</td><td class="n">38.89</td><td class="n">1.34</td><td class="n">18.3</td><td class="n">364.9</td><td class="n">112.3</td></tr>
+              <tr><td class="n">21</td><td class="n">45.62</td><td class="n">1.34</td><td class="n">32.2</td><td class="n">398.1</td><td class="n">103.2</td></tr>
+              <tr><td class="n">26</td><td class="n">52.34</td><td class="n">1.34</td><td class="n">48.6</td><td class="n">293.3</td><td class="n">61.9</td></tr>
+              <tr><td class="n">30</td><td class="n">57.91</td><td class="n">1.73</td><td class="n">69.0</td><td class="n">73.1</td><td class="n">0.0</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>La presión intersticial sigue al nivel freático: es máxima bajo la parte central del talud, donde la base queda a más profundidad bajo la línea, y nula en la última dovela, cuya base está por encima de ella. En la dovela 16, por ejemplo, el nivel freático está en <span class="m" data-tex="y = 25.96"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>25.96</mn></mrow><annotation encoding="application/x-tex">y = 25.96</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">25.96</span></span></span></span><!--/k--></span> m y el punto medio de la base en 14.51 m, de modo que <span class="m" data-tex="u = 9.81 \times 11.45 = 112.3"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mn>9.81</mn><mo>×</mo><mn>11.45</mn><mo>=</mo><mn>112.3</mn></mrow><annotation encoding="application/x-tex">u = 9.81 \times 11.45 = 112.3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">u</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">9.81</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">11.45</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">112.3</span></span></span></span><!--/k--></span> kPa, el valor hidrostático de <a href="../theory/pore-pressure.html">Presión intersticial</a>.</p>
+
+      <div class="impl">
+        <span class="label">En OGR Slip2D</span>
+        <p>La búsqueda prueba todos los radios de todos los centros. Se descarta un círculo cuando no corta el terreno o sale del modelo; los demás se dividen en dovelas y se resuelven con cada método, y el círculo crítico es el de menor factor. Aquí son válidos para el método de Bishop 5928 de los 8788 círculos. El cálculo indica además que, en cada método, un círculo no se pudo dividir en 30 dovelas, porque cada vértice de una superficie y cada cruce con el nivel freático tienen que ser límite de dovela; ese círculo se descarta, y el aviso dice cuántos hay.</p>
+        <span class="src">Código: <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/e3454f4/ogr_slip2d/search.py" target="_blank" rel="noopener">ogr_slip2d/search.py</a></span>
+      </div>
+
+      <h3 id="checks"><span class="ht">Qué comprobar en tus propios taludes</span><a class="anchor" href="#checks" aria-label="Enlace a esta sección">#</a></h3>
+      <ul>
+        <li>El centro crítico no está en el borde de la rejilla. Aquí está en (29.20, 43.80), dentro de la rejilla en los dos ejes; un centro en el borde indica que hay que desplazar o ampliar la rejilla.</li>
+        <li>Todos los materiales en los que debe influir el agua remiten al nivel freático. Un nivel freático que no usa ningún material no cambia nada, y el resultado parece el de un talud seco.</li>
+        <li>El factor apenas cambia con una rejilla más fina o con más radios. Con una búsqueda gruesa, el factor obtenido es una cota superior del mínimo.</li>
+      </ul>
+
+      <h2 id="download"><span class="secnum">5</span><span class="ht">El modelo</span><a class="anchor" href="#download" aria-label="Enlace a esta sección">#</a></h2>
+      <p><a href="../../../../assets/models/slip2d/tutorial-01-arai-tagyo-water-table.ogr" download>tutorial-01-arai-tagyo-water-table.ogr</a> es el modelo de estos pasos, todavía sin calcular: ábrelo y pulsa <kbd>Ctrl</kbd>+<kbd>T</kbd>. Se guardó con OGR Slip2D 0.1.549 y se abre sin cambios en la 0.1.591.</p>
+
+      <h2 id="further"><span class="secnum">6</span><span class="ht">Para seguir</span><a class="anchor" href="#further" aria-label="Enlace a esta sección">#</a></h2>
+      <div class="cards-doc">
+        <a href="../theory/methods.html#bishop"><b>El método simplificado de Bishop</b><span>El equilibrio de momentos y la iteración en F.</span></a>
+        <a href="../theory/pore-pressure.html"><b>Presión intersticial</b><span>Niveles freáticos, líneas piezométricas, r<sub>u</sub> y rejillas.</span></a>
+        <a href="../theory/search.html#grid-search"><b>La búsqueda en rejilla</b><span>Cómo se generan los centros y los radios.</span></a>
+        <a href="../verification/slope-benchmarks.html"><b>Casos de referencia de taludes</b><span>Los casos 004 y 005, entre los casos publicados de la validación.</span></a>
+      </div>
+
+      <h2 id="references"><span class="secnum">7</span><span class="ht">Referencias</span><a class="anchor" href="#references" aria-label="Enlace a esta sección">#</a></h2>
+      <ul class="refs">
+        <li><a href="../reference/bibliography.html#arai1985">Arai, K. &amp; Tagyo, K. (1985)</a>. Determination of noncircular slip surface giving the minimum factor of safety in slope stability analysis. <em>Soils and Foundations</em>, 25(1), 43–51.</li>
+      </ul>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Páginas">
+<a class="prev" href="../../../../es/docs/slip2d/reference/bibliography.html"><span class="label">← Anterior · 5.7</span><b>Bibliografía</b></a>
+<a class="next" href="../../../../es/docs/slip2d/tutorials/02-probabilistic-slope.html"><span class="label">Siguiente →</span><b>Un análisis probabilístico de un talud</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/es/docs/slip2d/tutorials/01-slope-water-table.html" target="_blank" rel="noopener">Editar esta página ↗</a><a href="https://github.com/samuelsl27/OGR-Slip2D/issues" target="_blank" rel="noopener">Informar de un problema ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="En esta página">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">En esta página</span><ul><li class="h2"><a href="#problem">1 El problema</a></li><li class="h2"><a href="#data">2 Los datos</a></li><li class="h2"><a href="#steps">3 Paso a paso</a></li><li class="h3"><a href="#start-an-empty-project">Empieza un proyecto vacío</a></li><li class="h3"><a href="#check-the-units-and-the-failure-direction">Comprueba las unidades y la dirección de rotura</a></li><li class="h3"><a href="#choose-the-methods-and-the-number-of-slices">Elige los métodos y el número de dovelas</a></li><li class="h3"><a href="#draw-the-slope">Dibuja el talud</a></li><li class="h3"><a href="#define-the-soil">Define el suelo</a></li><li class="h3"><a href="#draw-the-water-table">Dibuja el nivel freático</a></li><li class="h3"><a href="#tell-the-soil-to-use-the-water-table">Indica al suelo que use el nivel freático</a></li><li class="h3"><a href="#place-the-grid-of-centres">Coloca la rejilla de centros</a></li><li class="h3"><a href="#set-the-radius-increment">Fija el incremento de radio</a></li><li class="h3"><a href="#compute">Calcula</a></li><li class="h3"><a href="#read-the-critical-surface">Lee la superficie crítica</a></li><li class="h3"><a href="#look-at-the-slices">Mira las dovelas</a></li><li class="h2"><a href="#results">4 El resultado frente a la referencia</a></li><li class="h3"><a href="#checks">Qué comprobar en tus propios taludes</a></li><li class="h2"><a href="#download">5 El modelo</a></li><li class="h2"><a href="#further">6 Para seguir</a></li><li class="h2"><a href="#references">7 Referencias</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Imprimir esta página</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Proyecto</div><div class="v">OpenGeoRock · software geotécnico de código abierto</div></div>
+      <div><div class="k">Institución</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Disponibles</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span> · SupraBlock <span data-v="suprablock">0.1.0</span></div></div>
+      <div><div class="k">Revisión</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio"><img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Programas de geotecnia de código abierto, desarrollados en la Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/slip2d/tutorials/01-slope-water-table.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/slip2d/tutorials/01-slope-water-table.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      </div>
+      <div>
+        <h5 class="fam-key fam-materials"><a href="../../../../es/products/materials.html">Materiales</a></h5>
+        <ul><li><a href="../../../../es/products/data.html">OGR Data</a></li></ul>
+        <h5 class="fam-key fam-limit-equilibrium mt-m"><a href="../../../../es/products/limit-equilibrium.html">Equilibrio límite</a></h5>
+        <ul><li><a href="../../../../es/products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5 class="fam-key fam-finite-elements"><a href="../../../../es/products/finite-elements.html">Elementos finitos</a></h5>
+        <ul><li><a href="../../../../es/products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="fam-key fam-blocks mt-m"><a href="../../../../es/products/blocks.html">Cuñas y bloques</a></h5>
+        <ul><li><a href="../../../../es/products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../../es/products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Recursos</h5>
+        <ul><li><a href="../../../../es/docs/index.html">Documentación</a></li><li><a href="../../../../es/download/index.html">Descargas</a></li><li><a href="../../../../es/ai/index.html">IA y MCP</a></li><li><a href="../../../../es/examples/index.html">Ejemplos</a></li><li><a href="../../../../es/verification/index.html">Verificación</a></li></ul>
+      </div>
+      <div>
+        <h5>Proyecto</h5>
+        <ul><li><a href="../../../../es/about/index.html">El proyecto</a></li><li><a href="../../../../es/about/index.html#cite">Cómo citar</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Correo</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · Los programas de OpenGeoRock son software libre (licencia AGPL-3.0 o posterior) y se distribuyen sin ninguna garantía.</span>
+      <span>Versiones preliminares · revisión del 2026-12-08</span>
+    </div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>
