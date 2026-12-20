@@ -73,3 +73,11 @@ copiado de nuevo):
 
 Siguen abiertas las entradas de bibliografía por cotejar y las capturas sacadas de un árbol con cambios (rehacerlas
 con la versión publicada).
+
+## Tercera vuelta: dudas de la traducción, corregidas en la fuente
+
+Montadas de nuevo cinco páginas: `verification/methodology` (doce hallazgos corregidos, no diez, como en
+`independent-review`, cuya tabla va ahora por número), `user-guide/support` (en un pozo las cuñas de frente son Roof
+y Bottom, aunque los diálogos de sostenimiento llaman Floor al extremo lejano), `user-guide/water` y `support` (citan
+el commit `221c156` en vez de «version 0.0.0») y `tutorials/03-roof-support` (remite al patrón del apartado
+correcto).
