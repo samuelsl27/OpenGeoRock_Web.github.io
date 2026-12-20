@@ -260,13 +260,22 @@ def desc_of(text: str) -> str:
 # parciales comunes
 
 
+def has_lang(b: str, lang: str) -> bool:
+    """¿Existe la página b (ruta sin «es/») en ese idioma? Mientras falte su traducción (se monta
+    en la fase de español), el selector lleva a la portada de ese idioma y no se anuncia el
+    hreflang; --check sigue avisando con «falta la versión ES de…»."""
+    return (ROOT / localized(b, lang)).exists()
+
+
 def lang_switch(rel: str) -> str:
     lang, root, b = lang_of(rel), root_of(rel), base_rel(rel)
     cur = ' aria-current="true"'
+    en = b if has_lang(b, "en") else "index.html"
+    es = b if has_lang(b, "es") else "index.html"
     return (
         f'<span class="lang" role="group" aria-label="{L[lang]["lang"]}">'
-        f'<a href="{root}{b}" hreflang="en" lang="en"{cur if lang == "en" else ""}>EN</a>'
-        f'<a href="{root}es/{b}" hreflang="es" lang="es"{cur if lang == "es" else ""}>ES</a></span>'
+        f'<a href="{root}{en}" hreflang="en" lang="en"{cur if lang == "en" else ""}>EN</a>'
+        f'<a href="{root}es/{es}" hreflang="es" lang="es"{cur if lang == "es" else ""}>ES</a></span>'
     )
 
 
@@ -274,8 +283,8 @@ def head_html(rel: str, text: str) -> str:
     lang, root, b = lang_of(rel), root_of(rel), base_rel(rel)
     alts = (
         f'<link rel="alternate" hreflang="en" href="{BASE}{pretty(b)}">\n'
-        f'<link rel="alternate" hreflang="es" href="{BASE}{pretty("es/" + b)}">\n'
-        f'<link rel="alternate" hreflang="x-default" href="{BASE}{pretty(b)}">'
+        + (f'<link rel="alternate" hreflang="es" href="{BASE}{pretty("es/" + b)}">\n' if has_lang(b, "es") else "")
+        + f'<link rel="alternate" hreflang="x-default" href="{BASE}{pretty(b)}">'
     )
     extra = []
     if b.startswith("docs/"):
@@ -814,8 +823,9 @@ def write_sitemap(pages: list[str], skip: set[str]):
             continue
         b = base_rel(rel)
         rows.append(f"  <url><loc>{BASE}{pretty(rel)}</loc>"
-                    f'<xhtml:link rel="alternate" hreflang="en" href="{BASE}{pretty(b)}"/>'
-                    f'<xhtml:link rel="alternate" hreflang="es" href="{BASE}{pretty("es/" + b)}"/></url>')
+                    + "".join(f'<xhtml:link rel="alternate" hreflang="{lg}" href="{BASE}{pretty(localized(b, lg))}"/>'
+                              for lg in ("en", "es") if has_lang(b, lg))
+                    + "</url>")
     rows.append("</urlset>")
     (ROOT / "sitemap.xml").write_text("\n".join(rows) + "\n", encoding="utf-8")
 
