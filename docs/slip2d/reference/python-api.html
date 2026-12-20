@@ -253,7 +253,7 @@ if __name__ == "__main__":
       </ul>
 
       <h3 id="hand-built"><span class="ht">A search built by hand</span><a class="anchor" href="#hand-built" aria-label="Link to this section">#</a></h3>
-      <p>The searches (<code>GridSearch</code>, <code>SlopeSearch</code>, <code>AutoRefineSearch</code>, <code>BlockSearch</code>, <code>PathSearch</code>, <code>SimulatedAnnealingSearch</code>; the particle swarm is in <code>ogr_slip2d.particle_swarm</code>) and the ten methods (<code>BishopSimplified</code>, <code>JanbuSimplified</code>, <code>JanbuCorrected</code>, <code>OrdinaryFellenius</code>, <code>Spencer</code>, <code>GLEMorgensternPrice</code>, <code>LoweKarafiath</code>, <code>CorpsOfEngineers1</code>, <code>CorpsOfEngineers2</code>, and <code>SarmaNonVertical</code> in <code>ogr_slip2d.methods</code>) can be built directly; <code>method_registry()</code> maps each method id to its class.</p>
+      <p>The searches (<code>GridSearch</code>, <code>SlopeSearch</code>, <code>AutoRefineSearch</code>, <code>BlockSearch</code>, <code>PathSearch</code>, <code>SimulatedAnnealingSearch</code>; the particle swarm is in <code>ogr_slip2d.particle_swarm</code>) and the eleven methods (<code>BishopSimplified</code>, <code>JanbuSimplified</code>, <code>JanbuCorrected</code>, <code>OrdinaryFellenius</code>, <code>Spencer</code>, <code>GLEMorgensternPrice</code>, <code>LoweKarafiath</code>, <code>CorpsOfEngineers1</code>, <code>CorpsOfEngineers2</code>, and <code>JanbuGeneralized</code> and <code>SarmaNonVertical</code> in <code>ogr_slip2d.methods</code>) can be built directly; <code>method_registry()</code> maps each method id to its class.</p>
       <div class="code"><pre><code>from ogr_core.project import Project, save_results
 from ogr_slip2d import BishopSimplified, GridSearch
 
@@ -263,26 +263,26 @@ search = GridSearch(method=BishopSimplified(), grid_nx=6, grid_ny=6,
 result = search.run(project)               <span class="c"># 7 × 7 centres × 6 radii = 294 circles</span>
 print(result.critical.fos, result.attempts)
 save_results("slope_bishop.h5", result, project_id=project.id)</code></pre></div>
-      <div class="note warn"><span class="label">A hand-built search differs from Compute</span><p>An object built by hand uses its own defaults and reads from the project only the model itself. A method takes a tolerance of 0.001, 75 iterations and no Steffensen acceleration (the project defaults are 0.005, 50 and Steffensen on); <code>GridSearch</code> takes 10 × 10 intervals, a radius increment of 10, 30 slices and a minimum area of 0.5 m², and places the grid itself when <code>grid_x</code> and <code>grid_y</code> are not given. The project's slope limits, surface filters, focus objects and seismic Ky mode reach a hand-built search only if they are passed to it, and rapid drawdown and the design standard are applied only by the analysis runner. To get what the window computes, use <code>run_analysis</code>. <code>build_search(project, method_id)</code> returns the search the project configures for one method, rapid drawdown included; the design standard is applied by <code>run_analysis</code>, to a copy of the project.</p></div>
+      <div class="note warn"><span class="label">A hand-built search differs from Compute</span><p>An object built by hand uses its own defaults and reads from the project only the model itself. A method takes a tolerance of 0.001, 75 iterations and no Steffensen acceleration (the project defaults are 0.005, 50 and Steffensen on). For the settings added since v0.1.566 a hand-built method takes the values of its class, which are those of a new project: zero shear strength for a base in tension (<code>zero_strength_in_tension=True</code>, a keyword-only argument of every method), the Turnbull–Hvorslev form of the Ordinary method (<code>pore_force</code>), a line of thrust at 1/3 for <code>JanbuGeneralized</code> (<code>thrust_ratio</code>) and the chord for <code>CorpsOfEngineers1</code> (<code>interslice_angle_deg=None</code>). <code>build_method(project, method_id)</code>, in <code>ogr_slip2d.analysis_runner</code>, passes the project's values, the points of a GLE function defined by points included; <code>GridSearch</code> takes 10 × 10 intervals, a radius increment of 10, 30 slices and a minimum area of 0.5 m², and places the grid itself when <code>grid_x</code> and <code>grid_y</code> are not given. The project's slope limits, surface filters, focus objects and seismic Ky mode reach a hand-built search only if they are passed to it, and rapid drawdown and the design standard are applied only by the analysis runner. To get what the window computes, use <code>run_analysis</code>. <code>build_search(project, method_id)</code> returns the search the project configures for one method, rapid drawdown included; the design standard is applied by <code>run_analysis</code>, to a copy of the project.</p></div>
       <figure class="tbl" id="tbl-search-result">
         <figcaption><span class="fignum">Table 5.3.2</span> What a search returns (<code>SearchResult</code>) and what each evaluated surface carries (<code>LEMResult</code>).</figcaption>
         <div class="table-wrap">
           <table class="data">
             <thead><tr><th>Attribute</th><th>Meaning</th></tr></thead>
             <tbody>
-              <tr><td><code>result.critical</code></td><td>The admissible surface with the lowest factor of safety (the lowest critical seismic coefficient in a Ky or Newmark run; since v0.1.499, in a Newmark run of the analysis runner with <em>Allow upslope displacement</em> on, the surface with the largest net displacement), or <code>None</code> when no surface is valid. If every valid surface failed the admissibility checks, the checks are ignored rather than returning nothing, and <code>inadmissible_count</code> says so.</td></tr>
+              <tr><td><code>result.critical</code></td><td>The admissible surface with the lowest factor of safety (the lowest critical seismic coefficient in a Ky or Newmark run; since v0.1.499, in a Newmark run of the analysis runner with <em>Allow upslope displacement</em> on, the surface with the largest net displacement), or <code>None</code> when no surface is valid. If every valid surface failed the admissibility checks, the checks are ignored rather than returning nothing, and <code>inadmissible_count</code> says so. Since v0.1.559 <code>critical_any</code> is the lowest valid surface whatever its admissibility, and <code>lower_inadmissible_critical</code> is that surface when it is inadmissible and lower than <code>critical</code>, otherwise <code>None</code>.</td></tr>
               <tr><td><code>result.evaluations</code></td><td>Every surface that was sliced and computed, valid or not, in the order generated.</td></tr>
               <tr><td><code>valid_count</code>, <code>invalid_count</code></td><td>Surfaces with and without a factor of safety; their sum is <code>total_count</code>.</td></tr>
-              <tr><td><code>attempts</code>, <code>focus_rejected</code></td><td>Candidates formed (a Grid Search attempts (<em>nx</em> + 1)(<em>ny</em> + 1)(<em>radius increment</em> + 1)) and candidates removed by focus objects.</td></tr>
+              <tr><td><code>attempts</code>, <code>focus_rejected</code></td><td>Candidates formed (a Grid Search attempts (<em>nx</em> + 1)(<em>ny</em> + 1)(<em>radius increment</em> + 1), or (<em>nx</em> + 1)(<em>ny</em> + 1) with a single Focus Point or Focus Tangent, which generates one circle per centre since v0.1.575 and v0.1.558) and candidates removed by focus objects.</td></tr>
               <tr><td><code>top_n(n)</code>, <code>min_fos</code></td><td>The <em>n</em> best valid surfaces; the factor of the critical surface.</td></tr>
               <tr><td><code>minima</code>, <code>optimized</code>, <code>objective</code></td><td>Distinct local minima (multimodal particle swarm); the surface produced by <em>Optimize Surfaces</em> when it improved on the search; <code>"fos"</code> or <code>"ky"</code>.</td></tr>
-              <tr><td><code>fos</code></td><td>Factor of safety of one surface, or <code>None</code> when there is none (never NaN).</td></tr>
+              <tr><td><code>fos</code></td><td>Factor of safety of one surface, or <code>None</code> when there is none (never NaN). A surface that slides against the declared Failure Direction keeps its factor and is not valid (reason <code>against_failure_direction</code>, since v0.1.582).</td></tr>
               <tr><td><code>converged</code>, <code>iterations</code>, <code>method_id</code></td><td>Convergence of the iteration, iterations used and method.</td></tr>
               <tr><td><code>surface</code>, <code>slices</code></td><td>The slip surface (<code>surface.to_dict()</code> gives its geometry) and its slices.</td></tr>
               <tr><td><code>is_valid</code></td><td>Converged, with a positive factor and no error.</td></tr>
               <tr><td><code>admissible</code>, <code>admissibility_note</code>, <code>admissibility_reason</code></td><td>Verdict of the post-analysis checks (tensile stress, m-alpha).</td></tr>
               <tr><td><code>error_message</code>, <code>reason</code></td><td>Why there is no factor, in words and as a code (<a class="xref" href="error-codes.html#reasons">Section 5.5.2</a>).</td></tr>
-              <tr><td><code>details</code></td><td>Extras such as <code>lambda</code>, <code>ky</code> or <code>newmark_displacement</code>.</td></tr>
+              <tr><td><code>details</code></td><td>Extras such as <code>lambda</code>, <code>ky</code> or <code>newmark_displacement</code>; for Janbu Generalized, <code>thrust_ratio</code>, <code>outer_iterations</code>, <code>relaxation</code> and <code>boundary_ratios</code> (<em>X</em>/<em>E</em> at each slice boundary).</td></tr>
             </tbody>
           </table>
         </div>
@@ -340,7 +340,7 @@ def main():
 if __name__ == "__main__":
     main()</code></pre></div>
       <p>Its output with v<span data-v>0.1.549</span>, on the demo slope:</p>
-      <div class="code"><pre><code>spencer 1.2634
+      <div class="code"><pre><code>spencer 1.2639
 sarma 1.267
 wedges: 9 Kc at F = 1: 0.1817
 Note: sarma: uses its own number of wedges (10), tolerance and iterations (Sarma group of the Methods page): the global ones do not reach it.
@@ -355,7 +355,7 @@ hand-built, vertical faces: 1.2487</code></pre></div>
       <div class="impl">
         <span class="label">In OGR Slip2D</span>
         <p>The engine surface is built anew for each evaluation because the engine writes on the surface it is given (a tension crack moves its last vertex), and the stored polyline must come out of an analysis as it went in. The vertex data are kept by the coordinates of the vertex, not by its index, so they survive the polyline being reversed or cut by a crack; a datum whose vertex does not reach the surface analysed is left out, and the run says so.</p>
-        <span class="src">Source: OGR-Core: <a href="https://github.com/samuelsl27/OGR-Core/blob/v0.2.21/ogr_core/geometry/user_polyline.py" target="_blank" rel="noopener">ogr_core/geometry/user_polyline.py</a> · <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/main/ogr_slip2d/surface.py" target="_blank" rel="noopener">ogr_slip2d/surface.py</a> · <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/main/ogr_slip2d/methods/sarma.py" target="_blank" rel="noopener">ogr_slip2d/methods/sarma.py</a></span>
+        <span class="src">Source: OGR-Core: <a href="https://github.com/samuelsl27/OGR-Core/blob/v0.2.33/ogr_core/geometry/user_polyline.py" target="_blank" rel="noopener">ogr_core/geometry/user_polyline.py</a> · <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/e3454f4/ogr_slip2d/surface.py" target="_blank" rel="noopener">ogr_slip2d/surface.py</a> · <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/e3454f4/ogr_slip2d/methods/sarma.py" target="_blank" rel="noopener">ogr_slip2d/methods/sarma.py</a></span>
       </div>
 
       <h3 id="results-files"><span class="ht">Results files</span><a class="anchor" href="#results-files" aria-label="Link to this section">#</a></h3>
@@ -406,7 +406,7 @@ if __name__ == "__main__":
       <div class="impl">
         <span class="label">In OGR Slip2D</span>
         <p>The operations layer exists because the engine's settings objects accept a misspelt setting in silence; here it is refused, with a suggestion. Since v0.1.491 the engine refuses an unknown search id too: <code>check_analysis_settings</code> reports it as <code>setting.search_unknown</code>, and <code>build_search</code> raises <code>ValueError</code> with that code. It never imports Qt or the MCP SDK, which a test checks, so the same registry serves the MCP server, the window's agent bridge and a plain script.</p>
-        <span class="src">Source: <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/main/ogr_api/__init__.py" target="_blank" rel="noopener">ogr_api/__init__.py</a> · <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/main/ogr_api/workspace.py" target="_blank" rel="noopener">ogr_api/workspace.py</a> · <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/main/examples/api_acads.py" target="_blank" rel="noopener">examples/api_acads.py</a> · <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/main/examples/quick_slope.py" target="_blank" rel="noopener">examples/quick_slope.py</a></span>
+        <span class="src">Source: <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/e3454f4/ogr_api/__init__.py" target="_blank" rel="noopener">ogr_api/__init__.py</a> · <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/e3454f4/ogr_api/workspace.py" target="_blank" rel="noopener">ogr_api/workspace.py</a> · <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/e3454f4/examples/api_acads.py" target="_blank" rel="noopener">examples/api_acads.py</a> · <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/e3454f4/examples/quick_slope.py" target="_blank" rel="noopener">examples/quick_slope.py</a></span>
       </div>
 
       <h2 id="terminal"><span class="secnum">5.3.4</span><span class="ht">The embedded terminal</span><a class="anchor" href="#terminal" aria-label="Link to this section">#</a></h2>
@@ -440,7 +440,7 @@ if __name__ == "__main__":
       <div class="impl">
         <span class="label">In OGR Slip2D</span>
         <p>The console executes each input as a block of statements, which is why expressions are not echoed. Its tips (<code>help_ogr()</code>) still show bare expressions such as <code>r.critical.fos</code>, which print nothing as written.</p>
-        <span class="src">Source: <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/main/ogr_gui/widgets/terminal.py" target="_blank" rel="noopener">ogr_gui/widgets/terminal.py</a></span>
+        <span class="src">Source: <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/e3454f4/ogr_gui/widgets/terminal.py" target="_blank" rel="noopener">ogr_gui/widgets/terminal.py</a></span>
       </div>
     </article>
 

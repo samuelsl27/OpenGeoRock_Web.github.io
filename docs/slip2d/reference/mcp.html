@@ -279,7 +279,7 @@ python -m ogr_mcp --version     <span class="c"># the same program, if the comma
       <div class="impl">
         <span class="label">In OGR Slip2D</span>
         <p>The options, the exposure rules and the exit codes are checked in one place before anything listens. The default <code>--max-wait</code> of 50 s is kept below the 60 s at which many clients cut a request.</p>
-        <span class="src">Source: <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/main/ogr_mcp/cli.py" target="_blank" rel="noopener">ogr_mcp/cli.py</a> · <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/main/ogr_mcp/server.py" target="_blank" rel="noopener">ogr_mcp/server.py</a></span>
+        <span class="src">Source: <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/e3454f4/ogr_mcp/cli.py" target="_blank" rel="noopener">ogr_mcp/cli.py</a> · <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/e3454f4/ogr_mcp/server.py" target="_blank" rel="noopener">ogr_mcp/server.py</a></span>
       </div>
 
       <h2 id="transports"><span class="secnum">5.1.4</span><span class="ht">Transports</span><a class="anchor" href="#transports" aria-label="Link to this section">#</a></h2>
@@ -336,7 +336,7 @@ ogr-slip2d-mcp --profile compact --workdir "C:\models"     <span class="c"># sma
       <div class="impl">
         <span class="label">In OGR Slip2D</span>
         <p>The bridge carries the same operations as the headless server, as JSON lines (protocol <code>ogr-slip2d-bridge/1</code>), and runs them on the window's thread, so an edit of the agent and one of the user never race. The window's model is read at each call, so <span class="ui">File → New</span> and <span class="ui">File → Open</span> in the window are seen at once.</p>
-        <span class="src">Source: <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/main/ogr_api/bridge.py" target="_blank" rel="noopener">ogr_api/bridge.py</a> · <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/main/ogr_gui/agent_bridge.py" target="_blank" rel="noopener">ogr_gui/agent_bridge.py</a></span>
+        <span class="src">Source: <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/e3454f4/ogr_api/bridge.py" target="_blank" rel="noopener">ogr_api/bridge.py</a> · <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/e3454f4/ogr_gui/agent_bridge.py" target="_blank" rel="noopener">ogr_gui/agent_bridge.py</a></span>
       </div>
 
       <h2 id="tools"><span class="secnum">5.1.7</span><span class="ht">Tools</span><a class="anchor" href="#tools" aria-label="Link to this section">#</a></h2>
@@ -413,8 +413,8 @@ ogr-slip2d-mcp --profile compact --workdir "C:\models"     <span class="c"># sma
             <tbody>
               <tr><td><code>support_type_set</code></td><td></td><td>edit</td><td>Defines or changes a support type (the set of properties of one class).</td></tr>
               <tr><td><code>support_type_delete</code></td><td></td><td>destructive</td><td>Deletes a type; refused while supports use it.</td></tr>
-              <tr><td><code>support_set</code></td><td></td><td>edit</td><td>Places a support (head on the slope face, tail inside the ground), or moves, stretches or edits one.</td></tr>
-              <tr><td><code>support_pattern_add</code></td><td></td><td>edit</td><td>A row of supports along a segment.</td></tr>
+              <tr><td><code>support_set</code></td><td></td><td>edit</td><td>Places a support (head on the slope face, tail inside the ground), or moves, stretches or edits one. <code>force_at_head</code> (End Anchored only, since v0.1.584) gives its force to the slice under its head; a support that keeps it cannot be changed to another type.</td></tr>
+              <tr><td><code>support_pattern_add</code></td><td></td><td>edit</td><td>A row of supports along a segment. <code>force_at_head</code> (false by default, End Anchored only) as in <code>support_set</code>, for every support of the row.</td></tr>
               <tr><td><code>support_delete</code></td><td></td><td>destructive</td><td>Deletes supports or a whole pattern.</td></tr>
               <tr><td><code>support_ungroup</code></td><td></td><td>edit</td><td>Ungroups a pattern.</td></tr>
             </tbody>
@@ -429,7 +429,7 @@ ogr-slip2d-mcp --profile compact --workdir "C:\models"     <span class="c"># sma
           <table class="data">
             <thead><tr><th>Tool</th><th>C</th><th>Hint</th><th>What it does</th></tr></thead>
             <tbody>
-              <tr><td><code>tension_crack_set</code></td><td></td><td>edit</td><td>Water in the tension crack: dry, filled, a percentage, below an elevation, to a depth, or from the water table or a piezometric line. Needs a tension-crack boundary.</td></tr>
+              <tr><td><code>tension_crack_set</code></td><td></td><td>edit</td><td>Water in the tension crack: dry, filled, a percentage, below an elevation, to a depth, to a height above the crack boundary at the wall of each surface (<code>filled_height_above_boundary</code> with <code>height</code> in m, finite and at least 0, since v0.1.579), or from the water table or a piezometric line. Needs a tension-crack boundary.</td></tr>
               <tr><td><code>focus_set</code></td><td></td><td>edit</td><td>Focus objects (window, line, point, tangent) that restrict the search.</td></tr>
               <tr><td><code>focus_delete</code></td><td></td><td>destructive</td><td>Deletes focus objects.</td></tr>
               <tr><td><code>user_surface_add</code></td><td></td><td>edit</td><td>A slip surface of the user's own, analysed together with every search: a circle (centre and radius, or three points) with the circular surface type, or a polyline with the non-circular one (since v0.1.427), its <em>x</em> advancing from one end to the other. Since v0.1.465 a polyline can carry, at its interior vertices, the data of Sarma's method (<code>sarma</code>: the face angle in degrees anticlockwise from +<em>x</em>, and the face c in kPa and φ in degrees, given together).</td></tr>
@@ -486,7 +486,7 @@ ogr-slip2d-mcp --profile compact --workdir "C:\models"     <span class="c"># sma
               <tr><td><code>seepage_bc_set</code></td><td></td><td>edit</td><td>A boundary condition on a side (<code>left</code>, <code>right</code>, <code>bottom</code>, <code>ground</code>), at nodes, along a polyline of the boundary, or a reservoir at an elevation.</td></tr>
               <tr><td><code>seepage_bc_clear</code></td><td></td><td>destructive</td><td>Returns to the default conditions (unknown on the ground surface, no flow elsewhere), which prescribe no head.</td></tr>
               <tr><td><code>transient_set</code></td><td></td><td>edit</td><td>The staged transient analysis: times, conditions of each stage, <em>Calculate SF</em>, initial state, tolerance, iterations and time steps. It can be switched on with no stages while it is prepared, but <code>groundwater_run</code> refuses it until it has one.</td></tr>
-              <tr><td><code>water_grid_set</code></td><td></td><td>edit</td><td>Water pressure grid (points or a CSV file) and its interpolation options.</td></tr>
+              <tr><td><code>water_grid_set</code></td><td></td><td>edit</td><td>Water pressure grid (points or a CSV file) and its interpolation options. <code>water_table_as_data</code> (since v0.1.585) adds points of pressure 0 along the water table to the fit; it is on in a new grid and keeps its value when a grid is edited. It is read only with a grid of pore pressure or pressure head, and on a total-head grid the answer carries a note.</td></tr>
               <tr><td><code>water_grid_delete</code></td><td></td><td>destructive</td><td>Removes the water pressure grid.</td></tr>
               <tr><td><code>groundwater_run</code></td><td></td><td>edit</td><td>Solves the groundwater (steady state, or the transient stages with their factor of safety) in the background. The field is written back into the model as one undo step, unless the model has changed in the meantime.</td></tr>
               <tr><td><code>groundwater_results</code></td><td></td><td>edit</td><td>Reads the field: summary, values at a point, flow through a section, free surface, stages with their factors, or every node as CSV. Also works after the project has been reopened. Since v0.1.307 <code>stage="initial"</code> reads the state the transient started from (<em>t</em> = 0).</td></tr>
@@ -524,12 +524,23 @@ ogr-slip2d-mcp --profile compact --workdir "C:\models"     <span class="c"># sma
             <thead><tr><th>Tool</th><th>C</th><th>Hint</th><th>What it does</th></tr></thead>
             <tbody>
               <tr><td><code>settings_get</code></td><td></td><td>read-only</td><td>Every setting with its value, type and options.</td></tr>
-              <tr><td><code>settings_set</code></td><td></td><td>edit</td><td>Any setting by its path (<code>search.search_method</code>); all or nothing.</td></tr>
+              <tr><td><code>settings_set</code></td><td></td><td>edit</td><td>Any setting by its path (<code>search.search_method</code>); all or nothing. A path whose rule is in the core is asked by that rule; the paths added since v0.1.571 are listed below the table.</td></tr>
               <tr><td><code>analysis_configure</code></td><td>C</td><td>edit</td><td>The most common analysis settings in one call: methods, surface type, search, slices, grid, radius increment, failure direction, tolerance, design standard.</td></tr>
             </tbody>
           </table>
         </div>
       </figure>
+      <p id="settings-paths">Paths added to <code>settings_get</code> and <code>settings_set</code> since v0.1.571, with the value a project takes when it does not set them:</p>
+      <ul>
+        <li><code>methods.interslice_function</code> takes <code>points</code> as well as the four named shapes, and <code>methods.interslice_points</code> holds the pairs <code>[x, f]</code> it reads: at least two, finite, with <em>x</em> strictly increasing from 0 at the left end of the surface to 1. The two are checked together when a batch sets either of them, so they go in the same call (since v0.1.571; default: no points).</li>
+        <li><code>search.pso_max_minima</code> (a whole number of at least 1, or null; default null) and <code>search.pso_max_minima_fos</code> (finite and above 0, or null; default null): the caps on the minima of a multimodal particle swarm (since v0.1.577).</li>
+        <li><code>search.pso_convex_only</code> (default false): only convex surfaces in the optimisation of the particle swarm (since v0.1.579).</li>
+        <li><code>advanced.zero_strength_in_tension</code> (default true): a slice base in tension has no shear strength from the soil (since v0.1.566).</li>
+        <li><code>advanced.corps1_interslice_angle_deg</code> (null, the chord, by default; otherwise finite, above −90 and below 90): the interslice angle of Corps of Engineers #1 (since v0.1.584).</li>
+        <li><code>advanced.ordinary_pore_force</code>, <code>turnbull_hvorslev</code> (default) or <code>side_water_thrusts</code>: how the Ordinary method takes the pore water (since v0.1.584).</li>
+        <li><code>advanced.janbu_gps_thrust_ratio</code> (finite, above 0 and below 1; default 1/3): the height of the line of thrust of Janbu Generalized as a fraction of the height of each side (since v0.1.586).</li>
+      </ul>
+      <p>The methods are given by id in <code>analysis_configure</code> and <code>analysis_run</code>; <code>janbu_generalized</code> is the id added in v0.1.586, and <code>catalog('methods')</code> lists all eleven.</p>
 
       <h3 id="tools-analysis"><span class="ht">Analysis (<code>analysis</code>)</span><a class="anchor" href="#tools-analysis" aria-label="Link to this section">#</a></h3>
       <figure class="tbl" id="tbl-tools-analysis">
@@ -542,7 +553,7 @@ ogr-slip2d-mcp --profile compact --workdir "C:\models"     <span class="c"># sma
               <tr><td><code>job_get</code></td><td>C</td><td>read-only</td><td>State and progress of a job; its result once it has finished.</td></tr>
               <tr><td><code>job_cancel</code></td><td>C</td><td>destructive</td><td>Stops an analysis and every process it started.</td></tr>
               <tr><td><code>job_list</code></td><td></td><td>read-only</td><td>The jobs of the session.</td></tr>
-              <tr><td><code>results_get</code></td><td>C</td><td>read-only</td><td>Reads a result: summary, critical surface with its slices, best surfaces, minima, warnings. Since v0.1.419 the best surfaces (<code>top</code>) come in the order the critical one is chosen: the admissible ones first, then those a check rejected, each marked <code>admissible</code>.</td></tr>
+              <tr><td><code>results_get</code></td><td>C</td><td>read-only</td><td>Reads a result: summary, critical surface with its slices, best surfaces, minima, warnings. Since v0.1.419 the best surfaces (<code>top</code>) come in the order the critical one is chosen: the admissible ones first, then those a check rejected, each marked <code>admissible</code>. Since v0.1.559 the summary of a method carries <code>lowest_inadmissible</code> when the lowest valid surface is inadmissible and an admissible one was reported in its place.</td></tr>
               <tr><td><code>results_query</code></td><td></td><td>edit</td><td>What the Interpret window asks (since v0.1.201): error codes (−120 tensile, −112 m-alpha, −111 not converged, −103 circle leaving the external boundary, since v0.1.445, −101 other) and the census of rejected surfaces, raw data, surfaces through a point (measured on the surface that was computed, not on the whole circle), minimum per centre, factor along the slope, slices with the method's numbers (<code>rank</code> picks the surface in the order of <code>top</code>; 1, the default, is the critical one), filters; and, of a statistics result, histogram, convergence, samples with their index and sensitivity. The −103 surfaces and part of the −101 ones are counted before slicing, so a filter by code lists none of them. Since v0.1.442 the listings include the surfaces the user drew, marked <code>user_defined</code> (a seventh column in <code>raw_data</code>); the census of rejected surfaces is of the search alone.</td></tr>
               <tr><td><code>surface_evaluate</code></td><td></td><td>read-only</td><td>The factor of safety of <em>one</em> given surface (circle, three points or polyline), per method and with the model's settings, without a search. Since v0.1.465 a polyline can carry the Sarma data of its interior vertices, as in <code>user_surface_add</code>.</td></tr>
             </tbody>
@@ -567,7 +578,7 @@ ogr-slip2d-mcp --profile compact --workdir "C:\models"     <span class="c"># sma
       <div class="impl">
         <span class="label">In OGR Slip2D</span>
         <p><code>server_info</code> also reports how much of the program an agent can reach (<code>program_coverage</code>): in v<span data-v>0.1.549</span>, 121 of the 145 actions of the main window are mapped to an operation, none is pending, and the other 24 only make sense in the interface (zoom, pan, printing, preferences and the like), each with its reason written down.</p>
-        <span class="src">Source: <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/main/ogr_mcp/server.py" target="_blank" rel="noopener">ogr_mcp/server.py</a> · <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/main/ogr_mcp/profiles.py" target="_blank" rel="noopener">ogr_mcp/profiles.py</a> · <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/main/ogr_api/inventory.py" target="_blank" rel="noopener">ogr_api/inventory.py</a> · <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/main/docs/mcp/herramientas.md" target="_blank" rel="noopener">docs/mcp/herramientas.md</a></span>
+        <span class="src">Source: <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/e3454f4/ogr_mcp/server.py" target="_blank" rel="noopener">ogr_mcp/server.py</a> · <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/e3454f4/ogr_mcp/profiles.py" target="_blank" rel="noopener">ogr_mcp/profiles.py</a> · <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/e3454f4/ogr_api/inventory.py" target="_blank" rel="noopener">ogr_api/inventory.py</a> · <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/e3454f4/docs/mcp/herramientas.md" target="_blank" rel="noopener">docs/mcp/herramientas.md</a></span>
       </div>
 
       <h2 id="resources"><span class="secnum">5.1.8</span><span class="ht">Resources</span><a class="anchor" href="#resources" aria-label="Link to this section">#</a></h2>
@@ -604,6 +615,7 @@ ogr-slip2d-mcp --profile compact --workdir "C:\models"     <span class="c"># sma
         <li>A result marked <code>stale</code> was computed on a model that has changed since.</li>
         <li>A finite-element groundwater field (<code>groundwater_run</code>) reaches only the materials whose <code>pore_pressure</code> is <code>fem</code>.</li>
       </ol>
+      <p>The third rule has an exception that the server's text does not state. With a single active Focus Point or Focus Tangent, and no other focus object, the grid search evaluates one circle per centre: the one through the point, or the one tangent to the infinite line of the tangent. The Radius Increment does not apply, and the total is (<code>nx</code> + 1)(<code>ny</code> + 1) (since v0.1.558 for the Focus Tangent and v0.1.575 for the Focus Point; <a class="xref" href="../user-guide/surfaces.html#focus">Section 2.7.6</a>).</p>
       <p>The full guide adds that, with a design standard on, the number reported is an <strong>over-design factor</strong>, which must exceed 1, not a factor of safety, while a Ky or a Newmark displacement stays what it is, computed with the partial factors applied (results say which in <code>caption</code>); that Sarma's method (<code>sarma</code>, non-vertical slices) has its own settings in the <code>sarma</code> section, is not computed under a rapid drawdown or with the excess pore pressure of loading, and takes no supports; that <code>failure_direction</code> is <code>left_to_right</code> when the slope goes down to the right; and that the unit system in the settings only changes what the interface displays.</p>
 
       <h2 id="errors"><span class="secnum">5.1.10</span><span class="ht">Errors</span><a class="anchor" href="#errors" aria-label="Link to this section">#</a></h2>
@@ -648,7 +660,7 @@ ogr-slip2d-mcp --profile compact --workdir "C:\models"     <span class="c"># sma
       <div class="impl">
         <span class="label">In OGR Slip2D</span>
         <p>The security rules are written in the program's own documentation and enforced in the code listed here; this section follows them.</p>
-        <span class="src">Source: <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/main/docs/mcp/seguridad.md" target="_blank" rel="noopener">docs/mcp/seguridad.md</a> · <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/main/ogr_mcp/security.py" target="_blank" rel="noopener">ogr_mcp/security.py</a> · <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/main/ogr_mcp/oauth.py" target="_blank" rel="noopener">ogr_mcp/oauth.py</a> · <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/main/ogr_api/pyexec.py" target="_blank" rel="noopener">ogr_api/pyexec.py</a></span>
+        <span class="src">Source: <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/e3454f4/docs/mcp/seguridad.md" target="_blank" rel="noopener">docs/mcp/seguridad.md</a> · <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/e3454f4/ogr_mcp/security.py" target="_blank" rel="noopener">ogr_mcp/security.py</a> · <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/e3454f4/ogr_mcp/oauth.py" target="_blank" rel="noopener">ogr_mcp/oauth.py</a> · <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/e3454f4/ogr_api/pyexec.py" target="_blank" rel="noopener">ogr_api/pyexec.py</a></span>
       </div>
       <div class="note warn"><span class="label">Engineering judgement</span><p>An agent can build and run a model quickly, and can also get it wrong quickly. Before relying on a number, check the geometry, the materials of each region and the pore pressures it set. The responsibility for a design stays with the engineer who signs it.</p></div>
     </article>
