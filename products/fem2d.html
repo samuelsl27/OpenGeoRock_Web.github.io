@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>OGR FEM2D: 2D finite elements for soil and rock, in development — OpenGeoRock</title>
-<meta name="description" content="OGR FEM2D is the OpenGeoRock program for stress and deformation in soil and rock by 2D finite elements. It is in development: plasticity, strength reduction, staged construction, liners, bolts, joints, infinite elements and steady seepage already work and are checked against 41 validation cases.">
+<meta name="description" content="OGR FEM2D is the OpenGeoRock program for stress and deformation in soil and rock by 2D finite elements: construction stages, strength reduction, water and consolidation, liners, bolts and joints, in plane strain or axisymmetry. It is in development, with no release yet, and is checked against 94 validation cases.">
 <!-- @inc head -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>document.documentElement.classList.replace("no-js", "js")</script>
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="OpenGeoRock">
 <meta property="og:title" content="OGR FEM2D: 2D finite elements for soil and rock, in development — OpenGeoRock">
-<meta property="og:description" content="OGR FEM2D is the OpenGeoRock program for stress and deformation in soil and rock by 2D finite elements. It is in development: plasticity, strength reduction, staged construction, liners, bolts, joints, infinite elements and steady seepage already work and are checked against 41 validation cases.">
+<meta property="og:description" content="OGR FEM2D is the OpenGeoRock program for stress and deformation in soil and rock by 2D finite elements: construction stages, strength reduction, water and consolidation, liners, bolts and joints, in plane strain or axisymmetry. It is in development, with no release yet, and is checked against 94 validation cases.">
 <meta property="og:url" content="https://opengeorock.org/products/fem2d.html">
 <meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
 <meta property="og:locale" content="en_GB">
@@ -131,7 +131,7 @@
       <img src="../assets/img/iconos/ogr-fem2d.svg" alt="" width="84" height="84">
       <div><span class="label">Finite elements · stress and deformation</span><h1>OGR FEM2D</h1></div>
     </div>
-    <p class="lede">A desktop program for stress and deformation in soil and rock by two-dimensional finite elements: tunnels, excavations, foundations and slopes, in plane strain or axisymmetry, with construction stages and strength reduction. Its engine is written in Rust and called from Python.</p>
+    <p class="lede">Stresses, strains and displacements in soil and rock by two-dimensional finite elements: tunnels, excavations, foundations and slopes, built in construction stages, with the factor of safety by strength reduction. The engine is written in Rust and called from Python.</p>
     <div class="chips"><span class="tag dev">In development</span><span class="tag">Version <span data-v="fem2d">0.0.179</span> · no release</span><span class="tag">AGPL-3.0-or-later</span></div>
   </div>
 </section>
@@ -139,11 +139,11 @@
 <nav class="prod-tabs" aria-label="Sections of this page">
   <div class="wrap">
     <a href="#overview">Overview</a>
-    <a href="#status">Status</a>
+    <a href="#gallery">Gallery</a>
     <a href="#validation">Validation</a>
-    <a href="#previews">Previews</a>
-    <a href="#roadmap">Roadmap</a>
-    <a href="#source">Source</a>
+    <a href="#limits">Limitations</a>
+    <a href="#automation">AI &amp; API</a>
+    <a href="#documentation">Documentation</a>
   </div>
 </nav>
 
@@ -154,78 +154,58 @@
 <!-- ====== RESUMEN ====== -->
 <section id="overview">
     <span class="label sec-num">Overview</span>
-    <figure class="sheet prev-sheet">
+    <h2>One model, <em>stage by stage</em></h2>
+    <p>A model in OGR FEM2D is a sequence of construction stages. Regions are excavated or filled, loads and restraints change, support is installed, and each stage starts from the state the previous one left. The same model gives the factor of safety by shear strength reduction. For the first slope of Griffiths and Lane (1999), the program gives 1.406 against the reference value of 1.380.</p>
+    <figure class="sheet prev-sheet mt-m">
       <div class="corner label stamp">Preview · in development</div>
-      <div class="bar label"><i></i><i></i><i></i>&nbsp; Interpret · Sigma 1</div>
-      <div class="fig flush"><img src="../assets/img/shots/fem2d-kirsch-interpret.webp" alt="The Interpret window of OGR FEM2D: contours of the major principal stress around a circular hole, from 30 MPa far away to 60.04 MPa at the wall, with the legend and the summary of the mesh and the solution" width="1500" height="900" loading="eager"></div>
+      <div class="bar label"><i></i><i></i><i></i>&nbsp; 2:1 slope · Interpret · strength reduction</div>
+      <div class="fig flush"><img src="../assets/img/shots/fem2d/fem2d-paso-t02-11-interpret-gamma-max-critico.webp" alt="The Interpret window showing the maximum shear strain of the critical trial of a 2:1 slope, a curved band from the crest to the toe, with the legend and the panel What decided it" width="1400" height="840" loading="eager"></div>
       <div class="titleblock">
-        <div><div class="k">Case</div><div class="v">005 · Kirsch (1898)</div></div>
-        <div><div class="k">Field</div><div class="v">p0 = 30 MPa</div></div>
-        <div><div class="k">Mesh</div><div class="v">28 066 T6</div></div>
-        <div><div class="k">σθ at the wall</div><div class="v fos">60.04 MPa</div></div>
+        <div><div class="k">Reference FS</div><div class="v">1.380</div></div>
+        <div><div class="k">OGR FEM2D</div><div class="v fos">1.406</div></div>
+        <div><div class="k">Difference</div><div class="v">+1.9 %</div></div>
+        <div><div class="k">Mesh</div><div class="v">1107 T6</div></div>
       </div>
-      <figcaption><span class="label">Preview · in development</span>Validation case 005: a circular hole in an elastic medium under a hydrostatic field of 30 MPa. At the wall the program gives 60.04 MPa against the 60 MPa of Kirsch's solution.</figcaption>
+      <figcaption><span class="label">Preview · in development</span>Tutorial 2: the maximum shear strain of the critical trial, computed by version 0.0.179 on a 1 m mesh of six-node triangles. The reference is the factor that Griffiths and Lane (1999) take from the charts of Bishop and Morgenstern (1960).</figcaption>
     </figure>
-    <div class="spec-strip">
-      <div><div class="v">41</div><span class="k label">validation cases</span></div>
-      <div><div class="v">4</div><span class="k label">material laws, plus 3 for joints</span></div>
-      <div><div class="v">149</div><span class="k label">operations in its API and MCP server</span></div>
-      <div><div class="v">2968</div><span class="k label">tests passing in version 0.0.174</span></div>
-    </div>
-    <p class="mt-m">There is no installer and no tagged release yet. The program runs from its source code with Python 3.11 or later; the Rust engine is built with it.</p>
+    <dl class="spec-list mt-l">
+      <div><dt class="label">Elements and models</dt><dd>Three- and six-node triangles and four- and eight-node quadrilaterals, in plane strain or axisymmetry. A model is drawn in the window or converted from a DXF drawing or an OGR Slip2D file, and saved as one <code>.ogrfem2d</code> file with its mesh.</dd></div>
+      <div><dt class="label">Materials</dt><dd>Elastic, isotropic or anisotropic, and eight plastic or non-linear laws, among them Mohr-Coulomb, Hoek-Brown, Drucker-Prager, modified Cam-Clay and Hardening Soil, with optional planes of weakness for jointed rock.</dd></div>
+      <div><dt class="label">Stages and strength reduction</dt><dd>Excavation, fill and reactivation, loads and restraints that change from stage to stage, and the factor of safety by shear strength reduction, with the curve of its trials.</dd></div>
+      <div><dt class="label">Water</dt><dd>Pore pressures from a water table or a piezometric line, or from a finite-element seepage analysis, steady or transient; consolidation and undrained analysis.</dd></div>
+      <div><dt class="label">Support and joints</dt><dd>Liners, bolts, structural interfaces and piles; zero-thickness joint elements; mapped infinite elements that place the outer boundary at infinity.</dd></div>
+      <div><dt class="label">Other fields</dt><dd>Dynamic, thermal and probabilistic analyses on the same model.</dd></div>
+    </dl>
+    <p class="mt-m">There is no release yet. The program runs from its source code with Python 3.11 to 3.13 and the Rust toolchain, which compiles the engine. Installers have been built and checked on one Windows computer for version 0.0.148, and they are not published.</p>
 </section>
 
-<!-- ====== ESTADO ====== -->
-<section id="status">
-    <span class="label sec-num">Status</span>
-    <div class="sec-head">
-      <h2>What OGR FEM2D does today</h2>
-      <p>The program has a modeller, a calculation window, an Interpret window, a command line and an MCP server. Phases 0 to 3 of its roadmap are done, and phase 4, water, is under way: steady seepage is written, undrained analysis and consolidation are not. This page describes version <span data-v="fem2d">0.0.179</span>.</p>
-    </div>
-    <div class="feature-grid">
-      <div class="feature">
-        <div class="top-row"><svg class="ic" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 30L17 4L30 30Z"/><path d="M10.5 17H23.5M17 30L10.5 17M17 30L23.5 17"/></svg></div>
-        <h4>Elements and analysis</h4>
-        <p>Three- and six-node triangles in plane strain or axisymmetry. A mesher for arbitrary regions, models drawn in the window or imported from DXF and from OGR Slip2D files.</p>
+<!-- ====== GALERÍA ====== -->
+<section id="gallery">
+    <span class="label sec-num">Gallery</span>
+    <h2>The program <em>as it is today</em></h2>
+    <p>Captures of version 0.0.179, taken from the program's own windows with the models of the tutorials, the user guide and the validation cases. The windows may change before the first release. Choose a thumbnail to see it full size.</p>
+    <div class="viewer">
+      <input type="radio" name="g" id="g1" checked aria-label="Tunnel"><input type="radio" name="g" id="g2" aria-label="Strength reduction curve"><input type="radio" name="g" id="g3" aria-label="Support"><input type="radio" name="g" id="g4" aria-label="Lining moment">
+      <input type="radio" name="g" id="g5" aria-label="Joint"><input type="radio" name="g" id="g6" aria-label="Seepage"><input type="radio" name="g" id="g7" aria-label="Footing"><input type="radio" name="g" id="g8" aria-label="Thermal">
+      <div class="stage">
+        <figure class="s1"><img src="../assets/img/shots/fem2d/fem2d-tunel-sigma1-kirsch.webp" alt="Contours of sigma 1 around a circular tunnel in elastic rock: high on the sidewalls, low above the crown and below the invert" width="1400" height="840" loading="lazy"><figcaption><span class="label">1 / 8 · Tunnel</span>Tutorial 1: the major principal stress around a circular tunnel under a field stress, checked against the solution of Kirsch (1898).</figcaption></figure>
+        <figure class="s2"><img src="../assets/img/shots/fem2d/fem2d-paso-t02-12-interpret-curva-ssr.webp" alt="The strength reduction curve, factor of safety against the largest displacement of each trial" width="1000" height="655" loading="lazy"><figcaption><span class="label">2 / 8 · Strength reduction</span>The trials of the slope of tutorial 2: the factor of each one against its largest displacement. The trials that did not converge are drawn as horizontal lines at their factor.</figcaption></figure>
+        <figure class="s3"><img src="../assets/img/shots/fem2d/fem2d-tunel-sostenido-modelo.webp" alt="The main window with a supported tunnel in the stage Support: the lining drawn in blue round the wall and 13 radial bolts 3 m long in brown" width="1400" height="840" loading="lazy"><figcaption><span class="label">3 / 8 · Support</span>A tunnel with a lining and 13 radial bolts, installed in the second stage after the excavation.</figcaption></figure>
+        <figure class="s4"><img src="../assets/img/shots/fem2d/fem2d-tunel-sostenido-grafico-liners-m.webp" alt="Chart of the bending moment of the lining against the distance round the wall, a wave between about minus 50 and plus 50 kN m per metre" width="1000" height="640" loading="lazy"><figcaption><span class="label">4 / 8 · Lining</span>The bending moment of the same lining, between −49.9 and 50.4 kN·m/m: the ring is squeezed into an oval because the field stress differs in the two directions.</figcaption></figure>
+        <figure class="s5"><img src="../assets/img/shots/fem2d/fem2d-tunel-junta-deslizamiento.webp" alt="Contours of sigma 1 around a tunnel crossed by a joint, with square marks where the joint slips and round marks where it opens, all near the tunnel wall" width="1400" height="840" loading="lazy"><figcaption><span class="label">5 / 8 · Joint</span>A joint across a tunnel: squares where it slips and circles where it opens, all near the wall, where the opening turns the stresses.</figcaption></figure>
+        <figure class="s6"><img src="../assets/img/shots/fem2d/fem2d-pozo-altura-total-flujo.webp" alt="Interpretation window showing the total head of an axisymmetric confined aquifer around a well, from 4.88 m at the well to 16 m at the outer radius, with horizontal flow lines" width="1400" height="840" loading="lazy"><figcaption><span class="label">6 / 8 · Seepage</span>Tutorial 3: total head and flow lines round a pumped well in a confined aquifer, axisymmetric, checked against the solution of Thiem (1906).</figcaption></figure>
+        <figure class="s7"><img src="../assets/img/shots/fem2d/fem2d-zapata-puntos-plastificados.webp" alt="Yielded integration points marked with red crosses over the maximum shear strain under a strip footing, with the stage tabs below" width="1400" height="840" loading="lazy"><figcaption><span class="label">7 / 8 · Footing</span>Validation case 014: the points yielding in shear under a strip footing at the last stage of imposed settlement, over the maximum shear strain.</figcaption></figure>
+        <figure class="s8"><img src="../assets/img/shots/fem2d/fem2d-termico-placa-temperatura.webp" alt="Contours of temperature in a square plate of 1 by 1 m, 500 degrees on the top edge and 100 on the other three" width="1400" height="840" loading="lazy"><figcaption><span class="label">8 / 8 · Thermal</span>Validation case 075: steady temperature in a square plate, 500 °C on its top edge and 100 °C on the others, against the series solution.</figcaption></figure>
       </div>
-      <div class="feature">
-        <div class="top-row"><svg class="ic" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 30V4M4 30H31"/><path d="M4 24C10 14 18 10 30 7"/><path d="M4 18L30 12" stroke-dasharray="2 3"/></svg></div>
-        <h4>Material laws</h4>
-        <p>Linear elastic; Mohr-Coulomb with tension cut-off and brittle residual strength; Drucker-Prager with three fits; generalised Hoek-Brown with GSI, m<sub>i</sub>, D and residual values.</p>
-      </div>
-      <div class="feature">
-        <div class="top-row"><svg class="ic" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 28L14 12H31V28Z"/><path d="M8 28C12 20 20 16 30 14" stroke-dasharray="2 3"/></svg></div>
-        <h4>Stages and strength reduction</h4>
-        <p>Construction stages with excavation, fill and reactivation, material changes per stage and relaxation of the excavation load. Shear strength reduction gives the factor of safety of a slope or a foundation.</p>
-      </div>
-      <div class="feature">
-        <div class="top-row"><svg class="ic" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 30V16A11 11 0 0 1 28 16V30"/><path d="M17 5V1M8 8L5 5M26 8L29 5M3 17H0M31 17H34" stroke-width="1.2"/></svg></div>
-        <h4>Liners and bolts</h4>
-        <p>Liners as Euler-Bernoulli or Timoshenko beams and geosynthetics; structural interfaces and piles. Bolts end-anchored, fully bonded, with an interface or as tiebacks, alone or in a pattern along a span.</p>
-      </div>
-      <div class="feature">
-        <div class="top-row"><svg class="ic" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="26" height="26"/><path d="M4 22L30 10M12 4L22 30"/></svg></div>
-        <h4>Joints and infinite boundary</h4>
-        <p>Zero-thickness joint elements, elastic, Mohr-Coulomb or Barton-Bandis, alone or in joint networks. Mapped infinite elements place the outer boundary at infinity.</p>
-      </div>
-      <div class="feature">
-        <div class="top-row"><svg class="ic" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 10H31" stroke-dasharray="3 3"/><path d="M5 16C11 14 23 18 29 16M5 22C11 20 23 24 29 22M5 28C11 26 23 30 29 28"/></svg></div>
-        <h4>Water</h4>
-        <p>Pore pressures from a water table, a piezometric line, r<sub>u</sub>, a constant value, a grid or ponded water, and steady finite-element seepage with six kinds of flow condition and six k(ψ) functions for the unsaturated zone.</p>
-      </div>
-    </div>
-
-    <div class="copy-band">
-      <div>
-        <span class="label">Using it</span>
-        <h3 class="mt-s">Window, command line and MCP server</h3>
-        <p>A model is saved as an <code>.ogrfem2d</code> file and its results in an HDF5 file. The same 149 operations are reached from the window, from the command line <code>ogr-fem2d</code> and from the MCP server <code>ogr-fem2d-mcp</code>, one tool per operation. The server is in the source code and is not part of any release.</p>
-        <div class="note limit"><span class="label">Not yet in the program</span><p>Undrained analysis and consolidation, unsaturated and transient flow, advanced constitutive models such as Cam-Clay or Hardening Soil, probabilistic analysis and dynamic or thermal fields are planned, not written.</p></div>
-        <div class="note limit"><span class="label">OGR Data</span><p>The <span class="ui">Copy material</span> command of OGR Data uses an open format meant for OGR FEM2D and OGR Slip2D. OGR FEM2D <span data-v="fem2d">0.0.179</span> does not read it yet.</p></div>
-      </div>
-      <div class="checks">
-        <div class="done"><span class="label">Done and validated</span><ul><li>Elastic analysis end to end</li><li>Plasticity and strength reduction</li><li>Construction stages</li><li>Liners, bolts and interfaces</li><li>Joints and infinite elements</li><li>Steady seepage</li></ul></div>
-        <div class="todo"><span class="label">Pending</span><ul><li>Undrained analysis and consolidation</li><li>Unsaturated and transient flow</li><li>Advanced constitutive models</li><li>Probabilistic analysis</li><li>Dynamic, thermal and XFEM</li></ul></div>
+      <div class="thumbs">
+        <label for="g1"><img src="../assets/img/shots/fem2d/fem2d-tunel-sigma1-kirsch.webp" alt="" width="1400" height="840" loading="lazy"><span>Tunnel</span></label>
+        <label for="g2"><img src="../assets/img/shots/fem2d/fem2d-paso-t02-12-interpret-curva-ssr.webp" alt="" width="1000" height="655" loading="lazy"><span>SSR curve</span></label>
+        <label for="g3"><img src="../assets/img/shots/fem2d/fem2d-tunel-sostenido-modelo.webp" alt="" width="1400" height="840" loading="lazy"><span>Support</span></label>
+        <label for="g4"><img src="../assets/img/shots/fem2d/fem2d-tunel-sostenido-grafico-liners-m.webp" alt="" width="1000" height="640" loading="lazy"><span>Lining</span></label>
+        <label for="g5"><img src="../assets/img/shots/fem2d/fem2d-tunel-junta-deslizamiento.webp" alt="" width="1400" height="840" loading="lazy"><span>Joint</span></label>
+        <label for="g6"><img src="../assets/img/shots/fem2d/fem2d-pozo-altura-total-flujo.webp" alt="" width="1400" height="840" loading="lazy"><span>Seepage</span></label>
+        <label for="g7"><img src="../assets/img/shots/fem2d/fem2d-zapata-puntos-plastificados.webp" alt="" width="1400" height="840" loading="lazy"><span>Footing</span></label>
+        <label for="g8"><img src="../assets/img/shots/fem2d/fem2d-termico-placa-temperatura.webp" alt="" width="1400" height="840" loading="lazy"><span>Thermal</span></label>
       </div>
     </div>
 </section>
@@ -233,90 +213,67 @@
 <!-- ====== VALIDACIÓN ====== -->
 <section id="validation">
     <span class="label sec-num">Validation</span>
-    <div class="sec-head">
-      <h2>41 validation cases</h2>
-      <p>Each case in <code>validacion/casos/</code> has its model, its source and a tolerance written before the program was run. Most run with the test suite; the slow ones, mostly strength reduction, run on a separate bench. The table groups them by subject.</p>
+    <h2>Checked against <em>external references</em></h2>
+    <p>Each validation case in the repository has its model, its source and a tolerance written before the program was run. Of the 94 cases of version 0.0.179, 74 are checked against a closed-form solution, 9 against a published result and 3 against an identity. The other 8 are comparisons with another method or program, which are never counted as validation.</p>
+    <div class="v-big">
+      <div><div class="v">94</div><span class="k label">validation cases, each with its source and tolerance</span></div>
+      <div><div class="v good">19/19</div><span class="k label">long cases on the bench, run again for version 0.0.179</span></div>
+      <div><div class="v">2968</div><span class="k label">tests; the last run with all of them passing was version 0.0.175</span></div>
     </div>
     <div class="table-wrap">
       <table class="data">
-        <thead><tr><th>Cases</th><th>Subject</th><th>Source</th><th class="n">Tolerance</th></tr></thead>
+        <thead><tr><th>Subject</th><th class="n">Cases</th><th>Sources the cases compare with</th></tr></thead>
         <tbody>
-          <tr><td>001, 005, 034</td><td>Circular hole in an elastic medium, with a structured mesh, the general mesh and infinite elements</td><td>Kirsch (1898)</td><td class="n">0.5 %</td></tr>
-          <tr><td>003, 004, 006, 007</td><td>Spherical cavity and strip load on a half-space</td><td>Lamé (1852), Michell (1902)</td><td class="n">0.5 % or absolute</td></tr>
-          <tr><td>002, 011, 012, 024</td><td>Hole in Mohr-Coulomb and Hoek-Brown rock, perfectly plastic or brittle, and with relaxation</td><td>Salençon (1969), Park and Kim (2006), Hoek and Brown (1980)</td><td class="n">2 %</td></tr>
-          <tr><td>008 to 010, 013 to 015</td><td>Bearing capacity of strip and circular footings</td><td>Prandtl (1921), Cox, Eason and Hopkins (1961)</td><td class="n">2 to 3 %</td></tr>
-          <tr><td>016 to 023</td><td>Strength reduction under a footing and in slopes, dry, submerged and with a water table</td><td>Griffiths and Lane (1999), Giam and Donald (1989), Arai and Tagyo (1985), Duncan, Wright and Brandon (2014)</td><td class="n">2 to 6.5 %</td></tr>
-          <tr><td>025, 026, 029, 035</td><td>Lined tunnels, bonded and with full slip, classical beams and radial bolts</td><td>Schwartz and Einstein (1980), Carranza-Torres</td><td class="n">1 to 2.25 % or comparison</td></tr>
-          <tr><td>027, 028, 036, 037</td><td>Pull-out of bolts, a pile in sand and a reinforced embankment</td><td>Closed-form bar equation, Farmer (1975), a comparison with OGR Slip2D</td><td class="n">2 to 3 % or comparison</td></tr>
-          <tr><td>030 to 033</td><td>Joints: radial joint at a tunnel wall, plane of weakness, direct shear, joints in series</td><td>Jaeger, Cook and Zimmerman (2007), Jaeger (1960), Barton and Choubey (1977)</td><td class="n">identity to 3 %</td></tr>
-          <tr><td>038 to 041</td><td>Seepage under a dam, flow to a well, a rectangular dam and a slope with seepage</td><td>Conformal mapping, Thiem (1906), Charnyi (1951), Duncan and Wright (2005)</td><td class="n">0.5 to 5 % or comparison</td></tr>
+          <tr><td>Elasticity</td><td class="n">11</td><td>Kirsch (1898); Lamé (1852); Michell (1902); Jaeger, Cook and Zimmerman (2007)</td></tr>
+          <tr><td>Plasticity: holes and footings</td><td class="n">13</td><td>Salençon (1969); Hoek and Brown (1980); Park and Kim (2006); Prandtl (1921)</td></tr>
+          <tr><td>Strength reduction</td><td class="n">12</td><td>Griffiths and Lane (1999) and other published slopes and footings</td></tr>
+          <tr><td>Structures, joints and interfaces</td><td class="n">16</td><td>Schwartz and Einstein (1980); Jaeger, Cook and Zimmerman (2007); Barton and Choubey (1977)</td></tr>
+          <tr><td>Groundwater and consolidation</td><td class="n">15</td><td>Thiem (1906); Charnyi (1951); Terzaghi (1923); Mandel (1953)</td></tr>
+          <tr><td>Constitutive models</td><td class="n">7</td><td>Duncan and Chang (1970); Vermeer and de Borst (1984); Schanz (1998)</td></tr>
+          <tr><td>Dynamics and heat</td><td class="n">20</td><td>Closed-form waves and heat conduction, and published freezing and thawing cases</td></tr>
         </tbody>
       </table>
     </div>
-    <p>The test registry of version 0.0.174 records the whole suite at 2968 of 2968 tests. The last full bench run, with version 0.0.37 on 7 December 2026, passed 13 of 13 cases. Case 041 is a comparison: strength reduction gives 1.145 against the 1.138 that Duncan and Wright publish for that slope.</p>
+    <p>The bench runs the 19 cases too long for the test suite, the footings and the strength reductions, from a minute to about an hour each. All 19 meet their tolerances. Every element and law also has a reference implementation in Python, and the Rust engine has to match it to about 10⁻¹⁰.</p>
 </section>
 
-<!-- ====== VISTAS PREVIAS ====== -->
-<section id="previews">
-    <span class="label sec-num">Previews</span>
-    <div class="sec-head">
-      <h2>Validation case 005 in the program</h2>
-      <p>Captures of the program's own windows with the model of case 005, calculated with the Rust engine of version 0.0.66 and taken off screen on 9 December 2026. The windows will change before the first release.</p>
-    </div>
-    <div class="grid-2">
-      <figure class="sheet">
-        <div class="corner label stamp">Preview · in development</div>
-        <div class="bar label"><i></i><i></i><i></i>&nbsp; Modeller · mesh</div>
-        <div class="fig flush"><img src="../assets/img/shots/fem2d-kirsch-modelo.webp" alt="The modeller window of OGR FEM2D: the graded mesh of six-node triangles around the circular hole of case 005, 56 367 nodes and 28 066 elements" width="1200" height="720" loading="lazy"></div>
-        <figcaption><span class="label">Preview · in development</span>The graded mesh around the hole: 56 367 nodes and 28 066 six-node triangles, refined in a window around the hole.</figcaption>
-      </figure>
-      <figure class="sheet">
-        <div class="corner label stamp">Preview · in development</div>
-        <div class="bar label"><i></i><i></i><i></i>&nbsp; Interpret · Sigma 1</div>
-        <div class="fig flush"><img src="../assets/img/shots/fem2d-kirsch-interpret.webp" alt="The Interpret window: contours of the major principal stress around the hole, from 30 to 60.04 MPa" width="1500" height="900" loading="lazy"></div>
-        <figcaption><span class="label">Preview · in development</span>The major principal stress after the excavation, with the legend and what decided the result.</figcaption>
-      </figure>
-    </div>
+<!-- ====== LIMITACIONES ====== -->
+<section id="limits">
+    <span class="label sec-num">Limitations</span>
+    <h2>Where it is <em>not yet reliable</em></h2>
+    <p>The program is in development, and the manual states each known limitation on the page of the function it concerns. These matter most today:</p>
+    <div class="note warn"><span class="label">Open findings</span><p>The two footings of Duncan and Chang (1970), cases 063 and 064, are open: no mesh of their family meets the criterion. The law matches its source at a point, but not yet in a boundary-value problem.</p></div>
+    <div class="note limit"><span class="label">What it refuses</span><p>Where a combination is not supported, the program refuses the model and says why. Strength reduction does not reduce Hoek-Brown or Hardening Soil materials, and liners and bolts are refused in an axisymmetric model.</p></div>
+    <div class="note limit"><span class="label">No release</span><p>There are no published installers. The command line and the MCP server will not be part of them: they are installed from the source code with the <code>[mcp]</code> extra.</p></div>
+    <p><a class="link" href="../docs/fem2d/verification/methodology.html">How OGR FEM2D is verified, in its manual →</a></p>
+    <div class="note warn"><span class="label">Engineering judgement</span><p>A program in development can give wrong results. Check any result against an independent calculation before you use it in a design.</p></div>
 </section>
 
-<!-- ====== HOJA DE RUTA ====== -->
-<section id="roadmap">
-    <span class="label sec-num">Roadmap</span>
-    <div class="sec-head">
-      <h2>Phases of the development plan</h2>
-      <p>From the roadmap in the repository. It sets the order of the work and gives no release dates.</p>
-    </div>
-    <div class="table-wrap">
-      <table class="data">
-        <thead><tr><th>Phase</th><th>Content</th><th>State</th></tr></thead>
-        <tbody>
-          <tr><td>0</td><td>Proof of concept and the shared core OGR Core</td><td class="good">Done</td></tr>
-          <tr><td>1</td><td>A first elastic analysis from start to end: drawing, mesh, calculation and interpretation</td><td class="good">Done</td></tr>
-          <tr><td>2</td><td>Non-linearity and plasticity, strength reduction</td><td class="good">Done</td></tr>
-          <tr><td>3</td><td>Structures and discontinuities: stages, liners, bolts, joints, interfaces, infinite elements</td><td class="good">Done</td></tr>
-          <tr><td>4</td><td>Water: seepage, undrained analysis, consolidation</td><td>In progress: steady seepage done</td></tr>
-          <tr><td>5</td><td>Advanced constitutive models</td><td>Planned</td></tr>
-          <tr><td>6</td><td>Probabilistic analysis</td><td>Planned</td></tr>
-          <tr><td>7</td><td>Special fields: dynamic, thermal, XFEM</td><td>Planned</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p>OGR FEM3D, the three-dimensional counterpart in the same family, is planned.</p>
+<!-- ====== IA Y API ====== -->
+<section id="automation">
+    <span class="label sec-num">AI &amp; API</span>
+    <h2>From Python, from an agent, <em>from a script</em></h2>
+    <p>The 149 operations behind the menus are also functions of the Python API <code>ogr_fem2d.api</code>, commands of the command line <code>ogr-fem2d</code> and tools of the MCP server <code>ogr-fem2d-mcp</code>, with the same names and arguments. With <span class="ui">Tools → Agent Bridge (MCP)</span> ticked, the server works on the model of the open window, where each edit is drawn and can be undone.</p>
+    <div class="code"><pre><code><span class="c"># from the source code, with the [mcp] extra</span>
+ogr-fem2d-mcp --workdir path/to/models
+ogr-fem2d calculate tunnel.ogrfem2d
+ogr-fem2d info tunnel.ogrfem2d</code></pre></div>
+    <p><a class="link" href="../ai/index.html">AI and the MCP servers of the suite →</a></p>
 </section>
 
-<!-- ====== CÓDIGO ====== -->
-<section id="source">
-    <span class="label sec-num">Source</span>
-    <div class="grid-2">
-      <div>
-        <h2>Source code</h2>
-        <p>The repository is public under AGPL-3.0-or-later, with the code, the tests, the validation cases, the specifications and a changelog for each version. It pins its shared code, OGR Core and OGR GUI, to tagged versions. There is no documentation for it on this site yet.</p>
-        <div class="cta-row"><a class="btn" href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">OGR FEM2D on GitHub <span class="arrow">↗</span></a><a class="btn" href="https://github.com/samuelsl27/OGR-FEM2D/tree/main/validacion/casos" target="_blank" rel="noopener">The validation cases <span class="arrow">↗</span></a></div>
-      </div>
-      <div class="note warn"><span class="label">Engineering judgement</span><p>A program in development can give wrong results. Check any result against an independent calculation before you use it in a design.</p></div>
+<!-- ====== DOCUMENTACIÓN ====== -->
+<section id="documentation">
+    <span class="label sec-num">Documentation</span>
+    <h2>The manual <em>and the tutorials</em></h2>
+    <div class="doc-cards">
+      <a href="../docs/fem2d/getting-started/installation.html"><span class="n">1</span><b>Getting started</b><span class="d">Install it from the source code, build a first model and find your way round the window.</span></a>
+      <a href="../docs/fem2d/user-guide/files-and-project.html"><span class="n">2</span><b>User guide</b><span class="d">Every part of a model in the order you build it.</span></a>
+      <a href="../docs/fem2d/theory/formulation.html"><span class="n">3</span><b>Theory manual</b><span class="d">The equations, their sources and the lines of code that compute them.</span></a>
+      <a href="../docs/fem2d/verification/methodology.html"><span class="n">4</span><b>Verification</b><span class="d">The 94 cases, page by subject, with every comparison.</span></a>
+      <a href="../docs/fem2d/reference/file-format.html"><span class="n">5</span><b>Reference</b><span class="d">Project file, Python API, command line and MCP server.</span></a>
+      <a href="../docs/fem2d/tutorials/01-circular-tunnel.html"><span class="n">6</span><b>Tutorials</b><span class="d">Three models built from an empty project and checked against a closed form.</span></a>
     </div>
 </section>
-
     </div>
 
 <!-- ====== TARJETA LATERAL ====== -->
@@ -332,11 +289,12 @@
         <div><dt>Documented</dt><dd><span data-v="fem2d">0.0.179</span> · no release</dd></div>
         <div><dt>Systems</dt><dd>From the source code</dd></div>
         <div><dt>Licence</dt><dd>AGPL-3.0-or-later</dd></div>
-        <div><dt>Python</dt><dd>3.11 or later, from source</dd></div>
+        <div><dt>Python</dt><dd>3.11 to 3.13, with Rust</dd></div>
         <div><dt>MCP</dt><dd><code>ogr-fem2d-mcp</code></dd></div>
-        <div><dt>Engine</dt><dd>Rust · Python</dd></div>
+        <div><dt>Core</dt><dd>OGR Core 0.2.26 · OGR GUI 0.2.0</dd></div>
       </dl>
       <div class="pc-links">
+        <a href="../docs/fem2d/index.html">The manual →</a>
         <a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Source code ↗</a>
         <a href="https://github.com/samuelsl27/OGR-FEM2D/issues" target="_blank" rel="noopener">Report a problem ↗</a>
       </div>

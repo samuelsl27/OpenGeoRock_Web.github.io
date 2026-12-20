@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>OGR FEM2D: elementos finitos 2D para suelos y rocas, en desarrollo — OpenGeoRock</title>
-<meta name="description" content="OGR FEM2D es el programa de OpenGeoRock para tensiones y deformaciones en suelos y rocas por elementos finitos 2D. Está en desarrollo: la plasticidad, la reducción de resistencia, las fases constructivas, los revestimientos, los bulones, las juntas, los elementos infinitos y la filtración estacionaria ya funcionan y se comprueban con 41 casos de validación.">
+<meta name="description" content="OGR FEM2D es el programa de OpenGeoRock para tensiones y deformaciones en suelos y rocas por elementos finitos 2D: fases constructivas, reducción de resistencia, agua y consolidación, revestimientos, bulones y juntas, en deformación plana o axisimetría. Está en desarrollo, todavía sin publicar, y se comprueba con 94 casos de validación.">
 <!-- @inc head -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>document.documentElement.classList.replace("no-js", "js")</script>
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="OpenGeoRock">
 <meta property="og:title" content="OGR FEM2D: elementos finitos 2D para suelos y rocas, en desarrollo — OpenGeoRock">
-<meta property="og:description" content="OGR FEM2D es el programa de OpenGeoRock para tensiones y deformaciones en suelos y rocas por elementos finitos 2D. Está en desarrollo: la plasticidad, la reducción de resistencia, las fases constructivas, los revestimientos, los bulones, las juntas, los elementos infinitos y la filtración estacionaria ya funcionan y se comprueban con 41 casos de validación.">
+<meta property="og:description" content="OGR FEM2D es el programa de OpenGeoRock para tensiones y deformaciones en suelos y rocas por elementos finitos 2D: fases constructivas, reducción de resistencia, agua y consolidación, revestimientos, bulones y juntas, en deformación plana o axisimetría. Está en desarrollo, todavía sin publicar, y se comprueba con 94 casos de validación.">
 <meta property="og:url" content="https://opengeorock.org/es/products/fem2d.html">
 <meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
 <meta property="og:locale" content="es_ES">
@@ -131,7 +131,7 @@
       <img src="../../assets/img/iconos/ogr-fem2d.svg" alt="" width="84" height="84">
       <div><span class="label">Elementos finitos · tensiones y deformaciones</span><h1>OGR FEM2D</h1></div>
     </div>
-    <p class="lede">Un programa de escritorio para tensiones y deformaciones en suelos y rocas por elementos finitos bidimensionales: túneles, excavaciones, cimentaciones y taludes, en deformación plana o axisimetría, con fases constructivas y reducción de resistencia. Su motor está escrito en Rust y se llama desde Python.</p>
+    <p class="lede">Tensiones, deformaciones y desplazamientos en suelos y rocas por elementos finitos bidimensionales: túneles, excavaciones, cimentaciones y taludes, construidos por fases, con el factor de seguridad por reducción de resistencia. El motor está escrito en Rust y se llama desde Python.</p>
     <div class="chips"><span class="tag dev">En desarrollo</span><span class="tag">Versión <span data-v="fem2d">0.0.179</span> · sin publicar</span><span class="tag">AGPL-3.0-or-later</span></div>
   </div>
 </section>
@@ -139,11 +139,11 @@
 <nav class="prod-tabs" aria-label="Secciones de la ficha">
   <div class="wrap">
     <a href="#overview">Resumen</a>
-    <a href="#status">Estado</a>
+    <a href="#gallery">Galería</a>
     <a href="#validation">Validación</a>
-    <a href="#previews">Vistas previas</a>
-    <a href="#roadmap">Hoja de ruta</a>
-    <a href="#source">Código</a>
+    <a href="#limits">Limitaciones</a>
+    <a href="#automation">IA y API</a>
+    <a href="#documentation">Documentación</a>
   </div>
 </nav>
 
@@ -154,79 +154,58 @@
 <!-- ====== RESUMEN ====== -->
 <section id="overview">
     <span class="label sec-num">Resumen</span>
-    <figure class="sheet prev-sheet">
+    <h2>Un modelo, <em>fase a fase</em></h2>
+    <p>En OGR FEM2D un modelo es una sucesión de fases constructivas. Se excavan o se rellenan regiones, cambian las cargas y las restricciones, se coloca el sostenimiento, y cada fase parte del estado que dejó la anterior. El mismo modelo da el factor de seguridad por reducción de resistencia al corte. En el primer talud de Griffiths y Lane (1999), el programa da 1.406 frente al valor de referencia, 1.380.</p>
+    <figure class="sheet prev-sheet mt-m">
       <div class="corner label stamp">Vista previa · en desarrollo</div>
-      <div class="bar label"><i></i><i></i><i></i>&nbsp; Interpret · Sigma 1</div>
-      <div class="fig flush"><img src="../../assets/img/shots/fem2d-kirsch-interpret.webp" alt="La ventana Interpret de OGR FEM2D: isolíneas de la tensión principal mayor alrededor de un hueco circular, de 30 MPa lejos del hueco a 60.04 MPa en la pared, con la leyenda y el resumen de la malla y de la solución" width="1500" height="900" loading="eager"></div>
+      <div class="bar label"><i></i><i></i><i></i>&nbsp; talud 2:1 · Interpret · reducción de resistencia</div>
+      <div class="fig flush"><img src="../../assets/img/shots/fem2d/fem2d-paso-t02-11-interpret-gamma-max-critico.webp" alt="La ventana Interpret con la deformación de corte máxima de la prueba crítica de un talud 2:1, una banda curva de la coronación al pie, con la leyenda y el panel What decided it" width="1400" height="840" loading="eager"></div>
       <div class="titleblock">
-        <div><div class="k">Caso</div><div class="v">005 · Kirsch (1898)</div></div>
-        <div><div class="k">Campo</div><div class="v">p0 = 30 MPa</div></div>
-        <div><div class="k">Malla</div><div class="v">28 066 T6</div></div>
-        <div><div class="k">σθ en la pared</div><div class="v fos">60.04 MPa</div></div>
+        <div><div class="k">FS de referencia</div><div class="v">1.380</div></div>
+        <div><div class="k">OGR FEM2D</div><div class="v fos">1.406</div></div>
+        <div><div class="k">Diferencia</div><div class="v">+1.9 %</div></div>
+        <div><div class="k">Malla</div><div class="v">1107 T6</div></div>
       </div>
-      <figcaption><span class="label">Vista previa · en desarrollo</span>Caso de validación 005: un hueco circular en un medio elástico bajo un campo hidrostático de 30 MPa. En la pared el programa da 60.04 MPa frente a los 60 MPa de la solución de Kirsch.</figcaption>
+      <figcaption><span class="label">Vista previa · en desarrollo</span>Tutorial 2: la deformación de corte máxima de la prueba crítica, calculada con la versión 0.0.179 en una malla de 1 m de triángulos de seis nudos. La referencia es el factor que Griffiths y Lane (1999) toman de los ábacos de Bishop y Morgenstern (1960).</figcaption>
     </figure>
-    <div class="spec-strip">
-      <div><div class="v">41</div><span class="k label">casos de validación</span></div>
-      <div><div class="v">4</div><span class="k label">leyes de material, más 3 de juntas</span></div>
-      <div><div class="v">149</div><span class="k label">operaciones en su API y su servidor MCP</span></div>
-      <div><div class="v">2968</div><span class="k label">tests que pasan en la versión 0.0.174</span></div>
-    </div>
-    <p class="mt-m">Todavía no hay instalador ni versión etiquetada. El programa se ejecuta desde su código fuente con Python 3.11 o posterior, y el motor de Rust se compila con él.</p>
+    <dl class="spec-list mt-l">
+      <div><dt class="label">Elementos y modelos</dt><dd>Triángulos de tres y seis nudos y cuadriláteros de cuatro y ocho, en deformación plana o axisimetría. El modelo se dibuja en la ventana o se convierte desde un dibujo DXF o un archivo de OGR Slip2D, y se guarda en un único archivo <code>.ogrfem2d</code> con su malla.</dd></div>
+      <div><dt class="label">Materiales</dt><dd>Elásticos, isótropos o anisótropos, y ocho leyes plásticas o no lineales, entre ellas Mohr-Coulomb, Hoek-Brown, Drucker-Prager, Cam-Clay modificado y Hardening Soil, con planos de debilidad opcionales para la roca diaclasada.</dd></div>
+      <div><dt class="label">Fases y reducción de resistencia</dt><dd>Excavación, relleno y reactivación, cargas y restricciones que cambian de una fase a otra, y el factor de seguridad por reducción de resistencia al corte, con la curva de sus pruebas.</dd></div>
+      <div><dt class="label">Agua</dt><dd>Presiones intersticiales a partir de un nivel freático o una línea piezométrica, o de un cálculo de filtración por elementos finitos, estacionario o transitorio; consolidación y análisis no drenado.</dd></div>
+      <div><dt class="label">Sostenimiento y juntas</dt><dd>Revestimientos, bulones, interfaces estructurales y pilotes; elementos de junta de espesor nulo; elementos infinitos mapeados que llevan el contorno exterior al infinito.</dd></div>
+      <div><dt class="label">Otros campos</dt><dd>Análisis dinámicos, térmicos y probabilísticos sobre el mismo modelo.</dd></div>
+    </dl>
+    <p class="mt-m">Todavía no hay ninguna versión publicada. El programa funciona desde su código fuente con Python 3.11 a 3.13 y la cadena de Rust, que compila el motor. Los instaladores se han construido y comprobado en un ordenador con Windows para la versión 0.0.148, y no están publicados.</p>
 </section>
 
-
-<!-- ====== ESTADO ====== -->
-<section id="status">
-    <span class="label sec-num">Estado</span>
-    <div class="sec-head">
-      <h2>Qué hace hoy OGR FEM2D</h2>
-      <p>El programa tiene un modelador, una ventana de cálculo, una ventana Interpret, una línea de órdenes y un servidor MCP. Las fases 0 a 3 de su hoja de ruta están hechas y la fase 4, el agua, está en curso: la filtración estacionaria está escrita, el análisis no drenado y la consolidación no. Esta página describe la versión <span data-v="fem2d">0.0.179</span>.</p>
-    </div>
-    <div class="feature-grid">
-      <div class="feature">
-        <div class="top-row"><svg class="ic" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 30L17 4L30 30Z"/><path d="M10.5 17H23.5M17 30L10.5 17M17 30L23.5 17"/></svg></div>
-        <h4>Elementos y tipo de análisis</h4>
-        <p>Triángulos de tres y de seis nudos en deformación plana o axisimetría. Un mallador para regiones cualesquiera y modelos dibujados en la ventana o importados de DXF y de archivos de OGR Slip2D.</p>
+<!-- ====== GALERÍA ====== -->
+<section id="gallery">
+    <span class="label sec-num">Galería</span>
+    <h2>El programa <em>tal como está</em></h2>
+    <p>Capturas de la versión 0.0.179, tomadas de las propias ventanas del programa con los modelos de los tutoriales, de la guía de usuario y de los casos de validación. Las ventanas pueden cambiar antes de la primera versión. Elige una miniatura para verla a tamaño completo.</p>
+    <div class="viewer">
+      <input type="radio" name="g" id="g1" checked aria-label="Túnel"><input type="radio" name="g" id="g2" aria-label="Curva de la reducción de resistencia"><input type="radio" name="g" id="g3" aria-label="Sostenimiento"><input type="radio" name="g" id="g4" aria-label="Momento del revestimiento">
+      <input type="radio" name="g" id="g5" aria-label="Junta"><input type="radio" name="g" id="g6" aria-label="Filtración"><input type="radio" name="g" id="g7" aria-label="Zapata"><input type="radio" name="g" id="g8" aria-label="Térmico">
+      <div class="stage">
+        <figure class="s1"><img src="../../assets/img/shots/fem2d/fem2d-tunel-sigma1-kirsch.webp" alt="Isolíneas de sigma 1 alrededor de un túnel circular en roca elástica: altas en los hastiales y bajas sobre la clave y bajo la solera" width="1400" height="840" loading="lazy"><figcaption><span class="label">1 / 8 · Túnel</span>Tutorial 1: la tensión principal mayor alrededor de un túnel circular bajo una tensión de campo, comprobada con la solución de Kirsch (1898).</figcaption></figure>
+        <figure class="s2"><img src="../../assets/img/shots/fem2d/fem2d-paso-t02-12-interpret-curva-ssr.webp" alt="La curva de la reducción de resistencia: el factor de seguridad frente al mayor desplazamiento de cada prueba" width="1000" height="655" loading="lazy"><figcaption><span class="label">2 / 8 · Reducción de resistencia</span>Las pruebas del talud del tutorial 2: el factor de cada una frente a su mayor desplazamiento. Las que no convergieron se dibujan como rectas horizontales a la altura de su factor.</figcaption></figure>
+        <figure class="s3"><img src="../../assets/img/shots/fem2d/fem2d-tunel-sostenido-modelo.webp" alt="La ventana principal con un túnel sostenido en la fase Support: el revestimiento dibujado en azul a lo largo de la pared y 13 bulones radiales de 3 m en marrón" width="1400" height="840" loading="lazy"><figcaption><span class="label">3 / 8 · Sostenimiento</span>Un túnel con revestimiento y 13 bulones radiales, colocados en la segunda fase, después de la excavación.</figcaption></figure>
+        <figure class="s4"><img src="../../assets/img/shots/fem2d/fem2d-tunel-sostenido-grafico-liners-m.webp" alt="Gráfico del momento flector del revestimiento frente a la distancia a lo largo de la pared, una onda entre unos −50 y +50 kN·m por metro" width="1000" height="640" loading="lazy"><figcaption><span class="label">4 / 8 · Revestimiento</span>El momento flector del mismo revestimiento, entre −49.9 y 50.4 kN·m/m: el anillo se ovaliza porque la tensión de campo no es igual en las dos direcciones.</figcaption></figure>
+        <figure class="s5"><img src="../../assets/img/shots/fem2d/fem2d-tunel-junta-deslizamiento.webp" alt="Isolíneas de sigma 1 alrededor de un túnel cruzado por una junta, con marcas cuadradas donde la junta desliza y redondas donde se abre, todas cerca de la pared" width="1400" height="840" loading="lazy"><figcaption><span class="label">5 / 8 · Junta</span>Una junta que cruza un túnel: cuadrados donde desliza y círculos donde se abre, todos cerca de la pared, donde la excavación gira las tensiones.</figcaption></figure>
+        <figure class="s6"><img src="../../assets/img/shots/fem2d/fem2d-pozo-altura-total-flujo.webp" alt="Ventana de interpretación con la altura total de un acuífero confinado alrededor de un pozo, en axisimetría, de 4.88 m en el pozo a 16 m en el radio exterior, con líneas de flujo horizontales" width="1400" height="840" loading="lazy"><figcaption><span class="label">6 / 8 · Filtración</span>Tutorial 3: altura total y líneas de flujo alrededor de un pozo de bombeo en un acuífero confinado, en axisimetría, comprobadas con la solución de Thiem (1906).</figcaption></figure>
+        <figure class="s7"><img src="../../assets/img/shots/fem2d/fem2d-zapata-puntos-plastificados.webp" alt="Puntos de integración plastificados marcados con cruces rojas sobre la deformación de corte máxima bajo una zapata corrida, con las pestañas de las fases debajo" width="1400" height="840" loading="lazy"><figcaption><span class="label">7 / 8 · Zapata</span>Caso de validación 014: los puntos que plastifican por corte bajo una zapata corrida en la última fase de asiento impuesto, sobre la deformación de corte máxima.</figcaption></figure>
+        <figure class="s8"><img src="../../assets/img/shots/fem2d/fem2d-termico-placa-temperatura.webp" alt="Isolíneas de temperatura en una placa cuadrada de 1 por 1 m, con 500 grados en el borde superior y 100 en los otros tres" width="1400" height="840" loading="lazy"><figcaption><span class="label">8 / 8 · Térmico</span>Caso de validación 075: temperatura estacionaria en una placa cuadrada, con 500 °C en el borde superior y 100 °C en los demás, frente a la solución en serie.</figcaption></figure>
       </div>
-      <div class="feature">
-        <div class="top-row"><svg class="ic" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 30V4M4 30H31"/><path d="M4 24C10 14 18 10 30 7"/><path d="M4 18L30 12" stroke-dasharray="2 3"/></svg></div>
-        <h4>Leyes de material</h4>
-        <p>Elástica lineal; Mohr-Coulomb con corte a tracción y resistencia residual frágil; Drucker-Prager con tres ajustes; Hoek-Brown generalizado con GSI, m<sub>i</sub>, D y valores residuales.</p>
-      </div>
-      <div class="feature">
-        <div class="top-row"><svg class="ic" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 28L14 12H31V28Z"/><path d="M8 28C12 20 20 16 30 14" stroke-dasharray="2 3"/></svg></div>
-        <h4>Fases y reducción de resistencia</h4>
-        <p>Fases constructivas con excavación, relleno y reactivación, cambio de material por fase y relajación de la carga de excavación. La reducción de la resistencia al corte da el factor de seguridad de un talud o de una cimentación.</p>
-      </div>
-      <div class="feature">
-        <div class="top-row"><svg class="ic" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 30V16A11 11 0 0 1 28 16V30"/><path d="M17 5V1M8 8L5 5M26 8L29 5M3 17H0M31 17H34" stroke-width="1.2"/></svg></div>
-        <h4>Revestimientos y bulones</h4>
-        <p>Revestimientos como vigas de Euler-Bernoulli o de Timoshenko y geosintéticos; interfaces estructurales y pilotes. Bulones anclados en los extremos, totalmente adheridos, con interfaz o como anclajes, sueltos o en patrón a lo largo de un tramo.</p>
-      </div>
-      <div class="feature">
-        <div class="top-row"><svg class="ic" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="26" height="26"/><path d="M4 22L30 10M12 4L22 30"/></svg></div>
-        <h4>Juntas y contorno infinito</h4>
-        <p>Elementos de junta de espesor nulo, elásticos, de Mohr-Coulomb o de Barton-Bandis, sueltos o en redes de juntas. Los elementos infinitos mapeados llevan el contorno exterior al infinito.</p>
-      </div>
-      <div class="feature">
-        <div class="top-row"><svg class="ic" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 10H31" stroke-dasharray="3 3"/><path d="M5 16C11 14 23 18 29 16M5 22C11 20 23 24 29 22M5 28C11 26 23 30 29 28"/></svg></div>
-        <h4>Agua</h4>
-        <p>Presiones intersticiales por nivel freático, línea piezométrica, r<sub>u</sub>, valor constante, malla o agua embalsada, y filtración estacionaria por elementos finitos con seis tipos de condición de flujo y seis funciones k(ψ) para la zona no saturada.</p>
-      </div>
-    </div>
-
-    <div class="copy-band">
-      <div>
-        <span class="label">Cómo se usa</span>
-        <h3 class="mt-s">Ventana, línea de órdenes y servidor MCP</h3>
-        <p>Un modelo se guarda en un archivo <code>.ogrfem2d</code> y sus resultados en un archivo HDF5. Las mismas 149 operaciones se usan desde la ventana, desde la línea de órdenes <code>ogr-fem2d</code> y desde el servidor MCP <code>ogr-fem2d-mcp</code>, con una herramienta por operación. El servidor está en el código fuente y no forma parte de ninguna versión publicada.</p>
-        <div class="note limit"><span class="label">Aún no está en el programa</span><p>El análisis no drenado y la consolidación, el flujo no saturado y transitorio, los modelos constitutivos avanzados como Cam-Clay o Hardening Soil, el análisis probabilístico y los campos dinámico y térmico están planificados y sin escribir.</p></div>
-        <div class="note limit"><span class="label">OGR Data</span><p>La orden <span class="ui">Copy material</span> de OGR Data usa un formato abierto pensado para OGR FEM2D y OGR Slip2D. OGR FEM2D <span data-v="fem2d">0.0.179</span> todavía no lo lee.</p></div>
-      </div>
-      <div class="checks">
-        <div class="done"><span class="label">Hecho y validado</span><ul><li>Análisis elástico de principio a fin</li><li>Plasticidad y reducción de resistencia</li><li>Fases constructivas</li><li>Revestimientos, bulones e interfaces</li><li>Juntas y elementos infinitos</li><li>Filtración estacionaria</li></ul></div>
-        <div class="todo"><span class="label">Pendiente</span><ul><li>Análisis no drenado y consolidación</li><li>Flujo no saturado y transitorio</li><li>Modelos constitutivos avanzados</li><li>Análisis probabilístico</li><li>Dinámico, térmico y XFEM</li></ul></div>
+      <div class="thumbs">
+        <label for="g1"><img src="../../assets/img/shots/fem2d/fem2d-tunel-sigma1-kirsch.webp" alt="" width="1400" height="840" loading="lazy"><span>Túnel</span></label>
+        <label for="g2"><img src="../../assets/img/shots/fem2d/fem2d-paso-t02-12-interpret-curva-ssr.webp" alt="" width="1000" height="655" loading="lazy"><span>Curva SSR</span></label>
+        <label for="g3"><img src="../../assets/img/shots/fem2d/fem2d-tunel-sostenido-modelo.webp" alt="" width="1400" height="840" loading="lazy"><span>Sostenimiento</span></label>
+        <label for="g4"><img src="../../assets/img/shots/fem2d/fem2d-tunel-sostenido-grafico-liners-m.webp" alt="" width="1000" height="640" loading="lazy"><span>Revestimiento</span></label>
+        <label for="g5"><img src="../../assets/img/shots/fem2d/fem2d-tunel-junta-deslizamiento.webp" alt="" width="1400" height="840" loading="lazy"><span>Junta</span></label>
+        <label for="g6"><img src="../../assets/img/shots/fem2d/fem2d-pozo-altura-total-flujo.webp" alt="" width="1400" height="840" loading="lazy"><span>Filtración</span></label>
+        <label for="g7"><img src="../../assets/img/shots/fem2d/fem2d-zapata-puntos-plastificados.webp" alt="" width="1400" height="840" loading="lazy"><span>Zapata</span></label>
+        <label for="g8"><img src="../../assets/img/shots/fem2d/fem2d-termico-placa-temperatura.webp" alt="" width="1400" height="840" loading="lazy"><span>Térmico</span></label>
       </div>
     </div>
 </section>
@@ -234,90 +213,67 @@
 <!-- ====== VALIDACIÓN ====== -->
 <section id="validation">
     <span class="label sec-num">Validación</span>
-    <div class="sec-head">
-      <h2>41 casos de validación</h2>
-      <p>Cada caso de <code>validacion/casos/</code> tiene su modelo, su fuente y una tolerancia escrita antes de ejecutar el programa. La mayoría se pasa con la batería de tests; los lentos, casi todos de reducción de resistencia, en un banco aparte. La tabla los agrupa por tema.</p>
+    <h2>Contrastado con <em>referencias externas</em></h2>
+    <p>Cada caso de validación del repositorio tiene su modelo, su fuente y una tolerancia escrita antes de ejecutar el programa. De los 94 casos de la versión 0.0.179, 74 se contrastan con una solución analítica, 9 con un resultado publicado y 3 con una identidad. Los 8 restantes son comparaciones con otro método o con otro programa, y nunca cuentan como validación.</p>
+    <div class="v-big">
+      <div><div class="v">94</div><span class="k label">casos de validación, cada uno con su fuente y su tolerancia</span></div>
+      <div><div class="v good">19/19</div><span class="k label">casos largos del banco, calculados de nuevo con la versión 0.0.179</span></div>
+      <div><div class="v">2968</div><span class="k label">tests; la última corrida en la que pasaron todos fue la de la versión 0.0.175</span></div>
     </div>
     <div class="table-wrap">
       <table class="data">
-        <thead><tr><th>Casos</th><th>Tema</th><th>Fuente</th><th class="n">Tolerancia</th></tr></thead>
+        <thead><tr><th>Tema</th><th class="n">Casos</th><th>Fuentes con las que se comparan</th></tr></thead>
         <tbody>
-          <tr><td>001, 005, 034</td><td>Hueco circular en un medio elástico, con malla estructurada, con la malla general y con elementos infinitos</td><td>Kirsch (1898)</td><td class="n">0.5 %</td></tr>
-          <tr><td>003, 004, 006, 007</td><td>Cavidad esférica y carga en faja sobre un semiespacio</td><td>Lamé (1852), Michell (1902)</td><td class="n">0.5 % o absoluta</td></tr>
-          <tr><td>002, 011, 012, 024</td><td>Hueco en roca de Mohr-Coulomb y de Hoek-Brown, perfectamente plástica o frágil, y con relajación</td><td>Salençon (1969), Park y Kim (2006), Hoek y Brown (1980)</td><td class="n">2 %</td></tr>
-          <tr><td>008 to 010, 013 to 015</td><td>Carga de hundimiento de zapatas corridas y circulares</td><td>Prandtl (1921), Cox, Eason y Hopkins (1961)</td><td class="n">2 a 3 %</td></tr>
-          <tr><td>016 to 023</td><td>Reducción de resistencia bajo una zapata y en taludes, en seco, sumergidos y con nivel freático</td><td>Griffiths y Lane (1999), Giam y Donald (1989), Arai y Tagyo (1985), Duncan, Wright y Brandon (2014)</td><td class="n">2 a 6.5 %</td></tr>
-          <tr><td>025, 026, 029, 035</td><td>Túneles revestidos, con adherencia y con deslizamiento total, vigas clásicas y bulones radiales</td><td>Schwartz y Einstein (1980), Carranza-Torres</td><td class="n">1 a 2.25 % o comparación</td></tr>
-          <tr><td>027, 028, 036, 037</td><td>Arranque de bulones, un pilote en arena y un terraplén reforzado</td><td>Ecuación de la barra en forma cerrada, Farmer (1975), una comparación con OGR Slip2D</td><td class="n">2 a 3 % o comparación</td></tr>
-          <tr><td>030 to 033</td><td>Juntas: junta radial en la pared de un túnel, plano de debilidad, corte directo, juntas en serie</td><td>Jaeger, Cook y Zimmerman (2007), Jaeger (1960), Barton y Choubey (1977)</td><td class="n">identidad a 3 %</td></tr>
-          <tr><td>038 to 041</td><td>Filtración bajo una presa, flujo hacia un pozo, un dique rectangular y un talud con filtración</td><td>Transformación conforme, Thiem (1906), Charnyi (1951), Duncan y Wright (2005)</td><td class="n">0.5 a 5 % o comparación</td></tr>
+          <tr><td>Elasticidad</td><td class="n">11</td><td>Kirsch (1898); Lamé (1852); Michell (1902); Jaeger, Cook y Zimmerman (2007)</td></tr>
+          <tr><td>Plasticidad: huecos y zapatas</td><td class="n">13</td><td>Salençon (1969); Hoek y Brown (1980); Park y Kim (2006); Prandtl (1921)</td></tr>
+          <tr><td>Reducción de resistencia</td><td class="n">12</td><td>Griffiths y Lane (1999) y otros taludes y zapatas publicados</td></tr>
+          <tr><td>Estructuras, juntas e interfaces</td><td class="n">16</td><td>Schwartz y Einstein (1980); Jaeger, Cook y Zimmerman (2007); Barton y Choubey (1977)</td></tr>
+          <tr><td>Agua y consolidación</td><td class="n">15</td><td>Thiem (1906); Charnyi (1951); Terzaghi (1923); Mandel (1953)</td></tr>
+          <tr><td>Modelos constitutivos</td><td class="n">7</td><td>Duncan y Chang (1970); Vermeer y de Borst (1984); Schanz (1998)</td></tr>
+          <tr><td>Dinámica y calor</td><td class="n">20</td><td>Soluciones analíticas de ondas y de conducción del calor, y casos publicados de congelación y deshielo</td></tr>
         </tbody>
       </table>
     </div>
-    <p>El registro de tests de la versión 0.0.174 anota la batería entera con 2968 de 2968 tests. La última pasada completa del banco, con la versión 0.0.37 el 7 de diciembre de 2026, cumplió en 13 de 13 casos. El caso 041 es una comparación: la reducción de resistencia da 1.145 frente al 1.138 que publican Duncan y Wright para ese talud.</p>
+    <p>El banco calcula los 19 casos que tardan demasiado para la batería de tests, las zapatas y las reducciones de resistencia, de un minuto a cerca de una hora cada uno. Los 19 cumplen sus tolerancias. Cada elemento y cada ley tiene además una implementación de referencia en Python, y el motor de Rust tiene que coincidir con ella hasta unos 10⁻¹⁰.</p>
 </section>
 
-<!-- ====== VISTAS PREVIAS ====== -->
-<section id="previews">
-    <span class="label sec-num">Vistas previas</span>
-    <div class="sec-head">
-      <h2>El caso de validación 005 en el programa</h2>
-      <p>Capturas de las ventanas del propio programa con el modelo del caso 005, calculado con el motor de Rust de la versión 0.0.66 y sacadas fuera de pantalla el 9 de diciembre de 2026. Las ventanas cambiarán antes de la primera versión.</p>
-    </div>
-    <div class="grid-2">
-      <figure class="sheet">
-        <div class="corner label stamp">Vista previa · en desarrollo</div>
-        <div class="bar label"><i></i><i></i><i></i>&nbsp; Modelador · malla</div>
-        <div class="fig flush"><img src="../../assets/img/shots/fem2d-kirsch-modelo.webp" alt="La ventana del modelador de OGR FEM2D: la malla graduada de triángulos de seis nudos alrededor del hueco circular del caso 005, 56 367 nudos y 28 066 elementos" width="1200" height="720" loading="lazy"></div>
-        <figcaption><span class="label">Vista previa · en desarrollo</span>La malla graduada: 56 367 nudos y 28 066 triángulos de seis nudos, refinada en una ventana alrededor del hueco.</figcaption>
-      </figure>
-      <figure class="sheet">
-        <div class="corner label stamp">Vista previa · en desarrollo</div>
-        <div class="bar label"><i></i><i></i><i></i>&nbsp; Interpret · Sigma 1</div>
-        <div class="fig flush"><img src="../../assets/img/shots/fem2d-kirsch-interpret.webp" alt="La ventana Interpret: isolíneas de la tensión principal mayor alrededor del hueco, de 30 a 60.04 MPa" width="1500" height="900" loading="lazy"></div>
-        <figcaption><span class="label">Vista previa · en desarrollo</span>La tensión principal mayor tras la excavación, con la leyenda y lo que decidió el resultado.</figcaption>
-      </figure>
-    </div>
+<!-- ====== LIMITACIONES ====== -->
+<section id="limits">
+    <span class="label sec-num">Limitaciones</span>
+    <h2>Dónde <em>aún no es fiable</em></h2>
+    <p>El programa está en desarrollo, y el manual da cada limitación conocida en la página de la función a la que afecta. Hoy pesan más estas:</p>
+    <div class="note warn"><span class="label">Hallazgos abiertos</span><p>Las dos zapatas de Duncan y Chang (1970), los casos 063 y 064, siguen abiertas: ninguna malla de su familia cumple el criterio. La ley coincide con su fuente en un punto, pero todavía no en un problema de contorno.</p></div>
+    <div class="note limit"><span class="label">Lo que rechaza</span><p>Cuando una combinación no está admitida, el programa rechaza el modelo y dice por qué. La reducción de resistencia no reduce los materiales de Hoek-Brown ni de Hardening Soil, y los revestimientos y los bulones se rechazan en un modelo axisimétrico.</p></div>
+    <div class="note limit"><span class="label">Sin versión publicada</span><p>No hay instaladores publicados. La línea de órdenes y el servidor MCP no irán en ellos: se instalan desde el código fuente con el extra <code>[mcp]</code>.</p></div>
+    <p><a class="link" href="../docs/fem2d/verification/methodology.html">Cómo se verifica OGR FEM2D, en su manual →</a></p>
+    <div class="note warn"><span class="label">Criterio de ingeniería</span><p>Un programa en desarrollo puede dar resultados erróneos. Comprueba cualquier resultado con un cálculo independiente antes de usarlo en un proyecto.</p></div>
 </section>
 
-<!-- ====== HOJA DE RUTA ====== -->
-<section id="roadmap">
-    <span class="label sec-num">Hoja de ruta</span>
-    <div class="sec-head">
-      <h2>Fases del plan de desarrollo</h2>
-      <p>De la hoja de ruta del repositorio, que fija el orden del trabajo y no da fechas de publicación.</p>
-    </div>
-    <div class="table-wrap">
-      <table class="data">
-        <thead><tr><th>Fase</th><th>Contenido</th><th>Estado</th></tr></thead>
-        <tbody>
-          <tr><td>0</td><td>Prueba de concepto y el núcleo común OGR Core</td><td class="good">Hecha</td></tr>
-          <tr><td>1</td><td>Un primer análisis elástico de principio a fin: dibujo, malla, cálculo e interpretación</td><td class="good">Hecha</td></tr>
-          <tr><td>2</td><td>No linealidad y plasticidad, reducción de resistencia</td><td class="good">Hecha</td></tr>
-          <tr><td>3</td><td>Estructuras y discontinuidades: fases, revestimientos, bulones, juntas, interfaces, elementos infinitos</td><td class="good">Hecha</td></tr>
-          <tr><td>4</td><td>Agua: filtración, análisis no drenado, consolidación</td><td>En curso: filtración estacionaria hecha</td></tr>
-          <tr><td>5</td><td>Modelos constitutivos avanzados</td><td>Planificada</td></tr>
-          <tr><td>6</td><td>Análisis probabilístico</td><td>Planificada</td></tr>
-          <tr><td>7</td><td>Campos especiales: dinámico, térmico, XFEM</td><td>Planificada</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p>OGR FEM3D, su equivalente en tres dimensiones dentro de la misma familia, está planificado.</p>
+<!-- ====== IA Y API ====== -->
+<section id="automation">
+    <span class="label sec-num">IA y API</span>
+    <h2>Desde Python, desde un agente <em>o desde un script</em></h2>
+    <p>Las 149 operaciones que hay detrás de los menús son también funciones de la API de Python <code>ogr_fem2d.api</code>, órdenes de la línea de órdenes <code>ogr-fem2d</code> y herramientas del servidor MCP <code>ogr-fem2d-mcp</code>, con los mismos nombres y argumentos. Con <span class="ui">Tools → Agent Bridge (MCP)</span> marcado, el servidor trabaja sobre el modelo de la ventana abierta, donde cada cambio se dibuja y se puede deshacer.</p>
+    <div class="code"><pre><code><span class="c"># from the source code, with the [mcp] extra</span>
+ogr-fem2d-mcp --workdir path/to/models
+ogr-fem2d calculate tunnel.ogrfem2d
+ogr-fem2d info tunnel.ogrfem2d</code></pre></div>
+    <p><a class="link" href="../ai/index.html">La IA y los servidores MCP de la suite →</a></p>
 </section>
 
-<!-- ====== CÓDIGO ====== -->
-<section id="source">
-    <span class="label sec-num">Código</span>
-    <div class="grid-2">
-      <div>
-        <h2>Código fuente</h2>
-        <p>El repositorio es público con licencia AGPL-3.0-or-later, con el código, los tests, los casos de validación, las especificaciones y un registro de cambios por versión. Fija su código común, OGR Core y OGR GUI, a versiones etiquetadas. Esta web aún no tiene documentación del programa.</p>
-        <div class="cta-row"><a class="btn" href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">OGR FEM2D en GitHub <span class="arrow">↗</span></a><a class="btn" href="https://github.com/samuelsl27/OGR-FEM2D/tree/main/validacion/casos" target="_blank" rel="noopener">Los casos de validación <span class="arrow">↗</span></a></div>
-      </div>
-      <div class="note warn"><span class="label">Criterio de ingeniería</span><p>Un programa en desarrollo puede dar resultados erróneos. Contrasta cualquier resultado con un cálculo independiente antes de usarlo en un proyecto.</p></div>
+<!-- ====== DOCUMENTACIÓN ====== -->
+<section id="documentation">
+    <span class="label sec-num">Documentación</span>
+    <h2>El manual <em>y los tutoriales</em></h2>
+    <div class="doc-cards">
+      <a href="../docs/fem2d/getting-started/installation.html"><span class="n">1</span><b>Primeros pasos</b><span class="d">Instalarlo desde el código fuente, montar un primer modelo y orientarse en la ventana.</span></a>
+      <a href="../docs/fem2d/user-guide/files-and-project.html"><span class="n">2</span><b>Guía de usuario</b><span class="d">Cada parte de un modelo, en el orden en que se construye.</span></a>
+      <a href="../docs/fem2d/theory/formulation.html"><span class="n">3</span><b>Manual de teoría</b><span class="d">Las ecuaciones, sus fuentes y las líneas de código que las calculan.</span></a>
+      <a href="../docs/fem2d/verification/methodology.html"><span class="n">4</span><b>Verificación</b><span class="d">Los 94 casos, una página por tema, con cada comparación.</span></a>
+      <a href="../docs/fem2d/reference/file-format.html"><span class="n">5</span><b>Referencia</b><span class="d">Archivo de proyecto, API de Python, línea de órdenes y servidor MCP.</span></a>
+      <a href="../docs/fem2d/tutorials/01-circular-tunnel.html"><span class="n">6</span><b>Tutoriales</b><span class="d">Tres modelos montados desde un proyecto vacío y comprobados con una solución analítica.</span></a>
     </div>
 </section>
-
     </div>
 
 <!-- ====== TARJETA LATERAL ====== -->
@@ -333,11 +289,12 @@
         <div><dt>Documentada</dt><dd><span data-v="fem2d">0.0.179</span> · sin publicar</dd></div>
         <div><dt>Sistemas</dt><dd>Desde el código fuente</dd></div>
         <div><dt>Licencia</dt><dd>AGPL-3.0-or-later</dd></div>
-        <div><dt>Python</dt><dd>3.11 o posterior, desde el código fuente</dd></div>
+        <div><dt>Python</dt><dd>3.11 a 3.13, con Rust</dd></div>
         <div><dt>MCP</dt><dd><code>ogr-fem2d-mcp</code></dd></div>
-        <div><dt>Motor</dt><dd>Rust · Python</dd></div>
+        <div><dt>Núcleo</dt><dd>OGR Core 0.2.26 · OGR GUI 0.2.0</dd></div>
       </dl>
       <div class="pc-links">
+        <a href="../docs/fem2d/index.html">El manual →</a>
         <a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Código fuente ↗</a>
         <a href="https://github.com/samuelsl27/OGR-FEM2D/issues" target="_blank" rel="noopener">Informar de un problema ↗</a>
       </div>
