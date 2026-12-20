@@ -1,0 +1,409 @@
+<!doctype html>
+<html class="no-js" lang="en" data-root="../../../">
+<head>
+<meta charset="utf-8">
+<title>Fitting Hoek–Brown to triaxial tests — OGR Data documentation</title>
+<meta name="description" content="Step-by-step tutorial: take the 23 triaxial and uniaxial specimens of a MnDOT 2018 record from the OGR Data database, fit the intact Hoek–Brown criterion by linear regression and read its equivalent Mohr–Coulomb parameters.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/docs/data/tutorials/01-hoek-brown-fit.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/data/tutorials/01-hoek-brown-fit.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/data/tutorials/01-hoek-brown-fit.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="Fitting Hoek–Brown to triaxial tests — OGR Data documentation">
+<meta property="og:description" content="Step-by-step tutorial: take the 23 triaxial and uniaxial specimens of a MnDOT 2018 record from the OGR Data database, fit the intact Hoek–Brown criterion by linear regression and read its equivalent Mohr–Coulomb parameters.">
+<meta property="og:url" content="https://opengeorock.org/docs/data/tutorials/01-hoek-brown-fit.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../assets/css/docs.css">
+<link rel="stylesheet" href="../../../assets/vendor/katex/katex.min.css">
+<script src="../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../index.html" aria-label="OpenGeoRock, home">
+      <img src="../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Products <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Products · seven programs in four families</span><a class="label" href="../../../products/index.html">All products →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col fam-materials">
+              <a class="fam-label fam-key" href="../../../products/materials.html"><b>Materials</b></a>
+              <a class="mega-item" href="../../../products/data.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Available · 0.1.3</span></b><span class="d">Strength properties of rocks and soils</span></span></a>
+              <a class="mega-shot" href="../../../products/data.html" tabindex="-1"><img src="../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, laboratory fits</p>
+            </div>
+            <div class="mega-col fam-limit-equilibrium">
+              <a class="fam-label fam-key" href="../../../products/limit-equilibrium.html"><b>Limit equilibrium</b></a>
+              <a class="mega-item" href="../../../products/slip2d.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Available · 0.1.549</span></b><span class="d">2D slope stability</span></span></a>
+              <a class="mega-item" href="../../../products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planned</span></b><span class="d">3D slip surfaces</span></span></a>
+            </div>
+            <div class="mega-col fam-finite-elements">
+              <a class="fam-label fam-key" href="../../../products/finite-elements.html"><b>Finite elements</b></a>
+              <a class="mega-item" href="../../../products/fem2d.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">In development · 0.0.179</span></b><span class="d">Stress, deformation and tunnels in 2D</span></span></a>
+              <a class="mega-item" href="../../../products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planned</span></b><span class="d">3D finite elements</span></span></a>
+            </div>
+            <div class="mega-col fam-blocks">
+              <a class="fam-label fam-key" href="../../../products/blocks.html"><b>Wedges and blocks</b></a>
+              <a class="mega-item" href="../../../products/suprablock.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="34" height="34"><span><b>OGR SupraBlock <span class="st live">Available · 0.1.0</span></b><span class="d">Planar, wedge and toppling failure in rock slopes</span></span></a>
+              <a class="mega-item" href="../../../products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">In development</span></b><span class="d">Wedges around underground excavations</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Latest versions</span>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Slip2D/releases/latest" target="_blank" rel="noopener"><span><b>OGR Slip2D</b><br><span class="num">GitHub Releases · latest</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Data/releases/latest" target="_blank" rel="noopener"><span><b>OGR Data</b><br><span class="num">GitHub Releases · latest</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-SupraBlock/releases/latest" target="_blank" rel="noopener"><span><b>OGR SupraBlock</b><br><span class="num">GitHub Releases · latest</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../download/index.html">All downloads <span>→</span></a></li>
+                <li><a href="../../../ai/index.html">AI and the MCP server <span>→</span></a></li>
+                <li><a href="../../../docs/index.html">Documentation by program <span>→</span></a></li>
+                <li><a href="../../../verification/index.html">Verification <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Code on GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../docs/index.html" data-nav="docs" aria-current="page">Documentation</a>
+      <a href="../../../download/index.html" data-nav="download">Downloads</a>
+      <a href="../../../ai/index.html" data-nav="ai">AI &amp; MCP</a>
+      <a href="../../../examples/index.html" data-nav="examples">Examples</a>
+      <a href="../../../verification/index.html" data-nav="verification">Verification</a>
+      <a href="../../../about/index.html" data-nav="about">About</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Language"><a href="../../../docs/data/tutorials/01-hoek-brown-fit.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/index.html" hreflang="es" lang="es">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Main (mobile)">
+    <span class="label fam-key fam-materials">Materials</span>
+    <a href="../../../products/data.html"><img src="../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label fam-key fam-limit-equilibrium">Limit equilibrium</span>
+    <a href="../../../products/slip2d.html"><img src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label fam-key fam-finite-elements">Finite elements</span>
+    <a href="../../../products/fem2d.html"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.179</small></a>
+    <span class="label fam-key fam-blocks">Wedges and blocks</span>
+    <a href="../../../products/suprablock.html"><img src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="28" height="28">OGR SupraBlock<small>0.1.0</small></a>
+    <a href="../../../products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>In development</small></a>
+    <span class="label">Resources</span>
+    <a href="../../../products/index.html" data-nav="products">All products</a>
+    <a href="../../../docs/index.html" data-nav="docs" aria-current="page">Documentation</a>
+    <a href="../../../download/index.html" data-nav="download">Downloads</a>
+    <a href="../../../ai/index.html" data-nav="ai">AI &amp; MCP</a>
+    <a href="../../../examples/index.html" data-nav="examples">Examples</a>
+    <a href="../../../verification/index.html" data-nav="verification">Verification</a>
+    <a href="../../../about/index.html" data-nav="about">About</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Code on GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Language"><a href="../../../docs/data/tutorials/01-hoek-brown-fit.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/index.html" hreflang="es" lang="es">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Search the documentation  /" aria-label="Search the documentation" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programs"><a href="../../../docs/data/index.html" aria-current="true"><img src="../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../docs/slip2d/index.html"><img src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><a href="../../../docs/fem2d/index.html"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>0.0.179</small></a><a href="../../../docs/suprablock/index.html"><img src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>0.1.0</small></a><a href="../../../docs/infrablock/index.html"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
+<nav class="doc-nav" aria-label="Documentation">
+<a class="home" href="../../../docs/data/index.html"><img src="../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"> OGR Data</a>
+<span class="prog-links"><a href="../../../download/index.html#data">Download</a><a href="https://github.com/samuelsl27/OGR-Data" target="_blank" rel="noopener">Source code on GitHub ↗</a></span>
+<details open><summary>1 · Getting started</summary><ul>
+<li><a href="../../../docs/data/getting-started/installation.html"><span class="n">1.1</span><span>Installation</span></a></li>
+<li><a href="../../../docs/data/getting-started/quick-start.html"><span class="n">1.2</span><span>Quick start: your first material</span></a></li>
+<li><a href="../../../docs/data/getting-started/interface.html"><span class="n">1.3</span><span>The interface</span></a></li>
+</ul></details>
+<details open><summary>2 · User guide</summary><ul>
+<li><a href="../../../docs/data/user-guide/materials.html"><span class="n">2.1</span><span>Materials and failure criteria</span></a></li>
+<li><a href="../../../docs/data/user-guide/estimation.html"><span class="n">2.2</span><span>Estimating parameters without tests</span></a></li>
+<li><a href="../../../docs/data/user-guide/laboratory.html"><span class="n">2.3</span><span>Laboratory data: fitting and calibration</span></a></li>
+<li><a href="../../../docs/data/user-guide/stress-paths.html"><span class="n">2.4</span><span>Failure states, stress paths and simulations</span></a></li>
+<li><a href="../../../docs/data/user-guide/soils.html"><span class="n">2.5</span><span>Soils: USCS classification</span></a></li>
+<li><a href="../../../docs/data/user-guide/database.html"><span class="n">2.6</span><span>The material database</span></a></li>
+<li><a href="../../../docs/data/user-guide/export.html"><span class="n">2.7</span><span>Copying materials, plots and reports</span></a></li>
+</ul></details>
+<details open><summary>3 · Theory manual</summary><ul>
+<li><a href="../../../docs/data/theory/hoek-brown.html"><span class="n">3.1</span><span>The generalised Hoek-Brown criterion</span></a></li>
+<li><a href="../../../docs/data/theory/rock-mass.html"><span class="n">3.2</span><span>Rock mass modulus and equivalent Mohr-Coulomb parameters</span></a></li>
+<li><a href="../../../docs/data/theory/gsi.html"><span class="n">3.3</span><span>GSI: charts and quantification</span></a></li>
+<li><a href="../../../docs/data/theory/criteria.html"><span class="n">3.4</span><span>Failure criteria</span></a></li>
+<li><a href="../../../docs/data/theory/joints.html"><span class="n">3.5</span><span>Joint strength: Barton-Bandis</span></a></li>
+<li><a href="../../../docs/data/theory/critical-state.html"><span class="n">3.6</span><span>Critical-state models: Cam-Clay and NorSand</span></a></li>
+<li><a href="../../../docs/data/theory/fitting.html"><span class="n">3.7</span><span>Regression and calibration</span></a></li>
+</ul></details>
+<details open><summary>4 · Verification</summary><ul>
+<li><a href="../../../docs/data/verification/validation.html"><span class="n">4.1</span><span>Validation cases</span></a></li>
+</ul></details>
+<details open><summary>5 · Reference</summary><ul>
+<li><a href="../../../docs/data/reference/mcp.html"><span class="n">5.1</span><span>MCP server</span></a></li>
+<li><a href="../../../docs/data/reference/python-api.html"><span class="n">5.2</span><span>Python API</span></a></li>
+<li><a href="../../../docs/data/reference/file-format.html"><span class="n">5.3</span><span>The .ogrdata file and the clipboard</span></a></li>
+<li><a href="../../../docs/data/reference/bibliography.html"><span class="n">5.4</span><span>Bibliography</span></a></li>
+</ul></details>
+<details open><summary>Tutorials</summary><ul>
+<li><a class="nonum" href="../../../docs/data/tutorials/01-hoek-brown-fit.html" aria-current="page"><span>Fitting Hoek–Brown to triaxial tests</span></a><ol class="subs"><li><a href="#problem"><span class="n">1</span><span>The problem</span></a></li><li><a href="#data"><span class="n">2</span><span>The data</span></a></li><li><a href="#steps"><span class="n">3</span><span>Step by step</span></a></li><li><a href="#results"><span class="n">4</span><span>The result</span></a></li><li><a href="#further"><span class="n">5</span><span>Going further</span></a></li><li><a href="#references"><span class="n">6</span><span>References</span></a></li></ol></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contents</button>
+<nav class="crumbs label" aria-label="Breadcrumb"><a href="../../../docs/index.html">Documentation</a><span aria-hidden="true">/</span><a href="../../../docs/data/index.html">OGR Data</a><span aria-hidden="true">/</span><span>Tutorials</span></nav>
+<div class="chapter label">Tutorials</div>
+<h1>Fitting Hoek–Brown to triaxial tests</h1>
+<div class="meta label"><span>Describes OGR Data <span data-v="data">0.1.3</span></span><span class="meta-links"><a href="../../../download/index.html#data">Download</a><a href="https://github.com/samuelsl27/OGR-Data" target="_blank" rel="noopener">Source code on GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <p class="lede">This tutorial fits the Hoek–Brown criterion for intact rock to 23 laboratory specimens of a weak sedimentary rock from Minnesota. The specimens come with the program, in its material database; the fit gives σ<sub>ci</sub> = 30.40 MPa and m<sub>i</sub> = 4.54, and the program turns them into equivalent Mohr–Coulomb parameters over the tested range. It takes about ten minutes.</p>
+
+      <h2 id="problem"><span class="secnum">1</span><span class="ht">The problem</span><a class="anchor" href="#problem" aria-label="Link to this section">#</a></h2>
+      <p>The Minnesota Department of Transportation tested rock cores from several projects and published the strength of each specimen (<a class="cite" href="../reference/bibliography.html#folta2018">Folta et al., 2018</a>). Record 150 of the OGR Data database holds the Cretaceous sediments of project SP804-81: 21 triaxial tests at confining stresses of 2.5, 5, 7.5 and 10 MPa and two specimens tested at <span class="m" data-tex="\sigma_3 = 0"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mn>3</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\sigma_3 = 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span><!--/k--></span>, whose confining pressure leaked during the test, as the report says. The question is what strength envelope these tests support, and what <span class="m" data-tex="c"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi></mrow><annotation encoding="application/x-tex">c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span></span></span></span><!--/k--></span> and <span class="m" data-tex="\phi"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi></mrow><annotation encoding="application/x-tex">\phi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">ϕ</span></span></span></span><!--/k--></span> a limit-equilibrium program should take for this rock between 0 and 10 MPa.</p>
+      <p>For intact rock the Hoek–Brown criterion has <span class="m" data-tex="s = 1"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">s = 1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span><!--/k--></span> and <span class="m" data-tex="a = 0.5"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">a = 0.5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.5</span></span></span></span><!--/k--></span> (<a class="cite" href="../reference/bibliography.html#hoek1980">Hoek and Brown, 1980</a>):</p>
+      <div class="eq" id="eq-t1-hb" data-tex="\sigma_1 = \sigma_3 + \sigma_{ci}\left(m_i\,\dfrac{\sigma_3}{\sigma_{ci}} + 1\right)^{0.5}" data-n="1"><!--k--><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>σ</mi><mn>1</mn></msub><mo>=</mo><msub><mi>σ</mi><mn>3</mn></msub><mo>+</mo><msub><mi>σ</mi><mrow><mi>c</mi><mi>i</mi></mrow></msub><msup><mrow><mo fence="true">(</mo><msub><mi>m</mi><mi>i</mi></msub><mtext> </mtext><mstyle scriptlevel="0" displaystyle="true"><mfrac><msub><mi>σ</mi><mn>3</mn></msub><msub><mi>σ</mi><mrow><mi>c</mi><mi>i</mi></mrow></msub></mfrac></mstyle><mo>+</mo><mn>1</mn><mo fence="true">)</mo></mrow><mn>0.5</mn></msup></mrow><annotation encoding="application/x-tex">\sigma_1 = \sigma_3 + \sigma_{ci}\left(m_i\,\dfrac{\sigma_3}{\sigma_{ci}} + 1\right)^{0.5}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.604em;vertical-align:-0.95em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">c</span><span class="mord mathnormal mtight">i</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">(</span></span><span class="mord"><span class="mord mathnormal">m</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.1076em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">c</span><span class="mord mathnormal mtight">i</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.836em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">)</span></span></span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:1.654em;"><span style="top:-3.9029em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">0.5</span></span></span></span></span></span></span></span></span></span></span></span></span><!--/k--></div>
+      <p>Squared, it becomes a straight line in <span class="m" data-tex="\sigma_3"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">\sigma_3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span>, which is the regression of <a class="cite" href="../reference/bibliography.html#hoek2023">Hoek (2023)</a> described in <a href="../theory/fitting.html#linear-regression">Regression and calibration</a>:</p>
+      <div class="eq" id="eq-t1-linear" data-tex="(\sigma_1 - \sigma_3)^2 = m_i\sigma_{ci}\,\sigma_3 + \sigma_{ci}^2" data-n="2"><!--k--><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo stretchy="false">(</mo><msub><mi>σ</mi><mn>1</mn></msub><mo>−</mo><msub><mi>σ</mi><mn>3</mn></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>=</mo><msub><mi>m</mi><mi>i</mi></msub><msub><mi>σ</mi><mrow><mi>c</mi><mi>i</mi></mrow></msub><mtext> </mtext><msub><mi>σ</mi><mn>3</mn></msub><mo>+</mo><msubsup><mi>σ</mi><mrow><mi>c</mi><mi>i</mi></mrow><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">(\sigma_1 - \sigma_3)^2 = m_i\sigma_{ci}\,\sigma_3 + \sigma_{ci}^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.1141em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">m</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">c</span><span class="mord mathnormal mtight">i</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.1111em;vertical-align:-0.247em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-2.453em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">c</span><span class="mord mathnormal mtight">i</span></span></span></span><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.247em;"><span></span></span></span></span></span></span></span></span></span></span><!--/k--></div>
+
+      <h2 id="data"><span class="secnum">2</span><span class="ht">The data</span><a class="anchor" href="#data" aria-label="Link to this section">#</a></h2>
+      <figure class="tbl" id="tbl-t1-specimens">
+        <figcaption><span class="fignum">Table 1</span> The 23 specimens of record 150, as the database gives them (MPa), from Tables 5.3 and 5.4 of Folta et al. (2018). The report groups them by the depth they come from.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th class="n">σ<sub>3</sub></th><th class="n">σ<sub>1</sub> of the specimens at that confinement</th></tr></thead>
+            <tbody>
+              <tr><td class="n">0</td><td class="n">21.6 · 24.3</td></tr>
+              <tr><td class="n">2.5</td><td class="n">40.4 · 34.9 · 30.0 · 54.2 · 48.9 · 33.7 · 25.9 · 26.5</td></tr>
+              <tr><td class="n">5</td><td class="n">50.4 · 52.5 · 51.3 · 57.4 · 38.7 · 41.0</td></tr>
+              <tr><td class="n">7.5</td><td class="n">45.9 · 48.3</td></tr>
+              <tr><td class="n">10</td><td class="n">60.0 · 63.6 · 64.3 · 47.8 · 47.1</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>At the same confinement σ<sub>1</sub> varies by a factor of two: at 2.5 MPa it goes from 25.9 to 54.2 MPa. The specimens come from different depths and densities, so the scatter belongs to the rock, and no envelope will pass close to all of them.</p>
+
+      <h2 id="steps"><span class="secnum">3</span><span class="ht">Step by step</span><a class="anchor" href="#steps" aria-label="Link to this section">#</a></h2>
+      <p>The numbers on each capture match the notes beside it. Stresses are shown in MPa: choose MPa in the <span class="ui">Stress unit</span> list of the toolbar (or <span class="ui">View → Stress unit</span>) before starting.</p>
+      <ol class="guided">
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">01<small>File → New Project</small></span>
+            <h3 id="prepare-a-hoekbrown-material"><span class="ht">Prepare a Hoek–Brown material</span><a class="anchor" href="#prepare-a-hoekbrown-material" aria-label="Link to this section">#</a></h3>
+            <p>Start a new project, name the first material <code>Cretaceous sediments</code> and choose <em>Hoek Brown</em> as its failure criterion. Its constants start at σ<sub>ci</sub> = 100 MPa, m<sub>b</sub> = 1 and s = 0.001; the fit will replace them. Under <em>Stress range</em> choose <em>Custom</em> and type σ<sub>3max</sub> = 10 MPa, the largest confinement of the tests.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>The stress unit of the display.</span></li>
+              <li><b>2</b><span><em>Failure criterion</em>: Hoek Brown.</span></li>
+              <li><b>3</b><span><em>Application</em>: Custom, with σ<sub>3max</sub> = 10 MPa. The equivalent Mohr–Coulomb line is fitted between the tensile strength and this stress.</span></li>
+              <li><b>4</b><span>The envelope of the starting constants (solid) and its Mohr–Coulomb line (dashed).</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../assets/img/shots/data/data-t01-01-proyecto-nuevo.webp" alt="The OGR Data main window with a Hoek-Brown material named Cretaceous sediments, sigma3max custom at 10 MPa, and its envelope in principal and shear-normal stresses" width="1400" height="840" loading="lazy"><span class="pin" style="--x:57.1%;--y:5.3%">1</span><span class="pin" style="--x:14.2%;--y:44%">2</span><span class="pin" style="--x:16%;--y:59.2%">3</span><span class="pin" style="--x:41.7%;--y:65%">4</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">02<small>Materials → Material Database…</small></span>
+            <h3 id="find-the-record"><span class="ht">Find the record</span><a class="anchor" href="#find-the-record" aria-label="Link to this section">#</a></h3>
+            <p>Type <code>Cretaceous</code> in the search box and press <span class="ui">Search</span>. Select the one record found; the right-hand side shows its source and its specimens. Press <span class="ui">Use as Failure State</span>.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>The search words. <code>*</code> matches part of a word and double quotes an exact phrase.</span></li>
+              <li><b>2</b><span>Record 150, with compression and velocity data.</span></li>
+              <li><b>3</b><span>The 23 specimens, with σ<sub>3</sub> and σ<sub>1</sub> at failure.</span></li>
+              <li><b>4</b><span><span class="ui">Use as Failure State</span> adds the specimens to the selected material. <span class="ui">Use as Material</span> would instead create a new material from the record.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../assets/img/shots/data/data-t01-02-base-de-datos-registro.webp" alt="The Material Database dialog: search for Cretaceous, record 150 with its reference, location, compression data and the table of 23 specimens" width="1000" height="631" loading="lazy"><span class="pin" style="--x:10.5%;--y:16.3%">1</span><span class="pin" style="--x:37.4%;--y:8.1%">2</span><span class="pin" style="--x:76.4%;--y:81.3%">3</span><span class="pin" style="--x:82.4%;--y:91.7%">4</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">03<small>Tests → Define Failure States…</small></span>
+            <h3 id="look-at-the-specimens"><span class="ht">Look at the specimens</span><a class="anchor" href="#look-at-the-specimens" aria-label="Link to this section">#</a></h3>
+            <p>The specimens appear under the material and on both graphs: as points in the principal-stress plane and as Mohr circles in the shear–normal plane. The starting envelope runs well below them. In <span class="ui">Tests → Define Failure States…</span> give the state a short name (here <code>MnDOT 2018, 23 specimens</code>; the record's own name is long enough to push the plot aside in the legend), then press <span class="ui">Copy</span> with no row selected: all rows go to the clipboard.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>The failure state under its material.</span></li>
+              <li><b>2</b><span>The 23 specimens, five columns of confinement.</span></li>
+              <li><b>3</b><span>The starting envelope, far below the data.</span></li>
+              <li><b>4</b><span>The Mohr circle of each specimen.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../assets/img/shots/data/data-t01-03-probetas-en-estado-de-rotura.webp" alt="The 23 specimens as red points in the principal stress plot and as Mohr circles in the shear-normal plot, above the starting Hoek-Brown envelope" width="1400" height="840" loading="lazy"><span class="pin" style="--x:12%;--y:15.6%">1</span><span class="pin" style="--x:41%;--y:31.3%">2</span><span class="pin" style="--x:41.7%;--y:63%">3</span><span class="pin" style="--x:73.7%;--y:18%">4</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">03b<small>Define Failure States</small></span>
+            <h3 id="the-table-of-the-failure-state"><span class="ht">The table of the failure state</span><a class="anchor" href="#the-table-of-the-failure-state" aria-label="Link to this section">#</a></h3>
+            <p>Each row is one specimen. A ticked <em>Exclude</em> box takes a specimen off the graphs and out of the calibration (<span class="ui">Tests → Calibrate…</span>); none is excluded here.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>The name of the state, shortened.</span></li>
+              <li><b>2</b><span><span class="ui">Copy</span>: the selected rows, or all of them, as tab-separated text.</span></li>
+              <li><b>3</b><span>σ<sub>3</sub> and σ<sub>1</sub> of each specimen, in MPa.</span></li>
+              <li><b>4</b><span>The <em>Exclude</em> column.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../assets/img/shots/data/data-t01-03-dialogo-estados-de-rotura.webp" alt="The Failure States dialog: the state MnDOT 2018, 23 specimens, triaxial test, with its table of sigma3 and sigma1 and an Exclude column" width="1000" height="640" loading="lazy"><span class="pin" style="--x:66.7%;--y:4%">1</span><span class="pin" style="--x:45.9%;--y:19.3%">2</span><span class="pin" style="--x:48%;--y:30.2%">3</span><span class="pin" style="--x:79.4%;--y:30.2%">4</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">04<small>Materials → Fit lab data…</small></span>
+            <h3 id="fit-the-criterion"><span class="ht">Fit the criterion</span><a class="anchor" href="#fit-the-criterion" aria-label="Link to this section">#</a></h3>
+            <p>In the fit dialog choose <em>Hoek Brown</em>, <em>Triaxial</em> and <em>Linear regression</em>, press <span class="ui">Paste from clipboard</span> to fill the table with the 23 specimens, and press <span class="ui">Fit</span>.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span><em>Criterion</em>: Hoek Brown, the intact criterion with s = 1 and a = 0.5.</span></li>
+              <li><b>2</b><span><em>Method</em>: Linear regression, the closed form of <a class="xref" href="#eq-t1-linear">Eq. (2)</a>. Levenberg–Marquardt and Simplex minimise the error in σ<sub>1</sub> instead.</span></li>
+              <li><b>3</b><span><span class="ui">Paste from clipboard</span> reads the first two numbers of each row.</span></li>
+              <li><b>4</b><span>The result: σ<sub>ci</sub> = 30.398 MPa and m<sub>i</sub> = 4.54089. <em>residuals</em> is the sum of the squared differences in σ<sub>1</sub>, in MPa².</span></li>
+              <li><b>5</b><span><span class="ui">Apply to material</span> writes them into the material.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../assets/img/shots/data/data-t01-04-ajuste-hoek-brown.webp" alt="The fit dialog: Hoek Brown, triaxial, linear regression, the table of specimens and the result sigma ci 30.398 MPa and mi 4.54089" width="1000" height="691" loading="lazy"><span class="pin" style="--x:52.7%;--y:3.2%">1</span><span class="pin" style="--x:52.7%;--y:11.6%">2</span><span class="pin" style="--x:25.3%;--y:16.8%">3</span><span class="pin" style="--x:12%;--y:61%">4</span><span class="pin" style="--x:74.6%;--y:47.3%">5</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">05<small>Apply to material</small></span>
+            <h3 id="read-the-fitted-envelope"><span class="ht">Read the fitted envelope</span><a class="anchor" href="#read-the-fitted-envelope" aria-label="Link to this section">#</a></h3>
+            <p>The material now has σ<sub>ci</sub> = 30.398 MPa, m<sub>b</sub> = 4.54089 and s = 1. The <em>Results</em> panel gives the equivalent Mohr–Coulomb parameters over the stress range of step 01 (<a class="cite" href="../reference/bibliography.html#hoek2002">Hoek et al., 2002</a>, eqs. 12–13) and the global strength of the rock.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>The fitted envelope (solid) through the middle of the specimens, and its Mohr–Coulomb line (dashed).</span></li>
+              <li><b>2</b><span>The constants written by the fit.</span></li>
+              <li><b>3</b><span>Equivalent Mohr–Coulomb: c = 7.761 MPa, φ = 32.34°, fitted between σ<sub>t</sub> = −6.694 MPa and 10 MPa.</span></li>
+              <li><b>4</b><span>Global strength σ<sub>cm</sub> = 28.49 MPa.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../assets/img/shots/data/data-t01-05-envolvente-ajustada.webp" alt="The fitted Hoek-Brown envelope through the 23 specimens, with sigma ci 30.398 MPa and mb 4.54089, and the Results panel with c 7.76146 MPa, phi 32.3388 degrees and sigma cm 28.4873 MPa" width="1400" height="840" loading="lazy"><span class="pin" style="--x:41%;--y:47%">1</span><span class="pin" style="--x:15.3%;--y:73.6%">2</span><span class="pin" style="--x:93%;--y:37%">3</span><span class="pin" style="--x:93%;--y:50.7%">4</span></div></figure>
+        </li>
+      </ol>
+
+      <h2 id="results"><span class="secnum">4</span><span class="ht">The result</span><a class="anchor" href="#results" aria-label="Link to this section">#</a></h2>
+      <figure class="tbl" id="tbl-t1-fit">
+        <figcaption><span class="fignum">Table 2</span> Hoek–Brown constants of intact rock fitted to record 150, computed with OGR Data 0.1.3. The equivalent Mohr–Coulomb parameters are for σ<sub>3max</sub> = 10 MPa. SSR is the sum of squared residuals in σ<sub>1</sub>.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Specimens and method</th><th class="n">σ<sub>ci</sub> (MPa)</th><th class="n">m<sub>i</sub></th><th class="n">SSR (MPa²)</th><th class="n">c (MPa)</th><th class="n">φ (°)</th></tr></thead>
+            <tbody>
+              <tr><td>All 23, linear regression</td><td class="n">30.40</td><td class="n">4.54</td><td class="n">1546.4</td><td class="n">7.76</td><td class="n">32.3</td></tr>
+              <tr><td>All 23, Levenberg–Marquardt</td><td class="n">27.52</td><td class="n">5.75</td><td class="n">1504.8</td><td class="n">—</td><td class="n">—</td></tr>
+              <tr><td>21 triaxial (σ<sub>3</sub> &gt; 0), linear regression</td><td class="n">33.04</td><td class="n">3.46</td><td class="n">1448.4</td><td class="n">9.07</td><td class="n">29.5</td></tr>
+              <tr><td>21 triaxial (σ<sub>3</sub> &gt; 0), Levenberg–Marquardt</td><td class="n">30.94</td><td class="n">4.09</td><td class="n">1426.7</td><td class="n">—</td><td class="n">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>The linear regression minimises the residuals of <a class="xref" href="#eq-t1-linear">Eq. (2)</a>, not those of σ<sub>1</sub>, so Levenberg–Marquardt, which minimises the latter, reaches a lower SSR with different constants. With so much scatter the two answers differ by about 10 % in σ<sub>ci</sub> and 27 % in m<sub>i</sub>. The coefficient of determination of the linearised regression is 0.32: the confinement explains only a third of the variation of <span class="m" data-tex="(\sigma_1-\sigma_3)^2"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><msub><mi>σ</mi><mn>1</mn></msub><mo>−</mo><msub><mi>σ</mi><mn>3</mn></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">(\sigma_1-\sigma_3)^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span><!--/k--></span>.</p>
+      <p>The report says the confining pressure of the two specimens at σ<sub>3</sub> = 0 leaked, so they are not uniaxial tests in the usual sense, and they pull the envelope down at low confinement. Leaving them out (delete their two rows from the table of the fit dialog before pressing <span class="ui">Fit</span>) raises σ<sub>ci</sub> to 33.0 MPa, lowers m<sub>i</sub> to 3.5 and moves the equivalent friction angle from 32.3° to 29.5°. The tutorial keeps all 23, as the database gives them; whether to drop the two depends on how far those tests can be trusted.</p>
+      <p>A value of m<sub>i</sub> between 3.5 and 6 is low for a sedimentary rock. The record does not state the rock type, and the specimens have densities between 1.89 and 2.19 g/cm³, which suggests a weak, poorly cemented material.</p>
+      <div class="note warn"><span class="label">Engineering judgement</span><p>An envelope through scattered tests is an average. For design, the strength is usually taken from a lower bound or a characteristic value, and the program's calibration with a prediction interval (<a href="../theory/fitting.html#prediction-interval">Prediction interval</a>) shows how wide the band of the data is.</p></div>
+
+      <div class="impl">
+        <span class="label">In OGR Data</span>
+        <p>The linear fit computes <span class="m" data-tex="(\sigma_1-\sigma_3)^2"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><msub><mi>σ</mi><mn>1</mn></msub><mo>−</mo><msub><mi>σ</mi><mn>3</mn></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">(\sigma_1-\sigma_3)^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span><!--/k--></span> for each specimen and fits a straight line in σ<sub>3</sub> with <code>numpy.polyfit</code>; σ<sub>ci</sub> is the square root of the intercept and m<sub>i</sub> the slope divided by σ<sub>ci</sub>. A negative intercept is refused: such data do not define a Hoek–Brown envelope. The residuals reported are those of σ<sub>1</sub>, so the four rows of <a class="xref" href="#tbl-t1-fit">Table 2</a> can be compared.</p>
+        <span class="src">Source: <a href="https://github.com/samuelsl27/OGR-Data/blob/v0.1.3/ogr_data/core/fitting.py" target="_blank" rel="noopener">ogr_data/core/fitting.py</a></span>
+      </div>
+
+      <h2 id="further"><span class="secnum">5</span><span class="ht">Going further</span><a class="anchor" href="#further" aria-label="Link to this section">#</a></h2>
+      <p><span class="ui">Report → Report Generator…</span> builds a report of the project, and <span class="ui">Edit → Copy material</span> puts the fitted material on the clipboard.</p>
+      <div class="cards-doc">
+        <a href="../theory/fitting.html"><b>Regression and calibration</b><span>The linear regression, the non-linear least squares and the prediction interval.</span></a>
+        <a href="../theory/hoek-brown.html"><b>The Hoek–Brown criterion</b><span>The generalised and the classic forms, σ<sub>t</sub> and σ<sub>cm</sub>.</span></a>
+        <a href="../theory/rock-mass.html"><b>Rock mass</b><span>The stress range and the equivalent Mohr–Coulomb parameters.</span></a>
+        <a href="../user-guide/database.html"><b>The material database</b><span>The records and where they come from.</span></a>
+      </div>
+
+      <h2 id="references"><span class="secnum">6</span><span class="ht">References</span><a class="anchor" href="#references" aria-label="Link to this section">#</a></h2>
+      <ul class="refs">
+        <li><a href="../reference/bibliography.html#folta2018">Folta, B., Sharpe, J., Hu, C. &amp; Labuz, J. (2018)</a>. <em>Development of a Rock Strength Database</em>. Report MN/RC 2018-19, Minnesota Department of Transportation.</li>
+        <li><a href="../reference/bibliography.html#hoek1980">Hoek, E. &amp; Brown, E.T. (1980)</a>. Empirical strength criterion for rock masses. <em>Journal of the Geotechnical Engineering Division, ASCE</em>.</li>
+        <li><a href="../reference/bibliography.html#hoek2002">Hoek, E., Carranza-Torres, C. &amp; Corkum, B. (2002)</a>. Hoek-Brown failure criterion, 2002 edition.</li>
+        <li><a href="../reference/bibliography.html#hoek2023">Hoek, E. (2023)</a>. <em>Practical Rock Engineering</em>.</li>
+      </ul>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Pages">
+<a class="prev" href="../../../docs/data/reference/bibliography.html"><span class="label">← Previous · 5.4</span><b>Bibliography</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/docs/data/tutorials/01-hoek-brown-fit.html" target="_blank" rel="noopener">Edit this page ↗</a><a href="https://github.com/samuelsl27/OGR-Data/issues" target="_blank" rel="noopener">Report a problem ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="On this page">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">On this page</span><ul><li class="h2"><a href="#problem">1 The problem</a></li><li class="h2"><a href="#data">2 The data</a></li><li class="h2"><a href="#steps">3 Step by step</a></li><li class="h3"><a href="#prepare-a-hoekbrown-material">Prepare a Hoek–Brown material</a></li><li class="h3"><a href="#find-the-record">Find the record</a></li><li class="h3"><a href="#look-at-the-specimens">Look at the specimens</a></li><li class="h3"><a href="#the-table-of-the-failure-state">The table of the failure state</a></li><li class="h3"><a href="#fit-the-criterion">Fit the criterion</a></li><li class="h3"><a href="#read-the-fitted-envelope">Read the fitted envelope</a></li><li class="h2"><a href="#results">4 The result</a></li><li class="h2"><a href="#further">5 Going further</a></li><li class="h2"><a href="#references">6 References</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Print this page</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Project</div><div class="v">OpenGeoRock · open-source geotechnical software</div></div>
+      <div><div class="k">Institution</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Available</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span> · SupraBlock <span data-v="suprablock">0.1.0</span></div></div>
+      <div><div class="k">Revision</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../index.html" aria-label="OpenGeoRock, home"><img src="../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Open-source geotechnical programs developed at the Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Language"><a href="../../../docs/data/tutorials/01-hoek-brown-fit.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/index.html" hreflang="es" lang="es">ES</a></span>
+      </div>
+      <div>
+        <h5 class="fam-key fam-materials"><a href="../../../products/materials.html">Materials</a></h5>
+        <ul><li><a href="../../../products/data.html">OGR Data</a></li></ul>
+        <h5 class="fam-key fam-limit-equilibrium mt-m"><a href="../../../products/limit-equilibrium.html">Limit equilibrium</a></h5>
+        <ul><li><a href="../../../products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5 class="fam-key fam-finite-elements"><a href="../../../products/finite-elements.html">Finite elements</a></h5>
+        <ul><li><a href="../../../products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="fam-key fam-blocks mt-m"><a href="../../../products/blocks.html">Wedges and blocks</a></h5>
+        <ul><li><a href="../../../products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Resources</h5>
+        <ul><li><a href="../../../docs/index.html">Documentation</a></li><li><a href="../../../download/index.html">Downloads</a></li><li><a href="../../../ai/index.html">AI &amp; MCP</a></li><li><a href="../../../examples/index.html">Examples</a></li><li><a href="../../../verification/index.html">Verification</a></li></ul>
+      </div>
+      <div>
+        <h5>Project</h5>
+        <ul><li><a href="../../../about/index.html">About</a></li><li><a href="../../../about/index.html#cite">How to cite</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Email</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · The OpenGeoRock programs are free software under AGPL-3.0-or-later, with no warranty of any kind.</span>
+      <span>Pre-release versions · revised 2026-12-08</span>
+    </div>
+  </div>
+  <div class="lang-hint" role="dialog" aria-label="Idioma" lang="es">
+    ¿Prefieres leer esta web en español?
+    <div class="row"><a class="btn sm primary go" href="../../../es/index.html">Ver en español</a><button class="btn sm" type="button" data-dismiss>No, gracias</button></div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>
