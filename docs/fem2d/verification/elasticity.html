@@ -1,0 +1,643 @@
+<!doctype html>
+<html class="no-js" lang="en" data-root="../../../">
+<head>
+<meta charset="utf-8">
+<title>Elastic cases — OGR FEM2D documentation</title>
+<meta name="description" content="Eleven validation cases of OGR FEM2D against elastic closed-form solutions: Kirsch, Lamé, Michell, Gibson and Lekhnitskii, with structured, general, mapped and infinite meshes, and with an uncertain field stress.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/docs/fem2d/verification/elasticity.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/fem2d/verification/elasticity.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/fem2d/verification/elasticity.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="Elastic cases — OGR FEM2D documentation">
+<meta property="og:description" content="Eleven validation cases of OGR FEM2D against elastic closed-form solutions: Kirsch, Lamé, Michell, Gibson and Lekhnitskii, with structured, general, mapped and infinite meshes, and with an uncertain field stress.">
+<meta property="og:url" content="https://opengeorock.org/docs/fem2d/verification/elasticity.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../assets/css/docs.css">
+<link rel="stylesheet" href="../../../assets/vendor/katex/katex.min.css">
+<script src="../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../index.html" aria-label="OpenGeoRock, home">
+      <img src="../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Products <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Products · seven programs in four families</span><a class="label" href="../../../products/index.html">All products →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col fam-materials">
+              <a class="fam-label fam-key" href="../../../products/materials.html"><b>Materials</b></a>
+              <a class="mega-item" href="../../../products/data.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Available · 0.1.3</span></b><span class="d">Strength properties of rocks and soils</span></span></a>
+              <a class="mega-shot" href="../../../products/data.html" tabindex="-1"><img src="../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, laboratory fits</p>
+            </div>
+            <div class="mega-col fam-limit-equilibrium">
+              <a class="fam-label fam-key" href="../../../products/limit-equilibrium.html"><b>Limit equilibrium</b></a>
+              <a class="mega-item" href="../../../products/slip2d.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Available · 0.1.549</span></b><span class="d">2D slope stability</span></span></a>
+              <a class="mega-item" href="../../../products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planned</span></b><span class="d">3D slip surfaces</span></span></a>
+            </div>
+            <div class="mega-col fam-finite-elements">
+              <a class="fam-label fam-key" href="../../../products/finite-elements.html"><b>Finite elements</b></a>
+              <a class="mega-item" href="../../../products/fem2d.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">In development · 0.0.179</span></b><span class="d">Stress, deformation and tunnels in 2D</span></span></a>
+              <a class="mega-item" href="../../../products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planned</span></b><span class="d">3D finite elements</span></span></a>
+            </div>
+            <div class="mega-col fam-blocks">
+              <a class="fam-label fam-key" href="../../../products/blocks.html"><b>Wedges and blocks</b></a>
+              <a class="mega-item" href="../../../products/suprablock.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="34" height="34"><span><b>OGR SupraBlock <span class="st live">Available · 0.1.0</span></b><span class="d">Planar, wedge and toppling failure in rock slopes</span></span></a>
+              <a class="mega-item" href="../../../products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">In development</span></b><span class="d">Wedges around underground excavations</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Latest versions</span>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Slip2D/releases/latest" target="_blank" rel="noopener"><span><b>OGR Slip2D</b><br><span class="num">GitHub Releases · latest</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Data/releases/latest" target="_blank" rel="noopener"><span><b>OGR Data</b><br><span class="num">GitHub Releases · latest</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-SupraBlock/releases/latest" target="_blank" rel="noopener"><span><b>OGR SupraBlock</b><br><span class="num">GitHub Releases · latest</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../download/index.html">All downloads <span>→</span></a></li>
+                <li><a href="../../../ai/index.html">AI and the MCP server <span>→</span></a></li>
+                <li><a href="../../../docs/index.html">Documentation by program <span>→</span></a></li>
+                <li><a href="../../../verification/index.html">Verification <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Code on GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../docs/index.html" data-nav="docs" aria-current="page">Documentation</a>
+      <a href="../../../download/index.html" data-nav="download">Downloads</a>
+      <a href="../../../ai/index.html" data-nav="ai">AI &amp; MCP</a>
+      <a href="../../../examples/index.html" data-nav="examples">Examples</a>
+      <a href="../../../verification/index.html" data-nav="verification">Verification</a>
+      <a href="../../../about/index.html" data-nav="about">About</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Language"><a href="../../../docs/fem2d/verification/elasticity.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/index.html" hreflang="es" lang="es">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Main (mobile)">
+    <span class="label fam-key fam-materials">Materials</span>
+    <a href="../../../products/data.html"><img src="../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label fam-key fam-limit-equilibrium">Limit equilibrium</span>
+    <a href="../../../products/slip2d.html"><img src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label fam-key fam-finite-elements">Finite elements</span>
+    <a href="../../../products/fem2d.html"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.179</small></a>
+    <span class="label fam-key fam-blocks">Wedges and blocks</span>
+    <a href="../../../products/suprablock.html"><img src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="28" height="28">OGR SupraBlock<small>0.1.0</small></a>
+    <a href="../../../products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>In development</small></a>
+    <span class="label">Resources</span>
+    <a href="../../../products/index.html" data-nav="products">All products</a>
+    <a href="../../../docs/index.html" data-nav="docs" aria-current="page">Documentation</a>
+    <a href="../../../download/index.html" data-nav="download">Downloads</a>
+    <a href="../../../ai/index.html" data-nav="ai">AI &amp; MCP</a>
+    <a href="../../../examples/index.html" data-nav="examples">Examples</a>
+    <a href="../../../verification/index.html" data-nav="verification">Verification</a>
+    <a href="../../../about/index.html" data-nav="about">About</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Code on GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Language"><a href="../../../docs/fem2d/verification/elasticity.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/index.html" hreflang="es" lang="es">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Search the documentation  /" aria-label="Search the documentation" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programs"><a href="../../../docs/data/index.html"><img src="../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../docs/slip2d/index.html"><img src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><a href="../../../docs/fem2d/index.html" aria-current="true"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>0.0.179</small></a><span class="soon" title="In preparation"><img src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>In preparation</small></span><a href="../../../docs/infrablock/index.html"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
+<nav class="doc-nav" aria-label="Documentation">
+<a class="home" href="../../../docs/fem2d/index.html"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"> OGR FEM2D</a>
+<span class="prog-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Source code on GitHub ↗</a></span>
+<details open><summary>1 · Getting started</summary><ul>
+<li><a href="../../../docs/fem2d/getting-started/installation.html"><span class="n">1.1</span><span>Installation</span></a></li>
+<li><a href="../../../docs/fem2d/getting-started/quick-start.html"><span class="n">1.2</span><span>Quick start</span></a></li>
+<li><a href="../../../docs/fem2d/getting-started/interface.html"><span class="n">1.3</span><span>The interface</span></a></li>
+</ul></details>
+<details open><summary>2 · User guide</summary><ul>
+<li><a href="../../../docs/fem2d/user-guide/files-and-project.html"><span class="n">2.1</span><span>Files and project settings</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/boundaries.html"><span class="n">2.2</span><span>Boundaries</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/mesh.html"><span class="n">2.3</span><span>Mesh</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/materials.html"><span class="n">2.4</span><span>Materials</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/loading-and-restraints.html"><span class="n">2.5</span><span>Loading and restraints</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/stages.html"><span class="n">2.6</span><span>Stages</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/groundwater.html"><span class="n">2.7</span><span>Groundwater</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/support.html"><span class="n">2.8</span><span>Support</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/joints-and-interfaces.html"><span class="n">2.9</span><span>Joints, interfaces and piles</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/analysis.html"><span class="n">2.10</span><span>Analysis</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/dynamic.html"><span class="n">2.11</span><span>Dynamic analysis</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/thermal.html"><span class="n">2.12</span><span>Thermal analysis</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/statistics.html"><span class="n">2.13</span><span>Probabilistic analysis</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/results.html"><span class="n">2.14</span><span>Results</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/view-edit-tools.html"><span class="n">2.15</span><span>View, Edit, Tools, Window and Help</span></a></li>
+</ul></details>
+<details open><summary>3 · Theory manual</summary><ul>
+<li><a href="../../../docs/fem2d/theory/formulation.html"><span class="n">3.1</span><span>Formulation</span></a></li>
+<li><a href="../../../docs/fem2d/theory/elements.html"><span class="n">3.2</span><span>Elements</span></a></li>
+<li><a href="../../../docs/fem2d/theory/solution.html"><span class="n">3.3</span><span>Solution of the non-linear equations</span></a></li>
+<li><a href="../../../docs/fem2d/theory/plasticity.html"><span class="n">3.4</span><span>Plasticity and the stress update</span></a></li>
+<li><a href="../../../docs/fem2d/theory/hoek-brown.html"><span class="n">3.5</span><span>Hoek–Brown and the power curve</span></a></li>
+<li><a href="../../../docs/fem2d/theory/advanced-models.html"><span class="n">3.6</span><span>Advanced constitutive models</span></a></li>
+<li><a href="../../../docs/fem2d/theory/strength-reduction.html"><span class="n">3.7</span><span>Shear strength reduction</span></a></li>
+<li><a href="../../../docs/fem2d/theory/stages.html"><span class="n">3.8</span><span>Initial stress and construction stages</span></a></li>
+<li><a href="../../../docs/fem2d/theory/groundwater.html"><span class="n">3.9</span><span>Groundwater and effective stress</span></a></li>
+<li><a href="../../../docs/fem2d/theory/consolidation.html"><span class="n">3.10</span><span>Consolidation and undrained analysis</span></a></li>
+<li><a href="../../../docs/fem2d/theory/structural-elements.html"><span class="n">3.11</span><span>Structural elements: liners, bolts and piles</span></a></li>
+<li><a href="../../../docs/fem2d/theory/joints-and-interfaces.html"><span class="n">3.12</span><span>Joints, interfaces and infinite elements</span></a></li>
+<li><a href="../../../docs/fem2d/theory/dynamics.html"><span class="n">3.13</span><span>Dynamic analysis</span></a></li>
+<li><a href="../../../docs/fem2d/theory/thermal.html"><span class="n">3.14</span><span>Thermal analysis</span></a></li>
+<li><a href="../../../docs/fem2d/theory/probabilistic.html"><span class="n">3.15</span><span>Probabilistic analysis</span></a></li>
+<li><a href="../../../docs/fem2d/theory/meshing.html"><span class="n">3.16</span><span>Meshing</span></a></li>
+<li><a href="../../../docs/fem2d/theory/rust-engine.html"><span class="n">3.17</span><span>The Rust engine</span></a></li>
+</ul></details>
+<details open><summary>4 · Verification</summary><ul>
+<li><a href="../../../docs/fem2d/verification/methodology.html"><span class="n">4.1</span><span>How OGR FEM2D is validated</span></a></li>
+<li><a href="../../../docs/fem2d/verification/elasticity.html" aria-current="page"><span class="n">4.2</span><span>Elastic cases</span></a><ol class="subs"><li><a href="#summary"><span class="n">4.2.1</span><span>The cases at a glance</span></a></li><li><a href="#what-is-checked"><span class="n">4.2.2</span><span>What these cases check</span></a></li><li><a href="#findings"><span class="n">4.2.3</span><span>Findings</span></a></li><li><a href="#cases"><span class="n">4.2.4</span><span>Case by case</span></a></li><li><a href="#references"><span class="n">4.2.5</span><span>References</span></a></li></ol></li>
+<li><a href="../../../docs/fem2d/verification/plasticity.html"><span class="n">4.3</span><span>Plastic cases: holes and footings</span></a></li>
+<li><a href="../../../docs/fem2d/verification/strength-reduction.html"><span class="n">4.4</span><span>Strength reduction cases</span></a></li>
+<li><a href="../../../docs/fem2d/verification/structures-and-joints.html"><span class="n">4.5</span><span>Structures, joints and interfaces</span></a></li>
+<li><a href="../../../docs/fem2d/verification/water-and-consolidation.html"><span class="n">4.6</span><span>Groundwater and consolidation cases</span></a></li>
+<li><a href="../../../docs/fem2d/verification/constitutive-models.html"><span class="n">4.7</span><span>Constitutive model cases</span></a></li>
+<li><a href="../../../docs/fem2d/verification/dynamics-and-thermal.html"><span class="n">4.8</span><span>Dynamic and thermal cases</span></a></li>
+</ul></details>
+<details open><summary>5 · Reference</summary><ul>
+<li><a href="../../../docs/fem2d/reference/file-format.html"><span class="n">5.1</span><span>File formats</span></a></li>
+<li><a href="../../../docs/fem2d/reference/python-api.html"><span class="n">5.2</span><span>Python API</span></a></li>
+<li><a href="../../../docs/fem2d/reference/cli.html"><span class="n">5.3</span><span>Command line</span></a></li>
+<li><a href="../../../docs/fem2d/reference/mcp.html"><span class="n">5.4</span><span>MCP server</span></a></li>
+<li><a href="../../../docs/fem2d/reference/notation.html"><span class="n">5.5</span><span>Notation, units and signs</span></a></li>
+<li><a href="../../../docs/fem2d/reference/bibliography.html"><span class="n">5.6</span><span>Bibliography</span></a></li>
+</ul></details>
+<details open><summary>Tutorials</summary><ul>
+<li><a class="nonum" href="../../../docs/fem2d/tutorials/01-circular-tunnel.html"><span>A circular tunnel in elastic rock</span></a></li>
+<li><a class="nonum" href="../../../docs/fem2d/tutorials/02-slope-strength-reduction.html"><span>The factor of safety of a slope</span></a></li>
+<li><a class="nonum" href="../../../docs/fem2d/tutorials/03-confined-well.html"><span>Seepage to a well in a confined aquifer</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contents</button>
+<nav class="crumbs label" aria-label="Breadcrumb"><a href="../../../docs/index.html">Documentation</a><span aria-hidden="true">/</span><a href="../../../docs/fem2d/index.html">OGR FEM2D</a><span aria-hidden="true">/</span><span>4 · Verification</span></nav>
+<div class="chapter label">4.2</div>
+<h1>Elastic cases</h1>
+<div class="meta label"><span>Describes OGR FEM2D <span data-v="fem2d">0.0.179</span></span><span class="meta-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Source code on GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <p class="lede">Eleven cases check that OGR FEM2D reproduces linear elasticity where an exact solution exists: a hole under field stress (Kirsch), a spherical cavity (Lamé), a strip load on a half-space (Michell and Gibson) and a hole in a transversely isotropic rock (Lekhnitskii). The same solutions are reached with the radial meshes of the first cases, with the general mesher, with mapped quadrilaterals and with infinite elements, and once more with a field stress that is not known exactly.</p>
+
+      <h2 id="summary"><span class="secnum">4.2.1</span><span class="ht">The cases at a glance</span><a class="anchor" href="#summary" aria-label="Link to this section">#</a></h2>
+      <p>Every case of this page meets its tolerance. <a class="xref" href="#tbl-summary-elasticity">Table 4.2.1</a> lists them and <a class="xref" href="#fig-ver-elasticity">Figure 4.2.1</a> places each comparison against its own tolerance. How a case is built, what its tolerance means and where each measured number comes from is explained in <a href="methodology.html">How OGR FEM2D is validated</a>.</p>
+      <!-- resumen:elasticity -->
+      <figure class="tbl" id="tbl-summary-elasticity">
+        <figcaption><span class="fignum">Table 4.2.1</span> The cases of this page. The worst ratio is the largest |error|/tolerance over the comparisons of the case that have a tolerance; below 1 the comparison is met.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Case</th><th>Title</th><th>Reference</th><th>Element</th><th>Worst ratio</th><th>Verdict</th><th>Measured with</th></tr></thead>
+            <tbody>
+              <tr><td><a href="#case-001">001</a></td><td>Circular hole in an elastic medium under hydrostatic stress (Kirsch)</td><td>closed form</td><td>T6</td><td class="n">0.39</td><td>meets</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-003">003</a></td><td>Spherical cavity in an elastic medium under hydrostatic stress (Lamé)</td><td>closed form</td><td>T6</td><td class="n">0.68</td><td>meets</td><td>0.0.179</td></tr>
+              <tr><td><a href="#case-004">004</a></td><td>Uniform strip load on an elastic half-space (Michell)</td><td>closed form</td><td>T6</td><td class="n">0.53</td><td>meets</td><td>0.0.179</td></tr>
+              <tr><td><a href="#case-005">005</a></td><td>Circular hole with a general (unstructured) mesh (Kirsch)</td><td>closed form</td><td>T6</td><td class="n">0.69</td><td>meets</td><td>0.0.174, 0.0.179</td></tr>
+              <tr><td><a href="#case-006">006</a></td><td>Strip load on an elastic half-space with a general mesh, through the model (Michell)</td><td>closed form</td><td>T6</td><td class="n">0.53</td><td>meets</td><td>0.0.179</td></tr>
+              <tr><td><a href="#case-007">007</a></td><td>Spherical cavity in an elastic medium with a general mesh, through the model (Lamé)</td><td>closed form</td><td>T6</td><td class="n">0.57</td><td>meets</td><td>0.0.179</td></tr>
+              <tr><td><a href="#case-034">034</a></td><td>Kirsch's hole with a near, infinite outer boundary</td><td>closed form</td><td>T6 + infinite elements</td><td class="n">0.75</td><td>meets</td><td>0.0.179</td></tr>
+              <tr><td><a href="#case-052">052</a></td><td>Strip load on a soil whose modulus increases linearly with depth (Gibson)</td><td>closed form</td><td>T6</td><td class="n">0.056</td><td>meets</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-057">057</a></td><td>Elastic circular hole (Kirsch) with a mapped Q8 mesh</td><td>closed form</td><td>Q8</td><td class="n">0.37</td><td>meets</td><td>0.0.179</td></tr>
+              <tr><td><a href="#case-061">061</a></td><td>Circular hole in a transversely isotropic medium with a mapped Q8 mesh</td><td>closed form</td><td>Q8</td><td class="n">0.68</td><td>meets</td><td>0.0.179</td></tr>
+              <tr><td><a href="#case-069">069</a></td><td>Kirsch's hole with an uncertain in-situ stress</td><td>closed form</td><td>T6</td><td class="n">0.83</td><td>meets</td><td>0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <!-- /resumen -->
+
+      <figure class="fig" id="fig-ver-elasticity">
+        <div class="art"><!-- svg:ver-elasticity --><svg class="dg" id="fig-ver-elasticity-svg" viewBox="0 0 640 300" role="img" aria-labelledby="fig-ver-elasticity-t"><title id="fig-ver-elasticity-t">Elastic cases: the ratio of the error to the tolerance of every comparison of each case, on a logarithmic scale; a ring marks a comparison past its tolerance</title>
+<rect class="s0" x="532.9" y="24" width="77.1" height="230"/>
+<path class="thin" d="M70 254H610"/>
+<path class="thin" d="M70.0 254v5"/>
+<text class="mute" x="70.0" y="272" text-anchor="middle">10<tspan dy="-6" font-size="9">−12</tspan></text>
+<path class="thin" d="M147.1 254v5"/>
+<text class="mute" x="147.1" y="272" text-anchor="middle">10<tspan dy="-6" font-size="9">−10</tspan></text>
+<path class="thin" d="M224.3 254v5"/>
+<text class="mute" x="224.3" y="272" text-anchor="middle">10<tspan dy="-6" font-size="9">−8</tspan></text>
+<path class="thin" d="M301.4 254v5"/>
+<text class="mute" x="301.4" y="272" text-anchor="middle">10<tspan dy="-6" font-size="9">−6</tspan></text>
+<path class="thin" d="M378.6 254v5"/>
+<text class="mute" x="378.6" y="272" text-anchor="middle">10<tspan dy="-6" font-size="9">−4</tspan></text>
+<path class="thin" d="M455.7 254v5"/>
+<text class="mute" x="455.7" y="272" text-anchor="middle">10<tspan dy="-6" font-size="9">−2</tspan></text>
+<path class="thin" d="M532.9 254v5"/>
+<text class="mute" x="532.9" y="272" text-anchor="middle">1</text>
+<path class="thin" d="M610.0 254v5"/>
+<text class="mute" x="610.0" y="272" text-anchor="middle">10<tspan dy="-6" font-size="9">2</tspan></text>
+<path class="dash" d="M532.9 24V254"/>
+<text class="mute" x="610.0" y="18" text-anchor="end">past the tolerance</text>
+<text x="340" y="292" text-anchor="middle">|error| / tolerance (values ≤ 10<tspan dy="-6" font-size="9">−12</tspan><tspan dy="6"> are drawn at the left edge)</tspan></text>
+<text class="mute" x="60" y="44.0" text-anchor="end">001</text>
+<path class="thin dash" d="M70 40.0H610"/>
+<circle class="pt" cx="517.0" cy="40.0" r="3"/>
+<circle class="pt" cx="516.6" cy="40.0" r="3"/>
+<text class="mute" x="60" y="64.0" text-anchor="end">003</text>
+<path class="thin dash" d="M70 60.0H610"/>
+<circle class="pt" cx="526.5" cy="60.0" r="3"/>
+<circle class="pt" cx="510.3" cy="60.0" r="3"/>
+<text class="mute" x="60" y="84.0" text-anchor="end">004</text>
+<path class="thin dash" d="M70 80.0H610"/>
+<circle class="pt" cx="496.9" cy="80.0" r="3"/>
+<circle class="pt" cx="522.4" cy="80.0" r="3"/>
+<text class="mute" x="60" y="104.0" text-anchor="end">005</text>
+<path class="thin dash" d="M70 100.0H610"/>
+<circle class="pt" cx="503.4" cy="100.0" r="3"/>
+<circle class="pt" cx="494.4" cy="100.0" r="3"/>
+<circle class="pt" cx="502.9" cy="100.0" r="3"/>
+<circle class="pt" cx="484.7" cy="100.0" r="3"/>
+<circle class="pt" cx="526.6" cy="100.0" r="3"/>
+<circle class="pt" cx="520.3" cy="100.0" r="3"/>
+<circle class="pt" cx="507.3" cy="100.0" r="3"/>
+<circle class="pt" cx="506.0" cy="100.0" r="3"/>
+<circle class="pt" cx="501.5" cy="100.0" r="3"/>
+<circle class="pt" cx="515.2" cy="100.0" r="3"/>
+<text class="mute" x="60" y="124.0" text-anchor="end">006</text>
+<path class="thin dash" d="M70 120.0H610"/>
+<circle class="pt" cx="486.2" cy="120.0" r="3"/>
+<circle class="pt" cx="522.3" cy="120.0" r="3"/>
+<circle class="pt" cx="447.5" cy="120.0" r="3"/>
+<circle class="pt" cx="519.4" cy="120.0" r="3"/>
+<text class="mute" x="60" y="144.0" text-anchor="end">007</text>
+<path class="thin dash" d="M70 140.0H610"/>
+<circle class="pt" cx="523.5" cy="140.0" r="3"/>
+<circle class="pt" cx="490.0" cy="140.0" r="3"/>
+<circle class="pt" cx="479.4" cy="140.0" r="3"/>
+<circle class="pt" cx="471.2" cy="140.0" r="3"/>
+<circle class="pt" cx="501.5" cy="140.0" r="3"/>
+<circle class="pt" cx="459.6" cy="140.0" r="3"/>
+<circle class="pt" cx="500.9" cy="140.0" r="3"/>
+<circle class="pt" cx="489.4" cy="140.0" r="3"/>
+<text class="mute" x="60" y="164.0" text-anchor="end">034</text>
+<path class="thin dash" d="M70 160.0H610"/>
+<circle class="pt" cx="481.3" cy="160.0" r="3"/>
+<circle class="pt" cx="528.0" cy="160.0" r="3"/>
+<circle class="pt" cx="458.4" cy="160.0" r="3"/>
+<circle class="pt" cx="503.6" cy="160.0" r="3"/>
+<text class="mute" x="60" y="184.0" text-anchor="end">052</text>
+<path class="thin dash" d="M70 180.0H610"/>
+<circle class="pt" cx="464.1" cy="180.0" r="3"/>
+<circle class="pt" cx="478.3" cy="180.0" r="3"/>
+<circle class="pt" cx="484.6" cy="180.0" r="3"/>
+<circle class="pt" cx="484.7" cy="180.0" r="3"/>
+<circle class="pt" cx="454.5" cy="180.0" r="3"/>
+<text class="mute" x="60" y="204.0" text-anchor="end">057</text>
+<path class="thin dash" d="M70 200.0H610"/>
+<circle class="pt" cx="516.0" cy="200.0" r="3"/>
+<circle class="pt" cx="496.6" cy="200.0" r="3"/>
+<text class="mute" x="60" y="224.0" text-anchor="end">061</text>
+<path class="thin dash" d="M70 220.0H610"/>
+<circle class="pt" cx="514.6" cy="220.0" r="3"/>
+<circle class="pt" cx="489.5" cy="220.0" r="3"/>
+<circle class="pt" cx="526.4" cy="220.0" r="3"/>
+<circle class="pt" cx="486.7" cy="220.0" r="3"/>
+<text class="mute" x="60" y="244.0" text-anchor="end">069</text>
+<path class="thin dash" d="M70 240.0H610"/>
+<circle class="pt" cx="527.6" cy="240.0" r="3"/>
+<circle class="pt" cx="528.6" cy="240.0" r="3"/>
+<circle class="pt" cx="527.9" cy="240.0" r="3"/>
+<circle class="pt" cx="529.8" cy="240.0" r="3"/>
+<circle class="pt" cx="352.3" cy="240.0" r="3"/>
+<circle class="pt" cx="527.6" cy="240.0" r="3"/>
+<circle class="pt" cx="529.3" cy="240.0" r="3"/>
+</svg><!-- /svg:ver-elasticity --></div>
+        <figcaption><span class="fignum">Figure 4.2.1</span> Each comparison of the elastic cases as the ratio of its error to its tolerance (logarithmic scale). Everything to the left of 1 is within tolerance. The values are those of the tables below: the record of version 0.0.174 and the numbers computed for this manual with version 0.0.179.</figcaption>
+      </figure>
+
+      <h2 id="what-is-checked"><span class="secnum">4.2.2</span><span class="ht">What these cases check</span><a class="anchor" href="#what-is-checked" aria-label="Link to this section">#</a></h2>
+      <p>Case 001 is the base. A circular hole of radius 1 m in rock with E = 10 000 MPa and ν = 0.2 is excavated from a hydrostatic field stress of 30 MPa, and the program has to return the hoop stress 2<span class="m" data-tex="p_0"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">p_0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span> = 60 MPa and the wall displacement <span class="m" data-tex="p_0 a/(2G)"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>0</mn></msub><mi>a</mi><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>2</mn><mi>G</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">p_0 a/(2G)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathnormal">a</span><span class="mord">/</span><span class="mopen">(</span><span class="mord">2</span><span class="mord mathnormal">G</span><span class="mclose">)</span></span></span></span><!--/k--></span> = 3.6 mm. With the radial T6 mesh of the case it is within 0.19 % of both. The cases after it change one thing at a time and keep the solution:</p>
+      <ul>
+        <li>Cases 005, 006 and 007 use the general graded mesher of the program instead of a structured mesh, and 005 to 007 are computed through the model file (<code>modelo.ogrfem2d</code>), the way the interface computes them. Case 005 also checks the non-hydrostatic Kirsch solution and the nodal values recovered for plotting.</li>
+        <li>Case 057 is case 001 again with a mapped mesh of 900 eight-node quadrilaterals (Q8); <a class="xref" href="#fig-kirsch-q8">Figure 4.2.2</a> shows it.</li>
+        <li>Case 034 puts the boundary at three radii from the hole and closes it with infinite elements. The error stays at 0.70 % in the worst comparison; with the same boundary fixed instead, the wall displacement would be 22 % (hydrostatic) and 29 % (K = 0.5) too small.</li>
+        <li>Case 052 lets Young's modulus grow linearly with depth (Gibson), and case 061 uses a transversely isotropic rock at two orientations of its planes.</li>
+        <li>Case 069 gives the field stress as random variables and checks the mean and the standard deviation of the hoop stress at the wall, by point estimates and by Latin hypercube sampling, against Kirsch evaluated with the moments of the input.</li>
+      </ul>
+
+      <figure class="fig shot-fig" id="fig-kirsch-q8">
+        <div class="art"><img src="../../../assets/img/shots/fem2d/fem2d-malla-mapeada-q8-sigma1.webp" alt="Contours of the major principal stress around a circular hole in OGR FEM2D, with the mapped mesh of eight-node quadrilaterals drawn over them" width="1400" height="840" loading="lazy"></div>
+        <figcaption><span class="fignum">Figure 4.2.2</span> Case 057 open in OGR FEM2D 0.0.179: the major principal stress σ<sub>1</sub> around the hole, with the mapped Q8 mesh of the case drawn over it. At the wall σ<sub>1</sub> is the hoop stress that the case compares with Kirsch's 60 MPa.</figcaption>
+      </figure>
+
+      <h2 id="findings"><span class="secnum">4.2.3</span><span class="ht">Findings</span><a class="anchor" href="#findings" aria-label="Link to this section">#</a></h2>
+      <p>No case on this page fails. The notes record where the cases depart from their cards and where a margin is small.</p>
+      <div class="note warn"><span class="label">Changed from the card</span><p>In case 004, the domain of the card (25 × 25 m for the half model) is too small: whatever the mesh, σ<sub>3</sub> stays 0.035 q away from Michell's solution. The case uses 200 m, where the effect of the boundary is 0.0045 q, half the tolerance; case 006 inherits that domain, so in its σ<sub>3</sub> the boundary takes almost half of the tolerance. With three-node triangles (T3) the σ<sub>3</sub> comparison was not met even with 37 088 elements, and the case was fixed with T6.</p><p>In case 052, with the surface modulus of the card, E<sub>0</sub> = 10⁻⁴ kPa, the settlement depends on ln(1/E<sub>0</sub>) and no mesh resolves it (113 to 124 mm at the centre, against 54.96 mm from the series). The case uses E<sub>0</sub> = 29.9 kPa. The reference is a Fourier series derived in the project; no published formula gives it.</p></div>
+      <div class="note warn"><span class="label">Changed before measuring</span><p>In case 057, the family of meshes written first (4, 8 and 16 divisions per quarter circle) could not be meshed, because a 90° arc needs at least nine divisions; it became 10, 20 and 40 before any number was taken. In case 069, the bounds of the random variables went from ±3σ to ±2σ before measuring, because a sample at ±3σ could have σ<sub>1</sub> &lt; σ<sub>3</sub>, which the model refuses. Neither change moves a reference.</p></div>
+      <div class="note"><span class="label">Checked as an identity</span><p>The card of case 061 transcribes Lekhnitskii's solution as given by Amadei (1983), which is not in the project's library. The case therefore checks that solution as an identity (equilibrium, Hooke's law, a free wall and the far field) before using it, and does not copy the card's fixed outer boundary at 21 m, which alone would put the isotropic answer 0.68 % off.</p></div>
+
+      <h2 id="cases"><span class="secnum">4.2.4</span><span class="ht">Case by case</span><a class="anchor" href="#cases" aria-label="Link to this section">#</a></h2>
+      <p>Each case gives what it models, its reference, the mesh fixed by its convergence study and a table with what OGR FEM2D computes. In the tables, <sup>c</sup> marks a value computed for this manual with version 0.0.179 (commit 5a0ac34) because the record of version 0.0.174 keeps only the verdict of that comparison; <sup>n</sup> marks an error normalised by a scale of the case (the largest value along the line, for example) as its test defines it. An error with a unit is absolute.</p>
+      <!-- casos:elasticity -->
+      <h3 id="case-001"><span class="ht">Case 001: Circular hole in an elastic medium under hydrostatic stress (Kirsch)</span><a class="anchor" href="#case-001" aria-label="Link to this section">#</a></h3>
+      <p>A circular hole of radius a = 1 m is excavated in a linear elastic medium (E = 10 000 MPa, ν = 0.2) under a hydrostatic initial stress of 30 MPa, modelled as a quarter annulus with a fixed outer boundary at b = 100 m. The hoop stress at the wall, σθ(a) = 2p0 = 60 MPa, and the inward radial displacement of the wall, ur(a) = p0a/(2G) = 3.6 mm, are compared with Kirsch's solution at the worst integration point and the worst node.</p>
+      <p class="case-meta">Reference (closed form): Kirsch (1898), in <a class="cite" href="../reference/bibliography.html#jaeger2007">Jaeger, Cook and Zimmerman (2007)</a>, §8.4, eqs. (8.90)–(8.92), pp. 216–218. Analysis: plane strain, linear elastic, one excavation stage. Mesh: T6, quarter annulus with 32 radial × 8 angular divisions, growth 1.69^(1/4) = 1.140. Measured in the test suite (<code>tests/test_validation_cases_v001.py</code>).</p>
+      <figure class="tbl" id="tbl-case-001">
+        <figcaption><span class="fignum">Table 4.2.2</span> Case 001: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>σθ at r = a (worst integration point)</td><td class="n">60</td><td>MPa</td><td class="n">60.116</td><td class="n">+0.194 %</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>ur at r = a (worst node, inwards positive)</td><td class="n">0.0036</td><td>m</td><td class="n">0.0035932</td><td class="n">−0.189 %</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-003"><span class="ht">Case 003: Spherical cavity in an elastic medium under hydrostatic stress (Lamé)</span><a class="anchor" href="#case-003" aria-label="Link to this section">#</a></h3>
+      <p>A spherical cavity of radius a = 1 m is excavated in a linear elastic medium (E = 20 000 MPa, ν = 0.2) under a hydrostatic initial stress of 10 MPa, modelled in axisymmetry as a quarter annulus of the meridian plane with a fixed spherical outer boundary at b = 21 m. The tangential stresses on the first ring of elements are compared with Lamé's σt = p0(1 + a³/2R³) (15 MPa at the wall), and the wall displacement with uR(a) = 0.3 mm.</p>
+      <p class="case-meta">Reference (closed form): Lamé (1852), in Timoshenko and Goodier, <em>Theory of Elasticity</em>, 2nd ed., §121, eqs. (197)–(198), pp. 358–359. Analysis: axisymmetric, linear elastic, one excavation stage. Mesh: T6 with the 7-point rule, quarter annulus with 16 radial × 4 angular divisions, growth 1.69^(1/2) = 1.3. Measured in the test suite (<code>tests/test_validation_cases_v002.py</code>).</p>
+      <figure class="tbl" id="tbl-case-003">
+        <figcaption><span class="fignum">Table 4.2.3</span> Case 003: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>σt on the first ring of elements, meridional and hoop (worst point, each against Lamé at its radius)</td><td class="n">p0 (1 + a³/(2R³)); 15.0 at R = a</td><td>MPa</td><td class="n">—</td><td class="n">+0.341 %</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>uR at R = a (worst node, inwards positive)</td><td class="n">3.00 × 10⁻⁴</td><td>m</td><td class="n">3.00 × 10⁻⁴</td><td class="n">−0.13 %</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.179<sup>c</sup></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-004"><span class="ht">Case 004: Uniform strip load on an elastic half-space (Michell)</span><a class="anchor" href="#case-004" aria-label="Link to this section">#</a></h3>
+      <p>A uniform pressure q = 1 MPa on a strip of half-width b = 1 m loads a linear elastic half-space (E = 20 000 MPa, ν = 0.2), modelled by symmetry as half of a 400 × 200 m domain. The major and minor principal stresses at the integration points of the first column of elements beside the axis, at depths 0.25 ≤ z ≤ 5 m, are compared with Michell's σ1,3 = q/π (α ± sin α), with an absolute tolerance of 0.01q.</p>
+      <p class="case-meta">Reference (closed form): Michell (1902), in Timoshenko and Goodier, <em>Theory of Elasticity</em>, 2nd ed., §34, eq. (f), pp. 92–95; checked by superposing Flamant's solution (§33, eq. 66). Analysis: plane strain, linear elastic, one loading stage. Mesh: T6, structured graded rectangle (alternate diagonals), h0 = 0.125 m under the strip, growth 1.5^(1/4) = 1.107, W = D = 200 m. Measured in the test suite (<code>tests/test_validation_cases_v002.py</code>).</p>
+      <figure class="tbl" id="tbl-case-004">
+        <figcaption><span class="fignum">Table 4.2.4</span> Case 004: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>σ1 at the first column of integration points, 0.25 ≤ z ≤ 5 m (worst point)</td><td class="n">q/π (α + sin α) at each point</td><td>q</td><td class="n">—</td><td class="n">0.00117 q</td><td class="n">0.01 q</td><td>meets</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>σ3 at the first column of integration points, 0.25 ≤ z ≤ 5 m (worst point)</td><td class="n">q/π (α − sin α) at each point</td><td>q</td><td class="n">—</td><td class="n">0.00535 q</td><td class="n">0.01 q</td><td>meets</td><td class="n">0.0.179<sup>c</sup></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-005"><span class="ht">Case 005: Circular hole with a general (unstructured) mesh (Kirsch)</span><a class="anchor" href="#case-005" aria-label="Link to this section">#</a></h3>
+      <p>The elastic hole of case 001 (a = 1 m, E = 10 000 MPa, ν = 0.2, 30 MPa hydrostatic) with the program's general graded mesh, as a full model without symmetry inside a fixed square boundary of half-side 100 m. σθ at the wall integration points and ur at the wall nodes are compared with Kirsch (60 MPa and 3.6 mm); two identities impose the exact excavation displacement on the outer boundary (hydrostatic, and σ1 = 30, σ2 = 15 MPa); and recovered nodal values along a radius and on the wall are compared too.</p>
+      <p class="case-meta">Reference (closed form): Kirsch (1898), in <a class="cite" href="../reference/bibliography.html#jaeger2007">Jaeger, Cook and Zimmerman (2007)</a>, §8.4, eqs. (8.90)–(8.92); the non-hydrostatic identity, §8.5, eqs. (8.113)–(8.125), pp. 219–221. Analysis: plane strain, linear elastic, one excavation stage (hole region deactivated). Mesh: T6, general graded mesh (B = √2), 64 nodes on the hole, window |x|, |y| ≤ 3 m with h = 0.1 m, maximum size 5 m; 28 066 elements. Measured in the test suite (<code>tests/test_validation_cases_v001.py</code>).</p>
+      <figure class="tbl" id="tbl-case-005">
+        <figcaption><span class="fignum">Table 4.2.5</span> Case 005: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>σθ at r = a (worst integration point)</td><td class="n">60</td><td>MPa</td><td class="n">59.948</td><td class="n">−0.0861 %</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>ur at r = a (worst node, corner and mid-side)</td><td class="n">0.0036</td><td>m</td><td class="n">0.0035982</td><td class="n">−0.0503 %</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>identity, hydrostatic 30/30 MPa with the exact boundary displacement: σθ at r = a</td><td class="n">60</td><td>MPa</td><td class="n">60.05</td><td class="n">+0.0836 %</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>identity, hydrostatic 30/30 MPa: ur at r = a</td><td class="n">0.0036</td><td>m</td><td class="n">0.003599</td><td class="n">−0.0281 %</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>identity, σ1 = 30, σ2 = 15 MPa: σθ at r = a (each point against Kirsch)</td><td class="n">45 − 30 cos 2θ (15 to 75)</td><td>MPa</td><td class="n">—</td><td class="n">+0.344 %</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>identity, σ1 = 30, σ2 = 15 MPa: ur at r = a (each node against Kirsch)</td><td class="n">Kirsch induced displacement at each node</td><td>m</td><td class="n">—</td><td class="n">+0.236 %</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>recovered nodal σθ along y = 0 from r = 1 to 5 m (41 points)</td><td class="n">p0 (1 + a²/r²)</td><td>p0</td><td class="n">—</td><td class="n">0.00217 p0</td><td class="n">0.01 p0</td><td>meets</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>recovered nodal σr along y = 0 from r = 1 to 5 m (41 points)</td><td class="n">p0 (1 − a²/r²)</td><td>p0</td><td class="n">—</td><td class="n">0.00202 p0</td><td class="n">0.01 p0</td><td>meets</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>displacement magnitude along y = 0 from r = 1 to 5 m (41 points)</td><td class="n">p0 a²/(2Gr)</td><td>ur(a)</td><td class="n">—</td><td class="n">7.68 × 10⁻⁴ ur(a)</td><td class="n">0.005 ur(a)</td><td>meets</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>recovered nodal σθ on the hole wall (16 points per segment)</td><td class="n">2 p0</td><td>p0</td><td class="n">—</td><td class="n">0.00348 p0</td><td class="n">0.01 p0</td><td>meets</td><td class="n">0.0.179<sup>c</sup></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-006"><span class="ht">Case 006: Strip load on an elastic half-space with a general mesh, through the model (Michell)</span><a class="anchor" href="#case-006" aria-label="Link to this section">#</a></h3>
+      <p>Case 004 (q = 1 MPa on a strip of half-width 1 m, E = 20 000 MPa, ν = 0.2, half domain W = D = 200 m) built through the program's model, with the load and restraints given on the geometry, and the general graded mesh. σ1 and σ3 at the integration points with x ≤ 0.25 m and 0.25 ≤ z ≤ 5 m are compared with Michell (absolute tolerance 0.01q), as are the recovered nodal values along the axis.</p>
+      <p class="case-meta">Reference (closed form): Michell (1902), in Timoshenko and Goodier, §34 (the reference of case 004). Analysis: plane strain, linear elastic, one loading stage. Mesh: T6, general graded mesh (B = √2), window 0 ≤ x ≤ 6, −6 ≤ y ≤ 0 m with h = 0.125 m, strip in 8 divisions, maximum size 6.25 m; 17 532 elements. Measured in the test suite (<code>tests/test_validation_cases_v009.py</code>).</p>
+      <figure class="tbl" id="tbl-case-006">
+        <figcaption><span class="fignum">Table 4.2.6</span> Case 006: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>σ1 at the integration points with x ≤ 0.25 m, 0.25 ≤ z ≤ 5 m (worst of 1184)</td><td class="n">q/π (α + sin α) at each point</td><td>q</td><td class="n">—</td><td class="n">6.16 × 10⁻⁴ q</td><td class="n">0.01 q</td><td>meets</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>σ3 at the integration points with x ≤ 0.25 m, 0.25 ≤ z ≤ 5 m (worst of 1184)</td><td class="n">q/π (α − sin α) at each point</td><td>q</td><td class="n">—</td><td class="n">0.00533 q</td><td class="n">0.01 q</td><td>meets</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>recovered nodal σ1 on the axis x = 0, z = 0.25 to 5 m (20 points)</td><td class="n">q/π (α + sin α) at x = 0</td><td>q</td><td class="n">—</td><td class="n">6.13 × 10⁻⁵ q</td><td class="n">0.01 q</td><td>meets</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>recovered nodal σ3 on the axis x = 0, z = 0.25 to 5 m (20 points)</td><td class="n">q/π (α − sin α) at x = 0</td><td>q</td><td class="n">—</td><td class="n">0.00449 q</td><td class="n">0.01 q</td><td>meets</td><td class="n">0.0.179<sup>c</sup></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-007"><span class="ht">Case 007: Spherical cavity in an elastic medium with a general mesh, through the model (Lamé)</span><a class="anchor" href="#case-007" aria-label="Link to this section">#</a></h3>
+      <p>Case 003 (a = 1 m, b = 21 m, E = 20 000 MPa, ν = 0.2, 10 MPa hydrostatic, axisymmetric) built through the program's model with arcs, boundary conditions by segment and the cavity as a region excavated in the stage. The tangential stresses at the integration points of the elements with a side on the cavity are compared with Lamé (15 MPa at the wall) and the wall displacement with uR(a) = 0.3 mm; recovered nodal values along a 45° radius and on the cavity are compared with the hollow-sphere solution.</p>
+      <p class="case-meta">Reference (closed form): Lamé (1852), in Timoshenko and Goodier, §121 (the reference of case 003). Analysis: axisymmetric, linear elastic, one excavation stage (cavity region deactivated). Mesh: T6, general graded mesh (B = √2), window 0 ≤ x, y ≤ 3 m with h = 0.1 m, 36 nodes on the excavation boundary, maximum size 5 m; 5 009 elements. Measured in the test suite (<code>tests/test_validation_cases_v009.py</code>).</p>
+      <figure class="tbl" id="tbl-case-007">
+        <figcaption><span class="fignum">Table 4.2.7</span> Case 007: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>σt, meridional and hoop, at the integration points of the elements with a side on the cavity (worst of 189)</td><td class="n">p0 (1 + a³/(2R³)); 15.0 at R = a</td><td>MPa</td><td class="n">—</td><td class="n">+0.286 %</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>uR at R = a (worst of 55 nodes)</td><td class="n">3.00 × 10⁻⁴</td><td>m</td><td class="n">—</td><td class="n">+0.0386 %</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>recovered meridional σt along the 45° radius, R = 1 to 5 m (41 points)</td><td class="n">hollow sphere with uR(21 m) = 0</td><td>p0</td><td class="n">—</td><td class="n">4.12 × 10⁻⁴ p0</td><td class="n">0.01 p0</td><td>meets</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>recovered hoop σt along the 45° radius</td><td class="n">hollow sphere with uR(21 m) = 0</td><td>p0</td><td class="n">—</td><td class="n">2.53 × 10⁻⁴ p0</td><td class="n">0.01 p0</td><td>meets</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>recovered σR along the 45° radius</td><td class="n">hollow sphere with uR(21 m) = 0</td><td>p0</td><td class="n">—</td><td class="n">0.00154 p0</td><td class="n">0.01 p0</td><td>meets</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>displacement magnitude along the 45° radius</td><td class="n">hollow sphere with uR(21 m) = 0</td><td>uR(a)</td><td class="n">—</td><td class="n">6.32 × 10⁻⁵ uR(a)</td><td class="n">0.005 uR(a)</td><td>meets</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>recovered meridional σt on the cavity wall</td><td class="n">hollow sphere with uR(21 m) = 0</td><td>p0</td><td class="n">—</td><td class="n">0.00148 p0</td><td class="n">0.01 p0</td><td>meets</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>recovered hoop σt on the cavity wall</td><td class="n">hollow sphere with uR(21 m) = 0</td><td>p0</td><td class="n">—</td><td class="n">7.49 × 10⁻⁴ p0</td><td class="n">0.01 p0</td><td>meets</td><td class="n">0.0.179<sup>c</sup></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-034"><span class="ht">Case 034: Kirsch's hole with a near, infinite outer boundary</span><a class="anchor" href="#case-034" aria-label="Link to this section">#</a></h3>
+      <p>The elastic hole of case 005 (a = 1 m, E = 10 000 MPa, ν = 0.2) in a square of half-side only 3 m whose four sides are infinite elements with the pole at the centre of the hole, under a hydrostatic field of 30 MPa and under σ1 = 30, σ2 = 15 MPa (K = 0.5). σθ at the wall integration points and ur at the wall nodes are compared with Kirsch, relative to the largest value on the wall (tolerances 0.5 % for the hydrostatic field and 4 % for K = 0.5).</p>
+      <p class="case-meta">Reference (closed form): Kirsch (1898), in <a class="cite" href="../reference/bibliography.html#jaeger2007">Jaeger, Cook and Zimmerman (2007)</a>, §8.4–8.5, eqs. (8.90)–(8.92) and (8.113)–(8.125). Analysis: plane strain, linear elastic, one excavation stage, infinite outer boundary. Mesh: T6, general graded mesh, 64 nodes on the hole, window size h = 0.2 m, square of half-side 3 m with infinite elements on its four sides. Measured in the test suite (<code>tests/test_cases_034_037_v0062.py</code>).</p>
+      <figure class="tbl" id="tbl-case-034">
+        <figcaption><span class="fignum">Table 4.2.8</span> Case 034: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>hydrostatic: ur at the wall (worst node, relative to the largest on the wall)</td><td class="n">0.0036</td><td>m</td><td class="n">—</td><td class="n">+0.023 %</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>hydrostatic: σθ at the wall integration points (worst, relative to the largest on the wall)</td><td class="n">60</td><td>MPa</td><td class="n">—</td><td class="n">+0.374 %</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>K = 0.5: ur at the wall (worst node, relative to the largest on the wall)</td><td class="n">Kirsch, 4.68 to 0.72 mm from θ = 0 to 90°</td><td>m</td><td class="n">—</td><td class="n">+0.0471 %</td><td class="n">4 %</td><td>meets</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>K = 0.5: σθ at the wall integration points (worst, relative to the largest on the wall)</td><td class="n">Kirsch, 15 to 75 MPa from θ = 0 to 90°</td><td>MPa</td><td class="n">—</td><td class="n">+0.698 %</td><td class="n">4 %</td><td>meets</td><td class="n">0.0.179<sup>c</sup></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-052"><span class="ht">Case 052: Strip load on a soil whose modulus increases linearly with depth (Gibson)</span><a class="anchor" href="#case-052" aria-label="Link to this section">#</a></h3>
+      <p>An elastic layer 7 m wide and 4 m deep (ν = 0.495) whose modulus grows with depth, E = 29.9 + 299z kPa, evaluated at each integration point, with a symmetry axis at x = 0, rollers at x = 7 m and a fixed base, loaded by 10 kPa on 0 ≤ x ≤ 1 m. The surface settlements at x = 0 to 0.8 m are compared, within 1 %, with a Fourier-series solution of the layer (37.27 to 32.74 mm).</p>
+      <p class="case-meta">Reference (closed form): Gibson (1967): a Fourier series in x with one problem in z per mode, derived in the project. Analysis: plane strain, linear elastic with E varying at each integration point, one loading stage. Mesh: T6, graded mesh with a window 0 ≤ x ≤ 2 m, −1 ≤ y ≤ 0 m: 0.1 m under the load, 0.5 m far from it; 1675 elements. Measured in the test suite (<code>tests/test_cases_052_056_v0081.py</code>).</p>
+      <figure class="tbl" id="tbl-case-052">
+        <figcaption><span class="fignum">Table 4.2.9</span> Case 052: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>surface settlement at x = 0.0 m</td><td class="n">37.27</td><td>mm</td><td class="n">37.264</td><td class="n">−0.0164 %</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>surface settlement at x = 0.2 m</td><td class="n">37.122</td><td>mm</td><td class="n">37.108</td><td class="n">−0.0385 %</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>surface settlement at x = 0.4 m</td><td class="n">36.604</td><td>mm</td><td class="n">36.583</td><td class="n">−0.0562 %</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>surface settlement at x = 0.6 m</td><td class="n">35.464</td><td>mm</td><td class="n">35.444</td><td class="n">−0.0565 %</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>surface settlement at x = 0.8 m</td><td class="n">32.74</td><td>mm</td><td class="n">32.743</td><td class="n">+0.00928 %</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-057"><span class="ht">Case 057: Elastic circular hole (Kirsch) with a mapped Q8 mesh</span><a class="anchor" href="#case-057" aria-label="Link to this section">#</a></h3>
+      <p>The hole of case 005 (a = 1 m in a fixed square of half-side 100 m, E = 10 000 MPa, ν = 0.2, 30 MPa hydrostatic) meshed with the program's mapped mesh of eight-node quadrilaterals in four-sided blocks, through the model file. σθ at the Gauss points of the elements touching the hole (each against Kirsch at its radius) and ur at all the wall nodes (3.6 mm) are compared within 0.5 %.</p>
+      <p class="case-meta">Reference (closed form): Kirsch (1898), in <a class="cite" href="../reference/bibliography.html#jaeger2007">Jaeger, Cook and Zimmerman (2007)</a>, §8.4, eqs. (8.90)–(8.92). Analysis: plane strain, linear elastic, one excavation stage; Q8 with 2 × 2 Gauss integration. Mesh: Q8, mapped mesh in blocks, n = 10 divisions per quarter circle, m = 5 radial divisions per ring; 900 elements. Measured in the test suite (<code>tests/test_cases_057_058_v0087.py</code>).</p>
+      <figure class="tbl" id="tbl-case-057">
+        <figcaption><span class="fignum">Table 4.2.10</span> Case 057: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>σθ at the Gauss points of the elements with a side on the hole (worst, each against Kirsch at its radius)</td><td class="n">p0 (1 + a²/r²)</td><td>MPa</td><td class="n">—</td><td class="n">+0.183 %</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>ur at r = a (worst node, corner and mid-side)</td><td class="n">0.0036</td><td>m</td><td class="n">—</td><td class="n">+0.0573 %</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.179<sup>c</sup></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-061"><span class="ht">Case 061: Circular hole in a transversely isotropic medium with a mapped Q8 mesh</span><a class="anchor" href="#case-061" aria-label="Link to this section">#</a></h3>
+      <p>The hole of case 057 (a = 1 m in a fixed square of half-side 100 m, mapped Q8 mesh) in a transversely isotropic elastic rock (E1 = E3 = 40 000 MPa, E2 = 20 000 MPa, ν12 = 0.2, ν13 = 0.25, G12 = 4000 MPa) under a 10 MPa hydrostatic stress, with the strata horizontal and at 30°. σθ at the Gauss points of the elements touching the hole (within 1 % of the largest σθ) and the wall-node displacements (within 0.5 % of the largest) are compared with Lekhnitskii's anisotropic solution, verified as an identity.</p>
+      <p class="case-meta">Reference (closed form): Lekhnitskii, as given by Amadei (1983), checked as an identity (equilibrium, Hooke's law, free wall and far field); the law, <a class="cite" href="../reference/bibliography.html#jaeger2007">Jaeger, Cook and Zimmerman (2007)</a>, §5.10, eqs. (5.185)–(5.188). Analysis: plane strain, transversely isotropic linear elastic, one excavation stage; Q8 with 2 × 2 Gauss. Mesh: Q8, mapped mesh in blocks, n = 40 divisions per quarter circle, m = 20; 14 400 elements. Measured in the test suite (<code>tests/test_case_061_v0092.py</code>).</p>
+      <figure class="tbl" id="tbl-case-061">
+        <figcaption><span class="fignum">Table 4.2.11</span> Case 061: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>α = 0°: σθ at the Gauss points of the elements touching the hole (worst, relative to the largest |σθ|)</td><td class="n">Lekhnitskii at each point (28.04 MPa at θ = 0°, 31.63 MPa at 90°)</td><td>MPa</td><td class="n">—</td><td class="n">+0.336 %</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>α = 0°: ux, uy at the wall nodes (worst, relative to the largest |u|)</td><td class="n">Lekhnitskii at each node (uy(90°) = −0.947 mm)</td><td>m</td><td class="n">—</td><td class="n">+0.0377 %</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>α = 30°: σθ at the Gauss points of the elements touching the hole</td><td class="n">Lekhnitskii rotated by 30°</td><td>MPa</td><td class="n">—</td><td class="n">+0.682 %</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>α = 30°: ux, uy at the wall nodes</td><td class="n">Lekhnitskii rotated by 30°</td><td>m</td><td class="n">—</td><td class="n">+0.0318 %</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.179<sup>c</sup></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-069"><span class="ht">Case 069: Kirsch's hole with an uncertain in-situ stress</span><a class="anchor" href="#case-069" aria-label="Link to this section">#</a></h3>
+      <p>The model and mesh of case 005 under a field σ1 = 30 MPa (horizontal), σ3 = 15 MPa, σz = 10 MPa, with σ1 and σ3 as normal random variables (standard deviations 5 and 2 MPa). The mean and standard deviation of σθ at the 212 wall integration points from point estimates (4 runs), Latin hypercube sampling (8 samples) and point estimates with correlation ρ = −0.5 are compared, within 0.5 %, with Kirsch's solution, which is linear in the field stresses; the mean of the point estimates must equal the base run.</p>
+      <p class="case-meta">Reference (closed form): Kirsch (1898), in <a class="cite" href="../reference/bibliography.html#jaeger2007">Jaeger, Cook and Zimmerman (2007)</a>, §8.5, eq. (8.116), p. 220, with the moments of the input; the identity of the point estimates for a linear output <a class="cite" href="../reference/bibliography.html#rosenblueth1975">Rosenblueth (1975)</a>. Analysis: plane strain, linear elastic, one excavation stage; probabilistic (point estimates and Latin hypercube). Mesh: T6, the general graded mesh of case 005 (28 066 elements). Measured in the test suite (<code>tests/test_case_069_v0117.py</code>).</p>
+      <figure class="tbl" id="tbl-case-069">
+        <figcaption><span class="fignum">Table 4.2.12</span> Case 069: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>A, point estimates: mean of σθ at the wall (worst of 212 points)</td><td class="n">(1 − 2c) 30 + (1 + 2c) 15, c = cos 2θ (75 MPa at the crown, 15 at the sidewall)</td><td>MPa</td><td class="n">—</td><td class="n">+0.366 %</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>A, point estimates: standard deviation of σθ at the wall (worst point)</td><td class="n">√((1 − 2c)² 5² + (1 + 2c)² 2²) (15.13 MPa at the crown, 7.81 at the sidewall)</td><td>MPa</td><td class="n">—</td><td class="n">+0.388 %</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>B, Latin hypercube (8 samples, seed 1): mean of σθ (worst point)</td><td class="n">sample mean of Kirsch at the 8 samples</td><td>MPa</td><td class="n">—</td><td class="n">+0.372 %</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>B, Latin hypercube: standard deviation (n − 1) of σθ (worst point)</td><td class="n">sample standard deviation of Kirsch at the 8 samples</td><td>MPa</td><td class="n">—</td><td class="n">+0.417 %</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>C, identity: the mean of the point estimates equals the base run (worst point)</td><td class="n">base run</td><td>MPa</td><td class="n">—</td><td class="n">+2.1 × 10⁻¹⁴</td><td class="n">1.0 × 10⁻⁹</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>D, point estimates with ρ = −0.5: mean of σθ (worst point)</td><td class="n">as in A</td><td>MPa</td><td class="n">—</td><td class="n">+0.366 %</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>D, point estimates with ρ = −0.5: standard deviation of σθ (worst point)</td><td class="n">√(a² s1² + b² s3² + 2ab ρ s1 s3) (16.09 MPa at the crown, 9.54 at the sidewall)</td><td>MPa</td><td class="n">—</td><td class="n">+0.404 %</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <!-- /casos -->
+
+      <h2 id="references"><span class="secnum">4.2.5</span><span class="ht">References</span><a class="anchor" href="#references" aria-label="Link to this section">#</a></h2>
+      <ul class="refs">
+      <!-- refs:elasticity -->
+        <li><a href="../reference/bibliography.html#jaeger2007">Jaeger, Cook and Zimmerman (2007)</a></li>
+        <li><a href="../reference/bibliography.html#rosenblueth1975">Rosenblueth (1975)</a></li>
+      <!-- /refs -->
+      </ul>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Pages">
+<a class="prev" href="../../../docs/fem2d/verification/methodology.html"><span class="label">← Previous · 4.1</span><b>How OGR FEM2D is validated</b></a>
+<a class="next" href="../../../docs/fem2d/verification/plasticity.html"><span class="label">4.3 · Next →</span><b>Plastic cases: holes and footings</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/docs/fem2d/verification/elasticity.html" target="_blank" rel="noopener">Edit this page ↗</a><a href="https://github.com/samuelsl27/OGR-FEM2D/issues" target="_blank" rel="noopener">Report a problem ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="On this page">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">On this page</span><ul><li class="h2"><a href="#summary">4.2.1 The cases at a glance</a></li><li class="h2"><a href="#what-is-checked">4.2.2 What these cases check</a></li><li class="h2"><a href="#findings">4.2.3 Findings</a></li><li class="h2"><a href="#cases">4.2.4 Case by case</a></li><li class="h3"><a href="#case-001">Case 001: Circular hole in an elastic medium under hydrostatic stress (Kirsch)</a></li><li class="h3"><a href="#case-003">Case 003: Spherical cavity in an elastic medium under hydrostatic stress (Lamé)</a></li><li class="h3"><a href="#case-004">Case 004: Uniform strip load on an elastic half-space (Michell)</a></li><li class="h3"><a href="#case-005">Case 005: Circular hole with a general (unstructured) mesh (Kirsch)</a></li><li class="h3"><a href="#case-006">Case 006: Strip load on an elastic half-space with a general mesh, through the model (Michell)</a></li><li class="h3"><a href="#case-007">Case 007: Spherical cavity in an elastic medium with a general mesh, through the model (Lamé)</a></li><li class="h3"><a href="#case-034">Case 034: Kirsch&#x27;s hole with a near, infinite outer boundary</a></li><li class="h3"><a href="#case-052">Case 052: Strip load on a soil whose modulus increases linearly with depth (Gibson)</a></li><li class="h3"><a href="#case-057">Case 057: Elastic circular hole (Kirsch) with a mapped Q8 mesh</a></li><li class="h3"><a href="#case-061">Case 061: Circular hole in a transversely isotropic medium with a mapped Q8 mesh</a></li><li class="h3"><a href="#case-069">Case 069: Kirsch&#x27;s hole with an uncertain in-situ stress</a></li><li class="h2"><a href="#references">4.2.5 References</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Print this page</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Project</div><div class="v">OpenGeoRock · open-source geotechnical software</div></div>
+      <div><div class="k">Institution</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Available</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span> · SupraBlock <span data-v="suprablock">0.1.0</span></div></div>
+      <div><div class="k">Revision</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../index.html" aria-label="OpenGeoRock, home"><img src="../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Open-source geotechnical programs developed at the Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Language"><a href="../../../docs/fem2d/verification/elasticity.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/index.html" hreflang="es" lang="es">ES</a></span>
+      </div>
+      <div>
+        <h5 class="fam-key fam-materials"><a href="../../../products/materials.html">Materials</a></h5>
+        <ul><li><a href="../../../products/data.html">OGR Data</a></li></ul>
+        <h5 class="fam-key fam-limit-equilibrium mt-m"><a href="../../../products/limit-equilibrium.html">Limit equilibrium</a></h5>
+        <ul><li><a href="../../../products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5 class="fam-key fam-finite-elements"><a href="../../../products/finite-elements.html">Finite elements</a></h5>
+        <ul><li><a href="../../../products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="fam-key fam-blocks mt-m"><a href="../../../products/blocks.html">Wedges and blocks</a></h5>
+        <ul><li><a href="../../../products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Resources</h5>
+        <ul><li><a href="../../../docs/index.html">Documentation</a></li><li><a href="../../../download/index.html">Downloads</a></li><li><a href="../../../ai/index.html">AI &amp; MCP</a></li><li><a href="../../../examples/index.html">Examples</a></li><li><a href="../../../verification/index.html">Verification</a></li></ul>
+      </div>
+      <div>
+        <h5>Project</h5>
+        <ul><li><a href="../../../about/index.html">About</a></li><li><a href="../../../about/index.html#cite">How to cite</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Email</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · The OpenGeoRock programs are free software under AGPL-3.0-or-later, with no warranty of any kind.</span>
+      <span>Pre-release versions · revised 2026-12-08</span>
+    </div>
+  </div>
+  <div class="lang-hint" role="dialog" aria-label="Idioma" lang="es">
+    ¿Prefieres leer esta web en español?
+    <div class="row"><a class="btn sm primary go" href="../../../es/index.html">Ver en español</a><button class="btn sm" type="button" data-dismiss>No, gracias</button></div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>

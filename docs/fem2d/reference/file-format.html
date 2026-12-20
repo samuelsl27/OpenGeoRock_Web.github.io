@@ -1,0 +1,451 @@
+<!doctype html>
+<html class="no-js" lang="en" data-root="../../../">
+<head>
+<meta charset="utf-8">
+<title>File formats — OGR FEM2D documentation</title>
+<meta name="description" content="The two files of an OGR FEM2D project: the model, a JSON .ogrfem2d file with its mesh, and the results, an HDF5 .h5 file beside it with the fingerprint of the model that produced them. Keys, groups, datasets, versions and conventions.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/docs/fem2d/reference/file-format.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/fem2d/reference/file-format.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/fem2d/reference/file-format.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="File formats — OGR FEM2D documentation">
+<meta property="og:description" content="The two files of an OGR FEM2D project: the model, a JSON .ogrfem2d file with its mesh, and the results, an HDF5 .h5 file beside it with the fingerprint of the model that produced them. Keys, groups, datasets, versions and conventions.">
+<meta property="og:url" content="https://opengeorock.org/docs/fem2d/reference/file-format.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../assets/css/docs.css">
+<script src="../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../index.html" aria-label="OpenGeoRock, home">
+      <img src="../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Products <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Products · seven programs in four families</span><a class="label" href="../../../products/index.html">All products →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col fam-materials">
+              <a class="fam-label fam-key" href="../../../products/materials.html"><b>Materials</b></a>
+              <a class="mega-item" href="../../../products/data.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Available · 0.1.3</span></b><span class="d">Strength properties of rocks and soils</span></span></a>
+              <a class="mega-shot" href="../../../products/data.html" tabindex="-1"><img src="../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, laboratory fits</p>
+            </div>
+            <div class="mega-col fam-limit-equilibrium">
+              <a class="fam-label fam-key" href="../../../products/limit-equilibrium.html"><b>Limit equilibrium</b></a>
+              <a class="mega-item" href="../../../products/slip2d.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Available · 0.1.549</span></b><span class="d">2D slope stability</span></span></a>
+              <a class="mega-item" href="../../../products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planned</span></b><span class="d">3D slip surfaces</span></span></a>
+            </div>
+            <div class="mega-col fam-finite-elements">
+              <a class="fam-label fam-key" href="../../../products/finite-elements.html"><b>Finite elements</b></a>
+              <a class="mega-item" href="../../../products/fem2d.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">In development · 0.0.179</span></b><span class="d">Stress, deformation and tunnels in 2D</span></span></a>
+              <a class="mega-item" href="../../../products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planned</span></b><span class="d">3D finite elements</span></span></a>
+            </div>
+            <div class="mega-col fam-blocks">
+              <a class="fam-label fam-key" href="../../../products/blocks.html"><b>Wedges and blocks</b></a>
+              <a class="mega-item" href="../../../products/suprablock.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="34" height="34"><span><b>OGR SupraBlock <span class="st live">Available · 0.1.0</span></b><span class="d">Planar, wedge and toppling failure in rock slopes</span></span></a>
+              <a class="mega-item" href="../../../products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">In development</span></b><span class="d">Wedges around underground excavations</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Latest versions</span>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Slip2D/releases/latest" target="_blank" rel="noopener"><span><b>OGR Slip2D</b><br><span class="num">GitHub Releases · latest</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Data/releases/latest" target="_blank" rel="noopener"><span><b>OGR Data</b><br><span class="num">GitHub Releases · latest</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-SupraBlock/releases/latest" target="_blank" rel="noopener"><span><b>OGR SupraBlock</b><br><span class="num">GitHub Releases · latest</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../download/index.html">All downloads <span>→</span></a></li>
+                <li><a href="../../../ai/index.html">AI and the MCP server <span>→</span></a></li>
+                <li><a href="../../../docs/index.html">Documentation by program <span>→</span></a></li>
+                <li><a href="../../../verification/index.html">Verification <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Code on GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../docs/index.html" data-nav="docs" aria-current="page">Documentation</a>
+      <a href="../../../download/index.html" data-nav="download">Downloads</a>
+      <a href="../../../ai/index.html" data-nav="ai">AI &amp; MCP</a>
+      <a href="../../../examples/index.html" data-nav="examples">Examples</a>
+      <a href="../../../verification/index.html" data-nav="verification">Verification</a>
+      <a href="../../../about/index.html" data-nav="about">About</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Language"><a href="../../../docs/fem2d/reference/file-format.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/index.html" hreflang="es" lang="es">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Main (mobile)">
+    <span class="label fam-key fam-materials">Materials</span>
+    <a href="../../../products/data.html"><img src="../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label fam-key fam-limit-equilibrium">Limit equilibrium</span>
+    <a href="../../../products/slip2d.html"><img src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label fam-key fam-finite-elements">Finite elements</span>
+    <a href="../../../products/fem2d.html"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.179</small></a>
+    <span class="label fam-key fam-blocks">Wedges and blocks</span>
+    <a href="../../../products/suprablock.html"><img src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="28" height="28">OGR SupraBlock<small>0.1.0</small></a>
+    <a href="../../../products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>In development</small></a>
+    <span class="label">Resources</span>
+    <a href="../../../products/index.html" data-nav="products">All products</a>
+    <a href="../../../docs/index.html" data-nav="docs" aria-current="page">Documentation</a>
+    <a href="../../../download/index.html" data-nav="download">Downloads</a>
+    <a href="../../../ai/index.html" data-nav="ai">AI &amp; MCP</a>
+    <a href="../../../examples/index.html" data-nav="examples">Examples</a>
+    <a href="../../../verification/index.html" data-nav="verification">Verification</a>
+    <a href="../../../about/index.html" data-nav="about">About</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Code on GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Language"><a href="../../../docs/fem2d/reference/file-format.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/index.html" hreflang="es" lang="es">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Search the documentation  /" aria-label="Search the documentation" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programs"><a href="../../../docs/data/index.html"><img src="../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../docs/slip2d/index.html"><img src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><a href="../../../docs/fem2d/index.html" aria-current="true"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>0.0.179</small></a><span class="soon" title="In preparation"><img src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>In preparation</small></span><a href="../../../docs/infrablock/index.html"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
+<nav class="doc-nav" aria-label="Documentation">
+<a class="home" href="../../../docs/fem2d/index.html"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"> OGR FEM2D</a>
+<span class="prog-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Source code on GitHub ↗</a></span>
+<details open><summary>1 · Getting started</summary><ul>
+<li><a href="../../../docs/fem2d/getting-started/installation.html"><span class="n">1.1</span><span>Installation</span></a></li>
+<li><a href="../../../docs/fem2d/getting-started/quick-start.html"><span class="n">1.2</span><span>Quick start</span></a></li>
+<li><a href="../../../docs/fem2d/getting-started/interface.html"><span class="n">1.3</span><span>The interface</span></a></li>
+</ul></details>
+<details open><summary>2 · User guide</summary><ul>
+<li><a href="../../../docs/fem2d/user-guide/files-and-project.html"><span class="n">2.1</span><span>Files and project settings</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/boundaries.html"><span class="n">2.2</span><span>Boundaries</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/mesh.html"><span class="n">2.3</span><span>Mesh</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/materials.html"><span class="n">2.4</span><span>Materials</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/loading-and-restraints.html"><span class="n">2.5</span><span>Loading and restraints</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/stages.html"><span class="n">2.6</span><span>Stages</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/groundwater.html"><span class="n">2.7</span><span>Groundwater</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/support.html"><span class="n">2.8</span><span>Support</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/joints-and-interfaces.html"><span class="n">2.9</span><span>Joints, interfaces and piles</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/analysis.html"><span class="n">2.10</span><span>Analysis</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/dynamic.html"><span class="n">2.11</span><span>Dynamic analysis</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/thermal.html"><span class="n">2.12</span><span>Thermal analysis</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/statistics.html"><span class="n">2.13</span><span>Probabilistic analysis</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/results.html"><span class="n">2.14</span><span>Results</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/view-edit-tools.html"><span class="n">2.15</span><span>View, Edit, Tools, Window and Help</span></a></li>
+</ul></details>
+<details open><summary>3 · Theory manual</summary><ul>
+<li><a href="../../../docs/fem2d/theory/formulation.html"><span class="n">3.1</span><span>Formulation</span></a></li>
+<li><a href="../../../docs/fem2d/theory/elements.html"><span class="n">3.2</span><span>Elements</span></a></li>
+<li><a href="../../../docs/fem2d/theory/solution.html"><span class="n">3.3</span><span>Solution of the non-linear equations</span></a></li>
+<li><a href="../../../docs/fem2d/theory/plasticity.html"><span class="n">3.4</span><span>Plasticity and the stress update</span></a></li>
+<li><a href="../../../docs/fem2d/theory/hoek-brown.html"><span class="n">3.5</span><span>Hoek–Brown and the power curve</span></a></li>
+<li><a href="../../../docs/fem2d/theory/advanced-models.html"><span class="n">3.6</span><span>Advanced constitutive models</span></a></li>
+<li><a href="../../../docs/fem2d/theory/strength-reduction.html"><span class="n">3.7</span><span>Shear strength reduction</span></a></li>
+<li><a href="../../../docs/fem2d/theory/stages.html"><span class="n">3.8</span><span>Initial stress and construction stages</span></a></li>
+<li><a href="../../../docs/fem2d/theory/groundwater.html"><span class="n">3.9</span><span>Groundwater and effective stress</span></a></li>
+<li><a href="../../../docs/fem2d/theory/consolidation.html"><span class="n">3.10</span><span>Consolidation and undrained analysis</span></a></li>
+<li><a href="../../../docs/fem2d/theory/structural-elements.html"><span class="n">3.11</span><span>Structural elements: liners, bolts and piles</span></a></li>
+<li><a href="../../../docs/fem2d/theory/joints-and-interfaces.html"><span class="n">3.12</span><span>Joints, interfaces and infinite elements</span></a></li>
+<li><a href="../../../docs/fem2d/theory/dynamics.html"><span class="n">3.13</span><span>Dynamic analysis</span></a></li>
+<li><a href="../../../docs/fem2d/theory/thermal.html"><span class="n">3.14</span><span>Thermal analysis</span></a></li>
+<li><a href="../../../docs/fem2d/theory/probabilistic.html"><span class="n">3.15</span><span>Probabilistic analysis</span></a></li>
+<li><a href="../../../docs/fem2d/theory/meshing.html"><span class="n">3.16</span><span>Meshing</span></a></li>
+<li><a href="../../../docs/fem2d/theory/rust-engine.html"><span class="n">3.17</span><span>The Rust engine</span></a></li>
+</ul></details>
+<details open><summary>4 · Verification</summary><ul>
+<li><a href="../../../docs/fem2d/verification/methodology.html"><span class="n">4.1</span><span>How OGR FEM2D is validated</span></a></li>
+<li><a href="../../../docs/fem2d/verification/elasticity.html"><span class="n">4.2</span><span>Elastic cases</span></a></li>
+<li><a href="../../../docs/fem2d/verification/plasticity.html"><span class="n">4.3</span><span>Plastic cases: holes and footings</span></a></li>
+<li><a href="../../../docs/fem2d/verification/strength-reduction.html"><span class="n">4.4</span><span>Strength reduction cases</span></a></li>
+<li><a href="../../../docs/fem2d/verification/structures-and-joints.html"><span class="n">4.5</span><span>Structures, joints and interfaces</span></a></li>
+<li><a href="../../../docs/fem2d/verification/water-and-consolidation.html"><span class="n">4.6</span><span>Groundwater and consolidation cases</span></a></li>
+<li><a href="../../../docs/fem2d/verification/constitutive-models.html"><span class="n">4.7</span><span>Constitutive model cases</span></a></li>
+<li><a href="../../../docs/fem2d/verification/dynamics-and-thermal.html"><span class="n">4.8</span><span>Dynamic and thermal cases</span></a></li>
+</ul></details>
+<details open><summary>5 · Reference</summary><ul>
+<li><a href="../../../docs/fem2d/reference/file-format.html" aria-current="page"><span class="n">5.1</span><span>File formats</span></a><ol class="subs"><li><a href="#two-files"><span class="n">5.1.1</span><span>Why two files</span></a></li><li><a href="#model-file"><span class="n">5.1.2</span><span>The model file, .ogrfem2d</span></a></li><li><a href="#results-file"><span class="n">5.1.3</span><span>The results file, .h5</span></a></li></ol></li>
+<li><a href="../../../docs/fem2d/reference/python-api.html"><span class="n">5.2</span><span>Python API</span></a></li>
+<li><a href="../../../docs/fem2d/reference/cli.html"><span class="n">5.3</span><span>Command line</span></a></li>
+<li><a href="../../../docs/fem2d/reference/mcp.html"><span class="n">5.4</span><span>MCP server</span></a></li>
+<li><a href="../../../docs/fem2d/reference/notation.html"><span class="n">5.5</span><span>Notation, units and signs</span></a></li>
+<li><a href="../../../docs/fem2d/reference/bibliography.html"><span class="n">5.6</span><span>Bibliography</span></a></li>
+</ul></details>
+<details open><summary>Tutorials</summary><ul>
+<li><a class="nonum" href="../../../docs/fem2d/tutorials/01-circular-tunnel.html"><span>A circular tunnel in elastic rock</span></a></li>
+<li><a class="nonum" href="../../../docs/fem2d/tutorials/02-slope-strength-reduction.html"><span>The factor of safety of a slope</span></a></li>
+<li><a class="nonum" href="../../../docs/fem2d/tutorials/03-confined-well.html"><span>Seepage to a well in a confined aquifer</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contents</button>
+<nav class="crumbs label" aria-label="Breadcrumb"><a href="../../../docs/index.html">Documentation</a><span aria-hidden="true">/</span><a href="../../../docs/fem2d/index.html">OGR FEM2D</a><span aria-hidden="true">/</span><span>5 · Reference</span></nav>
+<div class="chapter label">5.1</div>
+<h1>File formats</h1>
+<div class="meta label"><span>Describes OGR FEM2D <span data-v="fem2d">0.0.179</span></span><span class="meta-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Source code on GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <p class="lede">An OGR FEM2D project is two files with the same name: <code>model.ogrfem2d</code>, a JSON document with the whole model and its mesh, and <code>model.h5</code>, an HDF5 file with the results of the last calculation and the fingerprint of the model that produced them. Both can be read without the program, the first with any text editor and the second with any HDF5 tool.</p>
+
+      <h2 id="two-files"><span class="secnum">5.1.1</span><span class="ht">Why two files</span><a class="anchor" href="#two-files" aria-label="Link to this section">#</a></h2>
+      <p>OGR Slip2D keeps no results and recomputes them when a model is opened, which takes seconds. A finite element calculation with stages, a strength reduction or a probabilistic analysis can take minutes or hours, so OGR FEM2D keeps its results, but apart from the model: inside the JSON they would make it large and no longer readable or comparable with git. The model file stays the only source of truth, and the results file records the fingerprint of the model it was computed from. When the fingerprints differ the results are <em>stale</em>: the program does not present them as valid, and offers to calculate.</p>
+      <div class="impl"><span class="label">In OGR FEM2D</span><p>The decisions are ADR-0003 (results in a separate file with the fingerprint of the model) and ADR-0004 (an own format, <code>.ogrfem2d</code>, that carries the mesh). The model is written and read by <code>ogr_fem2d/model/ogr_file.py</code>; the results by <code>ogr_fem2d/results/</code>.</p><span class="src">Source: <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/docs/decisiones/ADR-0004-formato-ogrfem2d.md" target="_blank" rel="noopener">docs/decisiones/ADR-0004-formato-ogrfem2d.md</a></span></div>
+
+      <h2 id="model-file"><span class="secnum">5.1.2</span><span class="ht">The model file, <code>.ogrfem2d</code></span><a class="anchor" href="#model-file" aria-label="Link to this section">#</a></h2>
+      <p>A JSON document in UTF-8. It starts with three keys that identify it:</p>
+      <pre><code>{
+  "format": "ogr-fem2d",
+  "format_version": 34,
+  "written_by": "OGR FEM2D 0.0.179",
+  "summary": {
+    "title": "Kirsch",
+    …</code></pre>
+      <p>Version 0.0.179 writes <code>format_version</code> 34. Every key is always written, with <code>null</code> where there is nothing, and in a fixed order.</p>
+
+      <h3 id="model-conventions"><span class="ht">Conventions</span><a class="anchor" href="#model-conventions" aria-label="Link to this section">#</a></h3>
+      <figure class="tbl" id="tbl-model-conventions">
+        <figcaption><span class="fignum">Table 5.1.1</span> The conventions of the values kept in the model file.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>What</th><th>Convention</th></tr></thead>
+            <tbody>
+              <tr><td>Units</td><td>Always kept in m, kN, kPa and kN/m³. The key <code>units</code> is only the system shown on screen; the values do not change with it.</td></tr>
+              <tr><td>Field stress</td><td>Compression positive, as the user writes it.</td></tr>
+              <tr><td>Normal load</td><td>Positive when it pushes into the ground.</td></tr>
+              <tr><td>Other load orientations</td><td>Positive along their direction: vertical (0, −1), horizontal (1, 0), at an angle from the horizontal, or at an angle to the boundary.</td></tr>
+              <tr><td>Displacements</td><td>Along +x and +y.</td></tr>
+              <tr><td>Stages</td><td>An ordered list, each with a stable id and a name. A value that depends on the stage is kept once per stage, as an object whose keys are the stage ids.</td></tr>
+              <tr><td>Loads and imposed displacements</td><td>Totals: the value of a stage is factor × value; a factor 0 removes a load, and a factor <code>null</code> leaves an imposed displacement inactive in that stage.</td></tr>
+              <tr><td>Axisymmetry</td><td>x is the radius and the model lies in x ≥ 0; a point load is that of the whole ring.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>The conversion between the user's convention (compression positive) and the engine's (tension positive) happens in one place, <code>ogr_fem2d/model/conventions.py</code>; see <a href="notation.html#sign-conventions">the sign conventions</a>.</p>
+
+      <h3 id="model-keys"><span class="ht">The keys</span><a class="anchor" href="#model-keys" aria-label="Link to this section">#</a></h3>
+      <p><a class="xref" href="#tbl-model-keys">Table 5.1.2</a> lists the 42 top-level keys of a file written by version 0.0.179, in the order they are written.</p>
+      <figure class="tbl" id="tbl-model-keys">
+        <figcaption><span class="fignum">Table 5.1.2</span> The top-level keys of an <code>.ogrfem2d</code> file of format version 34, grouped by what they hold.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Keys</th><th>What they hold</th></tr></thead>
+            <tbody>
+              <tr><td><code>format</code>, <code>format_version</code>, <code>written_by</code></td><td><code>"ogr-fem2d"</code>, the version of the format and the program that wrote it.</td></tr>
+              <tr><td><code>summary</code></td><td><code>title</code>, <code>author</code>, <code>date</code>, <code>notes</code>.</td></tr>
+              <tr><td><code>units</code>, <code>time_unit</code>, <code>permeability_unit</code></td><td>The units shown.</td></tr>
+              <tr><td><code>analysis</code></td><td><code>plane_strain</code> or <code>axisymmetric</code>.</td></tr>
+              <tr><td><code>boundaries</code></td><td>Each boundary: <code>id</code>, <code>kind</code> (external, material, excavation, stage), <code>name</code>, <code>closed</code>, <code>vertices</code> as [x, y], and <code>segments</code> with the centre of an arc and forced divisions.</td></tr>
+              <tr><td><code>materials</code></td><td>Each material: E, ν, unit weight, initial loading, its law (<code>law</code>) and all the law's <code>parameters</code> in kPa and degrees, whether the strength reduction reduces it, its water, its hydraulic and thermal properties.</td></tr>
+              <tr><td><code>stages</code></td><td>Each stage: <code>id</code>, <code>name</code>, its time, whether it consolidates, and its pseudo-static coefficients k<sub>h</sub>, k<sub>v</sub>.</td></tr>
+              <tr><td><code>assignments</code></td><td>A point inside each region, its material, and per stage whether it is excavated, its material and the fraction of its excavation force released.</td></tr>
+              <tr><td><code>field_stress</code>, <code>default_restraint</code>, <code>conditions</code>, <code>loads</code></td><td>The field stress (constant or gravitational), the restraint of the external boundary where nothing else is said, the restraints and imposed displacements, and the distributed and point loads, each with its factors per stage.</td></tr>
+              <tr><td><code>solver</code></td><td>Tolerance, iterations, cuts, steps or load factors, automatic stepping, line search, the regularised path and the share of processors.</td></tr>
+              <tr><td><code>ssr</code>, <code>ssr_areas</code></td><td>The strength reduction search and the areas left elastic or reduced.</td></tr>
+              <tr><td><code>water_surfaces</code>, <code>water</code>, <code>flow_conditions</code>, <code>flow</code>, <code>discharge_sections</code></td><td>Water tables and piezometric lines, the water settings and grid, and the finite element flow: its conditions per stage, its settings and its discharge sections.</td></tr>
+              <tr><td><code>liner_properties</code>, <code>liners</code>, <code>bolt_properties</code>, <code>bolts</code>, <code>joint_properties</code>, <code>joints</code>, <code>joint_networks</code>, <code>interfaces</code>, <code>piles</code>, <code>infinite_pole</code></td><td>The supports, the joints and the structural interfaces, each installed per stage; the pole of the infinite outer boundary.</td></tr>
+              <tr><td><code>tension_cracks</code>, <code>ubiquitous</code></td><td>Tension-crack lines and the post-processing of ubiquitous joints.</td></tr>
+              <tr><td><code>statistics</code>, <code>dynamics</code>, <code>thermal</code></td><td>The probabilistic analysis with its random variables, the dynamic analysis, and the thermal analysis with its properties, conditions, grids and climates.</td></tr>
+              <tr><td><code>annotations</code></td><td>Texts, arrows, lines, dimensions and material tables drawn on the model; they take no part in the analysis and do not make a result stale.</td></tr>
+              <tr><td><code>mesh_settings</code>, <code>mesh</code></td><td>The settings of the mesher, and the mesh itself (or <code>null</code>): nodes, elements, the region of each element, the nodes and sides of each boundary, and the notes and warnings of the mesher.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>The mesh is written whole, one node and one element per line, with the fingerprint of the mesher input it came from: a new version of the mesher can never change the mesh of a saved model, or of a validation case, without it being seen. Conditions and loads are attached to the geometry (a span of a boundary between two vertices, or a vertex named by its exact coordinates), not to nodes, so they survive a new mesh.</p>
+
+      <h3 id="writing-and-reading"><span class="ht">Writing and reading</span><a class="anchor" href="#writing-and-reading" aria-label="Link to this section">#</a></h3>
+      <ul>
+        <li>Writing is deterministic. One key per line, a list of numbers on one line, a list of such lists one per line (vertices, nodes, elements), and numbers in the shortest text that reads back as the same number: writing what was read gives the same bytes, and two files can be compared with git.</li>
+        <li>Reading is strict. A missing key, an extra one, a value of the wrong type or a later <code>format_version</code> is a <code>FileFormatError</code> that names every problem at once. Nothing is dropped in silence.</li>
+        <li>A model half drawn can be saved. The rules that a model being drawn may still break (no external boundary, boundaries that cross, a region without a material) do not stop it from being written or read, and the program reports them on opening; calculating requires every rule.</li>
+        <li>Older files are read and written up. Each format version from 2 to 34 says what it added and how an older file is read without it (for instance, a file without <code>solver</code> takes the program's defaults). The file is then saved in the current version. Because the fingerprint of the model includes those settings, results computed by an older program may become stale.</li>
+      </ul>
+
+      <h3 id="fingerprints"><span class="ht">Fingerprints</span><a class="anchor" href="#fingerprints" aria-label="Link to this section">#</a></h3>
+      <p>A fingerprint is the SHA-256 of a canonical JSON (sorted keys, fixed separators, ASCII, no NaN or infinities). There are two:</p>
+      <ul>
+        <li>The model fingerprint covers everything that changes the result, the mesh included, and nothing else. It leaves out <code>format</code>, <code>format_version</code>, <code>written_by</code>, <code>summary</code>, <code>units</code>, names, colours, the notes and warnings of the mesh and the share of processors, and replaces the ids of boundaries, materials and stages by their position, so that renaming an id everywhere does not move it. It is the one stored with the results.</li>
+        <li>The document fingerprint covers everything except <code>written_by</code>; it tells whether there are unsaved changes.</li>
+      </ul>
+
+      <h3 id="other-formats"><span class="ht">Other formats the program opens</span><a class="anchor" href="#other-formats" aria-label="Link to this section">#</a></h3>
+      <p>A <code>.ogr</code> file of OGR Slip2D is opened by converting it: its regions become boundaries that touch at shared vertices, and its materials (without E and ν), assignments and loads are brought over, with the restraints of a slope (fixed sides and base, free surface). A report says what was brought, what was not, what was given a default and what was changed. A DXF file is read by layer into the four kinds of boundary; arcs, circles and bulges arrive as arcs, and the report names every entity left out and why.</p>
+
+      <h2 id="results-file"><span class="secnum">5.1.3</span><span class="ht">The results file, <code>.h5</code></span><a class="anchor" href="#results-file" aria-label="Link to this section">#</a></h2>
+      <p>The calculation writes <code>model.h5.tmp</code> and moves it over the previous file when it ends, so a cut in the middle of writing leaves the previous results. What goes inside is what the engine produced and what follows from it without choosing anything: values in the engine's convention (tension positive, lengthening positive) and in the stored units (m, kN, kPa). The user's convention is applied on reading. The large datasets are compressed with gzip and the shuffle filter, both standard in HDF5.</p>
+
+      <h3 id="results-root"><span class="ht">Root attributes</span><a class="anchor" href="#results-root" aria-label="Link to this section">#</a></h3>
+      <figure class="tbl" id="tbl-results-root">
+        <figcaption><span class="fignum">Table 5.1.3</span> The attributes of the root of a results file, with the values of a two-stage elastic model computed by version 0.0.179.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Attribute</th><th>What it is</th><th>Example</th></tr></thead>
+            <tbody>
+              <tr><td><code>format</code>, <code>format_version</code></td><td>The format and its version; a reader refuses a later one.</td><td><code>ogr-fem2d-results</code>, 1</td></tr>
+              <tr><td><code>written_by</code>, <code>core</code></td><td>The program and the shared core that wrote it.</td><td><code>OGR FEM2D 0.0.179</code>, <code>ogr-core 0.2.26</code></td></tr>
+              <tr><td><code>engine_variant</code></td><td>The engine that solved: <code>rust</code> or <code>reference</code>.</td><td><code>rust</code></td></tr>
+              <tr><td><code>model_fingerprint</code></td><td>The fingerprint of the model; if it differs from that of the <code>.ogrfem2d</code>, the results are stale.</td><td>64 hexadecimal digits</td></tr>
+              <tr><td><code>analysis</code>, <code>units_stored</code>, <code>sign_convention</code></td><td>The analysis, the units and the sign convention of the values.</td><td><code>plane_strain</code>; <code>m, kN, kPa</code>; <code>tension positive, lengthening positive (the engine's)</code></td></tr>
+              <tr><td><code>status</code>, <code>stopped_at</code>, <code>reason</code></td><td><code>complete</code>, <code>incomplete</code> (a stage was not solved) or <code>cancelled</code>; the stage where it stopped (−1 if complete) and why.</td><td><code>complete</code>, −1, empty</td></tr>
+              <tr><td><code>n_stages</code></td><td>How many stages are written.</td><td>2</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="results-groups"><span class="ht">Groups and datasets</span><a class="anchor" href="#results-groups" aria-label="Link to this section">#</a></h3>
+      <p>N is the number of nodes, E of elements, P of integration points (element by element, in the order of each element's rule).</p>
+      <figure class="tbl" id="tbl-results-groups">
+        <figcaption><span class="fignum">Table 5.1.4</span> The groups of a results file. Optional groups appear only when the model has what they hold; their absence does not change <code>format_version</code>.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Group</th><th>What it holds</th></tr></thead>
+            <tbody>
+              <tr><td><code>/deciding</code></td><td>A text table of what decided the result and is not drawn: the value and why (defaults that change the number are shown with the result).</td></tr>
+              <tr><td><code>/mesh</code></td><td>A copy of the mesh of the model, so the file can be read alone: <code>nodes</code> (N × 2), <code>elements</code>, <code>element_region</code>, <code>element_material</code>, <code>points</code> (P × 2) and <code>point_element</code>.</td></tr>
+              <tr><td><code>/materials</code></td><td>The engine's material table, one row per material, used to compute the strength factor.</td></tr>
+              <tr><td><code>/stages/NNNN</code></td><td>One group per stage from <code>0000</code>, with attributes <code>id</code>, <code>name</code>, <code>solved</code>, <code>steps</code>, <code>tolerance</code>, <code>cuts</code>, and the datasets of <a class="xref" href="#tbl-stage-datasets">Table 5.1.5</a>.</td></tr>
+              <tr><td><code>/stages/NNNN/recovered/&lt;tensor&gt;</code></td><td>Nodal values of <code>stress</code> and <code>strain</code> recovered by superconvergent patches per material, in the user's convention, marked with the method (<code>spr-by-material/1</code>); a reader uses them only if the mark is its own method, and recomputes them otherwise.</td></tr>
+              <tr><td><code>/stages/NNNN/flow</code></td><td>The finite element flow of the stage: total head per node, the flow triangles, Darcy velocity, gradient, relative permeability, the seepage face, fixed and applied fluxes, water content and saturation, and notes.</td></tr>
+              <tr><td><code>/stages/NNNN/thermal</code></td><td>Temperature per node, gradient, flux and conductivity per element, the times and histories, unfrozen water and ice, the thermal strain, and notes with the energy balance.</td></tr>
+              <tr><td><code>/beams</code>, <code>/bolts</code>, <code>/joints</code></td><td>The liners, bolts and joints, with their per-stage values (forces, slips, tractions) in the engine's sign; bolts per metre out of plane.</td></tr>
+              <tr><td><code>/failed</code></td><td>When a stage did not converge: the load factor it reached (<code>reached</code>), the smallest increment tried (<code>smallest</code>), and its increments and residuals. That stage is not written.</td></tr>
+              <tr><td><code>/ssr</code></td><td>The strength reduction: its stage, settings, status, critical factor and final interval, why the search stopped (<code>found</code>, <code>upper_bound</code>, <code>none_converged</code>, <code>trials_exhausted</code>), and <code>/ssr/trials/NNNN</code>, one per trial; a converged trial holds the fields of a stage.</td></tr>
+              <tr><td><code>/statistics</code></td><td>The probabilistic analysis: method, samples, seed, variables, the rows of every sample, and per stage the mean and standard deviation of each quantity at the points, the element corners and the nodes.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <figure class="tbl" id="tbl-stage-datasets">
+        <figcaption><span class="fignum">Table 5.1.5</span> The datasets of a stage group, <code>/stages/NNNN</code>.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Dataset</th><th>Shape</th><th>What it is</th></tr></thead>
+            <tbody>
+              <tr><td><code>displacement</code></td><td>N × 2</td><td>u<sub>x</sub>, u<sub>y</sub>, totals at the end of the stage (m).</td></tr>
+              <tr><td><code>stress</code></td><td>P × 4</td><td>σ<sub>xx</sub>, σ<sub>yy</sub>, σ<sub>zz</sub>, τ<sub>xy</sub> (in axisymmetry σ<sub>r</sub>, σ<sub>z</sub>, σ<sub>θ</sub>, τ<sub>rz</sub>), totals, tension positive (kPa); effective stress when the stage has pore pressure. NaN in inactive elements.</td></tr>
+              <tr><td><code>strain</code></td><td>P × 3 or P × 4</td><td>B u: ε<sub>x</sub>, ε<sub>y</sub>, γ<sub>xy</sub> (engineering shear), lengthening positive.</td></tr>
+              <tr><td><code>plastic</code>, <code>mode</code>, <code>state</code></td><td>P; P; P × m</td><td>Whether the point yielded in the last step; the failure mode in bits (1 shear, 2 tension, 4 residual); the state variables of the law.</td></tr>
+              <tr><td><code>active</code>, <code>removed_nodes</code>, <code>axis_held</code></td><td>E; –; –</td><td>The active elements, the nodes with no active element, the axis nodes held by the engine in axisymmetry.</td></tr>
+              <tr><td><code>reaction_nodes</code>, <code>reactions</code></td><td>R; R × 2</td><td>The restrained nodes and R = f<sub>int</sub> − f<sub>ext</sub> there (kN per metre; in axisymmetry, of the whole ring).</td></tr>
+              <tr><td><code>history</code>, <code>increments</code>, <code>increment_status</code></td><td>H × 3; I × 4; I × 2</td><td>The relative residual of each iteration; the load factors, iterations and line-search evaluations of each increment; whether it converged, converged at the rounding floor or was cut.</td></tr>
+              <tr><td><code>pore_pressure</code>, <code>excess_nodes</code>, <code>excess_pressure</code></td><td>P; N; P</td><td>With water: the pore pressure (compression positive); with consolidation, the excess and the total pore pressure.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="reading-h5"><span class="ht">Reading the results without the program</span><a class="anchor" href="#reading-h5" aria-label="Link to this section">#</a></h3>
+      <p>The file can be read with h5py, HDFView or any HDF5 library. This script reads the excavation stage of a two-stage model (a 1 m hole in a 40 m square, E = 10⁷ kPa, ν = 0.2, 30 MPa hydrostatic) computed by version 0.0.179:</p>
+      <pre><code>import h5py
+import numpy as np
+
+with h5py.File("kirsch.h5", "r") as f:
+    print(f.attrs["status"], f.attrs["engine_variant"], f.attrs["sign_convention"])
+    stage = f["stages/0001"]                     # the second stage: the excavation
+    print(stage.attrs["id"], stage.attrs["name"])
+    u = stage["displacement"][()]                # N x 2, m, totals
+    print("largest |u| =", np.linalg.norm(u, axis=1).max(), "m")
+    s = stage["stress"][()]                      # P x 4: sxx, syy, szz, txy; tension positive
+    print("points:", s.shape[0], " most compressive sxx =", np.nanmin(s[:, 0]), "kPa")</code></pre>
+      <p>Its output:</p>
+      <pre><code>complete rust tension positive, lengthening positive (the engine's)
+2 Excavation
+largest |u| = 0.003571227335267556 m
+points: 1374  most compressive sxx = -59725.70300012315 kPa</code></pre>
+      <p>The stress is negative because the file keeps the engine's convention; in the program, and through the operations, it is reported compression positive. The hoop stress at the wall, about 59.7 MPa, is Kirsch's 2p<sub>0</sub> = 60 MPa on this coarse mesh.</p>
+      <div class="note warn"><span class="label">Known limitation</span><p>The results are valid only for the model whose fingerprint they carry. The program never shows results of another model in silence: stale, incomplete or cancelled results are read through the operations only when asked for explicitly (<code>allow_invalid</code>), and every answer then says their state.</p></div>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Pages">
+<a class="prev" href="../../../docs/fem2d/verification/dynamics-and-thermal.html"><span class="label">← Previous · 4.8</span><b>Dynamic and thermal cases</b></a>
+<a class="next" href="../../../docs/fem2d/reference/python-api.html"><span class="label">5.2 · Next →</span><b>Python API</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/docs/fem2d/reference/file-format.html" target="_blank" rel="noopener">Edit this page ↗</a><a href="https://github.com/samuelsl27/OGR-FEM2D/issues" target="_blank" rel="noopener">Report a problem ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="On this page">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">On this page</span><ul><li class="h2"><a href="#two-files">5.1.1 Why two files</a></li><li class="h2"><a href="#model-file">5.1.2 The model file, .ogrfem2d</a></li><li class="h3"><a href="#model-conventions">Conventions</a></li><li class="h3"><a href="#model-keys">The keys</a></li><li class="h3"><a href="#writing-and-reading">Writing and reading</a></li><li class="h3"><a href="#fingerprints">Fingerprints</a></li><li class="h3"><a href="#other-formats">Other formats the program opens</a></li><li class="h2"><a href="#results-file">5.1.3 The results file, .h5</a></li><li class="h3"><a href="#results-root">Root attributes</a></li><li class="h3"><a href="#results-groups">Groups and datasets</a></li><li class="h3"><a href="#reading-h5">Reading the results without the program</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Print this page</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Project</div><div class="v">OpenGeoRock · open-source geotechnical software</div></div>
+      <div><div class="k">Institution</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Available</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span> · SupraBlock <span data-v="suprablock">0.1.0</span></div></div>
+      <div><div class="k">Revision</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../index.html" aria-label="OpenGeoRock, home"><img src="../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Open-source geotechnical programs developed at the Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Language"><a href="../../../docs/fem2d/reference/file-format.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/index.html" hreflang="es" lang="es">ES</a></span>
+      </div>
+      <div>
+        <h5 class="fam-key fam-materials"><a href="../../../products/materials.html">Materials</a></h5>
+        <ul><li><a href="../../../products/data.html">OGR Data</a></li></ul>
+        <h5 class="fam-key fam-limit-equilibrium mt-m"><a href="../../../products/limit-equilibrium.html">Limit equilibrium</a></h5>
+        <ul><li><a href="../../../products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5 class="fam-key fam-finite-elements"><a href="../../../products/finite-elements.html">Finite elements</a></h5>
+        <ul><li><a href="../../../products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="fam-key fam-blocks mt-m"><a href="../../../products/blocks.html">Wedges and blocks</a></h5>
+        <ul><li><a href="../../../products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Resources</h5>
+        <ul><li><a href="../../../docs/index.html">Documentation</a></li><li><a href="../../../download/index.html">Downloads</a></li><li><a href="../../../ai/index.html">AI &amp; MCP</a></li><li><a href="../../../examples/index.html">Examples</a></li><li><a href="../../../verification/index.html">Verification</a></li></ul>
+      </div>
+      <div>
+        <h5>Project</h5>
+        <ul><li><a href="../../../about/index.html">About</a></li><li><a href="../../../about/index.html#cite">How to cite</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Email</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · The OpenGeoRock programs are free software under AGPL-3.0-or-later, with no warranty of any kind.</span>
+      <span>Pre-release versions · revised 2026-12-08</span>
+    </div>
+  </div>
+  <div class="lang-hint" role="dialog" aria-label="Idioma" lang="es">
+    ¿Prefieres leer esta web en español?
+    <div class="row"><a class="btn sm primary go" href="../../../es/index.html">Ver en español</a><button class="btn sm" type="button" data-dismiss>No, gracias</button></div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>

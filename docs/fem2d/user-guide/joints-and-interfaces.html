@@ -1,0 +1,528 @@
+<!doctype html>
+<html class="no-js" lang="en" data-root="../../../">
+<head>
+<meta charset="utf-8">
+<title>Joints, interfaces and piles — OGR FEM2D documentation</title>
+<meta name="description" content="Joints, networks of parallel joints, structural interfaces, piles and the infinite boundary in OGR FEM2D: the Properties and Boundaries entries that create them, every field with its unit and default, and what the program refuses.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/docs/fem2d/user-guide/joints-and-interfaces.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/fem2d/user-guide/joints-and-interfaces.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/fem2d/user-guide/joints-and-interfaces.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="Joints, interfaces and piles — OGR FEM2D documentation">
+<meta property="og:description" content="Joints, networks of parallel joints, structural interfaces, piles and the infinite boundary in OGR FEM2D: the Properties and Boundaries entries that create them, every field with its unit and default, and what the program refuses.">
+<meta property="og:url" content="https://opengeorock.org/docs/fem2d/user-guide/joints-and-interfaces.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../assets/css/docs.css">
+<link rel="stylesheet" href="../../../assets/vendor/katex/katex.min.css">
+<script src="../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../index.html" aria-label="OpenGeoRock, home">
+      <img src="../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Products <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Products · seven programs in four families</span><a class="label" href="../../../products/index.html">All products →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col fam-materials">
+              <a class="fam-label fam-key" href="../../../products/materials.html"><b>Materials</b></a>
+              <a class="mega-item" href="../../../products/data.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Available · 0.1.3</span></b><span class="d">Strength properties of rocks and soils</span></span></a>
+              <a class="mega-shot" href="../../../products/data.html" tabindex="-1"><img src="../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, laboratory fits</p>
+            </div>
+            <div class="mega-col fam-limit-equilibrium">
+              <a class="fam-label fam-key" href="../../../products/limit-equilibrium.html"><b>Limit equilibrium</b></a>
+              <a class="mega-item" href="../../../products/slip2d.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Available · 0.1.549</span></b><span class="d">2D slope stability</span></span></a>
+              <a class="mega-item" href="../../../products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planned</span></b><span class="d">3D slip surfaces</span></span></a>
+            </div>
+            <div class="mega-col fam-finite-elements">
+              <a class="fam-label fam-key" href="../../../products/finite-elements.html"><b>Finite elements</b></a>
+              <a class="mega-item" href="../../../products/fem2d.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">In development · 0.0.179</span></b><span class="d">Stress, deformation and tunnels in 2D</span></span></a>
+              <a class="mega-item" href="../../../products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planned</span></b><span class="d">3D finite elements</span></span></a>
+            </div>
+            <div class="mega-col fam-blocks">
+              <a class="fam-label fam-key" href="../../../products/blocks.html"><b>Wedges and blocks</b></a>
+              <a class="mega-item" href="../../../products/suprablock.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="34" height="34"><span><b>OGR SupraBlock <span class="st live">Available · 0.1.0</span></b><span class="d">Planar, wedge and toppling failure in rock slopes</span></span></a>
+              <a class="mega-item" href="../../../products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">In development</span></b><span class="d">Wedges around underground excavations</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Latest versions</span>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Slip2D/releases/latest" target="_blank" rel="noopener"><span><b>OGR Slip2D</b><br><span class="num">GitHub Releases · latest</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Data/releases/latest" target="_blank" rel="noopener"><span><b>OGR Data</b><br><span class="num">GitHub Releases · latest</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-SupraBlock/releases/latest" target="_blank" rel="noopener"><span><b>OGR SupraBlock</b><br><span class="num">GitHub Releases · latest</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../download/index.html">All downloads <span>→</span></a></li>
+                <li><a href="../../../ai/index.html">AI and the MCP server <span>→</span></a></li>
+                <li><a href="../../../docs/index.html">Documentation by program <span>→</span></a></li>
+                <li><a href="../../../verification/index.html">Verification <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Code on GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../docs/index.html" data-nav="docs" aria-current="page">Documentation</a>
+      <a href="../../../download/index.html" data-nav="download">Downloads</a>
+      <a href="../../../ai/index.html" data-nav="ai">AI &amp; MCP</a>
+      <a href="../../../examples/index.html" data-nav="examples">Examples</a>
+      <a href="../../../verification/index.html" data-nav="verification">Verification</a>
+      <a href="../../../about/index.html" data-nav="about">About</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Language"><a href="../../../docs/fem2d/user-guide/joints-and-interfaces.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/index.html" hreflang="es" lang="es">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Main (mobile)">
+    <span class="label fam-key fam-materials">Materials</span>
+    <a href="../../../products/data.html"><img src="../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label fam-key fam-limit-equilibrium">Limit equilibrium</span>
+    <a href="../../../products/slip2d.html"><img src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label fam-key fam-finite-elements">Finite elements</span>
+    <a href="../../../products/fem2d.html"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.179</small></a>
+    <span class="label fam-key fam-blocks">Wedges and blocks</span>
+    <a href="../../../products/suprablock.html"><img src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="28" height="28">OGR SupraBlock<small>0.1.0</small></a>
+    <a href="../../../products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>In development</small></a>
+    <span class="label">Resources</span>
+    <a href="../../../products/index.html" data-nav="products">All products</a>
+    <a href="../../../docs/index.html" data-nav="docs" aria-current="page">Documentation</a>
+    <a href="../../../download/index.html" data-nav="download">Downloads</a>
+    <a href="../../../ai/index.html" data-nav="ai">AI &amp; MCP</a>
+    <a href="../../../examples/index.html" data-nav="examples">Examples</a>
+    <a href="../../../verification/index.html" data-nav="verification">Verification</a>
+    <a href="../../../about/index.html" data-nav="about">About</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Code on GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Language"><a href="../../../docs/fem2d/user-guide/joints-and-interfaces.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/index.html" hreflang="es" lang="es">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Search the documentation  /" aria-label="Search the documentation" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programs"><a href="../../../docs/data/index.html"><img src="../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../docs/slip2d/index.html"><img src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><a href="../../../docs/fem2d/index.html" aria-current="true"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>0.0.179</small></a><span class="soon" title="In preparation"><img src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>In preparation</small></span><a href="../../../docs/infrablock/index.html"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
+<nav class="doc-nav" aria-label="Documentation">
+<a class="home" href="../../../docs/fem2d/index.html"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"> OGR FEM2D</a>
+<span class="prog-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Source code on GitHub ↗</a></span>
+<details open><summary>1 · Getting started</summary><ul>
+<li><a href="../../../docs/fem2d/getting-started/installation.html"><span class="n">1.1</span><span>Installation</span></a></li>
+<li><a href="../../../docs/fem2d/getting-started/quick-start.html"><span class="n">1.2</span><span>Quick start</span></a></li>
+<li><a href="../../../docs/fem2d/getting-started/interface.html"><span class="n">1.3</span><span>The interface</span></a></li>
+</ul></details>
+<details open><summary>2 · User guide</summary><ul>
+<li><a href="../../../docs/fem2d/user-guide/files-and-project.html"><span class="n">2.1</span><span>Files and project settings</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/boundaries.html"><span class="n">2.2</span><span>Boundaries</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/mesh.html"><span class="n">2.3</span><span>Mesh</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/materials.html"><span class="n">2.4</span><span>Materials</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/loading-and-restraints.html"><span class="n">2.5</span><span>Loading and restraints</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/stages.html"><span class="n">2.6</span><span>Stages</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/groundwater.html"><span class="n">2.7</span><span>Groundwater</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/support.html"><span class="n">2.8</span><span>Support</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/joints-and-interfaces.html" aria-current="page"><span class="n">2.9</span><span>Joints, interfaces and piles</span></a><ol class="subs"><li><a href="#menus"><span class="n">2.9.1</span><span>Where the entries are</span></a></li><li><a href="#joint-properties"><span class="n">2.9.2</span><span>Joint Properties</span></a></li><li><a href="#add-joint"><span class="n">2.9.3</span><span>Add Joint</span></a></li><li><a href="#joints-dialog"><span class="n">2.9.4</span><span>Joints</span></a></li><li><a href="#joint-networks"><span class="n">2.9.5</span><span>Joint Networks</span></a></li><li><a href="#delete-joint"><span class="n">2.9.6</span><span>Delete Joint</span></a></li><li><a href="#structural-interfaces"><span class="n">2.9.7</span><span>Structural interfaces</span></a></li><li><a href="#piles"><span class="n">2.9.8</span><span>Piles</span></a></li><li><a href="#infinite-boundary"><span class="n">2.9.9</span><span>Infinite Boundary</span></a></li><li><a href="#ubiquitous-joints"><span class="n">2.9.10</span><span>Ubiquitous joints</span></a></li><li><a href="#rules"><span class="n">2.9.11</span><span>What the model refuses</span></a></li><li><a href="#verification"><span class="n">2.9.12</span><span>What has been verified</span></a></li><li><a href="#references"><span class="n">2.9.13</span><span>References</span></a></li></ol></li>
+<li><a href="../../../docs/fem2d/user-guide/analysis.html"><span class="n">2.10</span><span>Analysis</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/dynamic.html"><span class="n">2.11</span><span>Dynamic analysis</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/thermal.html"><span class="n">2.12</span><span>Thermal analysis</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/statistics.html"><span class="n">2.13</span><span>Probabilistic analysis</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/results.html"><span class="n">2.14</span><span>Results</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/view-edit-tools.html"><span class="n">2.15</span><span>View, Edit, Tools, Window and Help</span></a></li>
+</ul></details>
+<details open><summary>3 · Theory manual</summary><ul>
+<li><a href="../../../docs/fem2d/theory/formulation.html"><span class="n">3.1</span><span>Formulation</span></a></li>
+<li><a href="../../../docs/fem2d/theory/elements.html"><span class="n">3.2</span><span>Elements</span></a></li>
+<li><a href="../../../docs/fem2d/theory/solution.html"><span class="n">3.3</span><span>Solution of the non-linear equations</span></a></li>
+<li><a href="../../../docs/fem2d/theory/plasticity.html"><span class="n">3.4</span><span>Plasticity and the stress update</span></a></li>
+<li><a href="../../../docs/fem2d/theory/hoek-brown.html"><span class="n">3.5</span><span>Hoek–Brown and the power curve</span></a></li>
+<li><a href="../../../docs/fem2d/theory/advanced-models.html"><span class="n">3.6</span><span>Advanced constitutive models</span></a></li>
+<li><a href="../../../docs/fem2d/theory/strength-reduction.html"><span class="n">3.7</span><span>Shear strength reduction</span></a></li>
+<li><a href="../../../docs/fem2d/theory/stages.html"><span class="n">3.8</span><span>Initial stress and construction stages</span></a></li>
+<li><a href="../../../docs/fem2d/theory/groundwater.html"><span class="n">3.9</span><span>Groundwater and effective stress</span></a></li>
+<li><a href="../../../docs/fem2d/theory/consolidation.html"><span class="n">3.10</span><span>Consolidation and undrained analysis</span></a></li>
+<li><a href="../../../docs/fem2d/theory/structural-elements.html"><span class="n">3.11</span><span>Structural elements: liners, bolts and piles</span></a></li>
+<li><a href="../../../docs/fem2d/theory/joints-and-interfaces.html"><span class="n">3.12</span><span>Joints, interfaces and infinite elements</span></a></li>
+<li><a href="../../../docs/fem2d/theory/dynamics.html"><span class="n">3.13</span><span>Dynamic analysis</span></a></li>
+<li><a href="../../../docs/fem2d/theory/thermal.html"><span class="n">3.14</span><span>Thermal analysis</span></a></li>
+<li><a href="../../../docs/fem2d/theory/probabilistic.html"><span class="n">3.15</span><span>Probabilistic analysis</span></a></li>
+<li><a href="../../../docs/fem2d/theory/meshing.html"><span class="n">3.16</span><span>Meshing</span></a></li>
+<li><a href="../../../docs/fem2d/theory/rust-engine.html"><span class="n">3.17</span><span>The Rust engine</span></a></li>
+</ul></details>
+<details open><summary>4 · Verification</summary><ul>
+<li><a href="../../../docs/fem2d/verification/methodology.html"><span class="n">4.1</span><span>How OGR FEM2D is validated</span></a></li>
+<li><a href="../../../docs/fem2d/verification/elasticity.html"><span class="n">4.2</span><span>Elastic cases</span></a></li>
+<li><a href="../../../docs/fem2d/verification/plasticity.html"><span class="n">4.3</span><span>Plastic cases: holes and footings</span></a></li>
+<li><a href="../../../docs/fem2d/verification/strength-reduction.html"><span class="n">4.4</span><span>Strength reduction cases</span></a></li>
+<li><a href="../../../docs/fem2d/verification/structures-and-joints.html"><span class="n">4.5</span><span>Structures, joints and interfaces</span></a></li>
+<li><a href="../../../docs/fem2d/verification/water-and-consolidation.html"><span class="n">4.6</span><span>Groundwater and consolidation cases</span></a></li>
+<li><a href="../../../docs/fem2d/verification/constitutive-models.html"><span class="n">4.7</span><span>Constitutive model cases</span></a></li>
+<li><a href="../../../docs/fem2d/verification/dynamics-and-thermal.html"><span class="n">4.8</span><span>Dynamic and thermal cases</span></a></li>
+</ul></details>
+<details open><summary>5 · Reference</summary><ul>
+<li><a href="../../../docs/fem2d/reference/file-format.html"><span class="n">5.1</span><span>File formats</span></a></li>
+<li><a href="../../../docs/fem2d/reference/python-api.html"><span class="n">5.2</span><span>Python API</span></a></li>
+<li><a href="../../../docs/fem2d/reference/cli.html"><span class="n">5.3</span><span>Command line</span></a></li>
+<li><a href="../../../docs/fem2d/reference/mcp.html"><span class="n">5.4</span><span>MCP server</span></a></li>
+<li><a href="../../../docs/fem2d/reference/notation.html"><span class="n">5.5</span><span>Notation, units and signs</span></a></li>
+<li><a href="../../../docs/fem2d/reference/bibliography.html"><span class="n">5.6</span><span>Bibliography</span></a></li>
+</ul></details>
+<details open><summary>Tutorials</summary><ul>
+<li><a class="nonum" href="../../../docs/fem2d/tutorials/01-circular-tunnel.html"><span>A circular tunnel in elastic rock</span></a></li>
+<li><a class="nonum" href="../../../docs/fem2d/tutorials/02-slope-strength-reduction.html"><span>The factor of safety of a slope</span></a></li>
+<li><a class="nonum" href="../../../docs/fem2d/tutorials/03-confined-well.html"><span>Seepage to a well in a confined aquifer</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contents</button>
+<nav class="crumbs label" aria-label="Breadcrumb"><a href="../../../docs/index.html">Documentation</a><span aria-hidden="true">/</span><a href="../../../docs/fem2d/index.html">OGR FEM2D</a><span aria-hidden="true">/</span><span>2 · User guide</span></nav>
+<div class="chapter label">2.9</div>
+<h1>Joints, interfaces and piles</h1>
+<div class="meta label"><span>Describes OGR FEM2D <span data-v="fem2d">0.0.179</span></span><span class="meta-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Source code on GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <p class="lede">A joint is an element of zero thickness between two faces of the mesh that can open and slip. A structural interface puts a liner between joints along a line, and a pile is an interface with joints on both faces, a tip and a spacing out of the plane. All three are drawn as lines on the model and take their properties from the Properties menu. The infinite boundary, also described here, replaces a fixed external boundary with elements that extend to infinity.</p>
+
+      <h2 id="menus"><span class="secnum">2.9.1</span><span class="ht">Where the entries are</span><a class="anchor" href="#menus" aria-label="Link to this section">#</a></h2>
+      <p>The properties are defined under <span class="ui">Properties</span> and the objects are drawn under <span class="ui">Boundaries</span>. Each action calls one operation of the API and counts as one step of <span class="ui">Edit → Undo</span>. If the model refuses an action, the dialog or the status bar says why.</p>
+      <figure class="tbl" id="tbl-joint-menus">
+        <figcaption><span class="fignum">Table 2.9.1</span> Menu entries for joints, interfaces, piles and the infinite boundary.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Entry</th><th>Key</th><th>What it does</th><th>Operation</th></tr></thead>
+            <tbody>
+              <tr><td>Properties → Joint Properties…</td><td>—</td><td>Creates, edits and deletes joint properties.</td><td><code>joint_property_set</code>, <code>joint_property_delete</code></td></tr>
+              <tr><td>Properties → Joints…</td><td>—</td><td>One row per joint: property, ends, stages, XFEM.</td><td><code>joint_edit</code></td></tr>
+              <tr><td>Properties → Structural Interfaces…</td><td>—</td><td>One row per interface.</td><td><code>interface_edit</code></td></tr>
+              <tr><td>Properties → Piles…</td><td>—</td><td>One row per pile, with the head force in the stage shown.</td><td><code>pile_edit</code></td></tr>
+              <tr><td>Boundaries → Add Joint</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>J</kbd></td><td>Draws a joint as a polyline.</td><td><code>joint_add</code></td></tr>
+              <tr><td>Boundaries → Joint Networks…</td><td>—</td><td>A family of parallel joints inside a closed boundary.</td><td><code>joint_network_add</code>, <code>_edit</code>, <code>_delete</code>, <code>joint_ungroup</code></td></tr>
+              <tr><td>Boundaries → Delete Joint</td><td>—</td><td>Deletes the boundary clicked, with its joint.</td><td><code>joint_delete</code></td></tr>
+              <tr><td>Boundaries → Add Structural Interface</td><td>—</td><td>Draws a line and asks what the interface is.</td><td><code>interface_add</code></td></tr>
+              <tr><td>Boundaries → Add Pile</td><td>—</td><td>Draws a line from the pile head and asks what the pile is.</td><td><code>pile_add</code></td></tr>
+              <tr><td>Boundaries → Infinite Boundary…</td><td>—</td><td>Infinite elements on the external boundary, and their pole.</td><td><code>condition_default</code>, <code>infinite_pole_set</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>The formulation of the joint element, its laws and its integration are in <a class="xref" href="../theory/joints-and-interfaces.html">Section 3.12</a>; liners, bolts, piles and their link elements are in <a class="xref" href="../theory/structural-elements.html">Section 3.11</a>.</p>
+
+      <h2 id="joint-properties"><span class="secnum">2.9.2</span><span class="ht">Joint Properties</span><a class="anchor" href="#joint-properties" aria-label="Link to this section">#</a></h2>
+      <p><span class="ui">Properties → Joint Properties…</span> lists the joint properties of the model on the left, each with its colour, and shows the selected one on the right. <strong>Add</strong> creates a property called <em>Joint</em> with the defaults below. <strong>Delete</strong> removes the selected property, and is refused while a joint or a network uses it. <strong>Apply</strong> writes the property shown and keeps the dialog open; <strong>Close</strong> closes it. Values are shown in the units of the model and stored in SI.</p>
+      <p>The <em>Criterion</em> decides which fields apply. Fields that do not apply are greyed out, and their tooltip says why (<em>Only Mohr-Coulomb takes it.</em>, <em>Only Barton-Bandis takes it.</em>).</p>
+      <ul>
+        <li><strong>None (elastic)</strong>: the stiffnesses only. Dilatancy, residual strength and the SSR box are greyed out.</li>
+        <li><strong>Mohr-Coulomb</strong>: Coulomb friction with a tension cut-off and a constant dilatancy angle, with an optional residual strength after the peak.</li>
+        <li><strong>Barton-Bandis</strong>: the strength of <a class="cite" href="../reference/bibliography.html#barton1977">Barton and Choubey (1977)</a>, Eq. 2, with the friction angle capped at φ<sub>max</sub>.</li>
+      </ul>
+
+      <figure class="fig shot-fig" id="fig-joint-properties">
+        <div class="art"><img src="../../../assets/img/shots/fem2d/fem2d-dialogo-juntas.webp" alt="The Joint Properties dialog with an empty list on the left and, on the right, the fields Name, Colour and Criterion (None, elastic), the groups Stiffness (kn and ks in kPa/m), Mohr-Coulomb (cohesion, friction angle, tensile strength), Barton-Bandis (JRC, JCS, phi_r, phi_max), Dilatancy, Residual, the strength reduction box, The heat (thermal analysis) with Insulation and Conductance, and the buttons Add, Delete, Close and Apply" width="1000" height="1232" loading="lazy"></div>
+        <figcaption><span class="fignum">Figure 2.9.1</span> The Joint Properties dialog of a model without joints (tutorial 1): the list is empty, so every field is waiting for <strong>Add</strong>. The units in the labels follow the model's unit system.</figcaption>
+      </figure>
+
+      <figure class="tbl" id="tbl-joint-property">
+        <figcaption><span class="fignum">Table 2.9.2</span> Fields of a joint property. Defaults are those of <code>model.JointProperty</code>; the limits are checked when <strong>Apply</strong> is pressed.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Field</th><th>Unit</th><th class="n">Default</th><th>Criterion</th><th>Limits / notes</th></tr></thead>
+            <tbody>
+              <tr><td>Name</td><td>—</td><td class="n"><em>Joint</em></td><td>all</td><td>Free text.</td></tr>
+              <tr><td>Colour</td><td>—</td><td class="n">#7a3db8</td><td>all</td><td>The colour of its joints on the canvas.</td></tr>
+              <tr><td>Normal stiffness kn</td><td>kPa/m</td><td class="n">1 × 10<sup>8</sup></td><td>all</td><td>≥ 0.</td></tr>
+              <tr><td>Shear stiffness ks</td><td>kPa/m</td><td class="n">1 × 10<sup>7</sup></td><td>all</td><td>≥ 0.</td></tr>
+              <tr><td>Cohesion c</td><td>kPa</td><td class="n">0</td><td>Mohr-Coulomb</td><td>≥ 0.</td></tr>
+              <tr><td>Friction angle phi</td><td>°</td><td class="n">35</td><td>Mohr-Coulomb</td><td>0 ≤ ψ ≤ φ &lt; 90.</td></tr>
+              <tr><td>Tensile strength</td><td>kPa</td><td class="n">0</td><td>Mohr-Coulomb</td><td>0 ≤ σ<sub>t</sub> ≤ c / tan φ (the apex of the Coulomb line).</td></tr>
+              <tr><td>JRC</td><td>—</td><td class="n">9</td><td>Barton-Bandis</td><td>0 to 20.</td></tr>
+              <tr><td>JCS</td><td>kPa</td><td class="n">90 000</td><td>Barton-Bandis</td><td>&gt; 0.</td></tr>
+              <tr><td>Residual friction angle phi_r</td><td>°</td><td class="n">28</td><td>Barton-Bandis</td><td>0 ≤ φ<sub>r</sub> &lt; φ<sub>max</sub>.</td></tr>
+              <tr><td>Largest angle phi_max</td><td>°</td><td class="n">70</td><td>Barton-Bandis</td><td>φ<sub>max</sub> ≤ 70, the maximum suggested by Barton and Choubey.</td></tr>
+              <tr><td>Dilatancy angle psi</td><td>°</td><td class="n">0</td><td>Mohr-Coulomb, Barton-Bandis</td><td>Mohr-Coulomb: ψ ≤ φ. Barton-Bandis: 0 ≤ ψ ≤ φ<sub>r</sub>.</td></tr>
+              <tr><td>A residual strength after its peak (Barton-Bandis: JRC = 0)</td><td>—</td><td class="n">off</td><td>Mohr-Coulomb, Barton-Bandis</td><td>Once a point has slipped, it keeps the residual strength. For Barton-Bandis the residual is the same law with JRC = 0.</td></tr>
+              <tr><td>Residual cohesion</td><td>kPa</td><td class="n">0</td><td>Mohr-Coulomb with residual</td><td>Not above the peak cohesion.</td></tr>
+              <tr><td>Residual friction angle</td><td>°</td><td class="n">35</td><td>Mohr-Coulomb with residual</td><td>Not above the peak φ; ψ ≤ residual φ.</td></tr>
+              <tr><td>Residual tensile strength</td><td>kPa</td><td class="n">0</td><td>Mohr-Coulomb with residual</td><td>Not above the peak; ≤ residual c / tan(residual φ).</td></tr>
+              <tr><td>The strength reduction (SSR) reduces it</td><td>—</td><td class="n">on</td><td>Mohr-Coulomb, Barton-Bandis</td><td>Whether the trials of the strength reduction divide its strength by F (<a href="analysis.html#strength-reduction">Strength Reduction</a>).</td></tr>
+              <tr><td>Insulation</td><td>—</td><td class="n">None</td><td>all</td><td>For a thermal analysis: <em>None: the heat crosses as if there were no joint</em>, <em>Perfect: no heat crosses</em>, or <em>Through a conductance</em> (<a class="xref" href="thermal.html">Section 2.12</a>).</td></tr>
+              <tr><td>Conductance h_j</td><td>W/m²/°C</td><td class="n">none</td><td>all</td><td>Only with <em>Through a conductance</em>, and then required, ≥ 0. No default.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>Tension is positive in the engine, and an open joint carries no traction. For Barton-Bandis the peak shear strength at an effective normal stress <span class="m" data-tex="\sigma_n'"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>σ</mi><mi>n</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msubsup></mrow><annotation encoding="application/x-tex">\sigma_n&#x27;</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.9989em;vertical-align:-0.247em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-2.453em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.247em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span> is</p>
+      <div class="eq" id="eq-barton-bandis" data-tex="\tau_B = \sigma_n' \tan\!\left[\min\!\left(\phi_r + \mathrm{JRC}\,\log_{10}\dfrac{\mathrm{JCS}}{\sigma_n'},\ \phi_{max}\right)\right],\qquad 0 &lt; \sigma_n' \le \mathrm{JCS}" data-n="2.9.1"><!--k--><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>τ</mi><mi>B</mi></msub><mo>=</mo><msubsup><mi>σ</mi><mi>n</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msubsup><mi>tan</mi><mo>⁡</mo><mtext> ⁣</mtext><mrow><mo fence="true">[</mo><mi>min</mi><mo>⁡</mo><mtext> ⁣</mtext><mrow><mo fence="true">(</mo><msub><mi>ϕ</mi><mi>r</mi></msub><mo>+</mo><mrow><mi mathvariant="normal">J</mi><mi mathvariant="normal">R</mi><mi mathvariant="normal">C</mi></mrow><mtext> </mtext><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><mstyle scriptlevel="0" displaystyle="true"><mfrac><mrow><mi mathvariant="normal">J</mi><mi mathvariant="normal">C</mi><mi mathvariant="normal">S</mi></mrow><msubsup><mi>σ</mi><mi>n</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msubsup></mfrac></mstyle><mo separator="true">,</mo><mtext> </mtext><msub><mi>ϕ</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub><mo fence="true">)</mo></mrow><mo fence="true">]</mo></mrow><mo separator="true">,</mo><mspace width="2em"/><mn>0</mn><mo>&lt;</mo><msubsup><mi>σ</mi><mi>n</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msubsup><mo>≤</mo><mrow><mi mathvariant="normal">J</mi><mi mathvariant="normal">C</mi><mi mathvariant="normal">S</mi></mrow></mrow><annotation encoding="application/x-tex">\tau_B = \sigma_n&#x27; \tan\!\left[\min\!\left(\phi_r + \mathrm{JRC}\,\log_{10}\dfrac{\mathrm{JCS}}{\sigma_n&#x27;},\ \phi_{max}\right)\right],\qquad 0 &lt; \sigma_n&#x27; \le \mathrm{JCS}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1132em;">τ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.1132em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.4em;vertical-align:-0.95em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8019em;"><span style="top:-2.453em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.247em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">tan</span><span class="mspace" style="margin-right:-0.1667em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">[</span></span><span class="mop">min</span><span class="mspace" style="margin-right:-0.1667em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">(</span></span><span class="mord"><span class="mord mathnormal">ϕ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">r</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathrm">JRC</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">10</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6779em;"><span style="top:-2.453em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.247em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathrm">JCS</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.933em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">ϕ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">ma</span><span class="mord mathnormal mtight">x</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">)</span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">]</span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.0489em;vertical-align:-0.247em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8019em;"><span style="top:-2.453em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.247em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathrm">JCS</span></span></span></span></span></span><!--/k--></div>
+      <p>It is <span class="m" data-tex="\sigma_n'\tan\phi_r"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>σ</mi><mi>n</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msubsup><mi>tan</mi><mo>⁡</mo><msub><mi>ϕ</mi><mi>r</mi></msub></mrow><annotation encoding="application/x-tex">\sigma_n&#x27;\tan\phi_r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.9989em;vertical-align:-0.247em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-2.453em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.247em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">tan</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">ϕ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">r</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span> above <span class="m" data-tex="\sigma_n' = \mathrm{JCS}"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>σ</mi><mi>n</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msubsup><mo>=</mo><mrow><mi mathvariant="normal">J</mi><mi mathvariant="normal">C</mi><mi mathvariant="normal">S</mi></mrow></mrow><annotation encoding="application/x-tex">\sigma_n&#x27; = \mathrm{JCS}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.9989em;vertical-align:-0.247em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-2.453em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.247em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathrm">JCS</span></span></span></span></span><!--/k--></span> and zero in tension (<a class="cite" href="../reference/bibliography.html#barton1977">Barton and Choubey 1977</a>, Eq. 2 and p. 4).</p>
+      <div class="note warn"><span class="label">Engineering judgement</span><p>The default stiffnesses (1 × 10<sup>8</sup> and 1 × 10<sup>7</sup> kPa/m) and strengths change the result and are written with it. They do not come from a test of your joint. With a very high stiffness a joint behaves like the continuum, and with a very low one it opens under the weight of the ground. Choose kn and ks for the joint being modelled.</p></div>
+      <div class="impl">
+        <span class="label">In OGR FEM2D</span>
+        <p>The strength reduction divides a Mohr-Coulomb joint as it divides a material: <span class="m" data-tex="c/F"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mi mathvariant="normal">/</mi><mi>F</mi></mrow><annotation encoding="application/x-tex">c/F</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">c</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span></span></span></span><!--/k--></span>, <span class="m" data-tex="\arctan(\tan\phi/F)"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>arctan</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>tan</mi><mo>⁡</mo><mi>ϕ</mi><mi mathvariant="normal">/</mi><mi>F</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\arctan(\tan\phi/F)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">arctan</span><span class="mopen">(</span><span class="mop">tan</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">ϕ</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mclose">)</span></span></span></span><!--/k--></span>, ψ unchanged, the tension cut-off over <span class="m" data-tex="\max(F, 1)"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>F</mi><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\max(F, 1)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">max</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mclose">)</span></span></span></span><!--/k--></span>. For Barton-Bandis it divides the total strength, <span class="m" data-tex="\tau_B/F"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mi>B</mi></msub><mi mathvariant="normal">/</mi><mi>F</mi></mrow><annotation encoding="application/x-tex">\tau_B/F</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1132em;">τ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.1132em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span></span></span></span><!--/k--></span>, at every normal stress, so JRC and φ<sub>r</sub> are reduced together. That rule has no source of its own, and the results say so. A property with its SSR box unticked keeps its strength in every trial.</p>
+        <span class="src">Source: <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/ogr_fem2d/engine/reference/joint.py" target="_blank" rel="noopener">ogr_fem2d/engine/reference/joint.py</a> · <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/ogr_fem2d/gui/dialogs/joints.py" target="_blank" rel="noopener">ogr_fem2d/gui/dialogs/joints.py</a></span>
+      </div>
+
+      <h2 id="add-joint"><span class="secnum">2.9.3</span><span class="ht">Add Joint</span><a class="anchor" href="#add-joint" aria-label="Link to this section">#</a></h2>
+      <p><span class="ui">Boundaries → Add Joint</span> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>J</kbd>) draws a joint as a polyline, with the same clicks, snaps and typed coordinates as any boundary (<a class="xref" href="boundaries.html">Section 2.2</a>). If the model has no joint property, the status bar says <em>Define a joint property first</em> and the Joint Properties dialog opens; with several, the program asks which one to draw with. The new joint:</p>
+      <ul>
+        <li>is cut where it crosses other boundaries, which become vertices of both, and is trimmed at the external boundary;</li>
+        <li>has its <strong>plus face on its left</strong>, going from its first vertex to its last;</li>
+        <li>has both ends <strong>closed</strong>, meaning its two faces share one node there; open an end in <span class="ui">Properties → Joints…</span> where it reaches a free boundary or another joint;</li>
+        <li>is installed in the stage shown in the tabs under the canvas and slips from that same stage.</li>
+      </ul>
+      <p>The mesh follows the joint: its nodes are split into two faces along it when the model is meshed, so a joint added after meshing makes the mesh out of date (<a class="xref" href="mesh.html">Section 2.3</a>).</p>
+
+      <h2 id="joints-dialog"><span class="secnum">2.9.4</span><span class="ht">Joints</span><a class="anchor" href="#joints-dialog" aria-label="Link to this section">#</a></h2>
+      <p><span class="ui">Properties → Joints…</span> shows one row per joint of the model. <strong>Apply</strong> writes the rows that changed, each as one <code>joint_edit</code>; at the first refusal it stops and shows the reason.</p>
+      <figure class="tbl" id="tbl-joints">
+        <figcaption><span class="fignum">Table 2.9.3</span> Columns of the Joints dialog.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Column</th><th>Default</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr><td>Joint</td><td>—</td><td>The name of its boundary, or <em>Joint k</em>.</td></tr>
+              <tr><td>Property</td><td>the one drawn with</td><td>Any joint property.</td></tr>
+              <tr><td>First end open / Last end open</td><td>closed</td><td>An open end lets the two faces part. Greyed out for an XFEM joint, whose ends come from the geometry.</td></tr>
+              <tr><td>Installed in</td><td>the stage shown when drawn</td><td>From that stage to the last. A joint is never taken out.</td></tr>
+              <tr><td>Slips from</td><td>the stage it is installed in</td><td>From that stage on, within the stages it is installed in. Before it, the joint is elastic.</td></tr>
+              <tr><td>Network</td><td>—</td><td>The network it came from, or <em>-</em>. Read only.</td></tr>
+              <tr><td>XFEM</td><td>off</td><td>The mesh does not follow the joint, which cuts the elements instead (<a href="#xfem">below</a>).</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>Before its installation stage the two faces of a joint are one node. Installing it adds nothing to the stresses at that moment. From then on the joint carries its stiffness, and from the <em>Slips from</em> stage on, its strength too.</p>
+
+      <h2 id="joint-networks"><span class="secnum">2.9.5</span><span class="ht">Joint Networks</span><a class="anchor" href="#joint-networks" aria-label="Link to this section">#</a></h2>
+      <p><span class="ui">Boundaries → Joint Networks…</span> places a family of parallel joints inside a closed boundary. The family is deterministic, with no random component: the same data always give the same network. If the model has no joint property, one is asked for first, as with Add Joint. The <em>Network</em> list chooses <em>New network</em> or an existing network to edit; editing a network rebuilds its joints.</p>
+      <figure class="tbl" id="tbl-joint-networks">
+        <figcaption><span class="fignum">Table 2.9.4</span> Fields of the Joint Networks dialog.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Field</th><th>Unit</th><th class="n">Default</th><th>Limits / notes</th></tr></thead>
+            <tbody>
+              <tr><td>Network</td><td>—</td><td class="n">New network</td><td>Or one of the model's networks, by its id.</td></tr>
+              <tr><td>Inside the boundary</td><td>—</td><td class="n">the first closed boundary</td><td>Any closed boundary of the model.</td></tr>
+              <tr><td>Joint property</td><td>—</td><td class="n">the first</td><td>Any joint property.</td></tr>
+              <tr><td>Angle from the horizontal</td><td>°</td><td class="n">0</td><td>The direction of the joints.</td></tr>
+              <tr><td>Spacing</td><td>m</td><td class="n">none</td><td>Required, &gt; 0. Measured normal to the joints.</td></tr>
+              <tr><td>A joint passes through x / y</td><td>m</td><td class="n">0, 0</td><td>A point that one joint of the family passes through.</td></tr>
+              <tr><td>Length</td><td>m</td><td class="n">empty</td><td>Empty: infinite, each joint cut by the boundary. Otherwise &gt; 0.</td></tr>
+              <tr><td>Bridge between two of a line</td><td>m</td><td class="n">0</td><td>≥ 0. The intact rock between two joints of one line.</td></tr>
+              <tr><td>Shift from a line to the next</td><td>fraction</td><td class="n">0</td><td>0 ≤ shift &lt; 1, as a fraction of length + bridge.</td></tr>
+              <tr><td>Open ends</td><td>—</td><td class="n">off</td><td>Applies to every joint of the network.</td></tr>
+              <tr><td>XFEM: the mesh does not follow its joints</td><td>—</td><td class="n">off</td><td>Its joints cut the elements (<a href="#xfem">below</a>).</td></tr>
+              <tr><td>Installed in / Slips from</td><td>—</td><td class="n">the stage shown</td><td>As for a single joint.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p><strong>Apply</strong> creates the network (<em>12 joints added.</em>) or rebuilds the one selected. <strong>Ungroup</strong> turns its joints into independent joints, which can then be edited one by one. <strong>Delete</strong> removes the network together with its joints. Lengths are in the length unit of the model.</p>
+
+      <h3 id="xfem"><span class="ht">XFEM joints</span><a class="anchor" href="#xfem" aria-label="Link to this section">#</a></h3>
+      <p>A joint marked XFEM does not part the mesh: it cuts through the elements, which are enriched to carry the discontinuity. The mesh then does not need to follow the joint, which helps with dense networks. Its ends are whatever the geometry gives. A joint that ends inside the material stops at the last side of the last element it crosses.</p>
+      <div class="note warn"><span class="label">Known limitation</span>
+        <p>The model refuses XFEM joints:</p>
+        <ul>
+          <li>with quadrilateral elements: they need triangles of three or six nodes;</li>
+          <li>together with bolts;</li>
+          <li>with the probabilistic analysis;</li>
+          <li>where an XFEM joint meets a joint that the mesh follows, an interface or a pile.</li>
+        </ul>
+        <p>The thermal strain is also refused in a model with XFEM joints.</p>
+      </div>
+
+      <h2 id="delete-joint"><span class="secnum">2.9.6</span><span class="ht">Delete Joint</span><a class="anchor" href="#delete-joint" aria-label="Link to this section">#</a></h2>
+      <p><span class="ui">Boundaries → Delete Joint</span> uses the same tool as <span class="ui">Delete Boundary</span>: click the joint, and its boundary goes with it. A boundary that conditions, loads, liners, flow or thermal conditions depend on is not deleted. The status bar names them, and they must be deleted first. An interface or a pile is deleted the same way, by clicking its line.</p>
+
+      <h2 id="structural-interfaces"><span class="secnum">2.9.7</span><span class="ht">Structural interfaces</span><a class="anchor" href="#structural-interfaces" aria-label="Link to this section">#</a></h2>
+      <p>A structural interface is a liner along a line with a joint on its plus face, on its minus face, on both, or on neither. The minus face is on the right of the line, going from its first vertex. With one joint, the liner rides on the face without the joint, and the joint connects that face to the other. With two joints, the liner has nodes of its own and each joint connects one face to it. The usual case is the lining of a tunnel that can slip on the rock. The line splits the mesh but not the regions, and an interface is never removed once installed.</p>
+      <p><span class="ui">Boundaries → Add Structural Interface</span> needs a liner property. Without one, the status bar says <em>Define a liner property first: Support &gt; Liner Properties</em> (<a class="xref" href="support.html">Section 2.8</a>). The line is drawn like a joint; when it is finished, a dialog asks what the interface is:</p>
+      <figure class="tbl" id="tbl-interface">
+        <figcaption><span class="fignum">Table 2.9.5</span> Fields of the Add Structural Interface dialog.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Field</th><th class="n">Default</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr><td>Liner property</td><td class="n">the first</td><td>Any liner property, including a geosynthetic.</td></tr>
+              <tr><td>Joint of the plus face</td><td class="n">None</td><td>On the left of the line from its first vertex.</td></tr>
+              <tr><td>Joint of the minus face</td><td class="n">None</td><td>On its right.</td></tr>
+              <tr><td>First end open / Last end open</td><td class="n">off</td><td>As for a joint.</td></tr>
+              <tr><td>Closed (a ring)</td><td class="n">off</td><td>The line closes from its last vertex to its first, as the wall of a tunnel does.</td></tr>
+              <tr><td>Installed in</td><td class="n">the stage shown</td><td>From that stage to the last.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p><span class="ui">Properties → Structural Interfaces…</span> lists the interfaces with the columns <em>Interface</em>, <em>Liner</em>, <em>Joint plus</em>, <em>Joint minus</em>, <em>First end open</em>, <em>Last end open</em> and <em>Installed in</em>. <strong>Apply</strong> writes each changed row with <code>interface_edit</code>.</p>
+      <div class="impl">
+        <span class="label">In OGR FEM2D</span>
+        <p>A face that is a liner does not count towards the activity of the joint on the other side. The joint of an interface is active when it is installed and the element on its other face is active. The interface on the wall of a tunnel therefore keeps working after the tunnel is excavated. In the strength reduction the joints of an interface are reduced like any joint (with their SSR box), while the liner is not reduced.</p>
+        <span class="src">Source: <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/ogr_fem2d/gui/dialogs/interfaces.py" target="_blank" rel="noopener">ogr_fem2d/gui/dialogs/interfaces.py</a> · <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/spec/completed/016-interfaz-estructural-y-contornos-infinitos/spec.md" target="_blank" rel="noopener">spec 016, D9–D10</a></span>
+      </div>
+
+      <h2 id="piles"><span class="secnum">2.9.8</span><span class="ht">Piles</span><a class="anchor" href="#piles" aria-label="Link to this section">#</a></h2>
+      <p>A pile is a structural interface on an open line, with a joint on both faces (its shaft), a section and a tip. Because the model is two-dimensional, it stands for a row of piles <span class="m" data-tex="S"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi></mrow><annotation encoding="application/x-tex">S</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span></span></span></span><!--/k--></span> apart out of the plane. The section is given per pile and divided by <span class="m" data-tex="S"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi></mrow><annotation encoding="application/x-tex">S</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span></span></span></span><!--/k--></span>, as are the tip and the head force. The shear of the shaft joint is scaled by <span class="m" data-tex="\text{perimeter}/(2S)"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext>perimeter</mtext><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>2</mn><mi>S</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\text{perimeter}/(2S)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">perimeter</span></span><span class="mord">/</span><span class="mopen">(</span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mclose">)</span></span></span></span><!--/k--></span>, while its normal response is kept whole, as for a wall in plane strain.</p>
+      <p><span class="ui">Boundaries → Add Pile</span> needs a liner property of beams and a joint property; without them the status bar says so. Draw the line <strong>from the head</strong>: the first vertex is the head. A dialog then asks:</p>
+      <figure class="tbl" id="tbl-pile">
+        <figcaption><span class="fignum">Table 2.9.6</span> Fields of the Add Pile dialog. The units are those of the labels (SI), whatever the model's unit system.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Field</th><th>Unit</th><th class="n">Default</th><th>Limits / notes</th></tr></thead>
+            <tbody>
+              <tr><td>Section (liner property)</td><td>—</td><td class="n">the first beam property</td><td>Only liner properties of beams are listed. Must be elastic: a section with a tensile or compressive limit is refused.</td></tr>
+              <tr><td>Joint of the shaft</td><td>—</td><td class="n">the first</td><td>Any joint property.</td></tr>
+              <tr><td>Spacing out of the plane S</td><td>m</td><td class="n">1</td><td>&gt; 0.</td></tr>
+              <tr><td>Diameter D</td><td>m</td><td class="n">1</td><td>&gt; 0.</td></tr>
+              <tr><td>Perimeter</td><td>m</td><td class="n">πD</td><td>Empty: πD. Otherwise &gt; 0.</td></tr>
+              <tr><td>Tip stiffness kb</td><td>kPa/m</td><td class="n">0</td><td>≥ 0; &gt; 0 when the pile has a tip resistance.</td></tr>
+              <tr><td>Tip area</td><td>m²</td><td class="n">πD²/4</td><td>Empty: πD²/4. Otherwise &gt; 0.</td></tr>
+              <tr><td>Tip resistance per pile</td><td>kN</td><td class="n">none</td><td>Empty: no tip. Otherwise &gt; 0.</td></tr>
+              <tr><td>Head open (on a free boundary)</td><td>—</td><td class="n">on</td><td></td></tr>
+              <tr><td>Installed in</td><td>—</td><td class="n">the stage shown</td><td>From that stage to the last.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p><span class="ui">Properties → Piles…</span> shows one row per pile with the columns <em>Pile</em>, <em>Section</em>, <em>Shaft</em>, <em>S (m)</em>, <em>D (m)</em>, <em>Tip resistance (kN)</em>, <em>Head force x (kN)</em> and <em>Head force y (kN)</em>. The head force is the total per pile in the stage shown in the tabs of the main window; select another stage there to give the force of that stage. <strong>Apply</strong> writes the changed rows with <code>pile_edit</code>. A pile whose head is not on the ground surface is accepted, and models a buried pile.</p>
+
+      <h2 id="infinite-boundary"><span class="secnum">2.9.9</span><span class="ht">Infinite Boundary</span><a class="anchor" href="#infinite-boundary" aria-label="Link to this section">#</a></h2>
+      <p><span class="ui">Boundaries → Infinite Boundary…</span> places infinite elements on the external boundary (<a class="cite" href="../reference/bibliography.html#zienkiewicz2000">Zienkiewicz and Taylor 2000</a>, §9.13). Each side runs from the boundary to infinity along the lines from a pole, the displacement decays as <span class="m" data-tex="1/r"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mi>r</mi></mrow><annotation encoding="application/x-tex">1/r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span><!--/k--></span> from the pole, and the material is elastic, taking the <span class="m" data-tex="E"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi></mrow><annotation encoding="application/x-tex">E</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">E</span></span></span></span><!--/k--></span> and <span class="m" data-tex="\nu"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ν</mi></mrow><annotation encoding="application/x-tex">\nu</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0637em;">ν</span></span></span></span><!--/k--></span> of the element it touches. A boundary placed close to an opening then behaves like a far one.</p>
+      <figure class="tbl" id="tbl-infinite">
+        <figcaption><span class="fignum">Table 2.9.7</span> Fields of the Infinite Boundary dialog.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Field</th><th>Unit</th><th class="n">Default</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr><td>The rest of the external boundary is infinite</td><td>—</td><td class="n">off</td><td>Sets what the external boundary is where no condition says otherwise. Unticking it when the default was infinite sets it back to <em>Restrained in X and Y</em>.</td></tr>
+              <tr><td>Pole x / Pole y</td><td>m</td><td class="n">empty</td><td>Empty: the centroid of the external boundary. Give both or neither.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>A span of the external boundary is free, fixed or infinite by its own condition; this dialog only sets the rest. A single span can be made infinite with the <code>condition_set</code> operation (kind <code>infinite</code>). The program refuses a pole that an infinite side does not see from the inside of the model, where the mapping of its element would turn over. The results list the infinite spans and the pole, because the pole changes the numbers.</p>
+      <div class="impl">
+        <span class="label">In OGR FEM2D</span>
+        <p>At the start of the first stage, the infinite domain takes over the reactions that a fixed boundary would have given. The force that the nodes of the infinite sides would receive from a fixed boundary is kept as a constant force, and the stiffness of the infinite elements acts on the displacements from then on. Field stress and weight are therefore in equilibrium, and an excavation is the only load. In plane strain a load that is not self-equilibrated has no bounded displacement, and the results say so.</p>
+        <span class="src">Source: <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/ogr_fem2d/gui/dialogs/interfaces.py" target="_blank" rel="noopener">ogr_fem2d/gui/dialogs/interfaces.py</a> (<code>InfiniteDialog</code>) · <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/spec/completed/016-interfaz-estructural-y-contornos-infinitos/spec.md" target="_blank" rel="noopener">spec 016, D1–D3</a></span>
+      </div>
+      <div class="note warn"><span class="label">Version 0.0.179</span><p><span class="ui">Displacements → External Default…</span> offers only the four restraints, not <em>infinite</em>. To change an infinite default, untick the box in this dialog. The pole coordinates are read in metres even when the model uses another length unit.</p></div>
+
+      <h2 id="ubiquitous-joints"><span class="secnum">2.9.10</span><span class="ht">Ubiquitous joints</span><a class="anchor" href="#ubiquitous-joints" aria-label="Link to this section">#</a></h2>
+      <p>Joint properties are also used after the calculation. <span class="ui">Joints → Ubiquitous Joints…</span> in the Interpret window defines up to three families of planes, each with an inclination of its trace from <span class="m" data-tex="x"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span><!--/k--></span> (anticlockwise) and a joint property that has a strength. For each family the program computes the factor against slip on its planes from the stresses already calculated: the peak shear strength of the property at the normal stress on the plane, divided by the shear stress on it. A plane beyond its tension cut-off has no factor. <em>Joints only</em> gives the least factor of the families; <em>Joints and rock</em> gives the least of that and the strength factor of the material. None of this changes the results; the factor is shown as the quantity <em>Ubiquitous joints (factor)</em> (<a href="results.html#supports-and-joints">Liners, bolts, joints and links</a>). Elastic joint properties are not offered.</p>
+
+      <h2 id="rules"><span class="secnum">2.9.11</span><span class="ht">What the model refuses</span><a class="anchor" href="#rules" aria-label="Link to this section">#</a></h2>
+      <div class="note warn"><span class="label">Known limitation</span>
+        <ul>
+          <li>Joints, structural interfaces, piles and an infinite boundary are refused in <strong>axisymmetry</strong>.</li>
+          <li>A joint, an interface or a pile is installed from one stage to the last; none can be removed in a later stage.</li>
+          <li>Each line carries one object: a boundary of kind joint holds exactly one joint, interface or pile, and a joint boundary with none is a problem of the model.</li>
+          <li>The line of a pile is open (it has a head and a tip), and its section is elastic.</li>
+          <li>The hyperbolic normal stiffness, a dilatancy that stops or depends on direction, statistical joint networks and the interaction of a bolt with a joint it crosses are not part of the program.</li>
+        </ul>
+      </div>
+      <div class="note water"><span class="label">Water in the joints</span><p>In a stage with water, the pore pressure inside a joint is that of the ground on its two faces, or their mean where they differ, and the joint's normal stress is effective. A joint is impermeable to the excess pore pressure of a consolidation. Water does not flow along a joint, and a joint cannot hold a pressure of its own.</p></div>
+
+      <h2 id="verification"><span class="secnum">2.9.12</span><span class="ht">What has been verified</span><a class="anchor" href="#verification" aria-label="Link to this section">#</a></h2>
+      <p>The validation cases with joints, interfaces, piles and infinite elements compare the program with closed-form solutions or published results: a radial joint from a tunnel wall against Kirsch (case 030), a rock column with a plane of weakness (031), a direct shear test with uniform stresses for every law (032), columns with joints in series (033), Kirsch's hole with a near infinite boundary (034), a lined tunnel with an infinite boundary and full slip (035) and a pile loaded at its head in sand (036). Cases 081 to 083 repeat 030, 031 and 032 with XFEM joints. Case 090 checks a joint that insulates, 092 a joint with pore pressure, 093 a shear wave through a joint, and 094 consolidation with an impermeable XFEM joint. Case 037, a geosynthetic-reinforced embankment, is a comparison with OGR Slip2D, not a validation. Each case, with its source and tolerance, is in <a class="xref" href="../verification/methodology.html">Section 4.1</a> and in <span class="ui">Help → Validation Cases</span>. None of the tutorials uses joints.</p>
+
+      <h2 id="references"><span class="secnum">2.9.13</span><span class="ht">References</span><a class="anchor" href="#references" aria-label="Link to this section">#</a></h2>
+      <ul class="refs">
+        <li><a href="../reference/bibliography.html#barton1977">Barton, N. and Choubey, V. (1977)</a>. The shear strength of rock joints in theory and practice. <em>Rock Mechanics</em> 10(1–2), 1–54.</li>
+        <li><a href="../reference/bibliography.html#zienkiewicz2000">Zienkiewicz, O.C. and Taylor, R.L. (2000)</a>. <em>The Finite Element Method</em>, 5th edn, vol. 1: <em>The Basis</em>. Butterworth-Heinemann.</li>
+      </ul>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Pages">
+<a class="prev" href="../../../docs/fem2d/user-guide/support.html"><span class="label">← Previous · 2.8</span><b>Support</b></a>
+<a class="next" href="../../../docs/fem2d/user-guide/analysis.html"><span class="label">2.10 · Next →</span><b>Analysis</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/docs/fem2d/user-guide/joints-and-interfaces.html" target="_blank" rel="noopener">Edit this page ↗</a><a href="https://github.com/samuelsl27/OGR-FEM2D/issues" target="_blank" rel="noopener">Report a problem ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="On this page">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">On this page</span><ul><li class="h2"><a href="#menus">2.9.1 Where the entries are</a></li><li class="h2"><a href="#joint-properties">2.9.2 Joint Properties</a></li><li class="h2"><a href="#add-joint">2.9.3 Add Joint</a></li><li class="h2"><a href="#joints-dialog">2.9.4 Joints</a></li><li class="h2"><a href="#joint-networks">2.9.5 Joint Networks</a></li><li class="h3"><a href="#xfem">XFEM joints</a></li><li class="h2"><a href="#delete-joint">2.9.6 Delete Joint</a></li><li class="h2"><a href="#structural-interfaces">2.9.7 Structural interfaces</a></li><li class="h2"><a href="#piles">2.9.8 Piles</a></li><li class="h2"><a href="#infinite-boundary">2.9.9 Infinite Boundary</a></li><li class="h2"><a href="#ubiquitous-joints">2.9.10 Ubiquitous joints</a></li><li class="h2"><a href="#rules">2.9.11 What the model refuses</a></li><li class="h2"><a href="#verification">2.9.12 What has been verified</a></li><li class="h2"><a href="#references">2.9.13 References</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Print this page</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Project</div><div class="v">OpenGeoRock · open-source geotechnical software</div></div>
+      <div><div class="k">Institution</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Available</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span> · SupraBlock <span data-v="suprablock">0.1.0</span></div></div>
+      <div><div class="k">Revision</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../index.html" aria-label="OpenGeoRock, home"><img src="../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Open-source geotechnical programs developed at the Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Language"><a href="../../../docs/fem2d/user-guide/joints-and-interfaces.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/index.html" hreflang="es" lang="es">ES</a></span>
+      </div>
+      <div>
+        <h5 class="fam-key fam-materials"><a href="../../../products/materials.html">Materials</a></h5>
+        <ul><li><a href="../../../products/data.html">OGR Data</a></li></ul>
+        <h5 class="fam-key fam-limit-equilibrium mt-m"><a href="../../../products/limit-equilibrium.html">Limit equilibrium</a></h5>
+        <ul><li><a href="../../../products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5 class="fam-key fam-finite-elements"><a href="../../../products/finite-elements.html">Finite elements</a></h5>
+        <ul><li><a href="../../../products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="fam-key fam-blocks mt-m"><a href="../../../products/blocks.html">Wedges and blocks</a></h5>
+        <ul><li><a href="../../../products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Resources</h5>
+        <ul><li><a href="../../../docs/index.html">Documentation</a></li><li><a href="../../../download/index.html">Downloads</a></li><li><a href="../../../ai/index.html">AI &amp; MCP</a></li><li><a href="../../../examples/index.html">Examples</a></li><li><a href="../../../verification/index.html">Verification</a></li></ul>
+      </div>
+      <div>
+        <h5>Project</h5>
+        <ul><li><a href="../../../about/index.html">About</a></li><li><a href="../../../about/index.html#cite">How to cite</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Email</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · The OpenGeoRock programs are free software under AGPL-3.0-or-later, with no warranty of any kind.</span>
+      <span>Pre-release versions · revised 2026-12-08</span>
+    </div>
+  </div>
+  <div class="lang-hint" role="dialog" aria-label="Idioma" lang="es">
+    ¿Prefieres leer esta web en español?
+    <div class="row"><a class="btn sm primary go" href="../../../es/index.html">Ver en español</a><button class="btn sm" type="button" data-dismiss>No, gracias</button></div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>

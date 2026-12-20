@@ -1,0 +1,586 @@
+<!doctype html>
+<html class="no-js" lang="en" data-root="../../../">
+<head>
+<meta charset="utf-8">
+<title>The factor of safety of a slope — OGR FEM2D documentation</title>
+<meta name="description" content="Tutorial: a 10 m slope at 2:1 in a c'-φ' soil, built from an empty project in OGR FEM2D and analysed by shear strength reduction. The program gives F = 1.406 against 1.380 from Griffiths and Lane (1999), example 1.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/docs/fem2d/tutorials/02-slope-strength-reduction.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/fem2d/tutorials/02-slope-strength-reduction.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/fem2d/tutorials/02-slope-strength-reduction.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="The factor of safety of a slope — OGR FEM2D documentation">
+<meta property="og:description" content="Tutorial: a 10 m slope at 2:1 in a c&#x27;-φ&#x27; soil, built from an empty project in OGR FEM2D and analysed by shear strength reduction. The program gives F = 1.406 against 1.380 from Griffiths and Lane (1999), example 1.">
+<meta property="og:url" content="https://opengeorock.org/docs/fem2d/tutorials/02-slope-strength-reduction.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../assets/css/docs.css">
+<link rel="stylesheet" href="../../../assets/vendor/katex/katex.min.css">
+<script src="../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../index.html" aria-label="OpenGeoRock, home">
+      <img src="../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Products <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Products · seven programs in four families</span><a class="label" href="../../../products/index.html">All products →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col fam-materials">
+              <a class="fam-label fam-key" href="../../../products/materials.html"><b>Materials</b></a>
+              <a class="mega-item" href="../../../products/data.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Available · 0.1.3</span></b><span class="d">Strength properties of rocks and soils</span></span></a>
+              <a class="mega-shot" href="../../../products/data.html" tabindex="-1"><img src="../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, laboratory fits</p>
+            </div>
+            <div class="mega-col fam-limit-equilibrium">
+              <a class="fam-label fam-key" href="../../../products/limit-equilibrium.html"><b>Limit equilibrium</b></a>
+              <a class="mega-item" href="../../../products/slip2d.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Available · 0.1.549</span></b><span class="d">2D slope stability</span></span></a>
+              <a class="mega-item" href="../../../products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planned</span></b><span class="d">3D slip surfaces</span></span></a>
+            </div>
+            <div class="mega-col fam-finite-elements">
+              <a class="fam-label fam-key" href="../../../products/finite-elements.html"><b>Finite elements</b></a>
+              <a class="mega-item" href="../../../products/fem2d.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">In development · 0.0.179</span></b><span class="d">Stress, deformation and tunnels in 2D</span></span></a>
+              <a class="mega-item" href="../../../products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planned</span></b><span class="d">3D finite elements</span></span></a>
+            </div>
+            <div class="mega-col fam-blocks">
+              <a class="fam-label fam-key" href="../../../products/blocks.html"><b>Wedges and blocks</b></a>
+              <a class="mega-item" href="../../../products/suprablock.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="34" height="34"><span><b>OGR SupraBlock <span class="st live">Available · 0.1.0</span></b><span class="d">Planar, wedge and toppling failure in rock slopes</span></span></a>
+              <a class="mega-item" href="../../../products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">In development</span></b><span class="d">Wedges around underground excavations</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Latest versions</span>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Slip2D/releases/latest" target="_blank" rel="noopener"><span><b>OGR Slip2D</b><br><span class="num">GitHub Releases · latest</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Data/releases/latest" target="_blank" rel="noopener"><span><b>OGR Data</b><br><span class="num">GitHub Releases · latest</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-SupraBlock/releases/latest" target="_blank" rel="noopener"><span><b>OGR SupraBlock</b><br><span class="num">GitHub Releases · latest</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../download/index.html">All downloads <span>→</span></a></li>
+                <li><a href="../../../ai/index.html">AI and the MCP server <span>→</span></a></li>
+                <li><a href="../../../docs/index.html">Documentation by program <span>→</span></a></li>
+                <li><a href="../../../verification/index.html">Verification <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Code on GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../docs/index.html" data-nav="docs" aria-current="page">Documentation</a>
+      <a href="../../../download/index.html" data-nav="download">Downloads</a>
+      <a href="../../../ai/index.html" data-nav="ai">AI &amp; MCP</a>
+      <a href="../../../examples/index.html" data-nav="examples">Examples</a>
+      <a href="../../../verification/index.html" data-nav="verification">Verification</a>
+      <a href="../../../about/index.html" data-nav="about">About</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Language"><a href="../../../docs/fem2d/tutorials/02-slope-strength-reduction.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/index.html" hreflang="es" lang="es">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Main (mobile)">
+    <span class="label fam-key fam-materials">Materials</span>
+    <a href="../../../products/data.html"><img src="../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label fam-key fam-limit-equilibrium">Limit equilibrium</span>
+    <a href="../../../products/slip2d.html"><img src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label fam-key fam-finite-elements">Finite elements</span>
+    <a href="../../../products/fem2d.html"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.179</small></a>
+    <span class="label fam-key fam-blocks">Wedges and blocks</span>
+    <a href="../../../products/suprablock.html"><img src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="28" height="28">OGR SupraBlock<small>0.1.0</small></a>
+    <a href="../../../products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>In development</small></a>
+    <span class="label">Resources</span>
+    <a href="../../../products/index.html" data-nav="products">All products</a>
+    <a href="../../../docs/index.html" data-nav="docs" aria-current="page">Documentation</a>
+    <a href="../../../download/index.html" data-nav="download">Downloads</a>
+    <a href="../../../ai/index.html" data-nav="ai">AI &amp; MCP</a>
+    <a href="../../../examples/index.html" data-nav="examples">Examples</a>
+    <a href="../../../verification/index.html" data-nav="verification">Verification</a>
+    <a href="../../../about/index.html" data-nav="about">About</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Code on GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Language"><a href="../../../docs/fem2d/tutorials/02-slope-strength-reduction.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/index.html" hreflang="es" lang="es">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Search the documentation  /" aria-label="Search the documentation" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programs"><a href="../../../docs/data/index.html"><img src="../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../docs/slip2d/index.html"><img src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><a href="../../../docs/fem2d/index.html" aria-current="true"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>0.0.179</small></a><span class="soon" title="In preparation"><img src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>In preparation</small></span><a href="../../../docs/infrablock/index.html"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
+<nav class="doc-nav" aria-label="Documentation">
+<a class="home" href="../../../docs/fem2d/index.html"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"> OGR FEM2D</a>
+<span class="prog-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Source code on GitHub ↗</a></span>
+<details open><summary>1 · Getting started</summary><ul>
+<li><a href="../../../docs/fem2d/getting-started/installation.html"><span class="n">1.1</span><span>Installation</span></a></li>
+<li><a href="../../../docs/fem2d/getting-started/quick-start.html"><span class="n">1.2</span><span>Quick start</span></a></li>
+<li><a href="../../../docs/fem2d/getting-started/interface.html"><span class="n">1.3</span><span>The interface</span></a></li>
+</ul></details>
+<details open><summary>2 · User guide</summary><ul>
+<li><a href="../../../docs/fem2d/user-guide/files-and-project.html"><span class="n">2.1</span><span>Files and project settings</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/boundaries.html"><span class="n">2.2</span><span>Boundaries</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/mesh.html"><span class="n">2.3</span><span>Mesh</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/materials.html"><span class="n">2.4</span><span>Materials</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/loading-and-restraints.html"><span class="n">2.5</span><span>Loading and restraints</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/stages.html"><span class="n">2.6</span><span>Stages</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/groundwater.html"><span class="n">2.7</span><span>Groundwater</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/support.html"><span class="n">2.8</span><span>Support</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/joints-and-interfaces.html"><span class="n">2.9</span><span>Joints, interfaces and piles</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/analysis.html"><span class="n">2.10</span><span>Analysis</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/dynamic.html"><span class="n">2.11</span><span>Dynamic analysis</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/thermal.html"><span class="n">2.12</span><span>Thermal analysis</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/statistics.html"><span class="n">2.13</span><span>Probabilistic analysis</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/results.html"><span class="n">2.14</span><span>Results</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/view-edit-tools.html"><span class="n">2.15</span><span>View, Edit, Tools, Window and Help</span></a></li>
+</ul></details>
+<details open><summary>3 · Theory manual</summary><ul>
+<li><a href="../../../docs/fem2d/theory/formulation.html"><span class="n">3.1</span><span>Formulation</span></a></li>
+<li><a href="../../../docs/fem2d/theory/elements.html"><span class="n">3.2</span><span>Elements</span></a></li>
+<li><a href="../../../docs/fem2d/theory/solution.html"><span class="n">3.3</span><span>Solution of the non-linear equations</span></a></li>
+<li><a href="../../../docs/fem2d/theory/plasticity.html"><span class="n">3.4</span><span>Plasticity and the stress update</span></a></li>
+<li><a href="../../../docs/fem2d/theory/hoek-brown.html"><span class="n">3.5</span><span>Hoek–Brown and the power curve</span></a></li>
+<li><a href="../../../docs/fem2d/theory/advanced-models.html"><span class="n">3.6</span><span>Advanced constitutive models</span></a></li>
+<li><a href="../../../docs/fem2d/theory/strength-reduction.html"><span class="n">3.7</span><span>Shear strength reduction</span></a></li>
+<li><a href="../../../docs/fem2d/theory/stages.html"><span class="n">3.8</span><span>Initial stress and construction stages</span></a></li>
+<li><a href="../../../docs/fem2d/theory/groundwater.html"><span class="n">3.9</span><span>Groundwater and effective stress</span></a></li>
+<li><a href="../../../docs/fem2d/theory/consolidation.html"><span class="n">3.10</span><span>Consolidation and undrained analysis</span></a></li>
+<li><a href="../../../docs/fem2d/theory/structural-elements.html"><span class="n">3.11</span><span>Structural elements: liners, bolts and piles</span></a></li>
+<li><a href="../../../docs/fem2d/theory/joints-and-interfaces.html"><span class="n">3.12</span><span>Joints, interfaces and infinite elements</span></a></li>
+<li><a href="../../../docs/fem2d/theory/dynamics.html"><span class="n">3.13</span><span>Dynamic analysis</span></a></li>
+<li><a href="../../../docs/fem2d/theory/thermal.html"><span class="n">3.14</span><span>Thermal analysis</span></a></li>
+<li><a href="../../../docs/fem2d/theory/probabilistic.html"><span class="n">3.15</span><span>Probabilistic analysis</span></a></li>
+<li><a href="../../../docs/fem2d/theory/meshing.html"><span class="n">3.16</span><span>Meshing</span></a></li>
+<li><a href="../../../docs/fem2d/theory/rust-engine.html"><span class="n">3.17</span><span>The Rust engine</span></a></li>
+</ul></details>
+<details open><summary>4 · Verification</summary><ul>
+<li><a href="../../../docs/fem2d/verification/methodology.html"><span class="n">4.1</span><span>How OGR FEM2D is validated</span></a></li>
+<li><a href="../../../docs/fem2d/verification/elasticity.html"><span class="n">4.2</span><span>Elastic cases</span></a></li>
+<li><a href="../../../docs/fem2d/verification/plasticity.html"><span class="n">4.3</span><span>Plastic cases: holes and footings</span></a></li>
+<li><a href="../../../docs/fem2d/verification/strength-reduction.html"><span class="n">4.4</span><span>Strength reduction cases</span></a></li>
+<li><a href="../../../docs/fem2d/verification/structures-and-joints.html"><span class="n">4.5</span><span>Structures, joints and interfaces</span></a></li>
+<li><a href="../../../docs/fem2d/verification/water-and-consolidation.html"><span class="n">4.6</span><span>Groundwater and consolidation cases</span></a></li>
+<li><a href="../../../docs/fem2d/verification/constitutive-models.html"><span class="n">4.7</span><span>Constitutive model cases</span></a></li>
+<li><a href="../../../docs/fem2d/verification/dynamics-and-thermal.html"><span class="n">4.8</span><span>Dynamic and thermal cases</span></a></li>
+</ul></details>
+<details open><summary>5 · Reference</summary><ul>
+<li><a href="../../../docs/fem2d/reference/file-format.html"><span class="n">5.1</span><span>File formats</span></a></li>
+<li><a href="../../../docs/fem2d/reference/python-api.html"><span class="n">5.2</span><span>Python API</span></a></li>
+<li><a href="../../../docs/fem2d/reference/cli.html"><span class="n">5.3</span><span>Command line</span></a></li>
+<li><a href="../../../docs/fem2d/reference/mcp.html"><span class="n">5.4</span><span>MCP server</span></a></li>
+<li><a href="../../../docs/fem2d/reference/notation.html"><span class="n">5.5</span><span>Notation, units and signs</span></a></li>
+<li><a href="../../../docs/fem2d/reference/bibliography.html"><span class="n">5.6</span><span>Bibliography</span></a></li>
+</ul></details>
+<details open><summary>Tutorials</summary><ul>
+<li><a class="nonum" href="../../../docs/fem2d/tutorials/01-circular-tunnel.html"><span>A circular tunnel in elastic rock</span></a></li>
+<li><a class="nonum" href="../../../docs/fem2d/tutorials/02-slope-strength-reduction.html" aria-current="page"><span>The factor of safety of a slope</span></a><ol class="subs"><li><a href="#problem"><span class="n">1</span><span>The problem</span></a></li><li><a href="#data"><span class="n">2</span><span>The data</span></a></li><li><a href="#steps"><span class="n">3</span><span>Step by step</span></a></li><li><a href="#results"><span class="n">4</span><span>The result beside the reference</span></a></li><li><a href="#download"><span class="n">5</span><span>The model</span></a></li><li><a href="#further"><span class="n">6</span><span>Going further</span></a></li><li><a href="#references"><span class="n">7</span><span>References</span></a></li></ol></li>
+<li><a class="nonum" href="../../../docs/fem2d/tutorials/03-confined-well.html"><span>Seepage to a well in a confined aquifer</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contents</button>
+<nav class="crumbs label" aria-label="Breadcrumb"><a href="../../../docs/index.html">Documentation</a><span aria-hidden="true">/</span><a href="../../../docs/fem2d/index.html">OGR FEM2D</a><span aria-hidden="true">/</span><span>Tutorials</span></nav>
+<div class="chapter label">Tutorials</div>
+<h1>The factor of safety of a slope</h1>
+<div class="meta label"><span>Describes OGR FEM2D <span data-v="fem2d">0.0.179</span></span><span class="meta-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Source code on GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <p class="lede">This tutorial builds a homogeneous slope from an empty project and finds its factor of safety by shear strength reduction. It is the first example of Griffiths and Lane (1999), whose reference value is 1.380, and OGR FEM2D gives 1.406 with the tutorial's 1 m mesh. It takes about fifteen minutes. The finished model can be <a href="#download">downloaded</a>.</p>
+
+      <h2 id="problem"><span class="secnum">1</span><span class="ht">The problem</span><a class="anchor" href="#problem" aria-label="Link to this section">#</a></h2>
+      <p>A slope 10 m high at 2 horizontal to 1 vertical stands on a firm base at the level of its toe. The soil is homogeneous, with effective cohesion <span class="m" data-tex="c' = 10"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>c</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">c&#x27; = 10</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7519em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">10</span></span></span></span><!--/k--></span> kPa, friction angle <span class="m" data-tex="\phi' = 20^\circ"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>ϕ</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo>=</mo><msup><mn>20</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">\phi&#x27; = 20^\circ</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.9463em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">ϕ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6741em;"></span><span class="mord">2</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6741em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span></span><!--/k--></span> and unit weight 20 kN/m³, and there is no water. The question is the factor of safety <span class="m" data-tex="F"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi></mrow><annotation encoding="application/x-tex">F</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span></span></span></span><!--/k--></span>: the factor by which the strength would have to be divided for the slope to fail.</p>
+      <p>The problem is example 1 of <a class="cite" href="../reference/bibliography.html#griffiths1999">Griffiths and Lane (1999)</a>, who solved it by finite elements with strength reduction and compared it with the factor that the charts of Bishop and Morgenstern (1960) give for this slope, <span class="m" data-tex="F = 1.380"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>1.380</mn></mrow><annotation encoding="application/x-tex">F = 1.380</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1.380</span></span></span></span><!--/k--></span> (Griffiths and Lane 1999, p. 392). That value is the reference here.</p>
+      <p>Strength reduction divides the cohesion and the tangent of the friction angle by a trial factor and solves the stage again. A trial that converges means the slope still stands with the reduced strength; the factor of safety lies between the largest factor that converges and the smallest that does not. The method is described in <a href="../theory/strength-reduction.html">Strength reduction</a>.</p>
+
+      <h2 id="data"><span class="secnum">2</span><span class="ht">The data</span><a class="anchor" href="#data" aria-label="Link to this section">#</a></h2>
+      <p>Coordinates are in metres, with <span class="m" data-tex="x"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span><!--/k--></span> to the right and <span class="m" data-tex="y"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi></mrow><annotation encoding="application/x-tex">y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span></span></span></span><!--/k--></span> up. The toe is at <span class="m" data-tex="x = 32"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>32</mn></mrow><annotation encoding="application/x-tex">x = 32</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">32</span></span></span></span><!--/k--></span> m and the crest at <span class="m" data-tex="x = 12"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">x = 12</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">12</span></span></span></span><!--/k--></span> m, which leaves 12 m of crown behind the crest.</p>
+      <figure class="tbl" id="tbl-t2-geometry">
+        <figcaption><span class="fignum">Table 1</span> The external boundary, in the order it is drawn.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Vertex</th><th class="n">x (m)</th><th class="n">y (m)</th><th>Where</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td class="n">0</td><td class="n">0</td><td>bottom of the left side</td></tr>
+              <tr><td>2</td><td class="n">32</td><td class="n">0</td><td>toe</td></tr>
+              <tr><td>3</td><td class="n">12</td><td class="n">10</td><td>crest</td></tr>
+              <tr><td>4</td><td class="n">0</td><td class="n">10</td><td>top of the left side</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <figure class="tbl" id="tbl-t2-material">
+        <figcaption><span class="fignum">Table 2</span> The soil, as it is entered in <span class="ui">Properties → Define Materials…</span>. The dilation angle equals the friction angle (an associated flow rule).</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Field</th><th class="n">Value</th></tr></thead>
+            <tbody>
+              <tr><td>Name</td><td class="n">Soil</td></tr>
+              <tr><td>Initial element loading</td><td class="n">Body force only</td></tr>
+              <tr><td>Unit weight γ</td><td class="n">20 kN/m³</td></tr>
+              <tr><td>Young's modulus E</td><td class="n">100 000 kPa</td></tr>
+              <tr><td>Poisson's ratio ν</td><td class="n">0.3</td></tr>
+              <tr><td>Material type</td><td class="n">Mohr-Coulomb</td></tr>
+              <tr><td>Cohesion c</td><td class="n">10 kPa</td></tr>
+              <tr><td>Friction angle φ</td><td class="n">20°</td></tr>
+              <tr><td>Dilation angle ψ</td><td class="n">20°</td></tr>
+              <tr><td>Tensile strength σt</td><td class="n">no limit (default)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <figure class="tbl" id="tbl-t2-settings">
+        <figcaption><span class="fignum">Table 3</span> Restraints, strength reduction and mesh.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Item</th><th>Setting</th></tr></thead>
+            <tbody>
+              <tr><td>Base, <span class="m" data-tex="y = 0"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y = 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span><!--/k--></span></td><td>restrained in <span class="m" data-tex="x"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span><!--/k--></span> and <span class="m" data-tex="y"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi></mrow><annotation encoding="application/x-tex">y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span></span></span></span><!--/k--></span> (the default of the external boundary)</td></tr>
+              <tr><td>Left side, <span class="m" data-tex="x = 0"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x = 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span><!--/k--></span></td><td>restrained in <span class="m" data-tex="x"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span><!--/k--></span> only (rollers)</td></tr>
+              <tr><td>Slope face and crown</td><td>free</td></tr>
+              <tr><td>Strength reduction</td><td>on, in the last stage, with the program's search: first factor 1, step 0.5, tolerance 0.01</td></tr>
+              <tr><td>Mesh</td><td>uniform, six-node triangles, element size 1 m, quality bound <span class="m" data-tex="B = \sqrt{2}"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><msqrt><mn>2</mn></msqrt></mrow><annotation encoding="application/x-tex">B = \sqrt{2}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.04em;vertical-align:-0.1328em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9072em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord">2</span></span></span><span style="top:-2.8672em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1328em;"><span></span></span></span></span></span></span></span></span><!--/k--></span> (default)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h2 id="steps"><span class="secnum">3</span><span class="ht">Step by step</span><a class="anchor" href="#steps" aria-label="Link to this section">#</a></h2>
+      <p>Each step names the menu entry and its key. The numbers on each capture match the notes beside it. Points are typed in the <span class="ui">Enter X,Y</span> field at the right end of the status bar, one vertex at a time, each followed by <kbd>Enter</kbd>.</p>
+      <ol class="guided">
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">01<small>File → New · Ctrl+N</small></span>
+            <h3 id="start-an-empty-model"><span class="ht">Start an empty model</span><a class="anchor" href="#start-an-empty-model" aria-label="Link to this section">#</a></h3>
+            <p>Start the program and choose <span class="ui">File → New</span>. The new model is in plane strain, with lengths in metres and stresses in kPa, and has one stage.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>The status bar says what to do next: draw the external boundary.</span></li>
+              <li><b>2</b><span>The kind of analysis and the units shown. <span class="ui">Analysis → Project Settings…</span> (<kbd>Ctrl</kbd>+<kbd>J</kbd>) changes them.</span></li>
+              <li><b>3</b><span>The state of the mesh: none yet.</span></li>
+              <li><b>4</b><span>The stages, one tab each. This model has a single stage.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../assets/img/shots/fem2d/fem2d-paso-t02-01-file-new.webp" alt="The OGR FEM2D main window with an empty model: menus, toolbar, an empty grid and the status bar" width="1400" height="840" loading="lazy"><span class="pin" style="--x:9.6%;--y:97.4%">1</span><span class="pin" style="--x:34.2%;--y:97.4%">2</span><span class="pin" style="--x:48%;--y:97.4%">3</span><span class="pin" style="--x:56%;--y:95.4%">4</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">02<small>Boundaries → Add External · Ctrl+1</small></span>
+            <h3 id="draw-the-slope"><span class="ht">Draw the slope</span><a class="anchor" href="#draw-the-slope" aria-label="Link to this section">#</a></h3>
+            <p>Type the four vertices of <a class="xref" href="#tbl-t2-geometry">Table 1</a>: <code>0,0</code> · <code>32,0</code> · <code>12,10</code> · <code>0,10</code>. Then press <kbd>Enter</kbd> over the canvas, or choose <span class="ui">Boundaries → Finish Boundary</span>; the external boundary closes itself. <kbd>Backspace</kbd> removes the last vertex and <kbd>Esc</kbd> cancels.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>The toe, at (32, 0).</span></li>
+              <li><b>2</b><span>The crest, at (12, 10).</span></li>
+              <li><b>3</b><span>The symbol of the default restraint, fixed in <span class="m" data-tex="x"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span><!--/k--></span> and <span class="m" data-tex="y"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi></mrow><annotation encoding="application/x-tex">y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span></span></span></span><!--/k--></span>, drawn on every side until another condition replaces it.</span></li>
+              <li><b>4</b><span>The symbol of the field stress. This model does not use it: its soil starts from its own weight.</span></li>
+              <li><b>5</b><span>The field where the vertices are typed. It also reads relative points (<code>@dx,dy</code>) and polar ones (<code>@d&lt;angle</code>).</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../assets/img/shots/fem2d/fem2d-paso-t02-02-boundaries-add-external.webp" alt="The external boundary of the slope drawn on the canvas, with restraint symbols on each side" width="1400" height="840" loading="lazy"><span class="pin" style="--x:79.1%;--y:66%">1</span><span class="pin" style="--x:34.1%;--y:28.5%">2</span><span class="pin" style="--x:43.1%;--y:73%">3</span><span class="pin" style="--x:90%;--y:44%">4</span><span class="pin" style="--x:92.5%;--y:94%">5</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">03<small>Properties → Define Materials…</small></span>
+            <h3 id="define-the-soil"><span class="ht">Define the soil</span><a class="anchor" href="#define-the-soil" aria-label="Link to this section">#</a></h3>
+            <p>Enter the values of <a class="xref" href="#tbl-t2-material">Table 2</a> in the first material, name it <code>Soil</code> and press <span class="ui">Apply</span>. The fields of the <em>Strength</em> group change with the material type.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span><em>Initial element loading</em>: <em>Body force only</em>, so the soil is loaded by its own weight from an unstressed state.</span></li>
+              <li><b>2</b><span>The unit weight.</span></li>
+              <li><b>3</b><span>Young's modulus and Poisson's ratio.</span></li>
+              <li><b>4</b><span><em>Material type</em>: Mohr-Coulomb.</span></li>
+              <li><b>5</b><span>Cohesion, friction angle and dilation angle.</span></li>
+              <li><b>6</b><span><em>Apply the strength reduction (SSR)</em>, on by default: this material's strength is the one reduced.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../assets/img/shots/fem2d/fem2d-paso-t02-03-properties-define-materials-dialogo.webp" alt="The Define Materials dialog with the soil: body force only, 20 kN/m3, E = 100000 kPa, Mohr-Coulomb with c = 10 kPa and phi = psi = 20 degrees" width="1000" height="1567" loading="lazy"><span class="pin" style="--x:88%;--y:5.7%">1</span><span class="pin" style="--x:75%;--y:7.7%">2</span><span class="pin" style="--x:62%;--y:12.5%">3</span><span class="pin" style="--x:62%;--y:27.9%">4</span><span class="pin" style="--x:62%;--y:32.5%">5</span><span class="pin" style="--x:50%;--y:72.4%">6</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">04<small>Properties → Assign Properties… · Ctrl+Shift+A</small></span>
+            <h3 id="assign-it-to-the-region"><span class="ht">Assign it to the region</span><a class="anchor" href="#assign-it-to-the-region" aria-label="Link to this section">#</a></h3>
+            <p>The <em>Assign</em> panel opens beside the canvas and stays open. Choose <code>Soil</code> and click inside the slope.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>The region takes the colour of its material.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../assets/img/shots/fem2d/fem2d-paso-t02-04-properties-assign.webp" alt="The slope region filled with the colour of the soil" width="1400" height="840" loading="lazy"><span class="pin" style="--x:25%;--y:50%">1</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">05<small>Displacements → Restrain X · Free</small></span>
+            <h3 id="set-the-restraints"><span class="ht">Set the restraints</span><a class="anchor" href="#set-the-restraints" aria-label="Link to this section">#</a></h3>
+            <p>Choose <span class="ui">Displacements → Restrain X</span> and click the left side. Then choose <span class="ui">Displacements → Free</span> and click the slope face and the crown. A click near a vertex sets the condition on the vertex; elsewhere, on the whole segment clicked.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>The left side, on rollers: restrained in <span class="m" data-tex="x"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span><!--/k--></span>, free in <span class="m" data-tex="y"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi></mrow><annotation encoding="application/x-tex">y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span></span></span></span><!--/k--></span>.</span></li>
+              <li><b>2</b><span>The base keeps the default, fixed in both directions.</span></li>
+              <li><b>3</b><span>The slope face, free.</span></li>
+              <li><b>4</b><span>The crown, free.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../assets/img/shots/fem2d/fem2d-paso-t02-06-displacements-release.webp" alt="The slope with rollers on the left side, a fixed base and free slope face and crown" width="1400" height="840" loading="lazy"><span class="pin" style="--x:4%;--y:50.8%">1</span><span class="pin" style="--x:43.1%;--y:73%">2</span><span class="pin" style="--x:59%;--y:46%">3</span><span class="pin" style="--x:20.6%;--y:28.5%">4</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">06<small>Analysis → Strength Reduction…</small></span>
+            <h3 id="turn-on-the-strength-reduction"><span class="ht">Turn on the strength reduction</span><a class="anchor" href="#turn-on-the-strength-reduction" aria-label="Link to this section">#</a></h3>
+            <p>Tick the first box and keep the rest as it is. The dialog lists the defaults of the program at the bottom.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span><em>Do the strength reduction when computing</em>.</span></li>
+              <li><b>2</b><span>The stage whose strengths are reduced; every trial solves it again from the end of the stage before.</span></li>
+              <li><b>3</b><span><em>Search</em>: up by the step until a trial fails, then halving the interval.</span></li>
+              <li><b>4</b><span>First factor 1, step 0.5, tolerance 0.01: the search stops when the factors that converge and fail are at most 0.01 apart.</span></li>
+              <li><b>5</b><span>How many materials will be reduced, and whether there are search areas.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../assets/img/shots/fem2d/fem2d-paso-t02-07-analysis-ssr-settings-dialogo.webp" alt="The Strength Reduction dialog: SSR on, last stage, search mode with first factor 1, step 0.5 and tolerance 0.01" width="780" height="1059" loading="lazy"><span class="pin" style="--x:4.5%;--y:8.7%">1</span><span class="pin" style="--x:60%;--y:17.1%">2</span><span class="pin" style="--x:5%;--y:34.6%">3</span><span class="pin" style="--x:60%;--y:48.5%">4</span><span class="pin" style="--x:75%;--y:80.7%">5</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">07<small>Mesh → Mesh Setup… · Ctrl+U</small></span>
+            <h3 id="choose-the-mesh"><span class="ht">Choose the mesh</span><a class="anchor" href="#choose-the-mesh" aria-label="Link to this section">#</a></h3>
+            <p>Set <em>Mesh type</em> to <em>Uniform</em>, <em>Element type</em> to <em>6-noded triangles</em> and <em>Element size</em> to 1 m, and press <span class="ui">Apply</span>.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>Uniform: elements of about the same size everywhere.</span></li>
+              <li><b>2</b><span>Six-node triangles.</span></li>
+              <li><b>3</b><span>The quality bound <span class="m" data-tex="B"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span><!--/k--></span> and the smallest angle it guarantees, 20.7° with the default <span class="m" data-tex="\sqrt{2}"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mn>2</mn></msqrt></mrow><annotation encoding="application/x-tex">\sqrt{2}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.04em;vertical-align:-0.1328em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9072em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord">2</span></span></span><span style="top:-2.8672em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1328em;"><span></span></span></span></span></span></span></span></span><!--/k--></span>.</span></li>
+              <li><b>4</b><span>The element size.</span></li>
+              <li><b>5</b><span><span class="ui">Apply</span> keeps the settings.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../assets/img/shots/fem2d/fem2d-paso-t02-08-mesh-mesh-setup-dialogo.webp" alt="The Mesh Setup dialog: uniform mesh of 6-noded triangles, quality bound 1.4142, element size 1 m" width="840" height="993" loading="lazy"><span class="pin" style="--x:60%;--y:3.7%">1</span><span class="pin" style="--x:60%;--y:8.6%">2</span><span class="pin" style="--x:28%;--y:13.5%">3</span><span class="pin" style="--x:70%;--y:40%">4</span><span class="pin" style="--x:89%;--y:96.3%">5</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">08<small>Mesh → Discretize and Mesh · Ctrl+M</small></span>
+            <h3 id="mesh-the-model"><span class="ht">Mesh the model</span><a class="anchor" href="#mesh-the-model" aria-label="Link to this section">#</a></h3>
+            <p>The program divides the boundary and fills the region with triangles.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>The mesh drawn over the region.</span></li>
+              <li><b>2</b><span>Its size: 2332 nodes and 1107 six-node triangles. The tooltip gives the smallest angle, 26.6° here.</span></li>
+              <li><b>3</b><span><span class="ui">Compute</span> is enabled now that the model has a mesh of its current geometry.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../assets/img/shots/fem2d/fem2d-paso-t02-09-mesh-mesh-generate.webp" alt="The slope meshed with six-node triangles; the status bar reads Mesh: 2332 nodes, 1107 elements T6" width="1400" height="840" loading="lazy"><span class="pin" style="--x:30%;--y:55%">1</span><span class="pin" style="--x:48.6%;--y:97.4%">2</span><span class="pin" style="--x:20.2%;--y:9%">3</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">09<small>File → Save · Analysis → Compute · F9</small></span>
+            <h3 id="save-and-compute"><span class="ht">Save and compute</span><a class="anchor" href="#save-and-compute" aria-label="Link to this section">#</a></h3>
+            <p>Save the model with <span class="ui">File → Save</span> (<kbd>Ctrl</kbd>+<kbd>S</kbd>): the calculation needs a file, because the results are written beside it with the same name and the extension <code>.h5</code>. Then <span class="ui">Analysis → Compute</span> (<kbd>F9</kbd>). The <em>Calculation</em> window follows the stage under its own weight and then the trials of the strength reduction; the main window stays usable meanwhile. On a 16-core desktop computer the whole calculation took about 13 s.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span><span class="ui">Compute</span> on the toolbar.</span></li>
+              <li><b>2</b><span><span class="ui">Interpret</span>, enabled once the results file exists.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../assets/img/shots/fem2d/fem2d-paso-t02-10-analysis-compute.webp" alt="The main window after the calculation, with the Interpret button enabled" width="1400" height="840" loading="lazy"><span class="pin" style="--x:18.5%;--y:10%">1</span><span class="pin" style="--x:24.5%;--y:10%">2</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">10<small>Analysis → Interpret · F10</small></span>
+            <h3 id="see-the-mechanism"><span class="ht">See the mechanism</span><a class="anchor" href="#see-the-mechanism" aria-label="Link to this section">#</a></h3>
+            <p>The results open in their own window, on the critical trial of the strength reduction. Choose <em>Maximum shear strain</em> in <em>Quantity</em> to see the failure surface as a band of concentrated shear.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span><em>Quantity</em>: what is contoured.</span></li>
+              <li><b>2</b><span><em>Trial</em>: the trials that converged, or the stages. By default, the critical one, here trial 5 with <span class="m" data-tex="F = 1.40625"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>1.40625</mn></mrow><annotation encoding="application/x-tex">F = 1.40625</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1.40625</span></span></span></span><!--/k--></span>.</span></li>
+              <li><b>3</b><span>The band of shear strain from the crown to the toe.</span></li>
+              <li><b>4</b><span>The legend: quantity, unit, sign convention, trial and how the values were recovered at the nodes.</span></li>
+              <li><b>5</b><span><em>What decided it</em>: every setting and default that the result depends on, as it was written with the results.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../assets/img/shots/fem2d/fem2d-paso-t02-11-interpret-gamma-max-critico.webp" alt="The Interpret window showing the maximum shear strain of the critical trial, a curved band from the crown to the toe, with the legend and the panel What decided it" width="1400" height="840" loading="lazy"><span class="pin" style="--x:12.3%;--y:4.8%">1</span><span class="pin" style="--x:55.7%;--y:4.8%">2</span><span class="pin" style="--x:40%;--y:56%">3</span><span class="pin" style="--x:93%;--y:13%">4</span><span class="pin" style="--x:93%;--y:58%">5</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">11<small>Results → Strength Reduction Curve…</small></span>
+            <h3 id="read-the-factor"><span class="ht">Read the factor</span><a class="anchor" href="#read-the-factor" aria-label="Link to this section">#</a></h3>
+            <p>In the Interpret window, the curve plots the factor of each trial against the largest displacement of a node during that trial.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>The trials that converged, joined by a line.</span></li>
+              <li><b>2</b><span>Each trial that did not converge, as a horizontal line at its factor: no equilibrium state was found, so it has no displacement.</span></li>
+              <li><b>3</b><span>The critical trial, <span class="m" data-tex="F = 1.40625"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>1.40625</mn></mrow><annotation encoding="application/x-tex">F = 1.40625</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1.40625</span></span></span></span><!--/k--></span>, whose displacement jumps from 9 mm to 165 mm.</span></li>
+              <li><b>4</b><span>The points of the curve can be copied or exported.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../assets/img/shots/fem2d/fem2d-paso-t02-12-interpret-curva-ssr.webp" alt="The strength reduction curve: factor of safety against the largest displacement of each trial, with the non-converged trials as horizontal lines and the critical trial at F = 1.40625" width="1000" height="655" loading="lazy"><span class="pin" style="--x:12%;--y:62%">1</span><span class="pin" style="--x:45%;--y:19%">2</span><span class="pin" style="--x:93.5%;--y:30.5%">3</span><span class="pin" style="--x:94.5%;--y:96.5%">4</span></div></figure>
+        </li>
+      </ol>
+      <p>With <span class="ui">View → Displacement Vectors</span> the Interpret window draws an arrow at each node; on the critical trial they show the wedge of soil that slides.</p>
+      <figure class="fig shot-fig" id="fig-t2-vectors">
+        <div class="art"><img src="../../../assets/img/shots/fem2d/fem2d-talud-ssr-vectores-desplazamiento.webp" alt="Displacement vectors of the critical trial: the soil above the shear band moves down and out of the slope" width="1400" height="840" loading="lazy"></div>
+        <figcaption><span class="fignum">Figure 1</span> Displacement vectors of the critical trial, computed with OGR FEM2D 0.0.179.</figcaption>
+      </figure>
+
+      <h2 id="results"><span class="secnum">4</span><span class="ht">The result beside the reference</span><a class="anchor" href="#results" aria-label="Link to this section">#</a></h2>
+      <figure class="tbl" id="tbl-t2-result">
+        <figcaption><span class="fignum">Table 4</span> Factor of safety computed with OGR FEM2D 0.0.179 (Rust engine) from the tutorial's model, against the reference of Griffiths and Lane (1999), p. 392.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th class="n">OGR FEM2D</th><th class="n">Reference</th><th class="n">Difference</th></tr></thead>
+            <tbody>
+              <tr><td>Factor of safety <span class="m" data-tex="F"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi></mrow><annotation encoding="application/x-tex">F</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span></span></span></span><!--/k--></span></td><td class="n">1.406</td><td class="n">1.380</td><td class="n">+1.9 %</td></tr>
+              <tr><td>Interval found by the search</td><td class="n">1.406 – 1.414</td><td class="n">—</td><td class="n">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>The tutorial accepts a difference of up to 8 %, a tolerance written in the plan of the specification before the program was run on this model. The mesh of the tutorial is coarse on purpose, and a displacement-based finite element mesh is stiffer than the soil, so it overestimates the factor. The same slope with a 0.5 m mesh, <a href="../verification/methodology.html">verification case 019</a>, gives 1.391, within 1 % of the reference.</p>
+      <figure class="tbl" id="tbl-t2-trials">
+        <figcaption><span class="fignum">Table 5</span> The trials of the search, in the order they were solved. Each solves the stage in 20 load increments. Computed with OGR FEM2D 0.0.179.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th class="n">Trial</th><th class="n">Factor</th><th>Converged</th><th class="n">Load reached</th><th class="n">Largest displacement (mm)</th></tr></thead>
+            <tbody>
+              <tr><td class="n">0</td><td class="n">1.0</td><td>yes</td><td class="n">1.000</td><td class="n">7.6</td></tr>
+              <tr><td class="n">1</td><td class="n">1.5</td><td>no</td><td class="n">0.841</td><td class="n">—</td></tr>
+              <tr><td class="n">2</td><td class="n">1.25</td><td>yes</td><td class="n">1.000</td><td class="n">8.1</td></tr>
+              <tr><td class="n">3</td><td class="n">1.375</td><td>yes</td><td class="n">1.000</td><td class="n">8.9</td></tr>
+              <tr><td class="n">4</td><td class="n">1.4375</td><td>no</td><td class="n">0.941</td><td class="n">—</td></tr>
+              <tr><td class="n">5</td><td class="n">1.40625</td><td>yes, critical</td><td class="n">1.000</td><td class="n">164.5</td></tr>
+              <tr><td class="n">6</td><td class="n">1.421875</td><td>no</td><td class="n">0.972</td><td class="n">—</td></tr>
+              <tr><td class="n">7</td><td class="n">1.4140625</td><td>no</td><td class="n">0.984</td><td class="n">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <div class="note warn"><span class="label">Which factor is reported</span><p>OGR FEM2D reports the largest factor that converged, 1.40625, together with the interval up to the smallest that did not, 1.4140625. Griffiths and Lane (1999) report the first factor that does not converge. The two definitions differ by at most the tolerance of the search, 0.01.</p></div>
+      <div class="impl">
+        <span class="label">In OGR FEM2D</span>
+        <p>The search starts at the first factor and goes up by the step while the trials converge; once one fails it halves the interval between the largest factor that converged and the smallest that did not, until they are at most the tolerance apart. The factor must lie between 0.01 and 100, with at most 40 trials. With several processes the program also solves, in parallel, the next trials of its tree of decisions and discards those off the path, so the trials, the factor and the interval are the same with any number of processes. A trial fails when its stage does not converge with the calculation settings: here a line search that reached the bound of its step length.</p>
+        <span class="src">Source: <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/ogr_fem2d/engine/strength_reduction.py" target="_blank" rel="noopener">ogr_fem2d/engine/strength_reduction.py</a></span>
+      </div>
+
+      <h3 id="what-to-check-on-your-own-slopes"><span class="ht">What to check on your own slopes</span><a class="anchor" href="#what-to-check-on-your-own-slopes" aria-label="Link to this section">#</a></h3>
+      <ul>
+        <li>The band of shear strain reaches the surface at both ends. A band that stops inside the soil, or a critical trial whose displacement barely differs from the others, is not a mechanism.</li>
+        <li>The factor changes little when the mesh is refined. Here it goes from 1.406 with 1 m elements to 1.391 with 0.5 m elements.</li>
+        <li>The trials that did not converge stopped before the full load: here at load factors between 0.84 and 0.98, each in a line search that reached the bound of its step length.</li>
+      </ul>
+
+      <h2 id="download"><span class="secnum">5</span><span class="ht">The model</span><a class="anchor" href="#download" aria-label="Link to this section">#</a></h2>
+      <p><a href="../../../assets/models/fem2d/tutorial-02-slope-ssr.ogrfem2d" download>tutorial-02-slope-ssr.ogrfem2d</a> is the model of these steps, meshed and not yet computed: open it and press <kbd>F9</kbd>. The program carries the same file: <span class="ui">Help → Tutorials</span>, choose this tutorial and then <span class="ui">Open a copy of the model</span>, which copies it into a folder you choose and opens the copy.</p>
+
+      <h2 id="further"><span class="secnum">6</span><span class="ht">Going further</span><a class="anchor" href="#further" aria-label="Link to this section">#</a></h2>
+      <div class="cards-doc">
+        <a href="../theory/strength-reduction.html"><b>Strength reduction</b><span>What is reduced, how a trial is solved and how the factor is searched.</span></a>
+        <a href="../user-guide/analysis.html"><b>Analysis settings</b><span>The calculation settings and the options of the strength reduction.</span></a>
+        <a href="../user-guide/results.html"><b>Results</b><span>Contours, trials, queries and the strength reduction curve.</span></a>
+        <a href="03-confined-well.html"><b>Tutorial 3</b><span>Seepage to a well in a confined aquifer.</span></a>
+      </div>
+
+      <h2 id="references"><span class="secnum">7</span><span class="ht">References</span><a class="anchor" href="#references" aria-label="Link to this section">#</a></h2>
+      <ul class="refs">
+        <li><a href="../reference/bibliography.html#griffiths1999">Griffiths, D.V. and Lane, P.A. (1999)</a>. Slope stability analysis by finite elements. <em>Géotechnique</em> 49(3), 387–403.</li>
+      </ul>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Pages">
+<a class="prev" href="../../../docs/fem2d/tutorials/01-circular-tunnel.html"><span class="label">← Previous</span><b>A circular tunnel in elastic rock</b></a>
+<a class="next" href="../../../docs/fem2d/tutorials/03-confined-well.html"><span class="label">Next →</span><b>Seepage to a well in a confined aquifer</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/docs/fem2d/tutorials/02-slope-strength-reduction.html" target="_blank" rel="noopener">Edit this page ↗</a><a href="https://github.com/samuelsl27/OGR-FEM2D/issues" target="_blank" rel="noopener">Report a problem ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="On this page">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">On this page</span><ul><li class="h2"><a href="#problem">1 The problem</a></li><li class="h2"><a href="#data">2 The data</a></li><li class="h2"><a href="#steps">3 Step by step</a></li><li class="h3"><a href="#start-an-empty-model">Start an empty model</a></li><li class="h3"><a href="#draw-the-slope">Draw the slope</a></li><li class="h3"><a href="#define-the-soil">Define the soil</a></li><li class="h3"><a href="#assign-it-to-the-region">Assign it to the region</a></li><li class="h3"><a href="#set-the-restraints">Set the restraints</a></li><li class="h3"><a href="#turn-on-the-strength-reduction">Turn on the strength reduction</a></li><li class="h3"><a href="#choose-the-mesh">Choose the mesh</a></li><li class="h3"><a href="#mesh-the-model">Mesh the model</a></li><li class="h3"><a href="#save-and-compute">Save and compute</a></li><li class="h3"><a href="#see-the-mechanism">See the mechanism</a></li><li class="h3"><a href="#read-the-factor">Read the factor</a></li><li class="h2"><a href="#results">4 The result beside the reference</a></li><li class="h3"><a href="#what-to-check-on-your-own-slopes">What to check on your own slopes</a></li><li class="h2"><a href="#download">5 The model</a></li><li class="h2"><a href="#further">6 Going further</a></li><li class="h2"><a href="#references">7 References</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Print this page</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Project</div><div class="v">OpenGeoRock · open-source geotechnical software</div></div>
+      <div><div class="k">Institution</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Available</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span> · SupraBlock <span data-v="suprablock">0.1.0</span></div></div>
+      <div><div class="k">Revision</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../index.html" aria-label="OpenGeoRock, home"><img src="../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Open-source geotechnical programs developed at the Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Language"><a href="../../../docs/fem2d/tutorials/02-slope-strength-reduction.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/index.html" hreflang="es" lang="es">ES</a></span>
+      </div>
+      <div>
+        <h5 class="fam-key fam-materials"><a href="../../../products/materials.html">Materials</a></h5>
+        <ul><li><a href="../../../products/data.html">OGR Data</a></li></ul>
+        <h5 class="fam-key fam-limit-equilibrium mt-m"><a href="../../../products/limit-equilibrium.html">Limit equilibrium</a></h5>
+        <ul><li><a href="../../../products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5 class="fam-key fam-finite-elements"><a href="../../../products/finite-elements.html">Finite elements</a></h5>
+        <ul><li><a href="../../../products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="fam-key fam-blocks mt-m"><a href="../../../products/blocks.html">Wedges and blocks</a></h5>
+        <ul><li><a href="../../../products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Resources</h5>
+        <ul><li><a href="../../../docs/index.html">Documentation</a></li><li><a href="../../../download/index.html">Downloads</a></li><li><a href="../../../ai/index.html">AI &amp; MCP</a></li><li><a href="../../../examples/index.html">Examples</a></li><li><a href="../../../verification/index.html">Verification</a></li></ul>
+      </div>
+      <div>
+        <h5>Project</h5>
+        <ul><li><a href="../../../about/index.html">About</a></li><li><a href="../../../about/index.html#cite">How to cite</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Email</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · The OpenGeoRock programs are free software under AGPL-3.0-or-later, with no warranty of any kind.</span>
+      <span>Pre-release versions · revised 2026-12-08</span>
+    </div>
+  </div>
+  <div class="lang-hint" role="dialog" aria-label="Idioma" lang="es">
+    ¿Prefieres leer esta web en español?
+    <div class="row"><a class="btn sm primary go" href="../../../es/index.html">Ver en español</a><button class="btn sm" type="button" data-dismiss>No, gracias</button></div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>

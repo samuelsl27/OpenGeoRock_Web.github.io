@@ -1,0 +1,425 @@
+<!doctype html>
+<html class="no-js" lang="en" data-root="../../../">
+<head>
+<meta charset="utf-8">
+<title>Mesh — OGR FEM2D documentation</title>
+<meta name="description" content="Meshing a model in OGR FEM2D: the Mesh Setup dialog (graded, uniform and mapped meshes, element types T3, T6, Q4 and Q8, quality bound, refinement windows), segment divisions, discretising and meshing.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/docs/fem2d/user-guide/mesh.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/fem2d/user-guide/mesh.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/fem2d/user-guide/mesh.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="Mesh — OGR FEM2D documentation">
+<meta property="og:description" content="Meshing a model in OGR FEM2D: the Mesh Setup dialog (graded, uniform and mapped meshes, element types T3, T6, Q4 and Q8, quality bound, refinement windows), segment divisions, discretising and meshing.">
+<meta property="og:url" content="https://opengeorock.org/docs/fem2d/user-guide/mesh.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../assets/css/docs.css">
+<link rel="stylesheet" href="../../../assets/vendor/katex/katex.min.css">
+<script src="../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../index.html" aria-label="OpenGeoRock, home">
+      <img src="../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Products <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Products · seven programs in four families</span><a class="label" href="../../../products/index.html">All products →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col fam-materials">
+              <a class="fam-label fam-key" href="../../../products/materials.html"><b>Materials</b></a>
+              <a class="mega-item" href="../../../products/data.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Available · 0.1.3</span></b><span class="d">Strength properties of rocks and soils</span></span></a>
+              <a class="mega-shot" href="../../../products/data.html" tabindex="-1"><img src="../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, laboratory fits</p>
+            </div>
+            <div class="mega-col fam-limit-equilibrium">
+              <a class="fam-label fam-key" href="../../../products/limit-equilibrium.html"><b>Limit equilibrium</b></a>
+              <a class="mega-item" href="../../../products/slip2d.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Available · 0.1.549</span></b><span class="d">2D slope stability</span></span></a>
+              <a class="mega-item" href="../../../products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planned</span></b><span class="d">3D slip surfaces</span></span></a>
+            </div>
+            <div class="mega-col fam-finite-elements">
+              <a class="fam-label fam-key" href="../../../products/finite-elements.html"><b>Finite elements</b></a>
+              <a class="mega-item" href="../../../products/fem2d.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">In development · 0.0.179</span></b><span class="d">Stress, deformation and tunnels in 2D</span></span></a>
+              <a class="mega-item" href="../../../products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planned</span></b><span class="d">3D finite elements</span></span></a>
+            </div>
+            <div class="mega-col fam-blocks">
+              <a class="fam-label fam-key" href="../../../products/blocks.html"><b>Wedges and blocks</b></a>
+              <a class="mega-item" href="../../../products/suprablock.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="34" height="34"><span><b>OGR SupraBlock <span class="st live">Available · 0.1.0</span></b><span class="d">Planar, wedge and toppling failure in rock slopes</span></span></a>
+              <a class="mega-item" href="../../../products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">In development</span></b><span class="d">Wedges around underground excavations</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Latest versions</span>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Slip2D/releases/latest" target="_blank" rel="noopener"><span><b>OGR Slip2D</b><br><span class="num">GitHub Releases · latest</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Data/releases/latest" target="_blank" rel="noopener"><span><b>OGR Data</b><br><span class="num">GitHub Releases · latest</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-SupraBlock/releases/latest" target="_blank" rel="noopener"><span><b>OGR SupraBlock</b><br><span class="num">GitHub Releases · latest</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../download/index.html">All downloads <span>→</span></a></li>
+                <li><a href="../../../ai/index.html">AI and the MCP server <span>→</span></a></li>
+                <li><a href="../../../docs/index.html">Documentation by program <span>→</span></a></li>
+                <li><a href="../../../verification/index.html">Verification <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Code on GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../docs/index.html" data-nav="docs" aria-current="page">Documentation</a>
+      <a href="../../../download/index.html" data-nav="download">Downloads</a>
+      <a href="../../../ai/index.html" data-nav="ai">AI &amp; MCP</a>
+      <a href="../../../examples/index.html" data-nav="examples">Examples</a>
+      <a href="../../../verification/index.html" data-nav="verification">Verification</a>
+      <a href="../../../about/index.html" data-nav="about">About</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Language"><a href="../../../docs/fem2d/user-guide/mesh.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/index.html" hreflang="es" lang="es">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Main (mobile)">
+    <span class="label fam-key fam-materials">Materials</span>
+    <a href="../../../products/data.html"><img src="../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label fam-key fam-limit-equilibrium">Limit equilibrium</span>
+    <a href="../../../products/slip2d.html"><img src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label fam-key fam-finite-elements">Finite elements</span>
+    <a href="../../../products/fem2d.html"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.179</small></a>
+    <span class="label fam-key fam-blocks">Wedges and blocks</span>
+    <a href="../../../products/suprablock.html"><img src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="28" height="28">OGR SupraBlock<small>0.1.0</small></a>
+    <a href="../../../products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>In development</small></a>
+    <span class="label">Resources</span>
+    <a href="../../../products/index.html" data-nav="products">All products</a>
+    <a href="../../../docs/index.html" data-nav="docs" aria-current="page">Documentation</a>
+    <a href="../../../download/index.html" data-nav="download">Downloads</a>
+    <a href="../../../ai/index.html" data-nav="ai">AI &amp; MCP</a>
+    <a href="../../../examples/index.html" data-nav="examples">Examples</a>
+    <a href="../../../verification/index.html" data-nav="verification">Verification</a>
+    <a href="../../../about/index.html" data-nav="about">About</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Code on GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Language"><a href="../../../docs/fem2d/user-guide/mesh.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/index.html" hreflang="es" lang="es">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Search the documentation  /" aria-label="Search the documentation" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programs"><a href="../../../docs/data/index.html"><img src="../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../docs/slip2d/index.html"><img src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><a href="../../../docs/fem2d/index.html" aria-current="true"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>0.0.179</small></a><span class="soon" title="In preparation"><img src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>In preparation</small></span><a href="../../../docs/infrablock/index.html"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
+<nav class="doc-nav" aria-label="Documentation">
+<a class="home" href="../../../docs/fem2d/index.html"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"> OGR FEM2D</a>
+<span class="prog-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Source code on GitHub ↗</a></span>
+<details open><summary>1 · Getting started</summary><ul>
+<li><a href="../../../docs/fem2d/getting-started/installation.html"><span class="n">1.1</span><span>Installation</span></a></li>
+<li><a href="../../../docs/fem2d/getting-started/quick-start.html"><span class="n">1.2</span><span>Quick start</span></a></li>
+<li><a href="../../../docs/fem2d/getting-started/interface.html"><span class="n">1.3</span><span>The interface</span></a></li>
+</ul></details>
+<details open><summary>2 · User guide</summary><ul>
+<li><a href="../../../docs/fem2d/user-guide/files-and-project.html"><span class="n">2.1</span><span>Files and project settings</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/boundaries.html"><span class="n">2.2</span><span>Boundaries</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/mesh.html" aria-current="page"><span class="n">2.3</span><span>Mesh</span></a><ol class="subs"><li><a href="#menu"><span class="n">2.3.1</span><span>The Mesh menu</span></a></li><li><a href="#setup"><span class="n">2.3.2</span><span>Mesh Setup</span></a></li><li><a href="#types"><span class="n">2.3.3</span><span>The three kinds of mesh</span></a></li><li><a href="#elements"><span class="n">2.3.4</span><span>Element types</span></a></li><li><a href="#divisions"><span class="n">2.3.5</span><span>Segment divisions</span></a></li></ol></li>
+<li><a href="../../../docs/fem2d/user-guide/materials.html"><span class="n">2.4</span><span>Materials</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/loading-and-restraints.html"><span class="n">2.5</span><span>Loading and restraints</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/stages.html"><span class="n">2.6</span><span>Stages</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/groundwater.html"><span class="n">2.7</span><span>Groundwater</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/support.html"><span class="n">2.8</span><span>Support</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/joints-and-interfaces.html"><span class="n">2.9</span><span>Joints, interfaces and piles</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/analysis.html"><span class="n">2.10</span><span>Analysis</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/dynamic.html"><span class="n">2.11</span><span>Dynamic analysis</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/thermal.html"><span class="n">2.12</span><span>Thermal analysis</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/statistics.html"><span class="n">2.13</span><span>Probabilistic analysis</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/results.html"><span class="n">2.14</span><span>Results</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/view-edit-tools.html"><span class="n">2.15</span><span>View, Edit, Tools, Window and Help</span></a></li>
+</ul></details>
+<details open><summary>3 · Theory manual</summary><ul>
+<li><a href="../../../docs/fem2d/theory/formulation.html"><span class="n">3.1</span><span>Formulation</span></a></li>
+<li><a href="../../../docs/fem2d/theory/elements.html"><span class="n">3.2</span><span>Elements</span></a></li>
+<li><a href="../../../docs/fem2d/theory/solution.html"><span class="n">3.3</span><span>Solution of the non-linear equations</span></a></li>
+<li><a href="../../../docs/fem2d/theory/plasticity.html"><span class="n">3.4</span><span>Plasticity and the stress update</span></a></li>
+<li><a href="../../../docs/fem2d/theory/hoek-brown.html"><span class="n">3.5</span><span>Hoek–Brown and the power curve</span></a></li>
+<li><a href="../../../docs/fem2d/theory/advanced-models.html"><span class="n">3.6</span><span>Advanced constitutive models</span></a></li>
+<li><a href="../../../docs/fem2d/theory/strength-reduction.html"><span class="n">3.7</span><span>Shear strength reduction</span></a></li>
+<li><a href="../../../docs/fem2d/theory/stages.html"><span class="n">3.8</span><span>Initial stress and construction stages</span></a></li>
+<li><a href="../../../docs/fem2d/theory/groundwater.html"><span class="n">3.9</span><span>Groundwater and effective stress</span></a></li>
+<li><a href="../../../docs/fem2d/theory/consolidation.html"><span class="n">3.10</span><span>Consolidation and undrained analysis</span></a></li>
+<li><a href="../../../docs/fem2d/theory/structural-elements.html"><span class="n">3.11</span><span>Structural elements: liners, bolts and piles</span></a></li>
+<li><a href="../../../docs/fem2d/theory/joints-and-interfaces.html"><span class="n">3.12</span><span>Joints, interfaces and infinite elements</span></a></li>
+<li><a href="../../../docs/fem2d/theory/dynamics.html"><span class="n">3.13</span><span>Dynamic analysis</span></a></li>
+<li><a href="../../../docs/fem2d/theory/thermal.html"><span class="n">3.14</span><span>Thermal analysis</span></a></li>
+<li><a href="../../../docs/fem2d/theory/probabilistic.html"><span class="n">3.15</span><span>Probabilistic analysis</span></a></li>
+<li><a href="../../../docs/fem2d/theory/meshing.html"><span class="n">3.16</span><span>Meshing</span></a></li>
+<li><a href="../../../docs/fem2d/theory/rust-engine.html"><span class="n">3.17</span><span>The Rust engine</span></a></li>
+</ul></details>
+<details open><summary>4 · Verification</summary><ul>
+<li><a href="../../../docs/fem2d/verification/methodology.html"><span class="n">4.1</span><span>How OGR FEM2D is validated</span></a></li>
+<li><a href="../../../docs/fem2d/verification/elasticity.html"><span class="n">4.2</span><span>Elastic cases</span></a></li>
+<li><a href="../../../docs/fem2d/verification/plasticity.html"><span class="n">4.3</span><span>Plastic cases: holes and footings</span></a></li>
+<li><a href="../../../docs/fem2d/verification/strength-reduction.html"><span class="n">4.4</span><span>Strength reduction cases</span></a></li>
+<li><a href="../../../docs/fem2d/verification/structures-and-joints.html"><span class="n">4.5</span><span>Structures, joints and interfaces</span></a></li>
+<li><a href="../../../docs/fem2d/verification/water-and-consolidation.html"><span class="n">4.6</span><span>Groundwater and consolidation cases</span></a></li>
+<li><a href="../../../docs/fem2d/verification/constitutive-models.html"><span class="n">4.7</span><span>Constitutive model cases</span></a></li>
+<li><a href="../../../docs/fem2d/verification/dynamics-and-thermal.html"><span class="n">4.8</span><span>Dynamic and thermal cases</span></a></li>
+</ul></details>
+<details open><summary>5 · Reference</summary><ul>
+<li><a href="../../../docs/fem2d/reference/file-format.html"><span class="n">5.1</span><span>File formats</span></a></li>
+<li><a href="../../../docs/fem2d/reference/python-api.html"><span class="n">5.2</span><span>Python API</span></a></li>
+<li><a href="../../../docs/fem2d/reference/cli.html"><span class="n">5.3</span><span>Command line</span></a></li>
+<li><a href="../../../docs/fem2d/reference/mcp.html"><span class="n">5.4</span><span>MCP server</span></a></li>
+<li><a href="../../../docs/fem2d/reference/notation.html"><span class="n">5.5</span><span>Notation, units and signs</span></a></li>
+<li><a href="../../../docs/fem2d/reference/bibliography.html"><span class="n">5.6</span><span>Bibliography</span></a></li>
+</ul></details>
+<details open><summary>Tutorials</summary><ul>
+<li><a class="nonum" href="../../../docs/fem2d/tutorials/01-circular-tunnel.html"><span>A circular tunnel in elastic rock</span></a></li>
+<li><a class="nonum" href="../../../docs/fem2d/tutorials/02-slope-strength-reduction.html"><span>The factor of safety of a slope</span></a></li>
+<li><a class="nonum" href="../../../docs/fem2d/tutorials/03-confined-well.html"><span>Seepage to a well in a confined aquifer</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contents</button>
+<nav class="crumbs label" aria-label="Breadcrumb"><a href="../../../docs/index.html">Documentation</a><span aria-hidden="true">/</span><a href="../../../docs/fem2d/index.html">OGR FEM2D</a><span aria-hidden="true">/</span><span>2 · User guide</span></nav>
+<div class="chapter label">2.3</div>
+<h1>Mesh</h1>
+<div class="meta label"><span>Describes OGR FEM2D <span data-v="fem2d">0.0.179</span></span><span class="meta-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Source code on GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <p class="lede">The mesh is made from the boundaries in two steps: the boundaries are first divided into nodes, and the regions are then filled with elements. Both steps are in the Mesh menu, and the settings that decide them are in the Mesh Setup dialog. The mesh is saved with the model, and every value that decided it is shown with it.</p>
+
+      <h2 id="menu"><span class="secnum">2.3.1</span><span class="ht">The Mesh menu</span><a class="anchor" href="#menu" aria-label="Link to this section">#</a></h2>
+      <figure class="tbl" id="tbl-mesh-menu">
+        <figcaption><span class="fignum">Table 2.3.1</span> Entries of the Mesh menu.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Entry</th><th>Key</th><th>What it does</th><th>Operation</th></tr></thead>
+            <tbody>
+              <tr><td><span class="ui">Mesh Setup...</span></td><td><kbd>Ctrl</kbd>+<kbd>U</kbd></td><td>The settings of the mesher, with buttons to discretise and to mesh (<a href="#setup">below</a>)</td><td><code>mesh_settings</code></td></tr>
+              <tr><td><span class="ui">Segment Divisions...</span></td><td>—</td><td>Forces the number of divisions of the segments clicked next (<a href="#divisions">below</a>)</td><td><code>boundary_edit</code>, <code>set_divisions</code></td></tr>
+              <tr><td><span class="ui">Discretize</span></td><td>—</td><td>Shows the nodes every segment will have, without changing the model</td><td><code>mesh_discretize</code></td></tr>
+              <tr><td><span class="ui">Discretize and Mesh</span></td><td><kbd>Ctrl</kbd>+<kbd>M</kbd></td><td>Both steps: makes the mesh and keeps it with the model</td><td><code>mesh_generate</code></td></tr>
+              <tr><td><span class="ui">Reset Mesh</span></td><td>—</td><td>Takes the mesh away from the model; enabled only when there is one</td><td><code>mesh_reset</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p><span class="ui">Discretize</span> draws the nodes of the boundaries on the canvas and reports on the status bar how many there are and on how many segments (<em>Discretized: n nodes on m segments. Then: Mesh &gt; Discretize and Mesh</em>). <span class="ui">Discretize and Mesh</span> meshes in a separate process while the window stays responsive, with a <strong>Meshing</strong> progress dialog whose <span class="ui">Cancel</span> stops it and leaves the model as it was. When it ends, the status bar gives the number of nodes and elements, the smallest angle of the mesh and the bound B it was made with (a mapped mesh says <em>mapped</em> instead), and the number of warnings of the mesher, if there are any.</p>
+      <figure class="fig shot-fig" id="fig-mesh-slope">
+        <div class="art"><img src="../../../assets/img/shots/fem2d/fem2d-paso-t02-09-mesh-mesh-generate.webp" alt="The slope of Tutorial 2 filled with a uniform mesh of six-noded triangles of about 1 m, with the restraint symbols on the left side and base; the status bar reads Mesh: 2332 nodes, 1107 elements T6" width="1400" height="840" loading="lazy"></div>
+        <figcaption><span class="fignum">Figure 2.3.1</span> A uniform mesh of six-noded triangles with an edge length of 1 m, made with Mesh → Discretize and Mesh (<a href="../tutorials/02-slope-strength-reduction.html">Tutorial 2</a>). The status bar gives its size and element.</figcaption>
+      </figure>
+      <p>The status bar always shows the state of the mesh: <em>No mesh: Mesh &gt; Discretize and Mesh</em>, the size of the mesh (<em>Mesh: 2332 nodes, 1107 elements T6</em>), or <em>Mesh of another geometry: Mesh &gt; Discretize and Mesh</em>. Hovering over it shows what decided the mesh: the bound B and the smallest angle it guarantees, the smallest angle of the mesh, the integration rule of quadrilaterals and every warning of the mesher.</p>
+      <div class="note warn"><span class="label">A mesh of another geometry</span><p>An edit of the geometry or of the mesh settings does not delete the mesh: it keeps it, now drawn as the mesh of another geometry, and <span class="ui">Analysis → Compute</span> is disabled with the reason <em>The mesh is of another geometry: Mesh &gt; Discretize and Mesh</em>. A model with no mesh cannot be calculated either.</p></div>
+
+      <h2 id="setup"><span class="secnum">2.3.2</span><span class="ht">Mesh Setup</span><a class="anchor" href="#setup" aria-label="Link to this section">#</a></h2>
+      <p><span class="ui">Mesh → Mesh Setup...</span> holds every setting of the mesher. Its four buttons:</p>
+      <ul>
+        <li><span class="ui">Discretize</span> applies the settings and discretises the boundaries; it enables <span class="ui">Mesh</span>.</li>
+        <li><span class="ui">Mesh</span> applies the settings, meshes and closes the dialog. It stays disabled until the boundaries have been discretised, and changing the mesh type disables it again.</li>
+        <li><span class="ui">Apply</span> applies the settings and closes the dialog without meshing.</li>
+        <li><span class="ui">Cancel</span> closes it without applying.</li>
+      </ul>
+      <p>The settings are applied as one call of <code>mesh_settings</code> with only what changed, one step of undo. A refusal is shown at the foot of the dialog, which stays open.</p>
+      <figure class="fig shot-fig" id="fig-mesh-setup">
+        <div class="art"><img src="../../../assets/img/shots/fem2d/fem2d-dialogo-malla.webp" alt="The Mesh Setup dialog: Mesh type Graded, Element type 6-noded triangles, Quality bound B 1.4142 with the note smallest angle guaranteed 20.7°, the Graded group with 64 nodes on the excavations and no longest edge, the Uniform group greyed out, an empty table of refinement windows, and the buttons Mesh (disabled), Discretize, Cancel and Apply" width="840" height="993" loading="lazy"></div>
+        <figcaption><span class="fignum">Figure 2.3.2</span> Mesh Setup for the circular tunnel of <a href="../tutorials/01-circular-tunnel.html">Tutorial 1</a>: a graded mesh with 64 nodes on the excavation.</figcaption>
+      </figure>
+      <figure class="tbl" id="tbl-mesh-setup">
+        <figcaption><span class="fignum">Table 2.3.2</span> Fields of Mesh Setup. Lengths are in the unit of the project and kept in metres.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Field</th><th>Meaning</th><th>Default</th><th>Range</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Mesh type</strong></td><td>Graded, Uniform or Mapped (<a href="#types">below</a>)</td><td>Graded</td><td>—</td></tr>
+              <tr><td><strong>Element type</strong></td><td>3-noded triangles, 6-noded triangles, 4-noded quadrilaterals, 8-noded quadrilaterals. Quadrilaterals only with the mapped mesh</td><td>6-noded triangles</td><td>—</td></tr>
+              <tr><td><strong>Quality bound B</strong></td><td>Bound on the ratio of the circumradius of a triangle to its shortest edge. The note beside it gives the smallest angle it guarantees, <span class="m" data-tex="\arcsin(1/2B)"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>arcsin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>1</mn><mi mathvariant="normal">/</mi><mn>2</mn><mi>B</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\arcsin(1/2B)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">arcsin</span><span class="mopen">(</span><span class="mord">1/2</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mclose">)</span></span></span></span><!--/k--></span>. Not used by the mapped mesh</td><td class="n">1.4142 (<span class="m" data-tex="\sqrt{2}"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mn>2</mn></msqrt></mrow><annotation encoding="application/x-tex">\sqrt{2}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.04em;vertical-align:-0.1328em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9072em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord">2</span></span></span><span style="top:-2.8672em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1328em;"><span></span></span></span></span></span></span></span></span><!--/k--></span>), 20.7°</td><td>√2 to 100</td></tr>
+              <tr><td colspan="4"><em>Graded group</em></td></tr>
+              <tr><td><strong>Nodes on the excavations</strong> (<strong>Nodes on the external</strong> when the model has no excavation)</td><td>The number of nodes spread over the segments of the excavations, or of the external boundary</td><td>none: <em>(to be given)</em></td><td>1 or more</td></tr>
+              <tr><td><strong>Longest edge (optional)</strong></td><td>A bound on the length of every edge of the mesh</td><td><em>(none)</em></td><td>&gt; 0</td></tr>
+              <tr><td colspan="4"><em>Uniform group (the size alone with the mapped mesh)</em></td></tr>
+              <tr><td><strong>Element size</strong></td><td>The bound on the length of every edge, <span class="m" data-tex="h"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi></mrow><annotation encoding="application/x-tex">h</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">h</span></span></span></span><!--/k--></span></td><td><em>(to be given)</em></td><td>&gt; 0</td></tr>
+              <tr><td><strong>Number of elements (about)</strong></td><td>An approximate number of elements <span class="m" data-tex="N"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span><!--/k--></span>, from which <span class="m" data-tex="h"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi></mrow><annotation encoding="application/x-tex">h</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">h</span></span></span></span><!--/k--></span> is derived; one of the two</td><td><em>(to be given)</em></td><td>1 or more</td></tr>
+              <tr><td colspan="4"><em>Refinement windows</em></td></tr>
+              <tr><td><strong>x min, y min, x max, y max, Size</strong></td><td>A rectangle in which no edge is longer than its size. <span class="ui">Add Window</span> and <span class="ui">Remove Window</span>. Not used by the mapped mesh</td><td>none</td><td>size &gt; 0</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <div class="note warn"><span class="label">No default that changes the mesh</span><p>The number of nodes of a graded mesh and the size of a uniform one have no default: an empty field is shown as <em>(to be given)</em>, and meshing without it is refused. The mesher also refuses a value that the chosen mesh would ignore, such as a number of nodes with a uniform mesh or a window with a mapped one.</p></div>
+
+      <h2 id="types"><span class="secnum">2.3.3</span><span class="ht">The three kinds of mesh</span><a class="anchor" href="#types" aria-label="Link to this section">#</a></h2>
+      <h3 id="graded"><span class="ht">Graded</span><a class="anchor" href="#graded" aria-label="Link to this section">#</a></h3>
+      <p>The nodes given are spread over the segments of the excavations (or of the external boundary when there are no excavations) in proportion to their length, the length of the arc for arcs. Every other segment enters with its ends only (and the divisions its arcs need), and the quality refinement grades the elements from the small ones at the excavation to larger ones away from it. <strong>Longest edge</strong> caps the size of the largest elements. This is the usual mesh for a tunnel.</p>
+      <figure class="fig shot-fig" id="fig-mesh-tunnel">
+        <div class="art"><img src="../../../assets/img/shots/fem2d/fem2d-tunel-modelo-malla.webp" alt="A graded mesh of six-noded triangles around a circular tunnel, zoomed in: small elements on the circle that grow quickly with distance from it" width="1400" height="840" loading="lazy"></div>
+        <figcaption><span class="fignum">Figure 2.3.3</span> The graded mesh of <a href="../tutorials/01-circular-tunnel.html">Tutorial 1</a>: 929 nodes and 458 six-noded triangles, with the 64 nodes given spread around the excavation.</figcaption>
+      </figure>
+
+      <h3 id="uniform"><span class="ht">Uniform</span><a class="anchor" href="#uniform" aria-label="Link to this section">#</a></h3>
+      <p>Every edge is at most <span class="m" data-tex="h"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi></mrow><annotation encoding="application/x-tex">h</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">h</span></span></span></span><!--/k--></span> long: each segment of length <span class="m" data-tex="L"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi></mrow><annotation encoding="application/x-tex">L</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span></span></span></span><!--/k--></span> gets <span class="m" data-tex="\lceil L/h \rceil"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">⌈</mo><mi>L</mi><mi mathvariant="normal">/</mi><mi>h</mi><mo stretchy="false">⌉</mo></mrow><annotation encoding="application/x-tex">\lceil L/h \rceil</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">⌈</span><span class="mord mathnormal">L</span><span class="mord">/</span><span class="mord mathnormal">h</span><span class="mclose">⌉</span></span></span></span><!--/k--></span> divisions, and the refinement keeps the elements below that size. With <strong>Number of elements (about)</strong> = <span class="m" data-tex="N"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span><!--/k--></span>, the size is taken from <span class="m" data-tex="h^2 = 4A/(\sqrt{3}\,N)"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>h</mi><mn>2</mn></msup><mo>=</mo><mn>4</mn><mi>A</mi><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><msqrt><mn>3</mn></msqrt><mtext> </mtext><mi>N</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">h^2 = 4A/(\sqrt{3}\,N)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal">h</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.1572em;vertical-align:-0.25em;"></span><span class="mord">4</span><span class="mord mathnormal">A</span><span class="mord">/</span><span class="mopen">(</span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9072em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord">3</span></span></span><span style="top:-2.8672em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1328em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mclose">)</span></span></span></span><!--/k--></span>, the area <span class="m" data-tex="A"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span><!--/k--></span> of the model covered by <span class="m" data-tex="N"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span><!--/k--></span> equilateral triangles, so the mesh has roughly that many elements. The value of <span class="m" data-tex="h"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi></mrow><annotation encoding="application/x-tex">h</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">h</span></span></span></span><!--/k--></span> used goes with the mesh.</p>
+
+      <h3 id="windows"><span class="ht">Refinement windows</span><a class="anchor" href="#windows" aria-label="Link to this section">#</a></h3>
+      <p>A window bounds the size of the elements inside it, with either a graded or a uniform mesh. Windows can be nested: the strip footing of <a class="xref" href="#fig-mesh-footing">Figure 2.3.4</a> has three, of 0.25, 0.5 and 1 m, around the footing, inside a graded mesh capped at 2 m. A window that is not an axis-aligned rectangle (given through the scripting interface) is shown as <em>a polygon of n vertices</em> and kept as it is.</p>
+      <figure class="fig shot-fig" id="fig-mesh-footing">
+        <div class="art"><img src="../../../assets/img/shots/fem2d/fem2d-zapata-modelo-malla-detalle.webp" alt="Detail of a graded mesh of six-noded triangles under a strip footing at the top left of a half-model: very small elements under the footing, growing in steps to larger ones away from it; the stage tabs below run from 0.25 delta to 64 delta" width="1400" height="840" loading="lazy"></div>
+        <figcaption><span class="fignum">Figure 2.3.4</span> Three nested refinement windows under a strip footing (validation case 014): 6031 nodes, 2940 elements. The tabs are the stages of the imposed settlement.</figcaption>
+      </figure>
+
+      <h3 id="mapped"><span class="ht">Mapped</span><a class="anchor" href="#mapped" aria-label="Link to this section">#</a></h3>
+      <p>The mapped mesh fills every region that has four corners with a structured grid of quadrilaterals (or triangles, by cutting each cell along its shorter diagonal), using the blending functions of Gordon and Hall as given by <a class="cite" href="../reference/bibliography.html#zienkiewicz2000">Zienkiewicz and Taylor (2000, §9.12)</a>, which follow a curved side exactly. It is the only mesh that offers 4- and 8-noded quadrilaterals. What it needs:</p>
+      <ul>
+        <li>Every region has exactly four corners and no hole. A point between two straight segments that continue in the same direction is not a corner; every other point is, and an arc always ends a side. A model has to be split into four-sided blocks with material or stage boundaries.</li>
+        <li>Opposite sides of every region have the same number of divisions. A segment takes its forced divisions (<a href="#divisions">below</a>) or <span class="m" data-tex="\lceil L/h \rceil"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">⌈</mo><mi>L</mi><mi mathvariant="normal">/</mi><mi>h</mi><mo stretchy="false">⌉</mo></mrow><annotation encoding="application/x-tex">\lceil L/h \rceil</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">⌈</span><span class="mord mathnormal">L</span><span class="mord">/</span><span class="mord mathnormal">h</span><span class="mclose">⌉</span></span></span></span><!--/k--></span> with the <strong>Element size</strong>; the mesher then makes opposite sides agree, and where they cannot it names the region, the sides and their divisions.</li>
+        <li>The element size is needed only if some segment has no forced divisions. B and the windows are not used: the mapped mesh is not refined.</li>
+      </ul>
+      <figure class="fig shot-fig" id="fig-mesh-mapped">
+        <div class="art"><img src="../../../assets/img/shots/fem2d/fem2d-malla-mapeada-q8.webp" alt="A square model with a small square hole at its centre, divided by its diagonals into four trapezoidal blocks, each meshed with a structured grid of eight-noded quadrilaterals that are small near the hole and grow towards the outside; the status bar reads Mesh: 2741 nodes, 900 elements Q8" width="1400" height="840" loading="lazy"></div>
+        <figcaption><span class="fignum">Figure 2.3.5</span> A mapped mesh of eight-noded quadrilaterals (validation case 057): four blocks of four sides around the opening, every segment with forced divisions.</figcaption>
+      </figure>
+      <p>Joints can be used with the mapped mesh only with triangles, and only along the sides of the regions, since the mapped mesh has no other lines (<a href="joints-and-interfaces.html">Joints and interfaces</a>).</p>
+
+      <h2 id="elements"><span class="secnum">2.3.4</span><span class="ht">Element types</span><a class="anchor" href="#elements" aria-label="Link to this section">#</a></h2>
+      <figure class="tbl" id="tbl-elements">
+        <figcaption><span class="fignum">Table 2.3.3</span> The four elements. The integration rule of the quadrilaterals is shown with the mesh.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Element</th><th>Name in the dialog</th><th>Meshes</th><th>Integration</th></tr></thead>
+            <tbody>
+              <tr><td>T3</td><td>3-noded triangles</td><td>graded, uniform, mapped</td><td>one point</td></tr>
+              <tr><td>T6</td><td>6-noded triangles</td><td>graded, uniform, mapped</td><td>three points in plane strain, seven in axisymmetry</td></tr>
+              <tr><td>Q4</td><td>4-noded quadrilaterals</td><td>mapped</td><td>2 × 2 Gauss</td></tr>
+              <tr><td>Q8</td><td>8-noded quadrilaterals</td><td>mapped</td><td>reduced 2 × 2 Gauss</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>The shape functions and the integration of each element are in <a href="../theory/elements.html">Elements</a>, and the mesher itself in <a href="../theory/meshing.html">Meshing</a>. With T6 and Q8, the mid-side nodes of a side on an arc are placed on the arc.</p>
+      <div class="note warn" id="validated"><span class="label">Not validated</span><p>A plastic law is accepted only with the elements and the kind of analysis it has been validated with; with any other, <span class="ui">Analysis → Compute</span> refuses the model and says which combinations are allowed. Mohr–Coulomb is validated with T6 in plane strain and axisymmetry, Q4 in plane strain and Q8 in both; Drucker–Prager and the power curve only with T6 in plane strain; Hoek–Brown with T6 in plane strain and axisymmetry; modified Cam-Clay, the hardening-softening law and Hardening Soil with T6 and Q8 in both; the jointed rock with T6 and Q8 in plane strain. No plastic law is accepted with T3. Elastic materials are accepted with every element.</p></div>
+
+      <h2 id="divisions"><span class="secnum">2.3.5</span><span class="ht">Segment divisions</span><a class="anchor" href="#divisions" aria-label="Link to this section">#</a></h2>
+      <p><span class="ui">Mesh → Segment Divisions...</span> asks for a number of divisions (8 by default; 0 means that the mesher decides) and then applies it to every segment clicked, until <kbd>Esc</kbd>. A click on a vertex is refused: divisions belong to segments. Forced divisions are kept by every kind of mesh; the graded mesh leaves those segments out when it spreads its nodes.</p>
+      <ul>
+        <li>An arc needs at least <span class="m" data-tex="\lceil \theta / 10^\circ \rceil"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">⌈</mo><mi>θ</mi><mi mathvariant="normal">/</mi><msup><mn>10</mn><mo>∘</mo></msup><mo stretchy="false">⌉</mo></mrow><annotation encoding="application/x-tex">\lceil \theta / 10^\circ \rceil</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">⌈</span><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span><span class="mord">/1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6741em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span><span class="mclose">⌉</span></span></span></span><!--/k--></span> divisions, so that no piece of it turns more than 10°; a smaller number is refused. Without forced divisions an arc gets that many anyway.</li>
+        <li>A side with forced divisions cannot take a new vertex, and is not cut by a boundary drawn across it; take the divisions off first (set 0).</li>
+        <li>The refinement of a graded or uniform mesh keeps every node of the discretisation and may add more on a segment where the quality needs it; the notes of the mesh list where.</li>
+      </ul>
+      <div class="impl">
+        <span class="label">In OGR FEM2D</span>
+        <p>The mesh is always the same for the same input: nodes are numbered from the points of the boundaries, then the new nodes segment by segment, then the interior. If the mesher's checks reject an element with a side on an arc (a Jacobian that is not positive, or a point that falls between a piece of arc and its chord), it meshes again with twice the divisions on that circle, up to three times, before giving the error. The mesher never delivers a bad mesh silently: a mesh it cannot make is an error with its reason.</p>
+        <span class="src">Source: <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/ogr_fem2d/mesh/geometry.py" target="_blank" rel="noopener">ogr_fem2d/mesh/geometry.py</a> · <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/ogr_fem2d/mesh/mesher.py" target="_blank" rel="noopener">ogr_fem2d/mesh/mesher.py</a> · <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/ogr_fem2d/mesh/mapped.py" target="_blank" rel="noopener">ogr_fem2d/mesh/mapped.py</a> · <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/ogr_fem2d/gui/dialogs/mesh_setup.py" target="_blank" rel="noopener">ogr_fem2d/gui/dialogs/mesh_setup.py</a></span>
+      </div>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Pages">
+<a class="prev" href="../../../docs/fem2d/user-guide/boundaries.html"><span class="label">← Previous · 2.2</span><b>Boundaries</b></a>
+<a class="next" href="../../../docs/fem2d/user-guide/materials.html"><span class="label">2.4 · Next →</span><b>Materials</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/docs/fem2d/user-guide/mesh.html" target="_blank" rel="noopener">Edit this page ↗</a><a href="https://github.com/samuelsl27/OGR-FEM2D/issues" target="_blank" rel="noopener">Report a problem ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="On this page">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">On this page</span><ul><li class="h2"><a href="#menu">2.3.1 The Mesh menu</a></li><li class="h2"><a href="#setup">2.3.2 Mesh Setup</a></li><li class="h2"><a href="#types">2.3.3 The three kinds of mesh</a></li><li class="h3"><a href="#graded">Graded</a></li><li class="h3"><a href="#uniform">Uniform</a></li><li class="h3"><a href="#windows">Refinement windows</a></li><li class="h3"><a href="#mapped">Mapped</a></li><li class="h2"><a href="#elements">2.3.4 Element types</a></li><li class="h2"><a href="#divisions">2.3.5 Segment divisions</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Print this page</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Project</div><div class="v">OpenGeoRock · open-source geotechnical software</div></div>
+      <div><div class="k">Institution</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Available</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span> · SupraBlock <span data-v="suprablock">0.1.0</span></div></div>
+      <div><div class="k">Revision</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../index.html" aria-label="OpenGeoRock, home"><img src="../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Open-source geotechnical programs developed at the Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Language"><a href="../../../docs/fem2d/user-guide/mesh.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/index.html" hreflang="es" lang="es">ES</a></span>
+      </div>
+      <div>
+        <h5 class="fam-key fam-materials"><a href="../../../products/materials.html">Materials</a></h5>
+        <ul><li><a href="../../../products/data.html">OGR Data</a></li></ul>
+        <h5 class="fam-key fam-limit-equilibrium mt-m"><a href="../../../products/limit-equilibrium.html">Limit equilibrium</a></h5>
+        <ul><li><a href="../../../products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5 class="fam-key fam-finite-elements"><a href="../../../products/finite-elements.html">Finite elements</a></h5>
+        <ul><li><a href="../../../products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="fam-key fam-blocks mt-m"><a href="../../../products/blocks.html">Wedges and blocks</a></h5>
+        <ul><li><a href="../../../products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Resources</h5>
+        <ul><li><a href="../../../docs/index.html">Documentation</a></li><li><a href="../../../download/index.html">Downloads</a></li><li><a href="../../../ai/index.html">AI &amp; MCP</a></li><li><a href="../../../examples/index.html">Examples</a></li><li><a href="../../../verification/index.html">Verification</a></li></ul>
+      </div>
+      <div>
+        <h5>Project</h5>
+        <ul><li><a href="../../../about/index.html">About</a></li><li><a href="../../../about/index.html#cite">How to cite</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Email</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · The OpenGeoRock programs are free software under AGPL-3.0-or-later, with no warranty of any kind.</span>
+      <span>Pre-release versions · revised 2026-12-08</span>
+    </div>
+  </div>
+  <div class="lang-hint" role="dialog" aria-label="Idioma" lang="es">
+    ¿Prefieres leer esta web en español?
+    <div class="row"><a class="btn sm primary go" href="../../../es/index.html">Ver en español</a><button class="btn sm" type="button" data-dismiss>No, gracias</button></div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>

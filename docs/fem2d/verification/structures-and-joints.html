@@ -1,0 +1,741 @@
+<!doctype html>
+<html class="no-js" lang="en" data-root="../../../">
+<head>
+<meta charset="utf-8">
+<title>Structures, joints and interfaces — OGR FEM2D documentation</title>
+<meta name="description" content="Sixteen validation cases of OGR FEM2D for liners, beams, rock bolts, piles and joints: Einstein and Schwartz, classical beams, bolt pull-out, Kirsch on a joint, Jaeger's plane of weakness, direct shear and joints in series, with zero-thickness and XFEM joints.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/docs/fem2d/verification/structures-and-joints.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/fem2d/verification/structures-and-joints.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/fem2d/verification/structures-and-joints.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="Structures, joints and interfaces — OGR FEM2D documentation">
+<meta property="og:description" content="Sixteen validation cases of OGR FEM2D for liners, beams, rock bolts, piles and joints: Einstein and Schwartz, classical beams, bolt pull-out, Kirsch on a joint, Jaeger&#x27;s plane of weakness, direct shear and joints in series, with zero-thickness and XFEM joints.">
+<meta property="og:url" content="https://opengeorock.org/docs/fem2d/verification/structures-and-joints.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../assets/css/docs.css">
+<script src="../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../index.html" aria-label="OpenGeoRock, home">
+      <img src="../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Products <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Products · seven programs in four families</span><a class="label" href="../../../products/index.html">All products →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col fam-materials">
+              <a class="fam-label fam-key" href="../../../products/materials.html"><b>Materials</b></a>
+              <a class="mega-item" href="../../../products/data.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Available · 0.1.3</span></b><span class="d">Strength properties of rocks and soils</span></span></a>
+              <a class="mega-shot" href="../../../products/data.html" tabindex="-1"><img src="../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, laboratory fits</p>
+            </div>
+            <div class="mega-col fam-limit-equilibrium">
+              <a class="fam-label fam-key" href="../../../products/limit-equilibrium.html"><b>Limit equilibrium</b></a>
+              <a class="mega-item" href="../../../products/slip2d.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Available · 0.1.549</span></b><span class="d">2D slope stability</span></span></a>
+              <a class="mega-item" href="../../../products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planned</span></b><span class="d">3D slip surfaces</span></span></a>
+            </div>
+            <div class="mega-col fam-finite-elements">
+              <a class="fam-label fam-key" href="../../../products/finite-elements.html"><b>Finite elements</b></a>
+              <a class="mega-item" href="../../../products/fem2d.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">In development · 0.0.179</span></b><span class="d">Stress, deformation and tunnels in 2D</span></span></a>
+              <a class="mega-item" href="../../../products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planned</span></b><span class="d">3D finite elements</span></span></a>
+            </div>
+            <div class="mega-col fam-blocks">
+              <a class="fam-label fam-key" href="../../../products/blocks.html"><b>Wedges and blocks</b></a>
+              <a class="mega-item" href="../../../products/suprablock.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="34" height="34"><span><b>OGR SupraBlock <span class="st live">Available · 0.1.0</span></b><span class="d">Planar, wedge and toppling failure in rock slopes</span></span></a>
+              <a class="mega-item" href="../../../products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">In development</span></b><span class="d">Wedges around underground excavations</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Latest versions</span>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Slip2D/releases/latest" target="_blank" rel="noopener"><span><b>OGR Slip2D</b><br><span class="num">GitHub Releases · latest</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Data/releases/latest" target="_blank" rel="noopener"><span><b>OGR Data</b><br><span class="num">GitHub Releases · latest</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-SupraBlock/releases/latest" target="_blank" rel="noopener"><span><b>OGR SupraBlock</b><br><span class="num">GitHub Releases · latest</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../download/index.html">All downloads <span>→</span></a></li>
+                <li><a href="../../../ai/index.html">AI and the MCP server <span>→</span></a></li>
+                <li><a href="../../../docs/index.html">Documentation by program <span>→</span></a></li>
+                <li><a href="../../../verification/index.html">Verification <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Code on GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../docs/index.html" data-nav="docs" aria-current="page">Documentation</a>
+      <a href="../../../download/index.html" data-nav="download">Downloads</a>
+      <a href="../../../ai/index.html" data-nav="ai">AI &amp; MCP</a>
+      <a href="../../../examples/index.html" data-nav="examples">Examples</a>
+      <a href="../../../verification/index.html" data-nav="verification">Verification</a>
+      <a href="../../../about/index.html" data-nav="about">About</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Language"><a href="../../../docs/fem2d/verification/structures-and-joints.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/index.html" hreflang="es" lang="es">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Main (mobile)">
+    <span class="label fam-key fam-materials">Materials</span>
+    <a href="../../../products/data.html"><img src="../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label fam-key fam-limit-equilibrium">Limit equilibrium</span>
+    <a href="../../../products/slip2d.html"><img src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label fam-key fam-finite-elements">Finite elements</span>
+    <a href="../../../products/fem2d.html"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.179</small></a>
+    <span class="label fam-key fam-blocks">Wedges and blocks</span>
+    <a href="../../../products/suprablock.html"><img src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="28" height="28">OGR SupraBlock<small>0.1.0</small></a>
+    <a href="../../../products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>In development</small></a>
+    <span class="label">Resources</span>
+    <a href="../../../products/index.html" data-nav="products">All products</a>
+    <a href="../../../docs/index.html" data-nav="docs" aria-current="page">Documentation</a>
+    <a href="../../../download/index.html" data-nav="download">Downloads</a>
+    <a href="../../../ai/index.html" data-nav="ai">AI &amp; MCP</a>
+    <a href="../../../examples/index.html" data-nav="examples">Examples</a>
+    <a href="../../../verification/index.html" data-nav="verification">Verification</a>
+    <a href="../../../about/index.html" data-nav="about">About</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Code on GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Language"><a href="../../../docs/fem2d/verification/structures-and-joints.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/index.html" hreflang="es" lang="es">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Search the documentation  /" aria-label="Search the documentation" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programs"><a href="../../../docs/data/index.html"><img src="../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../docs/slip2d/index.html"><img src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><a href="../../../docs/fem2d/index.html" aria-current="true"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>0.0.179</small></a><span class="soon" title="In preparation"><img src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>In preparation</small></span><a href="../../../docs/infrablock/index.html"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
+<nav class="doc-nav" aria-label="Documentation">
+<a class="home" href="../../../docs/fem2d/index.html"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"> OGR FEM2D</a>
+<span class="prog-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Source code on GitHub ↗</a></span>
+<details open><summary>1 · Getting started</summary><ul>
+<li><a href="../../../docs/fem2d/getting-started/installation.html"><span class="n">1.1</span><span>Installation</span></a></li>
+<li><a href="../../../docs/fem2d/getting-started/quick-start.html"><span class="n">1.2</span><span>Quick start</span></a></li>
+<li><a href="../../../docs/fem2d/getting-started/interface.html"><span class="n">1.3</span><span>The interface</span></a></li>
+</ul></details>
+<details open><summary>2 · User guide</summary><ul>
+<li><a href="../../../docs/fem2d/user-guide/files-and-project.html"><span class="n">2.1</span><span>Files and project settings</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/boundaries.html"><span class="n">2.2</span><span>Boundaries</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/mesh.html"><span class="n">2.3</span><span>Mesh</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/materials.html"><span class="n">2.4</span><span>Materials</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/loading-and-restraints.html"><span class="n">2.5</span><span>Loading and restraints</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/stages.html"><span class="n">2.6</span><span>Stages</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/groundwater.html"><span class="n">2.7</span><span>Groundwater</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/support.html"><span class="n">2.8</span><span>Support</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/joints-and-interfaces.html"><span class="n">2.9</span><span>Joints, interfaces and piles</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/analysis.html"><span class="n">2.10</span><span>Analysis</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/dynamic.html"><span class="n">2.11</span><span>Dynamic analysis</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/thermal.html"><span class="n">2.12</span><span>Thermal analysis</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/statistics.html"><span class="n">2.13</span><span>Probabilistic analysis</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/results.html"><span class="n">2.14</span><span>Results</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/view-edit-tools.html"><span class="n">2.15</span><span>View, Edit, Tools, Window and Help</span></a></li>
+</ul></details>
+<details open><summary>3 · Theory manual</summary><ul>
+<li><a href="../../../docs/fem2d/theory/formulation.html"><span class="n">3.1</span><span>Formulation</span></a></li>
+<li><a href="../../../docs/fem2d/theory/elements.html"><span class="n">3.2</span><span>Elements</span></a></li>
+<li><a href="../../../docs/fem2d/theory/solution.html"><span class="n">3.3</span><span>Solution of the non-linear equations</span></a></li>
+<li><a href="../../../docs/fem2d/theory/plasticity.html"><span class="n">3.4</span><span>Plasticity and the stress update</span></a></li>
+<li><a href="../../../docs/fem2d/theory/hoek-brown.html"><span class="n">3.5</span><span>Hoek–Brown and the power curve</span></a></li>
+<li><a href="../../../docs/fem2d/theory/advanced-models.html"><span class="n">3.6</span><span>Advanced constitutive models</span></a></li>
+<li><a href="../../../docs/fem2d/theory/strength-reduction.html"><span class="n">3.7</span><span>Shear strength reduction</span></a></li>
+<li><a href="../../../docs/fem2d/theory/stages.html"><span class="n">3.8</span><span>Initial stress and construction stages</span></a></li>
+<li><a href="../../../docs/fem2d/theory/groundwater.html"><span class="n">3.9</span><span>Groundwater and effective stress</span></a></li>
+<li><a href="../../../docs/fem2d/theory/consolidation.html"><span class="n">3.10</span><span>Consolidation and undrained analysis</span></a></li>
+<li><a href="../../../docs/fem2d/theory/structural-elements.html"><span class="n">3.11</span><span>Structural elements: liners, bolts and piles</span></a></li>
+<li><a href="../../../docs/fem2d/theory/joints-and-interfaces.html"><span class="n">3.12</span><span>Joints, interfaces and infinite elements</span></a></li>
+<li><a href="../../../docs/fem2d/theory/dynamics.html"><span class="n">3.13</span><span>Dynamic analysis</span></a></li>
+<li><a href="../../../docs/fem2d/theory/thermal.html"><span class="n">3.14</span><span>Thermal analysis</span></a></li>
+<li><a href="../../../docs/fem2d/theory/probabilistic.html"><span class="n">3.15</span><span>Probabilistic analysis</span></a></li>
+<li><a href="../../../docs/fem2d/theory/meshing.html"><span class="n">3.16</span><span>Meshing</span></a></li>
+<li><a href="../../../docs/fem2d/theory/rust-engine.html"><span class="n">3.17</span><span>The Rust engine</span></a></li>
+</ul></details>
+<details open><summary>4 · Verification</summary><ul>
+<li><a href="../../../docs/fem2d/verification/methodology.html"><span class="n">4.1</span><span>How OGR FEM2D is validated</span></a></li>
+<li><a href="../../../docs/fem2d/verification/elasticity.html"><span class="n">4.2</span><span>Elastic cases</span></a></li>
+<li><a href="../../../docs/fem2d/verification/plasticity.html"><span class="n">4.3</span><span>Plastic cases: holes and footings</span></a></li>
+<li><a href="../../../docs/fem2d/verification/strength-reduction.html"><span class="n">4.4</span><span>Strength reduction cases</span></a></li>
+<li><a href="../../../docs/fem2d/verification/structures-and-joints.html" aria-current="page"><span class="n">4.5</span><span>Structures, joints and interfaces</span></a><ol class="subs"><li><a href="#summary"><span class="n">4.5.1</span><span>The cases at a glance</span></a></li><li><a href="#what-is-checked"><span class="n">4.5.2</span><span>What these cases check</span></a></li><li><a href="#findings"><span class="n">4.5.3</span><span>Findings</span></a></li><li><a href="#cases"><span class="n">4.5.4</span><span>Case by case</span></a></li><li><a href="#references"><span class="n">4.5.5</span><span>References</span></a></li></ol></li>
+<li><a href="../../../docs/fem2d/verification/water-and-consolidation.html"><span class="n">4.6</span><span>Groundwater and consolidation cases</span></a></li>
+<li><a href="../../../docs/fem2d/verification/constitutive-models.html"><span class="n">4.7</span><span>Constitutive model cases</span></a></li>
+<li><a href="../../../docs/fem2d/verification/dynamics-and-thermal.html"><span class="n">4.8</span><span>Dynamic and thermal cases</span></a></li>
+</ul></details>
+<details open><summary>5 · Reference</summary><ul>
+<li><a href="../../../docs/fem2d/reference/file-format.html"><span class="n">5.1</span><span>File formats</span></a></li>
+<li><a href="../../../docs/fem2d/reference/python-api.html"><span class="n">5.2</span><span>Python API</span></a></li>
+<li><a href="../../../docs/fem2d/reference/cli.html"><span class="n">5.3</span><span>Command line</span></a></li>
+<li><a href="../../../docs/fem2d/reference/mcp.html"><span class="n">5.4</span><span>MCP server</span></a></li>
+<li><a href="../../../docs/fem2d/reference/notation.html"><span class="n">5.5</span><span>Notation, units and signs</span></a></li>
+<li><a href="../../../docs/fem2d/reference/bibliography.html"><span class="n">5.6</span><span>Bibliography</span></a></li>
+</ul></details>
+<details open><summary>Tutorials</summary><ul>
+<li><a class="nonum" href="../../../docs/fem2d/tutorials/01-circular-tunnel.html"><span>A circular tunnel in elastic rock</span></a></li>
+<li><a class="nonum" href="../../../docs/fem2d/tutorials/02-slope-strength-reduction.html"><span>The factor of safety of a slope</span></a></li>
+<li><a class="nonum" href="../../../docs/fem2d/tutorials/03-confined-well.html"><span>Seepage to a well in a confined aquifer</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contents</button>
+<nav class="crumbs label" aria-label="Breadcrumb"><a href="../../../docs/index.html">Documentation</a><span aria-hidden="true">/</span><a href="../../../docs/fem2d/index.html">OGR FEM2D</a><span aria-hidden="true">/</span><span>4 · Verification</span></nav>
+<div class="chapter label">4.5</div>
+<h1>Structures, joints and interfaces</h1>
+<div class="meta label"><span>Describes OGR FEM2D <span data-v="fem2d">0.0.179</span></span><span class="meta-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Source code on GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <p class="lede">Sixteen cases check what the program adds to the ground: liners and beams, rock bolts, piles, structural interfaces and joints, both as zero-thickness elements that follow the mesh and as XFEM joints that cut it. Most compare with closed forms; one compares bolts with a smeared solution; one, the reinforced embankment of case 037, is held back.</p>
+
+      <h2 id="summary"><span class="secnum">4.5.1</span><span class="ht">The cases at a glance</span><a class="anchor" href="#summary" aria-label="Link to this section">#</a></h2>
+      <p>Thirteen cases meet their tolerances as written. Cases 025 and 030 meet them after the owner changed one comparison each once it was measured; case 029 is a comparison without a tolerance; case 037 is not measured by OGR FEM2D (<a class="xref" href="#tbl-summary-structures-and-joints">Table 4.5.1</a>).</p>
+      <!-- resumen:structures-and-joints -->
+      <figure class="tbl" id="tbl-summary-structures-and-joints">
+        <figcaption><span class="fignum">Table 4.5.1</span> The cases of this page. The worst ratio is the largest |error|/tolerance over the comparisons of the case that have a tolerance; below 1 the comparison is met.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Case</th><th>Title</th><th>Reference</th><th>Element</th><th>Worst ratio</th><th>Verdict</th><th>Measured with</th></tr></thead>
+            <tbody>
+              <tr><td><a href="#case-025">025</a></td><td>Lined circular tunnel in an elastic medium (Einstein and Schwartz, no slip)</td><td>closed form</td><td>T6</td><td class="n">0.47</td><td>accepted</td><td>0.0.179</td></tr>
+              <tr><td><a href="#case-026">026</a></td><td>Five classical beams (statics)</td><td>closed form</td><td>beams (2-node Euler–Bernoulli, 3-node Timoshenko)</td><td class="n">0.83</td><td>meets</td><td>0.0.48</td></tr>
+              <tr><td><a href="#case-027">027</a></td><td>Pull-out of a friction rock bolt (bar with an interface)</td><td>closed form</td><td>T6</td><td class="n">0.023</td><td>meets</td><td>0.0.174, 0.0.52</td></tr>
+              <tr><td><a href="#case-028">028</a></td><td>Pull-out of a fully bonded bolt: the bond stress (Farmer)</td><td>closed form</td><td>T6</td><td class="n">0.074</td><td>meets</td><td>0.0.174, 0.0.52</td></tr>
+              <tr><td><a href="#case-029">029</a></td><td>Circular tunnel with radial end-anchored and fully bonded bolts (comparison)</td><td>comparison</td><td>T6</td><td class="n">—</td><td>meets</td><td>0.0.52</td></tr>
+              <tr><td><a href="#case-030">030</a></td><td>Radial joint from the wall of a tunnel in an elastic medium (Kirsch)</td><td>closed form</td><td>T6 + zero-thickness joint</td><td class="n">0.86</td><td>accepted</td><td>0.0.179</td></tr>
+              <tr><td><a href="#case-031">031</a></td><td>Rock column with a joint: the plane of weakness (Jaeger)</td><td>closed form</td><td>T6 + zero-thickness joint</td><td class="n">1 × 10⁻¹¹</td><td>meets</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-032">032</a></td><td>Direct shear of a joint under uniform stresses</td><td>identity</td><td>T6 + zero-thickness joint</td><td class="n">6 × 10⁻¹¹</td><td>meets</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-033">033</a></td><td>Rock columns with horizontal joints: rock and joints in series</td><td>closed form</td><td>T6 + zero-thickness joint</td><td class="n">3 × 10⁻⁶</td><td>meets</td><td>0.0.57</td></tr>
+              <tr><td><a href="#case-035">035</a></td><td>Lined tunnel with an infinite outer boundary, bonded and with full slip</td><td>closed form</td><td>T6</td><td class="n">0.17</td><td>meets</td><td>0.0.62</td></tr>
+              <tr><td><a href="#case-036">036</a></td><td>Pile loaded at its head in cohesionless soil: shaft and base</td><td>closed form</td><td>T6</td><td class="n">0.5</td><td>meets</td><td>0.0.62</td></tr>
+              <tr><td><a href="#case-037">037</a></td><td>(held back: its card names a commercial program)</td><td>comparison</td><td>—</td><td class="n">—</td><td>not measured in this version</td><td>—</td></tr>
+              <tr><td><a href="#case-081">081</a></td><td>Radial joint from the wall of a tunnel with XFEM (Kirsch)</td><td>closed form</td><td>T6 + XFEM joint</td><td class="n">0.78</td><td>meets</td><td>0.0.143</td></tr>
+              <tr><td><a href="#case-082">082</a></td><td>Rock column with an XFEM joint: the plane of weakness (Jaeger)</td><td>closed form</td><td>T6 + XFEM joint</td><td class="n">5 × 10⁻⁷</td><td>meets</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-083">083</a></td><td>Direct shear of an XFEM joint under uniform stresses</td><td>identity</td><td>T3 and T6 + XFEM joint</td><td class="n">2 × 10⁻⁴</td><td>meets</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-092">092</a></td><td>Rock column with a joint and pore pressure: the plane of weakness in effective stress</td><td>closed form</td><td>T6 + zero-thickness and XFEM joints</td><td class="n">4 × 10⁻⁷</td><td>meets</td><td>0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <!-- /resumen -->
+
+      <figure class="fig" id="fig-ver-structures-and-joints">
+        <div class="art"><!-- svg:ver-structures-and-joints --><svg class="dg" id="fig-ver-structures-and-joints-svg" viewBox="0 0 640 380" role="img" aria-labelledby="fig-ver-structures-and-joints-t"><title id="fig-ver-structures-and-joints-t">Structures, joints and interfaces: the ratio of the error to the tolerance of every comparison of each case, on a logarithmic scale; a ring marks a comparison past its tolerance</title>
+<rect class="s0" x="532.9" y="24" width="77.1" height="310"/>
+<path class="thin" d="M70 334H610"/>
+<path class="thin" d="M70.0 334v5"/>
+<text class="mute" x="70.0" y="352" text-anchor="middle">10<tspan dy="-6" font-size="9">−12</tspan></text>
+<path class="thin" d="M147.1 334v5"/>
+<text class="mute" x="147.1" y="352" text-anchor="middle">10<tspan dy="-6" font-size="9">−10</tspan></text>
+<path class="thin" d="M224.3 334v5"/>
+<text class="mute" x="224.3" y="352" text-anchor="middle">10<tspan dy="-6" font-size="9">−8</tspan></text>
+<path class="thin" d="M301.4 334v5"/>
+<text class="mute" x="301.4" y="352" text-anchor="middle">10<tspan dy="-6" font-size="9">−6</tspan></text>
+<path class="thin" d="M378.6 334v5"/>
+<text class="mute" x="378.6" y="352" text-anchor="middle">10<tspan dy="-6" font-size="9">−4</tspan></text>
+<path class="thin" d="M455.7 334v5"/>
+<text class="mute" x="455.7" y="352" text-anchor="middle">10<tspan dy="-6" font-size="9">−2</tspan></text>
+<path class="thin" d="M532.9 334v5"/>
+<text class="mute" x="532.9" y="352" text-anchor="middle">1</text>
+<path class="thin" d="M610.0 334v5"/>
+<text class="mute" x="610.0" y="352" text-anchor="middle">10<tspan dy="-6" font-size="9">2</tspan></text>
+<path class="dash" d="M532.9 24V334"/>
+<text class="mute" x="610.0" y="18" text-anchor="end">past the tolerance</text>
+<text x="340" y="372" text-anchor="middle">|error| / tolerance (values ≤ 10<tspan dy="-6" font-size="9">−12</tspan><tspan dy="6"> are drawn at the left edge)</tspan></text>
+<text class="mute" x="60" y="44.0" text-anchor="end">025</text>
+<path class="thin dash" d="M70 40.0H610"/>
+<circle class="pt" cx="520.3" cy="40.0" r="3"/>
+<text class="mute" x="60" y="64.0" text-anchor="end">026</text>
+<path class="thin dash" d="M70 60.0H610"/>
+<circle class="pt" cx="417.0" cy="60.0" r="3"/>
+<circle class="pt" cx="447.2" cy="60.0" r="3"/>
+<circle class="pt" cx="499.9" cy="60.0" r="3"/>
+<circle class="pt" cx="529.7" cy="60.0" r="3"/>
+<circle class="pt" cx="512.1" cy="60.0" r="3"/>
+<circle class="pt" cx="527.4" cy="60.0" r="3"/>
+<text class="mute" x="60" y="84.0" text-anchor="end">027</text>
+<path class="thin dash" d="M70 80.0H610"/>
+<circle class="pt" cx="447.1" cy="80.0" r="3"/>
+<circle class="pt" cx="442.7" cy="80.0" r="3"/>
+<circle class="pt" cx="399.1" cy="80.0" r="3"/>
+<circle class="pt" cx="464.6" cy="80.0" r="3"/>
+<circle class="pt" cx="465.6" cy="80.0" r="3"/>
+<circle class="pt" cx="469.7" cy="80.0" r="3"/>
+<text class="mute" x="60" y="104.0" text-anchor="end">028</text>
+<path class="thin dash" d="M70 100.0H610"/>
+<circle class="pt" cx="489.2" cy="100.0" r="3"/>
+<circle class="pt" cx="489.2" cy="100.0" r="3"/>
+<text class="mute" x="60" y="124.0" text-anchor="end">029</text>
+<path class="thin dash" d="M70 120.0H610"/>
+<text class="mute" x="60" y="144.0" text-anchor="end">030</text>
+<path class="thin dash" d="M70 140.0H610"/>
+<circle class="pt" cx="506.9" cy="140.0" r="3"/>
+<circle class="pt" cx="508.1" cy="140.0" r="3"/>
+<circle class="pt" cx="530.3" cy="140.0" r="3"/>
+<circle class="pt" cx="503.7" cy="140.0" r="3"/>
+<circle class="pt" cx="496.8" cy="140.0" r="3"/>
+<circle class="pt" cx="515.1" cy="140.0" r="3"/>
+<text class="mute" x="60" y="164.0" text-anchor="end">031</text>
+<path class="thin dash" d="M70 160.0H610"/>
+<circle class="pt" cx="109.4" cy="160.0" r="3"/>
+<circle class="pt" cx="70.0" cy="160.0" r="3"/>
+<circle class="pt" cx="108.8" cy="160.0" r="3"/>
+<circle class="pt" cx="70.0" cy="160.0" r="3"/>
+<text class="mute" x="60" y="184.0" text-anchor="end">032</text>
+<path class="thin dash" d="M70 180.0H610"/>
+<circle class="pt" cx="138.4" cy="180.0" r="3"/>
+<text class="mute" x="60" y="204.0" text-anchor="end">033</text>
+<path class="thin dash" d="M70 200.0H610"/>
+<circle class="pt" cx="319.8" cy="200.0" r="3"/>
+<circle class="pt" cx="319.8" cy="200.0" r="3"/>
+<text class="mute" x="60" y="224.0" text-anchor="end">035</text>
+<path class="thin dash" d="M70 220.0H610"/>
+<circle class="pt" cx="503.2" cy="220.0" r="3"/>
+<circle class="pt" cx="490.7" cy="220.0" r="3"/>
+<text class="mute" x="60" y="244.0" text-anchor="end">036</text>
+<path class="thin dash" d="M70 240.0H610"/>
+<circle class="pt" cx="514.5" cy="240.0" r="3"/>
+<circle class="pt" cx="521.2" cy="240.0" r="3"/>
+<text class="mute" x="60" y="264.0" text-anchor="end">081</text>
+<path class="thin dash" d="M70 260.0H610"/>
+<circle class="pt" cx="511.1" cy="260.0" r="3"/>
+<circle class="pt" cx="527.9" cy="260.0" r="3"/>
+<circle class="pt" cx="526.1" cy="260.0" r="3"/>
+<circle class="pt" cx="492.5" cy="260.0" r="3"/>
+<circle class="pt" cx="528.7" cy="260.0" r="3"/>
+<circle class="pt" cx="455.7" cy="260.0" r="3"/>
+<text class="mute" x="60" y="284.0" text-anchor="end">082</text>
+<path class="thin dash" d="M70 280.0H610"/>
+<circle class="pt" cx="289.5" cy="280.0" r="3"/>
+<circle class="pt" cx="282.8" cy="280.0" r="3"/>
+<circle class="pt" cx="285.0" cy="280.0" r="3"/>
+<circle class="pt" cx="277.4" cy="280.0" r="3"/>
+<text class="mute" x="60" y="304.0" text-anchor="end">083</text>
+<path class="thin dash" d="M70 300.0H610"/>
+<circle class="pt" cx="386.4" cy="300.0" r="3"/>
+<text class="mute" x="60" y="324.0" text-anchor="end">092</text>
+<path class="thin dash" d="M70 320.0H610"/>
+<circle class="pt" cx="115.8" cy="320.0" r="3"/>
+<circle class="pt" cx="285.2" cy="320.0" r="3"/>
+<circle class="pt" cx="71.0" cy="320.0" r="3"/>
+<circle class="pt" cx="277.5" cy="320.0" r="3"/>
+<circle class="pt" cx="116.0" cy="320.0" r="3"/>
+<circle class="pt" cx="268.3" cy="320.0" r="3"/>
+<circle class="pt" cx="79.3" cy="320.0" r="3"/>
+<circle class="pt" cx="257.4" cy="320.0" r="3"/>
+</svg><!-- /svg:ver-structures-and-joints --></div>
+        <figcaption><span class="fignum">Figure 4.5.1</span> Each comparison of the structural and joint cases as the ratio of its error to its tolerance (logarithmic scale). The points far to the left are identities and plateaus that the program reproduces to rounding; the ring is the shear traction at the wall in case 030, past the 3 % written first and within the 4 % set afterwards.</figcaption>
+      </figure>
+
+      <h2 id="what-is-checked"><span class="secnum">4.5.2</span><span class="ht">What these cases check</span><a class="anchor" href="#what-is-checked" aria-label="Link to this section">#</a></h2>
+      <h3 id="liners-bolts-piles"><span class="ht">Liners, bolts and piles</span><a class="anchor" href="#liners-bolts-piles" aria-label="Link to this section">#</a></h3>
+      <p>Case 025 is a circular tunnel lined with two-node beams in elastic ground, with the liner bonded to the rock, compared with <a class="cite" href="../reference/bibliography.html#schwartz1980">Schwartz and Einstein (1980)</a>; case 035 is the same tunnel with an infinite outer boundary and with the liner bonded and fully slipping. Case 026 checks five classical beams with no ground at all. Cases 027 and 028 pull a bolt out of rigid rock through a slipping and an elastic interface, and case 029 compares end-anchored and fully bonded bolts around a tunnel with a solution in which the bolts are smeared over the rock. Case 036 loads a pile until its shaft and its base reach their strength.</p>
+      <h3 id="joints"><span class="ht">Joints</span><a class="anchor" href="#joints" aria-label="Link to this section">#</a></h3>
+      <p>Case 030 runs a joint radially from the wall of a tunnel and compares its tractions with the Kirsch stresses resolved onto it; a nearly rigid joint must give the continuum back. Case 031 is a rock column with one joint, loaded until it slides at the stress of Jaeger's plane of weakness, case 032 a direct shear test whose every joint pair must follow the law exactly, and case 033 columns with horizontal joints whose shortening is rock and joints in series. Cases 081 to 083 repeat 030 to 032 with XFEM joints, and case 092 repeats the plane of weakness with pore pressure, in effective stress, with both kinds of joint.</p>
+      <p>A conforming joint and an XFEM joint give the same plateau in cases 031/082 and 092 to within 2.5 × 10⁻⁹. The XFEM version of the radial joint (081) needs a finer mesh in angle than the conforming one (100 × 352 instead of 60 × 90).</p>
+
+      <h3 id="case-037-summary"><span class="ht">The reinforced embankment (case 037)</span><a class="anchor" href="#case-037-summary" aria-label="Link to this section">#</a></h3>
+      <p>The card of case 037 names a commercial program, so its generated page is held back and this manual gives no table for it. The case is a 7 m embankment of cohesionless fill on soft clay, reinforced by a geosynthetic. What is measured is the limit-equilibrium factor of OGR Slip2D on the two given circles, which agrees with the published values to between 0.1 and 2.7 %. The strength reduction of OGR FEM2D is not measured, by a decision of the owner of 2026-12-08: the face of the upper fill (c′ = 0, φ′ = 35°) stands at 39°, so it cannot stand on its own (tan 35°/tan 39° = 0.86); the stage that applies the weight does not converge, because a cohesionless fill on a free surface has no stiffness at the apex of the Mohr–Coulomb cone; and with the geosynthetic the tangent is singular with its joints of zero cohesion and no tension.</p>
+
+      <h2 id="findings"><span class="secnum">4.5.3</span><span class="ht">Findings</span><a class="anchor" href="#findings" aria-label="Link to this section">#</a></h2>
+      <div class="note warn"><span class="label">Decided after measuring</span><p>In case 025, the thrust N meets 1 % (+0.47 % at the worst node), and so does the face in tension at the crown. The bending moment does not approach the source: with refinement it converges to −12.6 % of the source's largest moment, far from the 2 % written before measuring. The moment is a small difference of terms of order one (1 − 2a<sub>2</sub>* + 2b<sub>2</sub>* = 0.030), and the ring relation of the source (its eq. A.24b) uses the curvature without the extension; that hypothesis has not been checked. On 2026-12-07 the owner made the moment informative. In case 030, with the joint of the card, the shear traction at the wall pair is 3.44 % of the largest |τ| (Kirsch gives 0 there; the model, −0.083 MPa), past the 3 % written first. It is not the mesh (3.47 % with 100 × 90) but the flexible joint next to a free wall: it drops with the stiffness (0.38 % with k<sub>n</sub> = 10⁷ MPa/m). On 2026-12-08 the owner set 4 % for that pair only.</p></div>
+      <div class="note warn"><span class="label">Known limitation</span><p>In case 031, with the column loaded by an imposed displacement, as the case was first written, the first set of joint angles does not converge for several angles (45°, 50°, 60° and 90° with h = 0.5 m): the return to the apex with ψ = 0 fails in the first iteration of a step. Where it converges the plateau is exact. The case loads that set by pressure, as its card does. In case 029, the head force of a fully bonded bolt falls as the mesh is refined (−22 %, −25 % and −41 % with the three meshes): it is a point force in a two-dimensional model. Inside the bolt the force tends to the smeared solution.</p></div>
+      <div class="note"><span class="label">Comparison</span><p>In case 029 the end-anchored bolts differ from the smeared solution with the sign and the cause expected before measuring (a smaller force and a larger wall displacement, growing with refinement), but by less than the band written then (−1.4 % and −5.3 % in the force against −10 % to −30 %). The owner was told and the band was not changed. Case 028's law, Farmer's exponential, is the same equation as the reference with rounded numbers and sits 5.5 % below it at the head; the test checks that it differs by more than 3 %.</p></div>
+      <div class="note"><span class="label">Found while measuring</span><p>Case 032 uncovered a solver fault older than the joints: after the imposed part of a step the residual sat at rounding (7 × 10⁻¹⁹) and the line search worked on that noise. It was corrected in version 0.0.57. Case 036 changed how the shaft joint of a pile is scaled: scaling the whole joint by perimeter/(2 × spacing) raised its normal stress about nine times; since 2026-12-08 only the shear stiffness and strength are scaled.</p></div>
+
+      <h2 id="cases"><span class="secnum">4.5.4</span><span class="ht">Case by case</span><a class="anchor" href="#cases" aria-label="Link to this section">#</a></h2>
+      <p>In the tables, <sup>c</sup> marks a value computed for this manual with version 0.0.179 (commit 5a0ac34); <sup>n</sup> marks an error normalised by a scale of the case (for the joints, the largest |τ| of Kirsch along the joint; for the bolts, the load at the head). A collapse stress "bounded by load stages" has no single measured value: the column converges at (1 − tolerance) times the reference stress and fails before (1 + tolerance) times it.</p>
+      <!-- casos:structures-and-joints -->
+      <h3 id="case-025"><span class="ht">Case 025: Lined circular tunnel in an elastic medium (Einstein and Schwartz, no slip)</span><a class="anchor" href="#case-025" aria-label="Link to this section">#</a></h3>
+      <p>A 2.5 m radius tunnel in elastic ground (E = 6000 MPa, ν = 0.2) under σxx = 30 MPa and σyy = 15 MPa (K = 2), with a continuous 0.5 m elastic Euler–Bernoulli lining (E = 20 000 MPa, ν = 0.2) installed as the tunnel is excavated; quarter model with the outer boundary fixed at 100a. The axial thrust at every lining node is compared with the closed-form solution of Schwartz and Einstein (14.61 MN/m at the springline to 36.62 MN/m at the crown), the face in tension at the crown is checked, and the bending moment is given for information.</p>
+      <p class="case-meta">Reference (closed form): <a class="cite" href="../reference/bibliography.html#schwartz1980">Schwartz and Einstein (1980)</a>, §2.2, eqs. (2.1)–(2.2), and §2.4 (no slip), eqs. (2.4a)–(2.4h), pp. 12 and 24–25. Analysis: plane strain, linear elastic ground and lining, one excavation stage with the lining installed. Mesh: quarter annulus of six-node triangles, 32 radial × 16 circumferential divisions, radial growth 1.3^½, outer boundary at 100a; 2-node Euler–Bernoulli beams on the 33 wall nodes. Measured in the test suite (<code>tests/test_case_025_v0048.py</code>).</p>
+      <figure class="tbl" id="tbl-case-025">
+        <figcaption><span class="fignum">Table 4.5.2</span> Case 025: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>axial thrust N, worst of the 33 lining nodes (θ = 2.81°)</td><td class="n">14.664</td><td>MN/m</td><td class="n">14.734</td><td class="n">+0.473 %</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>face in tension at the crown (θ = 90°)</td><td class="n">outer</td><td></td><td class="n">outer</td><td class="n">—</td><td class="n">none</td><td>meets</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>bending moment M, worst node, relative to max|M| of the source (for information)</td><td class="n">0.7031</td><td>MN·m/m</td><td class="n">—</td><td class="n">−15 %<sup>n</sup></td><td class="n">none</td><td>accepted</td><td class="n">0.0.179<sup>c</sup></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-026"><span class="ht">Case 026: Five classical beams (statics)</span><a class="anchor" href="#case-026" aria-label="Link to this section">#</a></h3>
+      <p>Beams alone, with w = 10 kN/m and L = 10 m: simply supported; cantilever; propped cantilever; propped cantilever with a hinge at 8 m; and a three-hinged semicircular arch of radius 5 m loaded per unit arc length. Shear force and bending moment every metre (and the axial force every 15° in the arch) are compared with statics, with the Euler–Bernoulli and the Timoshenko formulations.</p>
+      <p class="case-meta">Reference (closed form): The statics of the beams (equilibrium, and compatibility for the propped beam), worked out in the project; the card gives no author. Analysis: linear elastic beams in the plane, without ground, one stage. Mesh: 10 beam elements per straight beam (three-node with Timoshenko) and 12 per arch (chords with Euler–Bernoulli, curved three-node with Timoshenko). Measured in the test suite (<code>tests/test_case_026_v0048.py</code>).</p>
+      <figure class="tbl" id="tbl-case-026">
+        <figcaption><span class="fignum">Table 4.5.3</span> Case 026: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>V and M, straight beams 1–4, Euler–Bernoulli (10 elements)</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+9.9 × 10⁻¹³</td><td class="n">1.0 × 10⁻⁹</td><td>meets</td><td class="n">0.0.48</td></tr>
+              <tr><td>V and M, straight beams 1–4, Timoshenko (10 elements)</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+0.006 %</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.48</td></tr>
+              <tr><td>N, V and M, arch, Timoshenko curved elements (12)</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+0.14 %</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.48</td></tr>
+              <tr><td>N and V at the vertices, arch, Euler–Bernoulli chords (12), read in the bisector axes</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+0.83 %</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.48</td></tr>
+              <tr><td>M, arch, Euler–Bernoulli chords (12)</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+0.29 %</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.48</td></tr>
+              <tr><td>support reactions of the arch, Euler–Bernoulli chords (12)</td><td class="n">28.54</td><td>kN</td><td class="n">—</td><td class="n">+0.72 %</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.48</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-027"><span class="ht">Case 027: Pull-out of a friction rock bolt (bar with an interface)</span><a class="anchor" href="#case-027" aria-label="Link to this section">#</a></h3>
+      <p>A 0.5 m bolt without a plate (EA = 98 600 MPa × 181 mm², interface stiffness 11.2 MN/m/m, perfectly plastic at 0.175 MN/m) in a 0.4 m × 0.6 m elastic rock block (E = 7500 MPa, ν = 0.25) with its top edge fixed, pulled at the head with 53, 84 and 87 kN (elastic, 3.5 cm and 26 cm slipping). The axial force at eleven points and the head displacement (9.954, 15.782 and 16.561 mm) are compared with the closed-form solution of the bar with an interface on rigid rock.</p>
+      <p class="case-meta">Reference (closed form): The bar on a linear interface, EA u″ + k (u<sub>r</sub> − u) = 0, with a perfectly plastic interface at q<sub>max</sub> and rigid rock, solved in closed form in the project. Analysis: plane strain, elastic rock, bolt with a slipping (perfectly plastic) interface, three load stages. Mesh: structured grid of six-node triangles, 8 × 24, alternating diagonals, vertical lines shifted 13 mm from the bolt. Measured in the test suite (<code>tests/test_cases_027_029_v0052.py</code>).</p>
+      <figure class="tbl" id="tbl-case-027">
+        <figcaption><span class="fignum">Table 4.5.4</span> Case 027: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>axial force N at the eleven points, F = 53 kN (worst point)</td><td class="n">0.053</td><td>MN</td><td class="n">—</td><td class="n">+0.00599 %</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>axial force N at the eleven points, F = 84 kN (worst point)</td><td class="n">0.084</td><td>MN</td><td class="n">—</td><td class="n">+0.0046 %</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>axial force N at the eleven points, F = 87 kN (worst point)</td><td class="n">0.087</td><td>MN</td><td class="n">—</td><td class="n">+3.4 × 10⁻⁶</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>head displacement, F = 53 kN</td><td class="n">9.9541</td><td>mm</td><td class="n">9.9575</td><td class="n">+0.034 %</td><td class="n">2 %</td><td>meets</td><td class="n">0.0.52</td></tr>
+              <tr><td>head displacement, F = 84 kN</td><td class="n">15.782</td><td>mm</td><td class="n">15.788</td><td class="n">+0.036 %</td><td class="n">2 %</td><td>meets</td><td class="n">0.0.52</td></tr>
+              <tr><td>head displacement, F = 87 kN</td><td class="n">16.561</td><td>mm</td><td class="n">16.568</td><td class="n">+0.046 %</td><td class="n">2 %</td><td>meets</td><td class="n">0.0.52</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-028"><span class="ht">Case 028: Pull-out of a fully bonded bolt: the bond stress (Farmer)</span><a class="anchor" href="#case-028" aria-label="Link to this section">#</a></h3>
+      <p>A 0.5 m bonded bolt without a plate (EA = 98 600 MPa × 232.5 mm², elastic grout interface 13 882 MN/m/m) in an elastic block (E = 75 000 MPa, ν = 0.25), pulled at the head with 0.1 MN. The interface force per unit length q(s) and the head displacement are compared with the closed-form bar solution (q(0) = 2.461 MN/m, decay length 1/ω = 4 cm, head 0.177 mm); Farmer's exponential law is compared without a tolerance.</p>
+      <p class="case-meta">Reference (closed form): The bar on a linear interface with rigid rock, in closed form; Farmer's (1975) exponential law is the same equation with rounded numbers. Analysis: plane strain, elastic rock, bolt with an elastic interface, one load stage. Mesh: grid of six-node triangles, 16 × 48, rows refined towards the surface (growth 1.08). Measured in the test suite (<code>tests/test_cases_027_029_v0052.py</code>).</p>
+      <figure class="tbl" id="tbl-case-028">
+        <figcaption><span class="fignum">Table 4.5.5</span> Case 028: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>interface force per unit length q(s), worst of the nine points (at s = 0)</td><td class="n">2.4608</td><td>MN/m</td><td class="n">—</td><td class="n">+0.148 %</td><td class="n">2 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>head displacement</td><td class="n">0.1773</td><td>mm</td><td class="n">—</td><td class="n">+0.148 %</td><td class="n">2 %</td><td>meets</td><td class="n">0.0.52</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-029"><span class="ht">Case 029: Circular tunnel with radial end-anchored and fully bonded bolts (comparison)</span><a class="anchor" href="#case-029" aria-label="Link to this section">#</a></h3>
+      <p>A 1 m radius tunnel in elastic rock (E = 250 MPa, ν = 0.3) under a hydrostatic 10 MPa, reinforced with 72 radial bolts 1 m long (Ø 25 mm, Eb = 116 667 MPa, 1 m spacing), either end-anchored or fully bonded, installed with the excavation. Bolt forces and wall displacement are compared with the smeared-reinforcement closed-form solution (end-anchored: T = 0.576 MN, u_r(a) = 34.8 mm; fully bonded: T(a) = 0.858 MN, u_r(a) = 33.8 mm). In 2D a discrete bolt is a point load that does not converge to the smeared solution, so the case is a comparison.</p>
+      <p class="case-meta">Reference (comparison): The smeared reinforcement around a tunnel (radial bolts spread around it), derived in the project from the equilibrium of the ring of rock and bolts. A comparison, not a validation. Analysis: plane strain, linear elastic rock and bolts, one stage (excavation and bolts together). Mesh: quarter annulus of six-node triangles from 1 to 50 m, 24 × 36 (growth 1.12) and 48 × 72 (growth 1.06); the bolts along radial mesh edges. Measured in the test suite (<code>tests/test_cases_027_029_v0052.py</code>).</p>
+      <figure class="tbl" id="tbl-case-029">
+        <figcaption><span class="fignum">Table 4.5.6</span> Case 029: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>end-anchored bolts: force at the head, mesh 24 × 36</td><td class="n">0.57615</td><td>MN</td><td class="n">0.568</td><td class="n">−1.4 %</td><td class="n">none</td><td>meets</td><td class="n">0.0.52</td></tr>
+              <tr><td>end-anchored bolts: force at the head, mesh 48 × 72</td><td class="n">0.57615</td><td>MN</td><td class="n">0.5458</td><td class="n">−5.3 %</td><td class="n">none</td><td>meets</td><td class="n">0.0.52</td></tr>
+              <tr><td>end-anchored bolts: mean wall displacement u_r(a), mesh 24 × 36</td><td class="n">0.034834</td><td>m</td><td class="n">0.03497</td><td class="n">+0.4 %</td><td class="n">none</td><td>meets</td><td class="n">0.0.52</td></tr>
+              <tr><td>end-anchored bolts: mean wall displacement u_r(a), mesh 48 × 72</td><td class="n">0.034834</td><td>m</td><td class="n">0.03566</td><td class="n">+2.4 %</td><td class="n">none</td><td>meets</td><td class="n">0.0.52</td></tr>
+              <tr><td>fully bonded bolts: force at the head, mesh 24 × 36</td><td class="n">0.85838</td><td>MN</td><td class="n">0.6658</td><td class="n">−22.4 %</td><td class="n">none</td><td>meets</td><td class="n">0.0.52</td></tr>
+              <tr><td>fully bonded bolts: force at the head, mesh 48 × 72</td><td class="n">0.85838</td><td>MN</td><td class="n">0.6412</td><td class="n">−25.3 %</td><td class="n">none</td><td>meets</td><td class="n">0.0.52</td></tr>
+              <tr><td>fully bonded bolts: force at the head, mesh 96 × 144</td><td class="n">0.85838</td><td>MN</td><td class="n">0.5084</td><td class="n">−40.8 %</td><td class="n">none</td><td>meets</td><td class="n">0.0.52</td></tr>
+              <tr><td>fully bonded bolts: force at mid-length (r = 1.5 m), mesh 24 × 36</td><td class="n">0.5263</td><td>MN</td><td class="n">0.5368</td><td class="n">+2 %</td><td class="n">none</td><td>meets</td><td class="n">0.0.52</td></tr>
+              <tr><td>fully bonded bolts: force at mid-length (r = 1.5 m), mesh 48 × 72</td><td class="n">0.5263</td><td>MN</td><td class="n">0.5351</td><td class="n">+1.67 %</td><td class="n">none</td><td>meets</td><td class="n">0.0.52</td></tr>
+              <tr><td>fully bonded bolts: force at mid-length (r = 1.5 m), mesh 96 × 144</td><td class="n">0.5263</td><td>MN</td><td class="n">0.5363</td><td class="n">+1.9 %</td><td class="n">none</td><td>meets</td><td class="n">0.0.52</td></tr>
+              <tr><td>fully bonded bolts: wall displacement u_r(a), mesh 24 × 36</td><td class="n">0.033839</td><td>m</td><td class="n">—</td><td class="n">+1.9 %</td><td class="n">none</td><td>meets</td><td class="n">0.0.52</td></tr>
+              <tr><td>fully bonded bolts: wall displacement u_r(a), mesh 48 × 72</td><td class="n">0.033839</td><td>m</td><td class="n">—</td><td class="n">+3.7 %</td><td class="n">none</td><td>meets</td><td class="n">0.0.52</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-030"><span class="ht">Case 030: Radial joint from the wall of a tunnel in an elastic medium (Kirsch)</span><a class="anchor" href="#case-030" aria-label="Link to this section">#</a></h3>
+      <p>A 4 m radius hole in elastic rock (E = 5000 MPa, ν = 0.3) under σh = 4 MPa and σv = 8 MPa, excavated in one stage, crossed by an elastic radial joint at 32° from the wall to the outer boundary (fixed at 100a). The normal and shear tractions at every joint node pair within 10a are compared with Kirsch's solution projected on the joint (σn = −15.51 MPa at the wall, max |τ| = 2.40 MPa), for the specified joint (kn = ks = 10⁵ MPa/m) and for a nearly rigid one (10⁸ MPa/m).</p>
+      <p class="case-meta">Reference (closed form): Kirsch (1898), in <a class="cite" href="../reference/bibliography.html#jaeger2007">Jaeger, Cook and Zimmerman (2007)</a>, §8.5, eqs. (8.103)–(8.106), resolved onto a radial joint. Analysis: plane strain, linear elastic rock, elastic zero-thickness joint, one excavation stage. Mesh: quarter annulus of six-node triangles, 60 × 90, growth 1.08, split along the joint line at 32°. Measured in the test suite (<code>tests/test_cases_030_033_v0057.py</code>).</p>
+      <figure class="tbl" id="tbl-case-030">
+        <figcaption><span class="fignum">Table 4.5.7</span> Case 030: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>σn, specified joint (kn = 10⁵ MPa/m), worst pair within 10a</td><td class="n">—</td><td>MPa</td><td class="n">—</td><td class="n">+0.637 %</td><td class="n">3 %</td><td>meets</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>τ, specified joint, worst pair within 10a except the wall</td><td class="n">—</td><td>MPa</td><td class="n">—</td><td class="n">+0.685 %</td><td class="n">3 %</td><td>meets</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>τ, specified joint, pair at the wall</td><td class="n">0</td><td>MPa</td><td class="n">−0.0825</td><td class="n">−3.44 %</td><td class="n">4 %</td><td>accepted</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>σn, nearly rigid joint (kn = 10⁸ MPa/m), worst pair within 10a</td><td class="n">—</td><td>MPa</td><td class="n">—</td><td class="n">+0.175 %</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>τ, nearly rigid joint, worst pair within 10a except the wall</td><td class="n">—</td><td>MPa</td><td class="n">—</td><td class="n">+0.116 %</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>τ, nearly rigid joint, pair at the wall</td><td class="n">0</td><td>MPa</td><td class="n">−0.0083</td><td class="n">−0.347 %</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.179<sup>c</sup></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-031"><span class="ht">Case 031: Rock column with a joint: the plane of weakness (Jaeger)</span><a class="anchor" href="#case-031" aria-label="Link to this section">#</a></h3>
+      <p>A 5 m × 10 m column crossed through its centre by a Mohr–Coulomb joint (φ = 30°, ψ = 0, no tension) at several inclinations. First set: Mohr–Coulomb rock (c = 2 kPa, φ = 40°, ψ = 0), joint c = 1 kPa, σ3 = 0, loaded by pressure stages that bracket σ1. Second set: elastic rock (E = 100 GPa), joint cohesion 11.135 MPa (σ3 = 35 MPa) or 0.2749 MPa (σ3 = 70 MPa), loaded by an imposed top displacement. The collapse stress σ1 is compared with Jaeger's single plane of weakness formula, or with the rock's unconfined strength where the joint does not slip.</p>
+      <p class="case-meta">Reference (closed form): Jaeger (1960), in <a class="cite" href="../reference/bibliography.html#jaeger2007">Jaeger, Cook and Zimmerman (2007)</a>, §3.5, eq. (3.28); checked with <a class="cite" href="../reference/bibliography.html#hoek1980">Hoek and Brown (1980)</a>, eq. (57). Analysis: plane strain, Mohr–Coulomb or elastic rock, Mohr–Coulomb zero-thickness joint, load stages (first set) or imposed displacement (second set). Mesh: general mesher, uniform six-node triangles, h = 0.5 m, conforming to the joint. Measured in the test suite (<code>tests/test_cases_030_033_v0057.py</code>).</p>
+      <figure class="tbl" id="tbl-case-031">
+        <figcaption><span class="fignum">Table 4.5.8</span> Case 031: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>collapse stress σ1, first set (σ3 = 0), joint at 30° from the vertical (joint governs)</td><td class="n">3.4641</td><td>kPa</td><td class="n">—</td><td class="n">—</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>collapse stress σ1, first set (σ3 = 0), joint at 40° from the vertical (joint governs)</td><td class="n">3.9392</td><td>kPa</td><td class="n">—</td><td class="n">—</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>collapse stress σ1, first set (σ3 = 0), joint at 45° from the vertical (joint governs)</td><td class="n">4.7321</td><td>kPa</td><td class="n">—</td><td class="n">—</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>collapse stress σ1, first set (σ3 = 0), joint at 50° from the vertical (joint governs)</td><td class="n">6.5104</td><td>kPa</td><td class="n">—</td><td class="n">—</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>collapse stress σ1, first set (σ3 = 0), joint at 60° from the vertical (rock governs)</td><td class="n">8.578</td><td>kPa</td><td class="n">—</td><td class="n">—</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>collapse stress σ1, first set (σ3 = 0), joint at 90° from the vertical (rock governs)</td><td class="n">8.578</td><td>kPa</td><td class="n">—</td><td class="n">—</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>plateau of σ1, second set (σ3 = 35 MPa), joint dip 45°</td><td class="n">183.31</td><td>MPa</td><td class="n">183.31</td><td class="n">+5.3 × 10⁻¹⁴</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>plateau of σ1, second set (σ3 = 35 MPa), joint dip 60°</td><td class="n">143.57</td><td>MPa</td><td class="n">143.57</td><td class="n">−4.1 × 10⁻¹⁵</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>plateau of σ1, second set (σ3 = 70 MPa), joint dip 45°</td><td class="n">262.54</td><td>MPa</td><td class="n">262.54</td><td class="n">+5.1 × 10⁻¹⁴</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>plateau of σ1, second set (σ3 = 70 MPa), joint dip 60°</td><td class="n">210.95</td><td>MPa</td><td class="n">210.95</td><td class="n">−1.4 × 10⁻¹⁵</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-032"><span class="ht">Case 032: Direct shear of a joint under uniform stresses</span><a class="anchor" href="#case-032" aria-label="Link to this section">#</a></h3>
+      <p>Two elastic 1 m × 1 m blocks with a horizontal joint (kn = ks = 10 GPa/m) loaded in four stages: normal pressure 3 MPa, slip 1 mm, pressure 9 MPa, slip 2 mm. Mohr–Coulomb joints (c = 10 kPa, φ = 30°, ψ = 0, 10, 20 and 30°, and with a residual strength c_r = 0, φ_r = 20°) and a Barton–Bandis joint (JRC = 10, JCS = 100 MPa, φr = 30°). The normal and shear stresses and the relative displacements at every joint node pair are compared with the joint law in closed form (for example, slip from 0.1742 mm at τ = 1.742 MPa).</p>
+      <p class="case-meta">Reference (identity): The joint law in closed form: <a class="cite" href="../reference/bibliography.html#lourenco1996">Lourenço (1996)</a>, §4.2, eqs. (4.10), (4.13) and (4.15), without softening; <a class="cite" href="../reference/bibliography.html#barton1977">Barton and Choubey (1977)</a>, eq. (2). Analysis: plane strain, elastic blocks, Mohr–Coulomb or Barton–Bandis zero-thickness joint, four stages with imposed slip. Mesh: six-node triangles, 2 × 2 per block. Measured in the test suite (<code>tests/test_cases_030_033_v0057.py</code>).</p>
+      <figure class="tbl" id="tbl-case-032">
+        <figcaption><span class="fignum">Table 4.5.9</span> Case 032: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>σn, τ, δn, δs and plastic δs at every node pair, every stage and every joint law</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+5.9 × 10⁻¹⁶</td><td class="n">0.001 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-033"><span class="ht">Case 033: Rock columns with horizontal joints: rock and joints in series</span><a class="anchor" href="#case-033" aria-label="Link to this section">#</a></h3>
+      <p>Elastic columns (E = 5000 MPa, ν = 0.01) with one joint (0.1 m × 1 m, joint at 0.4 m, kn = 100 GPa/m, P = 1 MPa) or two joints (0.05 m × 0.1 m, joints at 42 and 72 mm, kn = 30 and 9 GPa/m, P = 10 MPa). The shortening on each side of each joint and at the top is compared with the rock and the joints in series, u(y) = P y (1 − ν²)/E + Σ P/kn (top: 2.0998e-4 m and 1.64442e-3 m).</p>
+      <p class="case-meta">Reference (closed form): <a class="cite" href="../reference/bibliography.html#jaeger2007">Jaeger, Cook and Zimmerman (2007)</a>, §12.3, eq. (12.15), in plane strain: rock and joints in series. Analysis: plane strain, linear elastic rock and elastic zero-thickness joints, one stage. Mesh: general mesher, uniform six-node triangles, h = 0.2 × width, conforming to the joints. Measured in the test suite (<code>tests/test_cases_030_033_v0057.py</code>).</p>
+      <figure class="tbl" id="tbl-case-033">
+        <figcaption><span class="fignum">Table 4.5.10</span> Case 033: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>shortening u(y) at the joints and the top, one joint</td><td class="n">2.10 × 10⁻⁴</td><td>m</td><td class="n">—</td><td class="n">+3.0 × 10⁻¹²</td><td class="n">1.0 × 10⁻⁶</td><td>meets</td><td class="n">0.0.57</td></tr>
+              <tr><td>shortening u(y) at the joints and the top, two joints</td><td class="n">0.0016444</td><td>m</td><td class="n">—</td><td class="n">+3.0 × 10⁻¹²</td><td class="n">1.0 × 10⁻⁶</td><td>meets</td><td class="n">0.0.57</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-035"><span class="ht">Case 035: Lined tunnel with an infinite outer boundary, bonded and with full slip</span><a class="anchor" href="#case-035" aria-label="Link to this section">#</a></h3>
+      <p>The tunnel of case 025 (a = 2.5 m, K = 2, elastic ground and 0.5 m Euler–Bernoulli lining) with the outer boundary at 5a = 12.5 m modelled with infinite elements, excavated in a second stage. The lining either shares the ground nodes (no slip) or is connected through a smooth structural interface (kn = 10⁸ MPa/m, ks = 0: full slip). The axial thrust at every node is compared with the no-slip (14.6 to 36.6 MN/m) and full-slip (25.28 to 25.95 MN/m) solutions of Schwartz and Einstein.</p>
+      <p class="case-meta">Reference (closed form): <a class="cite" href="../reference/bibliography.html#schwartz1980">Schwartz and Einstein (1980)</a>, §2.4, eqs. (2.3a)–(2.3f) (full slip) and (2.4a)–(2.4h) (no slip). Analysis: plane strain, linear elastic ground and lining, two stages, infinite outer boundary, structural interface. Mesh: quarter annulus of six-node triangles, 16 × 16, growth 1.07, infinite elements on the outer arc; 2-node Euler–Bernoulli lining. Measured in the test suite (<code>tests/test_cases_034_037_v0062.py</code>).</p>
+      <figure class="tbl" id="tbl-case-035">
+        <figcaption><span class="fignum">Table 4.5.11</span> Case 035: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>axial thrust N, no slip, worst node</td><td class="n">—</td><td>MN/m</td><td class="n">—</td><td class="n">+0.382 %</td><td class="n">2.25 %</td><td>meets</td><td class="n">0.0.62</td></tr>
+              <tr><td>axial thrust N, full slip, worst node</td><td class="n">—</td><td>MN/m</td><td class="n">—</td><td class="n">+0.182 %</td><td class="n">2.25 %</td><td>meets</td><td class="n">0.0.62</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-036"><span class="ht">Case 036: Pile loaded at its head in cohesionless soil: shaft and base</span><a class="anchor" href="#case-036" aria-label="Link to this section">#</a></h3>
+      <p>A 7 m long, 1 m diameter pile (E = 80 000 MPa) at 15 m spacing out of the plane, in elastic soil with self-weight (E = 2812.5 MPa, ν = 0.40625, γ = 0.02 MN/m³, K0 = 1); shaft interface φ = 10°, c = 0, and base capacity 0.222 MN. The ultimate head load, bracketed by load stages, is compared with Coulomb's shaft resistance Q_s = πD tan φ K γ L²/2 = 0.2714 MN (shaft only) and with Q_s + Q_b = 0.4934 MN (shaft and base).</p>
+      <p class="case-meta">Reference (closed form): Coulomb's law on the shaft with the at-rest stress σ<sub>n</sub> = Kγz, Q<sub>s</sub> = πD tan φ<sub>s</sub> Kγ L²/2, integrated in the project; the base resistance given, Q<sub>b</sub> = 0.222 MN. Analysis: plane strain, elastic soil with self-weight, pile as a structural interface with shaft and base, load stages. Mesh: graded six-node triangles with a window of h = 0.5 m around the pile (1981 nodes). Measured in the test suite (<code>tests/test_cases_034_037_v0062.py</code>).</p>
+      <figure class="tbl" id="tbl-case-036">
+        <figcaption><span class="fignum">Table 4.5.12</span> Case 036: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>ultimate head load per pile, shaft only</td><td class="n">0.27143</td><td>MN</td><td class="n">—</td><td class="n">+1 %</td><td class="n">3 %</td><td>meets</td><td class="n">0.0.62</td></tr>
+              <tr><td>ultimate head load per pile, shaft and base</td><td class="n">0.49343</td><td>MN</td><td class="n">—</td><td class="n">+1 %</td><td class="n">2 %</td><td>meets</td><td class="n">0.0.62</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-037"><span class="ht">Case 037: Geosynthetic-reinforced embankment on soft clay: circles A and B</span><a class="anchor" href="#case-037" aria-label="Link to this section">#</a></h3>
+      <p>The card of this case names a commercial program, so its page is held back by the generator of the case pages (<code>validacion/paginas.py</code>) and no table is given here. What it compares and why its strength reduction is not measured is told in the text above.</p>
+
+      <h3 id="case-081"><span class="ht">Case 081: Radial joint from the wall of a tunnel with XFEM (Kirsch)</span><a class="anchor" href="#case-081" aria-label="Link to this section">#</a></h3>
+      <p>Case 030 (a = 4 m, E = 5000 MPa, ν = 0.3, σh = 4 MPa, σv = 8 MPa, joint at 32°) with the joint modelled by XFEM in a radial mesh with no line of nodes at 32°, so the joint cuts the six-node triangles. The normal and shear tractions at the joint points within 10a are compared with Kirsch's solution, for the specified joint (10⁵ MPa/m) and for a nearly rigid one (10⁸ MPa/m).</p>
+      <p class="case-meta">Reference (closed form): Kirsch (1898), in <a class="cite" href="../reference/bibliography.html#jaeger2007">Jaeger, Cook and Zimmerman (2007)</a>, §8.5, eqs. (8.103)–(8.106), resolved onto a radial joint (the reference of case 030). Analysis: plane strain, linear elastic rock, elastic XFEM joint, one excavation stage. Mesh: quarter annulus of six-node triangles, 100 × 352, growth 1.08, not following the joint (XFEM). Measured in the test suite (<code>tests/test_cases_081_083_v0142.py</code>).</p>
+      <figure class="tbl" id="tbl-case-081">
+        <figcaption><span class="fignum">Table 4.5.13</span> Case 081: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>σn, specified joint, worst point within 10a</td><td class="n">—</td><td>MPa</td><td class="n">—</td><td class="n">+0.82 %</td><td class="n">3 %</td><td>meets</td><td class="n">0.0.143</td></tr>
+              <tr><td>τ, specified joint, worst point within 10a except the wall</td><td class="n">—</td><td>MPa</td><td class="n">—</td><td class="n">+2.23 %</td><td class="n">3 %</td><td>meets</td><td class="n">0.0.143</td></tr>
+              <tr><td>τ, specified joint, point at the wall</td><td class="n">0</td><td>MPa</td><td class="n">—</td><td class="n">+2.67 %</td><td class="n">4 %</td><td>meets</td><td class="n">0.0.143</td></tr>
+              <tr><td>σn, nearly rigid joint, worst point within 10a</td><td class="n">—</td><td>MPa</td><td class="n">—</td><td class="n">+0.09 %</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.143</td></tr>
+              <tr><td>τ, nearly rigid joint, worst point within 10a except the wall</td><td class="n">—</td><td>MPa</td><td class="n">—</td><td class="n">+0.78 %</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.143</td></tr>
+              <tr><td>τ, nearly rigid joint, point at the wall</td><td class="n">0</td><td>MPa</td><td class="n">—</td><td class="n">+0.01 %</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.143</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-082"><span class="ht">Case 082: Rock column with an XFEM joint: the plane of weakness (Jaeger)</span><a class="anchor" href="#case-082" aria-label="Link to this section">#</a></h3>
+      <p>The ten variants of case 031 (a 5 m × 10 m column crossed by a Mohr–Coulomb joint at several inclinations; Mohr–Coulomb rock with σ3 = 0 loaded by pressure stages, or elastic rock with σ3 = 35 or 70 MPa loaded by displacement) with the joint modelled by XFEM, cutting a general mesh that does not follow it. The collapse stress σ1 is compared with Jaeger's single plane of weakness formula.</p>
+      <p class="case-meta">Reference (closed form): Jaeger (1960), in <a class="cite" href="../reference/bibliography.html#jaeger2007">Jaeger, Cook and Zimmerman (2007)</a>, §3.5, eq. (3.28) (the reference of case 031). Analysis: plane strain, Mohr–Coulomb or elastic rock, Mohr–Coulomb XFEM joint, load stages or imposed displacement. Mesh: general mesher, uniform six-node triangles, h = 0.5 m, not following the joint (XFEM). Measured in the test suite (<code>tests/test_cases_081_083_v0142.py</code>).</p>
+      <figure class="tbl" id="tbl-case-082">
+        <figcaption><span class="fignum">Table 4.5.14</span> Case 082: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>collapse stress σ1, first set (σ3 = 0), joint at 30° from the vertical (joint governs)</td><td class="n">3.4641</td><td>kPa</td><td class="n">—</td><td class="n">—</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>collapse stress σ1, first set (σ3 = 0), joint at 40° from the vertical (joint governs)</td><td class="n">3.9392</td><td>kPa</td><td class="n">—</td><td class="n">—</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>collapse stress σ1, first set (σ3 = 0), joint at 45° from the vertical (joint governs)</td><td class="n">4.7321</td><td>kPa</td><td class="n">—</td><td class="n">—</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>collapse stress σ1, first set (σ3 = 0), joint at 50° from the vertical (joint governs)</td><td class="n">6.5104</td><td>kPa</td><td class="n">—</td><td class="n">—</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>collapse stress σ1, first set (σ3 = 0), joint at 60° from the vertical (rock governs)</td><td class="n">8.578</td><td>kPa</td><td class="n">—</td><td class="n">—</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>collapse stress σ1, first set (σ3 = 0), joint at 90° from the vertical (rock governs)</td><td class="n">8.578</td><td>kPa</td><td class="n">—</td><td class="n">—</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>plateau of σ1, second set (σ3 = 35 MPa), joint dip 45°</td><td class="n">183.31</td><td>MPa</td><td class="n">183.31</td><td class="n">+2.4 × 10⁻⁹</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>plateau of σ1, second set (σ3 = 35 MPa), joint dip 60°</td><td class="n">143.57</td><td>MPa</td><td class="n">143.57</td><td class="n">+1.6 × 10⁻⁹</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>plateau of σ1, second set (σ3 = 70 MPa), joint dip 45°</td><td class="n">262.54</td><td>MPa</td><td class="n">262.54</td><td class="n">+1.9 × 10⁻⁹</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>plateau of σ1, second set (σ3 = 70 MPa), joint dip 60°</td><td class="n">210.95</td><td>MPa</td><td class="n">210.95</td><td class="n">+1.2 × 10⁻⁹</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-083"><span class="ht">Case 083: Direct shear of an XFEM joint under uniform stresses</span><a class="anchor" href="#case-083" aria-label="Link to this section">#</a></h3>
+      <p>The four-stage direct shear test of case 032 (two elastic 1 m blocks, kn = ks = 10 GPa/m; pressure 3 and 9 MPa, slip 1 and 2 mm; six Mohr–Coulomb and Barton–Bandis joint laws) with the joint at mid-height of a row of elements, cut by XFEM, with T3 and T6 meshes. The stresses and relative displacements at every joint point are compared with the joint law in closed form.</p>
+      <p class="case-meta">Reference (identity): The joint law in closed form, as case 032: <a class="cite" href="../reference/bibliography.html#lourenco1996">Lourenço (1996)</a> and <a class="cite" href="../reference/bibliography.html#barton1977">Barton and Choubey (1977)</a>. Analysis: plane strain, elastic blocks, Mohr–Coulomb or Barton–Bandis XFEM joint, four stages with imposed slip. Mesh: structured mesh of 2 × 5 three- and six-node triangles (0.4 m rows), the joint at mid-height of the third row. Measured in the test suite (<code>tests/test_cases_081_083_v0142.py</code>).</p>
+      <figure class="tbl" id="tbl-case-083">
+        <figcaption><span class="fignum">Table 4.5.15</span> Case 083: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>σn, τ, δn, δs and plastic δs at every joint point, every stage and every joint law</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+1.6 × 10⁻⁹</td><td class="n">0.001 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-092"><span class="ht">Case 092: Rock column with a joint and pore pressure: the plane of weakness in effective stress</span><a class="anchor" href="#case-092" aria-label="Link to this section">#</a></h3>
+      <p>The elastic-rock column of case 031 (5 m × 10 m, E = 100 GPa, joint kn = ks = 100 GPa/m, φ = 30°, σ3 = 35 or 70 MPa, joint dips 45° and 60°) with a constant pore pressure p = σ3/2 in every stage, with the joint conforming to the mesh and by XFEM. The plateau of the total σ1 is compared with Jaeger's formula in effective stress (with σ3 − p): 135.50, 108.57, 166.92 and 140.95 MPa.</p>
+      <p class="case-meta">Reference (closed form): Jaeger (1960), in <a class="cite" href="../reference/bibliography.html#jaeger2007">Jaeger, Cook and Zimmerman (2007)</a>, §3.5, eq. (3.28), in effective stress; the joint with the pore pressure, <a class="cite" href="../reference/bibliography.html#deborst2017">de Borst (2017)</a>, §3.1, eq. (48). Analysis: plane strain, elastic rock with constant pore pressure, Mohr–Coulomb joint (conforming and XFEM), imposed displacement in six stages. Mesh: general mesher, uniform six-node triangles, h = 0.5 m (conforming to the joint, and not following it for XFEM). Measured in the test suite (<code>tests/test_cases_092_094_v0172.py</code>).</p>
+      <figure class="tbl" id="tbl-case-092">
+        <figcaption><span class="fignum">Table 4.5.16</span> Case 092: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>plateau of total σ1, σ3 = 35 MPa, p = 17.5 MPa, joint dip 45°, conforming joint</td><td class="n">135.5</td><td>MPa</td><td class="n">135.5</td><td class="n">+7.7 × 10⁻¹⁴</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>plateau of total σ1, σ3 = 35 MPa, p = 17.5 MPa, joint dip 45°, XFEM joint</td><td class="n">135.5</td><td>MPa</td><td class="n">135.5</td><td class="n">+1.9 × 10⁻⁹</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>plateau of total σ1, σ3 = 35 MPa, p = 17.5 MPa, joint dip 60°, conforming joint</td><td class="n">108.57</td><td>MPa</td><td class="n">108.57</td><td class="n">−5.3 × 10⁻¹⁵</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>plateau of total σ1, σ3 = 35 MPa, p = 17.5 MPa, joint dip 60°, XFEM joint</td><td class="n">108.57</td><td>MPa</td><td class="n">108.57</td><td class="n">+1.2 × 10⁻⁹</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>plateau of total σ1, σ3 = 70 MPa, p = 35 MPa, joint dip 45°, conforming joint</td><td class="n">166.92</td><td>MPa</td><td class="n">166.92</td><td class="n">+7.8 × 10⁻¹⁴</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>plateau of total σ1, σ3 = 70 MPa, p = 35 MPa, joint dip 45°, XFEM joint</td><td class="n">166.92</td><td>MPa</td><td class="n">166.92</td><td class="n">+6.9 × 10⁻¹⁰</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>plateau of total σ1, σ3 = 70 MPa, p = 35 MPa, joint dip 60°, conforming joint</td><td class="n">140.95</td><td>MPa</td><td class="n">140.95</td><td class="n">−8.7 × 10⁻¹⁵</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>plateau of total σ1, σ3 = 70 MPa, p = 35 MPa, joint dip 60°, XFEM joint</td><td class="n">140.95</td><td>MPa</td><td class="n">140.95</td><td class="n">+3.6 × 10⁻¹⁰</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <!-- /casos -->
+
+      <h2 id="references"><span class="secnum">4.5.5</span><span class="ht">References</span><a class="anchor" href="#references" aria-label="Link to this section">#</a></h2>
+      <ul class="refs">
+      <!-- refs:structures-and-joints -->
+        <li><a href="../reference/bibliography.html#barton1977">Barton and Choubey (1977)</a></li>
+        <li><a href="../reference/bibliography.html#deborst2017">de Borst (2017)</a></li>
+        <li><a href="../reference/bibliography.html#hoek1980">Hoek and Brown (1980)</a></li>
+        <li><a href="../reference/bibliography.html#jaeger2007">Jaeger, Cook and Zimmerman (2007)</a></li>
+        <li><a href="../reference/bibliography.html#lourenco1996">Lourenço (1996)</a></li>
+        <li><a href="../reference/bibliography.html#schwartz1980">Schwartz and Einstein (1980)</a></li>
+      <!-- /refs -->
+      </ul>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Pages">
+<a class="prev" href="../../../docs/fem2d/verification/strength-reduction.html"><span class="label">← Previous · 4.4</span><b>Strength reduction cases</b></a>
+<a class="next" href="../../../docs/fem2d/verification/water-and-consolidation.html"><span class="label">4.6 · Next →</span><b>Groundwater and consolidation cases</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/docs/fem2d/verification/structures-and-joints.html" target="_blank" rel="noopener">Edit this page ↗</a><a href="https://github.com/samuelsl27/OGR-FEM2D/issues" target="_blank" rel="noopener">Report a problem ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="On this page">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">On this page</span><ul><li class="h2"><a href="#summary">4.5.1 The cases at a glance</a></li><li class="h2"><a href="#what-is-checked">4.5.2 What these cases check</a></li><li class="h3"><a href="#liners-bolts-piles">Liners, bolts and piles</a></li><li class="h3"><a href="#joints">Joints</a></li><li class="h3"><a href="#case-037-summary">The reinforced embankment (case 037)</a></li><li class="h2"><a href="#findings">4.5.3 Findings</a></li><li class="h2"><a href="#cases">4.5.4 Case by case</a></li><li class="h3"><a href="#case-025">Case 025: Lined circular tunnel in an elastic medium (Einstein and Schwartz, no slip)</a></li><li class="h3"><a href="#case-026">Case 026: Five classical beams (statics)</a></li><li class="h3"><a href="#case-027">Case 027: Pull-out of a friction rock bolt (bar with an interface)</a></li><li class="h3"><a href="#case-028">Case 028: Pull-out of a fully bonded bolt: the bond stress (Farmer)</a></li><li class="h3"><a href="#case-029">Case 029: Circular tunnel with radial end-anchored and fully bonded bolts (comparison)</a></li><li class="h3"><a href="#case-030">Case 030: Radial joint from the wall of a tunnel in an elastic medium (Kirsch)</a></li><li class="h3"><a href="#case-031">Case 031: Rock column with a joint: the plane of weakness (Jaeger)</a></li><li class="h3"><a href="#case-032">Case 032: Direct shear of a joint under uniform stresses</a></li><li class="h3"><a href="#case-033">Case 033: Rock columns with horizontal joints: rock and joints in series</a></li><li class="h3"><a href="#case-035">Case 035: Lined tunnel with an infinite outer boundary, bonded and with full slip</a></li><li class="h3"><a href="#case-036">Case 036: Pile loaded at its head in cohesionless soil: shaft and base</a></li><li class="h3"><a href="#case-037">Case 037: Geosynthetic-reinforced embankment on soft clay: circles A and B</a></li><li class="h3"><a href="#case-081">Case 081: Radial joint from the wall of a tunnel with XFEM (Kirsch)</a></li><li class="h3"><a href="#case-082">Case 082: Rock column with an XFEM joint: the plane of weakness (Jaeger)</a></li><li class="h3"><a href="#case-083">Case 083: Direct shear of an XFEM joint under uniform stresses</a></li><li class="h3"><a href="#case-092">Case 092: Rock column with a joint and pore pressure: the plane of weakness in effective stress</a></li><li class="h2"><a href="#references">4.5.5 References</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Print this page</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Project</div><div class="v">OpenGeoRock · open-source geotechnical software</div></div>
+      <div><div class="k">Institution</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Available</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span> · SupraBlock <span data-v="suprablock">0.1.0</span></div></div>
+      <div><div class="k">Revision</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../index.html" aria-label="OpenGeoRock, home"><img src="../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Open-source geotechnical programs developed at the Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Language"><a href="../../../docs/fem2d/verification/structures-and-joints.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/index.html" hreflang="es" lang="es">ES</a></span>
+      </div>
+      <div>
+        <h5 class="fam-key fam-materials"><a href="../../../products/materials.html">Materials</a></h5>
+        <ul><li><a href="../../../products/data.html">OGR Data</a></li></ul>
+        <h5 class="fam-key fam-limit-equilibrium mt-m"><a href="../../../products/limit-equilibrium.html">Limit equilibrium</a></h5>
+        <ul><li><a href="../../../products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5 class="fam-key fam-finite-elements"><a href="../../../products/finite-elements.html">Finite elements</a></h5>
+        <ul><li><a href="../../../products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="fam-key fam-blocks mt-m"><a href="../../../products/blocks.html">Wedges and blocks</a></h5>
+        <ul><li><a href="../../../products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Resources</h5>
+        <ul><li><a href="../../../docs/index.html">Documentation</a></li><li><a href="../../../download/index.html">Downloads</a></li><li><a href="../../../ai/index.html">AI &amp; MCP</a></li><li><a href="../../../examples/index.html">Examples</a></li><li><a href="../../../verification/index.html">Verification</a></li></ul>
+      </div>
+      <div>
+        <h5>Project</h5>
+        <ul><li><a href="../../../about/index.html">About</a></li><li><a href="../../../about/index.html#cite">How to cite</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Email</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · The OpenGeoRock programs are free software under AGPL-3.0-or-later, with no warranty of any kind.</span>
+      <span>Pre-release versions · revised 2026-12-08</span>
+    </div>
+  </div>
+  <div class="lang-hint" role="dialog" aria-label="Idioma" lang="es">
+    ¿Prefieres leer esta web en español?
+    <div class="row"><a class="btn sm primary go" href="../../../es/index.html">Ver en español</a><button class="btn sm" type="button" data-dismiss>No, gracias</button></div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>

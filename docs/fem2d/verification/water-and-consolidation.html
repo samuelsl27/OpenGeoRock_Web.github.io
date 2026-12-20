@@ -1,0 +1,691 @@
+<!doctype html>
+<html class="no-js" lang="en" data-root="../../../">
+<head>
+<meta charset="utf-8">
+<title>Groundwater and consolidation cases — OGR FEM2D documentation</title>
+<meta name="description" content="Fifteen validation cases of OGR FEM2D for groundwater and consolidation: confined and unconfined steady flow, unsaturated and transient flow, Bishop's effective stress, Terzaghi and Mandel consolidation, undrained collapse and slopes with seepage and drawdown.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/docs/fem2d/verification/water-and-consolidation.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/fem2d/verification/water-and-consolidation.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/fem2d/verification/water-and-consolidation.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="Groundwater and consolidation cases — OGR FEM2D documentation">
+<meta property="og:description" content="Fifteen validation cases of OGR FEM2D for groundwater and consolidation: confined and unconfined steady flow, unsaturated and transient flow, Bishop&#x27;s effective stress, Terzaghi and Mandel consolidation, undrained collapse and slopes with seepage and drawdown.">
+<meta property="og:url" content="https://opengeorock.org/docs/fem2d/verification/water-and-consolidation.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../assets/css/docs.css">
+<script src="../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../index.html" aria-label="OpenGeoRock, home">
+      <img src="../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Products <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Products · seven programs in four families</span><a class="label" href="../../../products/index.html">All products →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col fam-materials">
+              <a class="fam-label fam-key" href="../../../products/materials.html"><b>Materials</b></a>
+              <a class="mega-item" href="../../../products/data.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Available · 0.1.3</span></b><span class="d">Strength properties of rocks and soils</span></span></a>
+              <a class="mega-shot" href="../../../products/data.html" tabindex="-1"><img src="../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, laboratory fits</p>
+            </div>
+            <div class="mega-col fam-limit-equilibrium">
+              <a class="fam-label fam-key" href="../../../products/limit-equilibrium.html"><b>Limit equilibrium</b></a>
+              <a class="mega-item" href="../../../products/slip2d.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Available · 0.1.549</span></b><span class="d">2D slope stability</span></span></a>
+              <a class="mega-item" href="../../../products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planned</span></b><span class="d">3D slip surfaces</span></span></a>
+            </div>
+            <div class="mega-col fam-finite-elements">
+              <a class="fam-label fam-key" href="../../../products/finite-elements.html"><b>Finite elements</b></a>
+              <a class="mega-item" href="../../../products/fem2d.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">In development · 0.0.179</span></b><span class="d">Stress, deformation and tunnels in 2D</span></span></a>
+              <a class="mega-item" href="../../../products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planned</span></b><span class="d">3D finite elements</span></span></a>
+            </div>
+            <div class="mega-col fam-blocks">
+              <a class="fam-label fam-key" href="../../../products/blocks.html"><b>Wedges and blocks</b></a>
+              <a class="mega-item" href="../../../products/suprablock.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="34" height="34"><span><b>OGR SupraBlock <span class="st live">Available · 0.1.0</span></b><span class="d">Planar, wedge and toppling failure in rock slopes</span></span></a>
+              <a class="mega-item" href="../../../products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">In development</span></b><span class="d">Wedges around underground excavations</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Latest versions</span>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Slip2D/releases/latest" target="_blank" rel="noopener"><span><b>OGR Slip2D</b><br><span class="num">GitHub Releases · latest</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Data/releases/latest" target="_blank" rel="noopener"><span><b>OGR Data</b><br><span class="num">GitHub Releases · latest</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-SupraBlock/releases/latest" target="_blank" rel="noopener"><span><b>OGR SupraBlock</b><br><span class="num">GitHub Releases · latest</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../download/index.html">All downloads <span>→</span></a></li>
+                <li><a href="../../../ai/index.html">AI and the MCP server <span>→</span></a></li>
+                <li><a href="../../../docs/index.html">Documentation by program <span>→</span></a></li>
+                <li><a href="../../../verification/index.html">Verification <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Code on GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../docs/index.html" data-nav="docs" aria-current="page">Documentation</a>
+      <a href="../../../download/index.html" data-nav="download">Downloads</a>
+      <a href="../../../ai/index.html" data-nav="ai">AI &amp; MCP</a>
+      <a href="../../../examples/index.html" data-nav="examples">Examples</a>
+      <a href="../../../verification/index.html" data-nav="verification">Verification</a>
+      <a href="../../../about/index.html" data-nav="about">About</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Language"><a href="../../../docs/fem2d/verification/water-and-consolidation.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/index.html" hreflang="es" lang="es">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Main (mobile)">
+    <span class="label fam-key fam-materials">Materials</span>
+    <a href="../../../products/data.html"><img src="../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label fam-key fam-limit-equilibrium">Limit equilibrium</span>
+    <a href="../../../products/slip2d.html"><img src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label fam-key fam-finite-elements">Finite elements</span>
+    <a href="../../../products/fem2d.html"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.179</small></a>
+    <span class="label fam-key fam-blocks">Wedges and blocks</span>
+    <a href="../../../products/suprablock.html"><img src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="28" height="28">OGR SupraBlock<small>0.1.0</small></a>
+    <a href="../../../products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>In development</small></a>
+    <span class="label">Resources</span>
+    <a href="../../../products/index.html" data-nav="products">All products</a>
+    <a href="../../../docs/index.html" data-nav="docs" aria-current="page">Documentation</a>
+    <a href="../../../download/index.html" data-nav="download">Downloads</a>
+    <a href="../../../ai/index.html" data-nav="ai">AI &amp; MCP</a>
+    <a href="../../../examples/index.html" data-nav="examples">Examples</a>
+    <a href="../../../verification/index.html" data-nav="verification">Verification</a>
+    <a href="../../../about/index.html" data-nav="about">About</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Code on GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Language"><a href="../../../docs/fem2d/verification/water-and-consolidation.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/index.html" hreflang="es" lang="es">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Search the documentation  /" aria-label="Search the documentation" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programs"><a href="../../../docs/data/index.html"><img src="../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../docs/slip2d/index.html"><img src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><a href="../../../docs/fem2d/index.html" aria-current="true"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>0.0.179</small></a><span class="soon" title="In preparation"><img src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>In preparation</small></span><a href="../../../docs/infrablock/index.html"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
+<nav class="doc-nav" aria-label="Documentation">
+<a class="home" href="../../../docs/fem2d/index.html"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"> OGR FEM2D</a>
+<span class="prog-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Source code on GitHub ↗</a></span>
+<details open><summary>1 · Getting started</summary><ul>
+<li><a href="../../../docs/fem2d/getting-started/installation.html"><span class="n">1.1</span><span>Installation</span></a></li>
+<li><a href="../../../docs/fem2d/getting-started/quick-start.html"><span class="n">1.2</span><span>Quick start</span></a></li>
+<li><a href="../../../docs/fem2d/getting-started/interface.html"><span class="n">1.3</span><span>The interface</span></a></li>
+</ul></details>
+<details open><summary>2 · User guide</summary><ul>
+<li><a href="../../../docs/fem2d/user-guide/files-and-project.html"><span class="n">2.1</span><span>Files and project settings</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/boundaries.html"><span class="n">2.2</span><span>Boundaries</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/mesh.html"><span class="n">2.3</span><span>Mesh</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/materials.html"><span class="n">2.4</span><span>Materials</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/loading-and-restraints.html"><span class="n">2.5</span><span>Loading and restraints</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/stages.html"><span class="n">2.6</span><span>Stages</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/groundwater.html"><span class="n">2.7</span><span>Groundwater</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/support.html"><span class="n">2.8</span><span>Support</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/joints-and-interfaces.html"><span class="n">2.9</span><span>Joints, interfaces and piles</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/analysis.html"><span class="n">2.10</span><span>Analysis</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/dynamic.html"><span class="n">2.11</span><span>Dynamic analysis</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/thermal.html"><span class="n">2.12</span><span>Thermal analysis</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/statistics.html"><span class="n">2.13</span><span>Probabilistic analysis</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/results.html"><span class="n">2.14</span><span>Results</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/view-edit-tools.html"><span class="n">2.15</span><span>View, Edit, Tools, Window and Help</span></a></li>
+</ul></details>
+<details open><summary>3 · Theory manual</summary><ul>
+<li><a href="../../../docs/fem2d/theory/formulation.html"><span class="n">3.1</span><span>Formulation</span></a></li>
+<li><a href="../../../docs/fem2d/theory/elements.html"><span class="n">3.2</span><span>Elements</span></a></li>
+<li><a href="../../../docs/fem2d/theory/solution.html"><span class="n">3.3</span><span>Solution of the non-linear equations</span></a></li>
+<li><a href="../../../docs/fem2d/theory/plasticity.html"><span class="n">3.4</span><span>Plasticity and the stress update</span></a></li>
+<li><a href="../../../docs/fem2d/theory/hoek-brown.html"><span class="n">3.5</span><span>Hoek–Brown and the power curve</span></a></li>
+<li><a href="../../../docs/fem2d/theory/advanced-models.html"><span class="n">3.6</span><span>Advanced constitutive models</span></a></li>
+<li><a href="../../../docs/fem2d/theory/strength-reduction.html"><span class="n">3.7</span><span>Shear strength reduction</span></a></li>
+<li><a href="../../../docs/fem2d/theory/stages.html"><span class="n">3.8</span><span>Initial stress and construction stages</span></a></li>
+<li><a href="../../../docs/fem2d/theory/groundwater.html"><span class="n">3.9</span><span>Groundwater and effective stress</span></a></li>
+<li><a href="../../../docs/fem2d/theory/consolidation.html"><span class="n">3.10</span><span>Consolidation and undrained analysis</span></a></li>
+<li><a href="../../../docs/fem2d/theory/structural-elements.html"><span class="n">3.11</span><span>Structural elements: liners, bolts and piles</span></a></li>
+<li><a href="../../../docs/fem2d/theory/joints-and-interfaces.html"><span class="n">3.12</span><span>Joints, interfaces and infinite elements</span></a></li>
+<li><a href="../../../docs/fem2d/theory/dynamics.html"><span class="n">3.13</span><span>Dynamic analysis</span></a></li>
+<li><a href="../../../docs/fem2d/theory/thermal.html"><span class="n">3.14</span><span>Thermal analysis</span></a></li>
+<li><a href="../../../docs/fem2d/theory/probabilistic.html"><span class="n">3.15</span><span>Probabilistic analysis</span></a></li>
+<li><a href="../../../docs/fem2d/theory/meshing.html"><span class="n">3.16</span><span>Meshing</span></a></li>
+<li><a href="../../../docs/fem2d/theory/rust-engine.html"><span class="n">3.17</span><span>The Rust engine</span></a></li>
+</ul></details>
+<details open><summary>4 · Verification</summary><ul>
+<li><a href="../../../docs/fem2d/verification/methodology.html"><span class="n">4.1</span><span>How OGR FEM2D is validated</span></a></li>
+<li><a href="../../../docs/fem2d/verification/elasticity.html"><span class="n">4.2</span><span>Elastic cases</span></a></li>
+<li><a href="../../../docs/fem2d/verification/plasticity.html"><span class="n">4.3</span><span>Plastic cases: holes and footings</span></a></li>
+<li><a href="../../../docs/fem2d/verification/strength-reduction.html"><span class="n">4.4</span><span>Strength reduction cases</span></a></li>
+<li><a href="../../../docs/fem2d/verification/structures-and-joints.html"><span class="n">4.5</span><span>Structures, joints and interfaces</span></a></li>
+<li><a href="../../../docs/fem2d/verification/water-and-consolidation.html" aria-current="page"><span class="n">4.6</span><span>Groundwater and consolidation cases</span></a><ol class="subs"><li><a href="#summary"><span class="n">4.6.1</span><span>The cases at a glance</span></a></li><li><a href="#what-is-checked"><span class="n">4.6.2</span><span>What these cases check</span></a></li><li><a href="#findings"><span class="n">4.6.3</span><span>Findings</span></a></li><li><a href="#cases"><span class="n">4.6.4</span><span>Case by case</span></a></li><li><a href="#references"><span class="n">4.6.5</span><span>References</span></a></li></ol></li>
+<li><a href="../../../docs/fem2d/verification/constitutive-models.html"><span class="n">4.7</span><span>Constitutive model cases</span></a></li>
+<li><a href="../../../docs/fem2d/verification/dynamics-and-thermal.html"><span class="n">4.8</span><span>Dynamic and thermal cases</span></a></li>
+</ul></details>
+<details open><summary>5 · Reference</summary><ul>
+<li><a href="../../../docs/fem2d/reference/file-format.html"><span class="n">5.1</span><span>File formats</span></a></li>
+<li><a href="../../../docs/fem2d/reference/python-api.html"><span class="n">5.2</span><span>Python API</span></a></li>
+<li><a href="../../../docs/fem2d/reference/cli.html"><span class="n">5.3</span><span>Command line</span></a></li>
+<li><a href="../../../docs/fem2d/reference/mcp.html"><span class="n">5.4</span><span>MCP server</span></a></li>
+<li><a href="../../../docs/fem2d/reference/notation.html"><span class="n">5.5</span><span>Notation, units and signs</span></a></li>
+<li><a href="../../../docs/fem2d/reference/bibliography.html"><span class="n">5.6</span><span>Bibliography</span></a></li>
+</ul></details>
+<details open><summary>Tutorials</summary><ul>
+<li><a class="nonum" href="../../../docs/fem2d/tutorials/01-circular-tunnel.html"><span>A circular tunnel in elastic rock</span></a></li>
+<li><a class="nonum" href="../../../docs/fem2d/tutorials/02-slope-strength-reduction.html"><span>The factor of safety of a slope</span></a></li>
+<li><a class="nonum" href="../../../docs/fem2d/tutorials/03-confined-well.html"><span>Seepage to a well in a confined aquifer</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contents</button>
+<nav class="crumbs label" aria-label="Breadcrumb"><a href="../../../docs/index.html">Documentation</a><span aria-hidden="true">/</span><a href="../../../docs/fem2d/index.html">OGR FEM2D</a><span aria-hidden="true">/</span><span>4 · Verification</span></nav>
+<div class="chapter label">4.6</div>
+<h1>Groundwater and consolidation cases</h1>
+<div class="meta label"><span>Describes OGR FEM2D <span data-v="fem2d">0.0.179</span></span><span class="meta-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Source code on GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <p class="lede">Fifteen cases check the water in OGR FEM2D: the finite element flow (confined, unconfined with a free surface, unsaturated and transient), the effective stress it produces, the coupled consolidation of Biot and the undrained response. Two slopes with seepage and drawdown close the set; they are comparisons, because their sources leave the hydraulic data out.</p>
+
+      <h2 id="summary"><span class="secnum">4.6.1</span><span class="ht">The cases at a glance</span><a class="anchor" href="#summary" aria-label="Link to this section">#</a></h2>
+      <p>The thirteen cases with a closed form meet their tolerances, most by a wide margin. Cases 041 and 047 have no tolerance: they compare factors of safety with published values and say how far they land (<a class="xref" href="#tbl-summary-water-and-consolidation">Table 4.6.1</a>).</p>
+      <!-- resumen:water-and-consolidation -->
+      <figure class="tbl" id="tbl-summary-water-and-consolidation">
+        <figcaption><span class="fignum">Table 4.6.1</span> The cases of this page. The worst ratio is the largest |error|/tolerance over the comparisons of the case that have a tolerance; below 1 the comparison is met.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Case</th><th>Title</th><th>Reference</th><th>Element</th><th>Worst ratio</th><th>Verdict</th><th>Measured with</th></tr></thead>
+            <tbody>
+              <tr><td><a href="#case-038">038</a></td><td>Confined flow beneath a dam base</td><td>closed form</td><td>T6</td><td class="n">0.56</td><td>meets</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-039">039</a></td><td>Radial flow to a well in a confined aquifer</td><td>closed form</td><td>T6</td><td class="n">0.64</td><td>meets</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-040">040</a></td><td>Charnyi's rectangular dam: the free surface</td><td>identity</td><td>T6</td><td class="n">0.53</td><td>meets</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-041">041</a></td><td>Homogeneous slope with seepage: strength reduction with flow pore pressures</td><td>comparison</td><td>T6</td><td class="n">—</td><td>accepted</td><td>0.0.174, 0.0.66</td></tr>
+              <tr><td><a href="#case-042">042</a></td><td>Gardner unsaturated column: steady unsaturated flow</td><td>closed form</td><td>T3</td><td class="n">9 × 10⁻⁴</td><td>meets</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-043">043</a></td><td>Dissipation of a uniform excess: Terzaghi</td><td>closed form</td><td>T3</td><td class="n">0.28</td><td>meets</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-044">044</a></td><td>Dissipation in a two-layer soil</td><td>closed form</td><td>T3</td><td class="n">0.34</td><td>meets</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-045">045</a></td><td>Transient confined aquifer: Ferris</td><td>closed form</td><td>T3</td><td class="n">0.3</td><td>meets</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-046">046</a></td><td>Bishop's unsaturated effective stress</td><td>closed form</td><td>T6</td><td class="n">0.098</td><td>meets</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-047">047</a></td><td>Earth dam at steady state and after rapid drawdown: strength reduction</td><td>comparison</td><td>T6</td><td class="n">—</td><td>accepted</td><td>0.0.174, 0.0.72</td></tr>
+              <tr><td><a href="#case-048">048</a></td><td>One-dimensional consolidation of a layer: Terzaghi</td><td>closed form</td><td>T6</td><td class="n">0.66</td><td>meets</td><td>0.0.77</td></tr>
+              <tr><td><a href="#case-049">049</a></td><td>Layer between rigid plates: Mandel</td><td>closed form</td><td>T6</td><td class="n">0.43</td><td>meets</td><td>0.0.77</td></tr>
+              <tr><td><a href="#case-050">050</a></td><td>Thick cylinder, undrained and drained</td><td>closed form</td><td>T6</td><td class="n">0.44</td><td>meets</td><td>0.0.77</td></tr>
+              <tr><td><a href="#case-051">051</a></td><td>Undrained strip footing: Prandtl with cu = c' cos phi'</td><td>closed form</td><td>T6</td><td class="n">0.34</td><td>meets</td><td>0.0.77</td></tr>
+              <tr><td><a href="#case-094">094</a></td><td>Consolidation of a column split by an impermeable XFEM joint: two-layer Terzaghi</td><td>closed form</td><td>T6</td><td class="n">0.19</td><td>meets</td><td>0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <!-- /resumen -->
+
+      <figure class="fig" id="fig-ver-water-and-consolidation">
+        <div class="art"><!-- svg:ver-water-and-consolidation --><svg class="dg" id="fig-ver-water-and-consolidation-svg" viewBox="0 0 640 380" role="img" aria-labelledby="fig-ver-water-and-consolidation-t"><title id="fig-ver-water-and-consolidation-t">Groundwater and consolidation cases: the ratio of the error to the tolerance of every comparison of each case, on a logarithmic scale; a ring marks a comparison past its tolerance</title>
+<rect class="s0" x="532.9" y="24" width="77.1" height="310"/>
+<path class="thin" d="M70 334H610"/>
+<path class="thin" d="M70.0 334v5"/>
+<text class="mute" x="70.0" y="352" text-anchor="middle">10<tspan dy="-6" font-size="9">−12</tspan></text>
+<path class="thin" d="M147.1 334v5"/>
+<text class="mute" x="147.1" y="352" text-anchor="middle">10<tspan dy="-6" font-size="9">−10</tspan></text>
+<path class="thin" d="M224.3 334v5"/>
+<text class="mute" x="224.3" y="352" text-anchor="middle">10<tspan dy="-6" font-size="9">−8</tspan></text>
+<path class="thin" d="M301.4 334v5"/>
+<text class="mute" x="301.4" y="352" text-anchor="middle">10<tspan dy="-6" font-size="9">−6</tspan></text>
+<path class="thin" d="M378.6 334v5"/>
+<text class="mute" x="378.6" y="352" text-anchor="middle">10<tspan dy="-6" font-size="9">−4</tspan></text>
+<path class="thin" d="M455.7 334v5"/>
+<text class="mute" x="455.7" y="352" text-anchor="middle">10<tspan dy="-6" font-size="9">−2</tspan></text>
+<path class="thin" d="M532.9 334v5"/>
+<text class="mute" x="532.9" y="352" text-anchor="middle">1</text>
+<path class="thin" d="M610.0 334v5"/>
+<text class="mute" x="610.0" y="352" text-anchor="middle">10<tspan dy="-6" font-size="9">2</tspan></text>
+<path class="dash" d="M532.9 24V334"/>
+<text class="mute" x="610.0" y="18" text-anchor="end">past the tolerance</text>
+<text x="340" y="372" text-anchor="middle">|error| / tolerance (values ≤ 10<tspan dy="-6" font-size="9">−12</tspan><tspan dy="6"> are drawn at the left edge)</tspan></text>
+<text class="mute" x="60" y="44.0" text-anchor="end">038</text>
+<path class="thin dash" d="M70 40.0H610"/>
+<circle class="pt" cx="510.8" cy="40.0" r="3"/>
+<circle class="pt" cx="520.9" cy="40.0" r="3"/>
+<circle class="pt" cx="523.1" cy="40.0" r="3"/>
+<text class="mute" x="60" y="64.0" text-anchor="end">039</text>
+<path class="thin dash" d="M70 60.0H610"/>
+<circle class="pt" cx="512.6" cy="60.0" r="3"/>
+<circle class="pt" cx="489.4" cy="60.0" r="3"/>
+<circle class="pt" cx="525.5" cy="60.0" r="3"/>
+<text class="mute" x="60" y="84.0" text-anchor="end">040</text>
+<path class="thin dash" d="M70 80.0H610"/>
+<circle class="pt" cx="522.3" cy="80.0" r="3"/>
+<text class="mute" x="60" y="104.0" text-anchor="end">041</text>
+<path class="thin dash" d="M70 100.0H610"/>
+<text class="mute" x="60" y="124.0" text-anchor="end">042</text>
+<path class="thin dash" d="M70 120.0H610"/>
+<circle class="pt" cx="406.0" cy="120.0" r="3"/>
+<circle class="pt" cx="416.2" cy="120.0" r="3"/>
+<text class="mute" x="60" y="144.0" text-anchor="end">043</text>
+<path class="thin dash" d="M70 140.0H610"/>
+<circle class="pt" cx="511.3" cy="140.0" r="3"/>
+<circle class="pt" cx="509.7" cy="140.0" r="3"/>
+<text class="mute" x="60" y="164.0" text-anchor="end">044</text>
+<path class="thin dash" d="M70 160.0H610"/>
+<circle class="pt" cx="507.6" cy="160.0" r="3"/>
+<circle class="pt" cx="506.1" cy="160.0" r="3"/>
+<circle class="pt" cx="515.0" cy="160.0" r="3"/>
+<text class="mute" x="60" y="184.0" text-anchor="end">045</text>
+<path class="thin dash" d="M70 180.0H610"/>
+<circle class="pt" cx="512.7" cy="180.0" r="3"/>
+<circle class="pt" cx="512.7" cy="180.0" r="3"/>
+<text class="mute" x="60" y="204.0" text-anchor="end">046</text>
+<path class="thin dash" d="M70 200.0H610"/>
+<circle class="pt" cx="104.6" cy="200.0" r="3"/>
+<circle class="pt" cx="478.7" cy="200.0" r="3"/>
+<circle class="pt" cx="478.7" cy="200.0" r="3"/>
+<circle class="pt" cx="473.5" cy="200.0" r="3"/>
+<circle class="pt" cx="494.0" cy="200.0" r="3"/>
+<text class="mute" x="60" y="224.0" text-anchor="end">047</text>
+<path class="thin dash" d="M70 220.0H610"/>
+<text class="mute" x="60" y="244.0" text-anchor="end">048</text>
+<path class="thin dash" d="M70 240.0H610"/>
+<circle class="pt" cx="526.0" cy="240.0" r="3"/>
+<circle class="pt" cx="518.3" cy="240.0" r="3"/>
+<circle class="pt" cx="485.7" cy="240.0" r="3"/>
+<text class="mute" x="60" y="264.0" text-anchor="end">049</text>
+<path class="thin dash" d="M70 260.0H610"/>
+<circle class="pt" cx="518.9" cy="260.0" r="3"/>
+<circle class="pt" cx="509.7" cy="260.0" r="3"/>
+<text class="mute" x="60" y="284.0" text-anchor="end">050</text>
+<path class="thin dash" d="M70 280.0H610"/>
+<circle class="pt" cx="392.2" cy="280.0" r="3"/>
+<circle class="pt" cx="512.3" cy="280.0" r="3"/>
+<circle class="pt" cx="315.4" cy="280.0" r="3"/>
+<circle class="pt" cx="519.3" cy="280.0" r="3"/>
+<text class="mute" x="60" y="304.0" text-anchor="end">051</text>
+<path class="thin dash" d="M70 300.0H610"/>
+<circle class="pt" cx="514.7" cy="300.0" r="3"/>
+<circle class="pt" cx="511.7" cy="300.0" r="3"/>
+<text class="mute" x="60" y="324.0" text-anchor="end">094</text>
+<path class="thin dash" d="M70 320.0H610"/>
+<circle class="pt" cx="505.1" cy="320.0" r="3"/>
+<circle class="pt" cx="487.1" cy="320.0" r="3"/>
+<circle class="pt" cx="223.6" cy="320.0" r="3"/>
+<circle class="pt" cx="310.6" cy="320.0" r="3"/>
+</svg><!-- /svg:ver-water-and-consolidation --></div>
+        <figcaption><span class="fignum">Figure 4.6.1</span> Each comparison of the groundwater and consolidation cases that has a tolerance, as the ratio of its error to that tolerance (logarithmic scale). Cases 041 and 047 have none and do not appear.</figcaption>
+      </figure>
+
+      <h2 id="what-is-checked"><span class="secnum">4.6.2</span><span class="ht">What these cases check</span><a class="anchor" href="#what-is-checked" aria-label="Link to this section">#</a></h2>
+      <h3 id="flow"><span class="ht">Flow</span><a class="anchor" href="#flow" aria-label="Link to this section">#</a></h3>
+      <p>Case 038 is the confined flow under the base of a dam, with an exact solution by conformal mapping: the total head along two lines and the discharge. Case 039 is radial flow to a well in a confined aquifer (Thiem), computed in axisymmetry. Case 040 is Charnyi's rectangular dam, whose discharge is exact even though the free surface is not known in closed form; the program has to find the free surface and the seepage face. Case 042 is a column with steady unsaturated flow and Gardner's exponential conductivity, case 043 the dissipation of a uniform excess head (Terzaghi's series), case 044 the same in two layers, and case 045 a confined aquifer after a step in head (Ferris). Case 046 takes a hydrostatic column with suction above the water table and checks the vertical effective stress with four forms of Bishop's χ.</p>
+      <h3 id="consolidation"><span class="ht">Consolidation and undrained response</span><a class="anchor" href="#consolidation" aria-label="Link to this section">#</a></h3>
+      <p>Case 048 is one-dimensional consolidation under a load (Terzaghi) solved with the coupled Biot equations, and case 094 the same column split by an impermeable XFEM joint, which turns it into two layers draining apart. Case 049 is Mandel's layer squeezed between rigid smooth plates, with the pore pressure compared at the centre and along the mid-line. Case 050 expands a thick cylinder of Mohr–Coulomb soil undrained (Hill's solution, with c<sub>u</sub> = c′ cos φ′) and drained; case 051 loads an undrained strip footing to Prandtl's collapse.</p>
+      <h3 id="slopes-with-water"><span class="ht">Slopes with water</span><a class="anchor" href="#slopes-with-water" aria-label="Link to this section">#</a></h3>
+      <p>Case 041 computes the seepage through a homogeneous slope and its strength reduction factor with those pore pressures. Case 047 does the same for an earth dam full, after 90 h and after 1500 h of a rapid drawdown, upstream and downstream. Their sources give neither the permeability, the retention curve, the storage nor the boundary conditions of the flow; the cases choose them and say which.</p>
+
+      <h2 id="findings"><span class="secnum">4.6.3</span><span class="ht">Findings</span><a class="anchor" href="#findings" aria-label="Link to this section">#</a></h2>
+      <div class="note warn"><span class="label">Version 0.0.179</span><p>The record of version 0.0.174 gives the verdict of cases 041, 047 and 048 to 051 without numbers. The values in their tables are those of the versions where the cases were fixed: 0.0.66 (041), 0.0.72 (047) and 0.0.77 (048 to 051). The strength reductions of 041 and 047 are not run by the test suite, which checks only their flow and states, and have not been repeated since (about 15 and 10 minutes each).</p></div>
+      <div class="note warn"><span class="label">Comparison</span><p>In case 047, the dry and the steady states land inside the range of the published factors (2.48 and 1.73); the transient states land below, between 1 % and 7 % under the lower published factor and up to 14 % under the higher one, with the same trend (the factor rises from the steady state to 90 h and to 1500 h, and upstream stays above downstream). The hydraulic data are the case's own choice (k<sub>s</sub> = 10⁻⁵ m/s, van Genuchten α = 1, n = 2, m<sub>v</sub> = 10⁻⁴ kPa⁻¹, an instantaneous drawdown), and no mesh study was made. In case 041, the strength reduction gives 1.145, +0.6 % from the published limit-equilibrium factor and +2.2 % from another program's strength reduction. The limit-equilibrium factor of OGR Slip2D with the same flow has not been measured.</p></div>
+      <div class="note warn"><span class="label">Found while measuring</span><p>Case 040 was written to measure the discharge through the vertical x = L/2, but a section cut through the triangles does not conserve mass where the free surface crosses a triangle (up to 10 % between three verticals with T3). It is measured from the nodal reactions on the upstream face instead. The flow balance also left out the outflow through the seepage face, which was corrected. The +2.7 % that remains is what the zone above the free surface conducts with this k(ψ). Case 044 found a fault in the shared core: a node on the interface between two materials took the storage of only one of them. It was corrected in OGR Core 0.2.26 and the case went from 0.40 % to 0.34 %. In case 041, with a finer mesh (h = 8 ft) one of the worker processes died after about ten minutes (a broken process pool), so the case uses h = 12 ft in one process.</p></div>
+      <div class="note"><span class="label">Source corrected</span><p>In case 050, <a class="cite" href="../reference/bibliography.html#desouzaneto2008">de Souza Neto, Perić and Owen (2008)</a> print Y = σ<sub>y</sub>/√3 in Hill's eq. (7.155), p. 245; their own eq. (7.159) and <a class="cite" href="../reference/bibliography.html#yu2006">Yu (2006)</a>, p. 478, require 2k, and the case meets its tolerance with Y = 2k. In case 049, the rigid plate is a beam with E = 10⁸ kPa on a joint with k<sub>n</sub> = 10⁶ kPa/m (its deflection is 2.4 × 10⁻⁶ m against a settlement of 3.7 × 10⁻³ m); with E = 10¹⁰ kPa the relative residual did not fall below 4 × 10⁻⁷. In case 046, "Without χ" means here that suction is cut off, as the program does, and not that the whole suction counts.</p></div>
+
+      <h2 id="cases"><span class="secnum">4.6.4</span><span class="ht">Case by case</span><a class="anchor" href="#cases" aria-label="Link to this section">#</a></h2>
+      <p>Errors along a line, a profile or a history are the worst over its points or times; the tables name the worst instant where it matters. Errors marked <sup>n</sup> are normalised by a scale of the case (the initial excess, the load, the largest value of the profile).</p>
+      <!-- casos:water-and-consolidation -->
+      <h3 id="case-038"><span class="ht">Case 038: Confined flow beneath a dam base</span><a class="anchor" href="#case-038" aria-label="Link to this section">#</a></h3>
+      <p>Steady confined seepage through a 40 m x 10 m stratum under an impervious dam base, with total head 5 m upstream (0 &lt;= x &lt;= 8 m) and 0 m downstream (x &gt;= 20 m). The total head along the horizontal line y = -4 m and the vertical line x = 20 m, and the discharge Q/k = 2.3439 m across x = 14 m, are compared with the exact conformal-mapping solution.</p>
+      <p class="case-meta">Reference (closed form): The exact solution by conformal mapping (Jacobi's sn and the elliptic integral of the first kind), derived in the project. Analysis: steady saturated confined groundwater flow, plane strain. Mesh: T6, graded: 2 m size with a 0.5 m window over the dam base (x 4-24 m, y -6-0 m); 6434 nodes. Measured in the test suite (<code>tests/test_cases_038_041_v0066.py</code>).</p>
+      <figure class="tbl" id="tbl-case-038">
+        <figcaption><span class="fignum">Table 4.6.2</span> Case 038: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>total head along line 1-1 (y = -4 m), 21 points, largest error</td><td class="n">—</td><td>m</td><td class="n">—</td><td class="n">+0.134 %</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>total head along line 2-2 (x = 20 m), 11 points, largest error</td><td class="n">1.3049</td><td>m</td><td class="n">—</td><td class="n">+0.246 %</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>discharge per metre across x = 14 m</td><td class="n">2.34 × 10⁻⁵</td><td>m³/s per m</td><td class="n">2.36 × 10⁻⁵</td><td class="n">+0.56 %</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-039"><span class="ht">Case 039: Radial flow to a well in a confined aquifer</span><a class="anchor" href="#case-039" aria-label="Link to this section">#</a></h3>
+      <p>Steady axisymmetric flow towards a well (rw = 0.15 m) in a 5 m thick confined aquifer with head 16 m at re = 40 m and a pumping rate Q = 0.125 m3/s imposed as an outflow on the well wall. The head along r (Thiem: 4.887 m at the wall, 8.661 m at 1 m, 13.242 m at 10 m) and the discharge across r = 10 m are compared with Thiem's solution.</p>
+      <p class="case-meta">Reference (closed form): Thiem (1906): Darcy's law and continuity in a cylinder. Analysis: steady saturated confined groundwater flow, axisymmetric. Mesh: T6, graded: 2 m size with a 0.1 m window up to r = 2 m; 10 570 nodes. Measured in the test suite (<code>tests/test_cases_038_041_v0066.py</code>).</p>
+      <figure class="tbl" id="tbl-case-039">
+        <figcaption><span class="fignum">Table 4.6.3</span> Case 039: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>mean total head on the well wall</td><td class="n">4.887</td><td>m</td><td class="n">4.8943</td><td class="n">+0.149 %</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>total head at mid-height, r = 0.5, 1, 2, 5, 10 and 20 m, largest error</td><td class="n">13.242</td><td>m</td><td class="n">—</td><td class="n">+0.0374 %</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>discharge across r = 10 m (whole ring)</td><td class="n">0.125</td><td>m³/s</td><td class="n">0.1258</td><td class="n">+0.643 %</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-040"><span class="ht">Case 040: Charnyi's rectangular dam: the free surface</span><a class="anchor" href="#case-040" aria-label="Link to this section">#</a></h3>
+      <p>Steady unconfined seepage through a rectangular dam (L = 20 m, 12 m high) on an impervious base, with heads H1 = 10 m and H2 = 2 m, a seepage face above the water and a sharp Gardner k(psi). The discharge entering the upstream face is compared with Charnyi's exact Q = k(H1^2 - H2^2)/(2L) = 2.4e-5 m3/s per metre, and must fall towards it as k(psi) gets sharper.</p>
+      <p class="case-meta">Reference (identity): Charnyi (1951): Q = k (H<sub>1</sub>² − H<sub>2</sub>²)/(2L) for a rectangular dam on an impermeable base. Analysis: steady unconfined groundwater flow with a free surface (Gardner k(psi)) and a seepage face, plane strain. Mesh: T6, default graded mesh with 256 boundary nodes; 1657 nodes. Measured in the test suite (<code>tests/test_cases_038_041_v0066.py</code>).</p>
+      <figure class="tbl" id="tbl-case-040">
+        <figcaption><span class="fignum">Table 4.6.4</span> Case 040: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>discharge per metre entering the upstream face (Gardner a = 1e4, n = 5)</td><td class="n">2.40 × 10⁻⁵</td><td>m³/s per m</td><td class="n">2.46 × 10⁻⁵</td><td class="n">+2.66 %</td><td class="n">5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>discharge error over the k(psi) family (a, n) = (0.05, 2), (1, 3), (50, 4), (1e4, 5)</td><td class="n">—</td><td></td><td class="n">0.3448, 0.1533, 0.06231, 0.02659</td><td class="n">—</td><td class="n">none</td><td>meets</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-041"><span class="ht">Case 041: Homogeneous slope with seepage: strength reduction with flow pore pressures</span><a class="anchor" href="#case-041" aria-label="Link to this section">#</a></h3>
+      <p>A homogeneous c-phi slope (c = 200 psf, phi = 20 deg, gamma = 125 pcf) with steady unconfined seepage from a 75 ft head on the right side. The flow is solved once and its pore pressures stay fixed through the shear strength reduction; the factor of safety is compared with the published limit-equilibrium value of 1.138 and with another program's strength-reduction factor of 1.12. It is a comparison: the source gives neither k, k(psi), the flow boundary conditions nor E and nu.</p>
+      <p class="case-meta">Reference (comparison): Duncan and Wright (2005), fig. 6.37 (limit equilibrium, 1.138), and the strength reduction factor of another program (1.12). A comparison, not a validation. Analysis: steady unconfined groundwater flow + Mohr-Coulomb shear strength reduction, plane strain. Mesh: T6, uniform, h = 12 ft (3.6576 m); 2209 nodes. Measured in the test suite (<code>tests/test_cases_038_041_v0066.py</code>).</p>
+      <figure class="tbl" id="tbl-case-041">
+        <figcaption><span class="fignum">Table 4.6.5</span> Case 041: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>flow of the case's model on its mesh: converged, seepage face on the slope, mass balance &lt; 1e-10 of the inflow</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">—</td><td class="n">none</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>factor of safety by strength reduction vs published limit equilibrium (circle)</td><td class="n">1.138</td><td></td><td class="n">1.1445</td><td class="n">+0.574 %</td><td class="n">none</td><td>accepted</td><td class="n">0.0.66</td></tr>
+              <tr><td>factor of safety by strength reduction vs another program's strength reduction</td><td class="n">1.12</td><td></td><td class="n">1.1445</td><td class="n">+2.19 %</td><td class="n">none</td><td>accepted</td><td class="n">0.0.66</td></tr>
+              <tr><td>factor of safety vs OGR Slip2D with the same flow</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">—</td><td class="n">none</td><td>not measured in this version</td><td class="n">0.0.66</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-042"><span class="ht">Case 042: Gardner unsaturated column: steady unsaturated flow</span><a class="anchor" href="#case-042" aria-label="Link to this section">#</a></h3>
+      <p>A 1 m column above the water table with a constant flux at the top (infiltration +1e-8 m/s or exfiltration -1e-8 m/s), Ks = 1e-7 m/s and Gardner's exponential conductivity (alpha = 1 1/m) entered as a two-point user table. The pressure head along the axis is compared with Gardner's closed form: -0.8414 m (infiltration) and -1.1885 m (exfiltration) at the top.</p>
+      <p class="case-meta">Reference (closed form): Gardner (1958): ψ(y) = −(1/α) ln[q/K<sub>s</sub> + (1 − q/K<sub>s</sub>) e<sup>−αy</sup>], from Darcy's law with k = K<sub>s</sub> e<sup>−αψ</sup>. Analysis: steady unsaturated groundwater flow with k(psi), plane strain (one-dimensional column). Mesh: T3, uniform, h = 0.025 m; 321 nodes. Measured in the test suite (<code>tests/test_cases_042_046_v0072.py</code>).</p>
+      <figure class="tbl" id="tbl-case-042">
+        <figcaption><span class="fignum">Table 4.6.6</span> Case 042: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>pressure head along the axis, infiltration, q = +1e-8 m/s, largest error</td><td class="n">−0.84144</td><td>m</td><td class="n">−0.84144</td><td class="n">+5.1 × 10⁻⁶</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>pressure head along the axis, exfiltration, q = -1e-8 m/s, largest error</td><td class="n">−1.1885</td><td>m</td><td class="n">−1.1885</td><td class="n">+9.5 × 10⁻⁶</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-043"><span class="ht">Case 043: Dissipation of a uniform excess: Terzaghi</span><a class="anchor" href="#case-043" aria-label="Link to this section">#</a></h3>
+      <p>Transient saturated flow in a 1 m column (k = 1e-5 m/s, mv = 0.01 1/kPa, cv = 1.019e-4 m2/s) from an initial pressure head of 100 m, drained at both faces (case 1) or at the top only (case 2). The excess pressure head along the axis at fourteen times from 100 s to 2000 s is compared with Terzaghi's series, within 1 % of u0.</p>
+      <p class="case-meta">Reference (closed form): Terzaghi (1923), the series in Lambe and Whitman (1979). Analysis: transient saturated groundwater flow, plane strain. Mesh: T3, uniform, h = 0.025 m, 50 time steps per stage; 1145 nodes. Measured in the test suite (<code>tests/test_cases_042_046_v0072.py</code>).</p>
+      <figure class="tbl" id="tbl-case-043">
+        <figcaption><span class="fignum">Table 4.6.7</span> Case 043: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>excess pressure head ue/u0 along the axis, case 1, drained top and bottom (H = 0.5 m), worst time</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+0.276 %</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>excess pressure head ue/u0 along the axis, case 2, drained at the top only (H = 1 m), worst time</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+0.251 %</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-044"><span class="ht">Case 044: Dissipation in a two-layer soil</span><a class="anchor" href="#case-044" aria-label="Link to this section">#</a></h3>
+      <p>Transient saturated flow in a 1 m column of two 0.5 m layers with different k and mv but the same cv (A: k = 1, mv = 1; B: k = 10, mv = 10; gamma_w = 1), drained at the top, from an initial pressure head of 1000: A alone, A over B and B over A. The excess along the axis at eight times is compared with a two-layer eigenfunction expansion (at the base at t = 1: 0.108, 0.710 and 0.004), within 1 % of u0.</p>
+      <p class="case-meta">Reference (closed form): An eigenfunction expansion derived in the project (the card's source, Pyrah 1996, was not obtained), checked against finite volumes. Analysis: transient saturated groundwater flow in two materials, plane strain. Mesh: T3, graded: h = 0.025 m and 0.0125 m in the top 0.15 m, 50 time steps per stage; 1638 nodes. Measured in the test suite (<code>tests/test_cases_042_046_v0072.py</code>).</p>
+      <figure class="tbl" id="tbl-case-044">
+        <figcaption><span class="fignum">Table 4.6.8</span> Case 044: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>excess ue/u0 along the axis, case 1, layer A only, worst time</td><td class="n">0.108</td><td></td><td class="n">—</td><td class="n">+0.222 %</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>excess ue/u0 along the axis, case 2, A over B, worst time</td><td class="n">0.71</td><td></td><td class="n">—</td><td class="n">+0.203 %</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>excess ue/u0 along the axis, case 3, B over A, worst time</td><td class="n">0.004</td><td></td><td class="n">—</td><td class="n">+0.343 %</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-045"><span class="ht">Case 045: Transient confined aquifer: Ferris</span><a class="anchor" href="#case-045" aria-label="Link to this section">#</a></h3>
+      <p>A 100 ft x 5 ft confined aquifer (k = 4 ft/h, mv = 0.1 ft2/lb, D = 0.641 ft2/h) starting from a steady state, after which the head on the left end is raised by 5 ft. The head h(x) for x &lt;= 50 ft at eight times from 1 h to 600 h is compared with h = h0 + dH erfc(x/sqrt(4Dt)) (0.36 ft and 5.36 ft at x = 50 ft and 600 h), within 1 % of dH.</p>
+      <p class="case-meta">Reference (closed form): Ferris, through Tao and Xi (2006): h = h<sub>0</sub> + ΔH erfc(x/√(4Dt)). Analysis: steady then transient saturated groundwater flow, plane strain. Mesh: T3, graded: 1 ft and 0.25 ft in the left 10 ft, 40 time steps per stage; 3531 nodes. Measured in the test suite (<code>tests/test_cases_042_046_v0072.py</code>).</p>
+      <figure class="tbl" id="tbl-case-045">
+        <figcaption><span class="fignum">Table 4.6.9</span> Case 045: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>total head h(x) for x &lt;= 50 ft, case 1 (h0 = 0, step to 5 ft on the left), worst time</td><td class="n">0.36</td><td>ft</td><td class="n">—</td><td class="n">+0.3 %</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>total head h(x) for x &lt;= 50 ft, case 2 (h0 = 5 ft, step to 10 ft on the left), worst time</td><td class="n">5.36</td><td>ft</td><td class="n">—</td><td class="n">+0.3 %</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-046"><span class="ht">Case 046: Bishop's unsaturated effective stress</span><a class="anchor" href="#case-046" aria-label="Link to this section">#</a></h3>
+      <p>An elastic 1 m x 2 m column (gamma = 20 kN/m3) with the water table at mid-height, hydrostatic pore pressure and van Genuchten retention, loaded by its own weight with five choices of chi (none, Bishop, Bolzon, Gudehus, Khalili). The vertical effective stress along the column is compared with sigma'_v = gamma(1 - y) - chi p (at the top 0, 3.202, 3.202, 5.358 and 6.771 kPa; 30.19 kPa at the base), within 1 % of 30.19 kPa.</p>
+      <p class="case-meta">Reference (closed form): Bishop (1959), σ′<sub>v</sub> = σ<sub>v</sub> − χp, with van Genuchten's (1980) retention and the χ of Bishop (1959), Bolzon et al. (1996), Gudehus (1995) and Khalili et al. (2004). Analysis: steady (hydrostatic) groundwater flow + linear elastic stress with unsaturated effective stress, plane strain. Mesh: T6, uniform, h = 0.1 m with a mesh line on the water table; 2190 nodes. Measured in the test suite (<code>tests/test_cases_042_046_v0072.py</code>).</p>
+      <figure class="tbl" id="tbl-case-046">
+        <figcaption><span class="fignum">Table 4.6.10</span> Case 046: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>vertical effective stress along the column, no chi (suction cut off)</td><td class="n">0</td><td>kPa</td><td class="n">—</td><td class="n">+7.9 × 10⁻¹⁴</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>vertical effective stress along the column, Bishop chi</td><td class="n">3.202</td><td>kPa</td><td class="n">—</td><td class="n">+0.0394 %</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>vertical effective stress along the column, Bolzon chi</td><td class="n">3.202</td><td>kPa</td><td class="n">—</td><td class="n">+0.0394 %</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>vertical effective stress along the column, Gudehus chi</td><td class="n">5.358</td><td>kPa</td><td class="n">—</td><td class="n">+0.0289 %</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>vertical effective stress along the column, Khalili chi (se = 5 kPa)</td><td class="n">6.771</td><td>kPa</td><td class="n">—</td><td class="n">+0.0982 %</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-047"><span class="ht">Case 047: Earth dam at steady state and after rapid drawdown: strength reduction</span><a class="anchor" href="#case-047" aria-label="Link to this section">#</a></h3>
+      <p>An earth dam (H = 21.3 m, slopes of 18 and 23 deg, reservoir at 17.1 m) analysed by shear strength reduction in four states: dry, steady seepage with a full reservoir, and 90 h and 1500 h after an instantaneous drawdown, with pore pressures from transient unsaturated flow. The factors are compared with published limit-equilibrium and strength-reduction factors (dry 2.43 and 2.50; steady 1.70 and 1.78; 90 h 1.92 and 2.08; 1500 h 2.38 and 2.42 downstream). It is a comparison: permeability, retention, storage and drawdown duration are chosen here.</p>
+      <p class="case-meta">Reference (comparison): Huang and Jia (2009), limit-equilibrium and strength-reduction factors (not obtained). A comparison, not a validation. Analysis: steady and transient unsaturated groundwater flow + Mohr-Coulomb shear strength reduction, plane strain. Mesh: T6, uniform, h = 4 m; 1829 nodes; 40 time steps per transient stage. Measured in the test suite (<code>tests/test_case_047_v0072.py</code>).</p>
+      <figure class="tbl" id="tbl-case-047">
+        <figcaption><span class="fignum">Table 4.6.11</span> Case 047: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>model states and steady flow of the case (stages, times, a seepage face on the downstream slope)</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">—</td><td class="n">none</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>factor of safety, dry, downstream slope</td><td class="n">2.43</td><td></td><td class="n">2.484</td><td class="n">+2.22 %</td><td class="n">none</td><td>accepted</td><td class="n">0.0.72</td></tr>
+              <tr><td>factor of safety, steady state, full reservoir, downstream slope</td><td class="n">1.7</td><td></td><td class="n">1.734</td><td class="n">+2 %</td><td class="n">none</td><td>accepted</td><td class="n">0.0.72</td></tr>
+              <tr><td>factor of safety, 90 h after rapid drawdown, downstream slope</td><td class="n">1.92</td><td></td><td class="n">1.797</td><td class="n">−6.41 %</td><td class="n">none</td><td>accepted</td><td class="n">0.0.72</td></tr>
+              <tr><td>factor of safety, 90 h after rapid drawdown, upstream slope</td><td class="n">2.03</td><td></td><td class="n">2.008</td><td class="n">−1.08 %</td><td class="n">none</td><td>accepted</td><td class="n">0.0.72</td></tr>
+              <tr><td>factor of safety, 1500 h after rapid drawdown, downstream slope</td><td class="n">2.38</td><td></td><td class="n">2.227</td><td class="n">−6.43 %</td><td class="n">none</td><td>accepted</td><td class="n">0.0.72</td></tr>
+              <tr><td>factor of safety, 1500 h after rapid drawdown, upstream slope</td><td class="n">2.8</td><td></td><td class="n">2.609</td><td class="n">−6.82 %</td><td class="n">none</td><td>accepted</td><td class="n">0.0.72</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-048"><span class="ht">Case 048: One-dimensional consolidation of a layer: Terzaghi</span><a class="anchor" href="#case-048" aria-label="Link to this section">#</a></h3>
+      <p>Coupled Biot consolidation of a 10 m x 1 m elastic column (E = 200 kPa, nu = 0.3, k = 0.01 m/s, incompressible water) under an instantaneous 1 kPa load, drained at the top. The undrained instant must give p = q; then p/q along the axis and the degree of consolidation U at Tv = 1e-4 to 1 are compared with Terzaghi's series (within 1 % of q and 0.01 in U).</p>
+      <p class="case-meta">Reference (closed form): Terzaghi (1923), derived from Biot's equations (<a class="cite" href="../reference/bibliography.html#zienkiewicz2000">Zienkiewicz and Taylor (2000)</a>). Analysis: coupled consolidation (Biot), plane strain. Mesh: T6, graded with mesher windows: 0.05 m in the top metre, 0.2 m to 4 m, 0.5 m below; 40 time steps per stage; 5537 nodes. Measured in the test suite (<code>tests/test_cases_048_051_v0077.py</code>).</p>
+      <figure class="tbl" id="tbl-case-048">
+        <figcaption><span class="fignum">Table 4.6.12</span> Case 048: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>pore pressure p/q along the axis, worst Tv (Tv = 1)</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+0.665 %</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.77</td></tr>
+              <tr><td>degree of consolidation U, worst Tv</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">0.0042</td><td class="n">0.01</td><td>meets</td><td class="n">0.0.77</td></tr>
+              <tr><td>undrained instant: p/q in the column</td><td class="n">1</td><td></td><td class="n">—</td><td class="n">6.00 × 10⁻¹⁰</td><td class="n">1.00 × 10⁻⁸</td><td>meets</td><td class="n">0.0.77</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-049"><span class="ht">Case 049: Layer between rigid plates: Mandel</span><a class="anchor" href="#case-049" aria-label="Link to this section">#</a></h3>
+      <p>Coupled consolidation of a 2.5 m wide, 1 m thick layer (half modelled, E = 200 kPa, nu = 0.3, k = 1e-4 m/s, incompressible water) under a rigid smooth plate loaded by 1 kPa and drained at its free side. The pore pressure at the centre at nine times (including the Mandel-Cryer rise to 0.53 q) and along the mid-line at five times is compared with Mandel's solution, within 1 % of q; the undrained instant must give q/2.</p>
+      <p class="case-meta">Reference (closed form): Mandel (1953), derived in the project and checked against finite differences. Analysis: coupled consolidation (Biot), plane strain, with a rigid smooth plate on an elastic joint. Mesh: T6, uniform 0.05 m; 20 time steps per stage; plate E = 1e8 kPa, 0.5 m thick, on a joint kn = 1e6 kPa/m, ks = 0. Measured in the test suite (<code>tests/test_cases_048_051_v0077.py</code>).</p>
+      <figure class="tbl" id="tbl-case-049">
+        <figcaption><span class="fignum">Table 4.6.13</span> Case 049: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>pore pressure p/q at the centre, nine times, worst (Tv = 0.3)</td><td class="n">0.1252</td><td></td><td class="n">—</td><td class="n">+0.435 %</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.77</td></tr>
+              <tr><td>pore pressure p/q along the mid-line, five times, worst</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+0.251 %</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.77</td></tr>
+              <tr><td>undrained instant: p/q</td><td class="n">0.5</td><td></td><td class="n">—</td><td class="n">—</td><td class="n">1.00 × 10⁻⁸</td><td>meets</td><td class="n">0.0.77</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-050"><span class="ht">Case 050: Thick cylinder, undrained and drained</span><a class="anchor" href="#case-050" aria-label="Link to this section">#</a></h3>
+      <p>A thick cylinder (a = 2 m, b = 4 m) of Mohr-Coulomb soil with psi = 0 (E' = 200 kPa, nu' = 0, c' = 1 kPa, phi' = 30 deg) under increasing internal pressure, undrained and drained. The undrained pressure-displacement curve is compared with Hill's (cu = c' cos phi'), and the collapse pressures with 2 cu ln 2 = 1.2006 kPa (undrained) and 1.0174 kPa (drained); fast and slow consolidation ramps must reproduce the undrained and drained answers.</p>
+      <p class="case-meta">Reference (closed form): Hill (1950), through <a class="cite" href="../reference/bibliography.html#desouzaneto2008">de Souza Neto, Perić and Owen (2008)</a>, §7.5.1, eqs. (7.155)–(7.162), with Y = 2k (the book prints Y = σ<sub>y</sub>/√3; its eq. 7.159 and <a class="cite" href="../reference/bibliography.html#yu2006">Yu (2006)</a>, p. 478, confirm 2k). Analysis: axisymmetric (plane-strain slice), Mohr-Coulomb with psi = 0, undrained and drained static stages, plus consolidation ramps. Mesh: T6, uniform 0.05 m; 10 load steps per stage; 1125 nodes. Measured in the test suite (<code>tests/test_cases_048_051_v0077.py</code>).</p>
+      <figure class="tbl" id="tbl-case-050">
+        <figcaption><span class="fignum">Table 4.6.14</span> Case 050: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>undrained: normalised wall displacement 2G u_a/(c' a) along Hill's curve, 13 stages, largest error</td><td class="n">3.4641</td><td></td><td class="n">—</td><td class="n">+4.5 × 10⁻⁶</td><td class="n">2 %</td><td>meets</td><td class="n">0.0.77</td></tr>
+              <tr><td>undrained collapse pressure: last converged stage</td><td class="n">1.2006</td><td>kPa</td><td class="n">1.19</td><td class="n">−0.88 %</td><td class="n">3 %</td><td>meets</td><td class="n">0.0.77</td></tr>
+              <tr><td>drained: elastic stretch 2G u_a/(c' a) per unit p/c', largest error</td><td class="n">1.6667</td><td></td><td class="n">—</td><td class="n">+2.3 × 10⁻⁸</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.77</td></tr>
+              <tr><td>drained collapse pressure: bracket last converged / first failed</td><td class="n">1.0174</td><td>kPa</td><td class="n">1.01, 1.04</td><td class="n">+2.22 %</td><td class="n">5 %</td><td>meets</td><td class="n">0.0.77</td></tr>
+              <tr><td>consolidation ramps as identities: fast ramp vs undrained, slow ramp vs drained</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">—</td><td class="n">2 %</td><td>meets</td><td class="n">0.0.77</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-051"><span class="ht">Case 051: Undrained strip footing: Prandtl with cu = c' cos phi'</span><a class="anchor" href="#case-051" aria-label="Link to this section">#</a></h3>
+      <p>A flexible strip footing (half-width 1 m) on an undrained Mohr-Coulomb soil computed in effective stress (E' = 200 kPa, nu' = 0.3, c' = 1 kPa, phi' = 20 deg, psi = 0, incompressible water), loaded in increasing stages. The collapse load must be bracketed by the last converged stage and the first failed one within +-5 % of Prandtl's (2 + pi) c' cos phi' = 4.8315 kPa.</p>
+      <p class="case-meta">Reference (closed form): Prandtl (1921), through <a class="cite" href="../reference/bibliography.html#desouzaneto2008">de Souza Neto, Perić and Owen (2008)</a>, eq. (7.178), with c<sub>u</sub> = c′ cos φ′. Analysis: undrained Mohr-Coulomb (psi = 0) in effective stress, plane strain, static load stages. Mesh: T6, graded with windows: 0.1 m in the 2 m x 2 m under the footing, 0.2 m to 5 m x 4 m; 10 steps per stage; pressures 3, 4.6, 4.75, 4.9, 5.05 kPa; 10 120 nodes. Measured in the test suite (<code>tests/test_cases_048_051_v0077.py</code>).</p>
+      <figure class="tbl" id="tbl-case-051">
+        <figcaption><span class="fignum">Table 4.6.15</span> Case 051: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>collapse pressure: last converged stage</td><td class="n">4.8315</td><td>kPa</td><td class="n">4.75</td><td class="n">−1.69 %</td><td class="n">5 %</td><td>meets</td><td class="n">0.0.77</td></tr>
+              <tr><td>collapse pressure: first stage that does not converge</td><td class="n">4.8315</td><td>kPa</td><td class="n">4.9</td><td class="n">+1.42 %</td><td class="n">5 %</td><td>meets</td><td class="n">0.0.77</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-094"><span class="ht">Case 094: Consolidation of a column split by an impermeable XFEM joint: two-layer Terzaghi</span><a class="anchor" href="#case-094" aria-label="Link to this section">#</a></h3>
+      <p>The 10 m column of case 048, drained at top and bottom and cut at y = 3.1 m by a horizontal elastic XFEM joint (kn = ks = 1000 kPa/m) that the mesh does not follow. The joint carries no excess pore pressure, so the column consolidates as two independent layers (3.1 m and 6.9 m); p/q along the axis and U at Tv = 0.05, 0.2 and 0.5 of the upper layer are compared with Terzaghi's series in each layer (1 % of q, 0.01 in U), and the undrained instant must close the joint by q/kn = 0.001 m.</p>
+      <p class="case-meta">Reference (closed form): Terzaghi (1923), the series of case 048 in each layer; the impermeable joint, <a class="cite" href="../reference/bibliography.html#deborst2017">de Borst (2017)</a>, §3.2, eq. (70). Analysis: coupled consolidation (Biot), plane strain, with an elastic XFEM joint. Mesh: T6, uniform h = 0.25 m not following the joint (XFEM); 100 time steps per stage, theta = 1; 1793 nodes, 12 cut elements. Measured in the test suite (<code>tests/test_cases_092_094_v0172.py</code>).</p>
+      <figure class="tbl" id="tbl-case-094">
+        <figcaption><span class="fignum">Table 4.6.16</span> Case 094: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>pore pressure p/q along the axis (outside the band of cut elements), worst stage (Tv = 0.2)</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+0.19 %</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>degree of consolidation U = (s - q/kn)/s_inf, worst stage (Tv = 0.2)</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">6.50 × 10⁻⁴</td><td class="n">0.01</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>undrained instant: p/q in the column</td><td class="n">1</td><td></td><td class="n">—</td><td class="n">9.58 × 10⁻¹¹</td><td class="n">0.01</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>undrained instant: joint closure q/kn</td><td class="n">0.001</td><td>m</td><td class="n">—</td><td class="n">1.72 × 10⁻¹² m</td><td class="n">1.00 × 10⁻⁶ m</td><td>meets</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <!-- /casos -->
+
+      <h2 id="references"><span class="secnum">4.6.5</span><span class="ht">References</span><a class="anchor" href="#references" aria-label="Link to this section">#</a></h2>
+      <ul class="refs">
+      <!-- refs:water-and-consolidation -->
+        <li><a href="../reference/bibliography.html#deborst2017">de Borst (2017)</a></li>
+        <li><a href="../reference/bibliography.html#desouzaneto2008">de Souza Neto, Perić and Owen (2008)</a></li>
+        <li><a href="../reference/bibliography.html#yu2006">Yu (2006)</a></li>
+        <li><a href="../reference/bibliography.html#zienkiewicz2000">Zienkiewicz and Taylor (2000)</a></li>
+      <!-- /refs -->
+      </ul>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Pages">
+<a class="prev" href="../../../docs/fem2d/verification/structures-and-joints.html"><span class="label">← Previous · 4.5</span><b>Structures, joints and interfaces</b></a>
+<a class="next" href="../../../docs/fem2d/verification/constitutive-models.html"><span class="label">4.7 · Next →</span><b>Constitutive model cases</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/docs/fem2d/verification/water-and-consolidation.html" target="_blank" rel="noopener">Edit this page ↗</a><a href="https://github.com/samuelsl27/OGR-FEM2D/issues" target="_blank" rel="noopener">Report a problem ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="On this page">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">On this page</span><ul><li class="h2"><a href="#summary">4.6.1 The cases at a glance</a></li><li class="h2"><a href="#what-is-checked">4.6.2 What these cases check</a></li><li class="h3"><a href="#flow">Flow</a></li><li class="h3"><a href="#consolidation">Consolidation and undrained response</a></li><li class="h3"><a href="#slopes-with-water">Slopes with water</a></li><li class="h2"><a href="#findings">4.6.3 Findings</a></li><li class="h2"><a href="#cases">4.6.4 Case by case</a></li><li class="h3"><a href="#case-038">Case 038: Confined flow beneath a dam base</a></li><li class="h3"><a href="#case-039">Case 039: Radial flow to a well in a confined aquifer</a></li><li class="h3"><a href="#case-040">Case 040: Charnyi&#x27;s rectangular dam: the free surface</a></li><li class="h3"><a href="#case-041">Case 041: Homogeneous slope with seepage: strength reduction with flow pore pressures</a></li><li class="h3"><a href="#case-042">Case 042: Gardner unsaturated column: steady unsaturated flow</a></li><li class="h3"><a href="#case-043">Case 043: Dissipation of a uniform excess: Terzaghi</a></li><li class="h3"><a href="#case-044">Case 044: Dissipation in a two-layer soil</a></li><li class="h3"><a href="#case-045">Case 045: Transient confined aquifer: Ferris</a></li><li class="h3"><a href="#case-046">Case 046: Bishop&#x27;s unsaturated effective stress</a></li><li class="h3"><a href="#case-047">Case 047: Earth dam at steady state and after rapid drawdown: strength reduction</a></li><li class="h3"><a href="#case-048">Case 048: One-dimensional consolidation of a layer: Terzaghi</a></li><li class="h3"><a href="#case-049">Case 049: Layer between rigid plates: Mandel</a></li><li class="h3"><a href="#case-050">Case 050: Thick cylinder, undrained and drained</a></li><li class="h3"><a href="#case-051">Case 051: Undrained strip footing: Prandtl with cu = c&#x27; cos phi&#x27;</a></li><li class="h3"><a href="#case-094">Case 094: Consolidation of a column split by an impermeable XFEM joint: two-layer Terzaghi</a></li><li class="h2"><a href="#references">4.6.5 References</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Print this page</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Project</div><div class="v">OpenGeoRock · open-source geotechnical software</div></div>
+      <div><div class="k">Institution</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Available</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span> · SupraBlock <span data-v="suprablock">0.1.0</span></div></div>
+      <div><div class="k">Revision</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../index.html" aria-label="OpenGeoRock, home"><img src="../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Open-source geotechnical programs developed at the Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Language"><a href="../../../docs/fem2d/verification/water-and-consolidation.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/index.html" hreflang="es" lang="es">ES</a></span>
+      </div>
+      <div>
+        <h5 class="fam-key fam-materials"><a href="../../../products/materials.html">Materials</a></h5>
+        <ul><li><a href="../../../products/data.html">OGR Data</a></li></ul>
+        <h5 class="fam-key fam-limit-equilibrium mt-m"><a href="../../../products/limit-equilibrium.html">Limit equilibrium</a></h5>
+        <ul><li><a href="../../../products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5 class="fam-key fam-finite-elements"><a href="../../../products/finite-elements.html">Finite elements</a></h5>
+        <ul><li><a href="../../../products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="fam-key fam-blocks mt-m"><a href="../../../products/blocks.html">Wedges and blocks</a></h5>
+        <ul><li><a href="../../../products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Resources</h5>
+        <ul><li><a href="../../../docs/index.html">Documentation</a></li><li><a href="../../../download/index.html">Downloads</a></li><li><a href="../../../ai/index.html">AI &amp; MCP</a></li><li><a href="../../../examples/index.html">Examples</a></li><li><a href="../../../verification/index.html">Verification</a></li></ul>
+      </div>
+      <div>
+        <h5>Project</h5>
+        <ul><li><a href="../../../about/index.html">About</a></li><li><a href="../../../about/index.html#cite">How to cite</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Email</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · The OpenGeoRock programs are free software under AGPL-3.0-or-later, with no warranty of any kind.</span>
+      <span>Pre-release versions · revised 2026-12-08</span>
+    </div>
+  </div>
+  <div class="lang-hint" role="dialog" aria-label="Idioma" lang="es">
+    ¿Prefieres leer esta web en español?
+    <div class="row"><a class="btn sm primary go" href="../../../es/index.html">Ver en español</a><button class="btn sm" type="button" data-dismiss>No, gracias</button></div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>

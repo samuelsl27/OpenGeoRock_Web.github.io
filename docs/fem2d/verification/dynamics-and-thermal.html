@@ -1,0 +1,874 @@
+<!doctype html>
+<html class="no-js" lang="en" data-root="../../../">
+<head>
+<meta charset="utf-8">
+<title>Dynamic and thermal cases — OGR FEM2D documentation</title>
+<meta name="description" content="Twenty validation cases of OGR FEM2D in dynamics and heat: falling columns, bars and oscillators, shear waves through soil and through a joint, a blast in a spherical cavity, conduction, convection, phase change, soil conductivities, advection, insulating joints, a surface energy balance and thermal stresses.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/docs/fem2d/verification/dynamics-and-thermal.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/fem2d/verification/dynamics-and-thermal.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/fem2d/verification/dynamics-and-thermal.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="Dynamic and thermal cases — OGR FEM2D documentation">
+<meta property="og:description" content="Twenty validation cases of OGR FEM2D in dynamics and heat: falling columns, bars and oscillators, shear waves through soil and through a joint, a blast in a spherical cavity, conduction, convection, phase change, soil conductivities, advection, insulating joints, a surface energy balance and thermal stresses.">
+<meta property="og:url" content="https://opengeorock.org/docs/fem2d/verification/dynamics-and-thermal.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../assets/css/docs.css">
+<script src="../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../index.html" aria-label="OpenGeoRock, home">
+      <img src="../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Products <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Products · seven programs in four families</span><a class="label" href="../../../products/index.html">All products →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col fam-materials">
+              <a class="fam-label fam-key" href="../../../products/materials.html"><b>Materials</b></a>
+              <a class="mega-item" href="../../../products/data.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Available · 0.1.3</span></b><span class="d">Strength properties of rocks and soils</span></span></a>
+              <a class="mega-shot" href="../../../products/data.html" tabindex="-1"><img src="../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, laboratory fits</p>
+            </div>
+            <div class="mega-col fam-limit-equilibrium">
+              <a class="fam-label fam-key" href="../../../products/limit-equilibrium.html"><b>Limit equilibrium</b></a>
+              <a class="mega-item" href="../../../products/slip2d.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Available · 0.1.549</span></b><span class="d">2D slope stability</span></span></a>
+              <a class="mega-item" href="../../../products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planned</span></b><span class="d">3D slip surfaces</span></span></a>
+            </div>
+            <div class="mega-col fam-finite-elements">
+              <a class="fam-label fam-key" href="../../../products/finite-elements.html"><b>Finite elements</b></a>
+              <a class="mega-item" href="../../../products/fem2d.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">In development · 0.0.179</span></b><span class="d">Stress, deformation and tunnels in 2D</span></span></a>
+              <a class="mega-item" href="../../../products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planned</span></b><span class="d">3D finite elements</span></span></a>
+            </div>
+            <div class="mega-col fam-blocks">
+              <a class="fam-label fam-key" href="../../../products/blocks.html"><b>Wedges and blocks</b></a>
+              <a class="mega-item" href="../../../products/suprablock.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="34" height="34"><span><b>OGR SupraBlock <span class="st live">Available · 0.1.0</span></b><span class="d">Planar, wedge and toppling failure in rock slopes</span></span></a>
+              <a class="mega-item" href="../../../products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">In development</span></b><span class="d">Wedges around underground excavations</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Latest versions</span>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Slip2D/releases/latest" target="_blank" rel="noopener"><span><b>OGR Slip2D</b><br><span class="num">GitHub Releases · latest</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Data/releases/latest" target="_blank" rel="noopener"><span><b>OGR Data</b><br><span class="num">GitHub Releases · latest</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-SupraBlock/releases/latest" target="_blank" rel="noopener"><span><b>OGR SupraBlock</b><br><span class="num">GitHub Releases · latest</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../download/index.html">All downloads <span>→</span></a></li>
+                <li><a href="../../../ai/index.html">AI and the MCP server <span>→</span></a></li>
+                <li><a href="../../../docs/index.html">Documentation by program <span>→</span></a></li>
+                <li><a href="../../../verification/index.html">Verification <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Code on GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../docs/index.html" data-nav="docs" aria-current="page">Documentation</a>
+      <a href="../../../download/index.html" data-nav="download">Downloads</a>
+      <a href="../../../ai/index.html" data-nav="ai">AI &amp; MCP</a>
+      <a href="../../../examples/index.html" data-nav="examples">Examples</a>
+      <a href="../../../verification/index.html" data-nav="verification">Verification</a>
+      <a href="../../../about/index.html" data-nav="about">About</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Language"><a href="../../../docs/fem2d/verification/dynamics-and-thermal.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/index.html" hreflang="es" lang="es">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Main (mobile)">
+    <span class="label fam-key fam-materials">Materials</span>
+    <a href="../../../products/data.html"><img src="../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label fam-key fam-limit-equilibrium">Limit equilibrium</span>
+    <a href="../../../products/slip2d.html"><img src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label fam-key fam-finite-elements">Finite elements</span>
+    <a href="../../../products/fem2d.html"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.179</small></a>
+    <span class="label fam-key fam-blocks">Wedges and blocks</span>
+    <a href="../../../products/suprablock.html"><img src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="28" height="28">OGR SupraBlock<small>0.1.0</small></a>
+    <a href="../../../products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>In development</small></a>
+    <span class="label">Resources</span>
+    <a href="../../../products/index.html" data-nav="products">All products</a>
+    <a href="../../../docs/index.html" data-nav="docs" aria-current="page">Documentation</a>
+    <a href="../../../download/index.html" data-nav="download">Downloads</a>
+    <a href="../../../ai/index.html" data-nav="ai">AI &amp; MCP</a>
+    <a href="../../../examples/index.html" data-nav="examples">Examples</a>
+    <a href="../../../verification/index.html" data-nav="verification">Verification</a>
+    <a href="../../../about/index.html" data-nav="about">About</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Code on GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Language"><a href="../../../docs/fem2d/verification/dynamics-and-thermal.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/index.html" hreflang="es" lang="es">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Search the documentation  /" aria-label="Search the documentation" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programs"><a href="../../../docs/data/index.html"><img src="../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../docs/slip2d/index.html"><img src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><a href="../../../docs/fem2d/index.html" aria-current="true"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>0.0.179</small></a><span class="soon" title="In preparation"><img src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>In preparation</small></span><a href="../../../docs/infrablock/index.html"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
+<nav class="doc-nav" aria-label="Documentation">
+<a class="home" href="../../../docs/fem2d/index.html"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"> OGR FEM2D</a>
+<span class="prog-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Source code on GitHub ↗</a></span>
+<details open><summary>1 · Getting started</summary><ul>
+<li><a href="../../../docs/fem2d/getting-started/installation.html"><span class="n">1.1</span><span>Installation</span></a></li>
+<li><a href="../../../docs/fem2d/getting-started/quick-start.html"><span class="n">1.2</span><span>Quick start</span></a></li>
+<li><a href="../../../docs/fem2d/getting-started/interface.html"><span class="n">1.3</span><span>The interface</span></a></li>
+</ul></details>
+<details open><summary>2 · User guide</summary><ul>
+<li><a href="../../../docs/fem2d/user-guide/files-and-project.html"><span class="n">2.1</span><span>Files and project settings</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/boundaries.html"><span class="n">2.2</span><span>Boundaries</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/mesh.html"><span class="n">2.3</span><span>Mesh</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/materials.html"><span class="n">2.4</span><span>Materials</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/loading-and-restraints.html"><span class="n">2.5</span><span>Loading and restraints</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/stages.html"><span class="n">2.6</span><span>Stages</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/groundwater.html"><span class="n">2.7</span><span>Groundwater</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/support.html"><span class="n">2.8</span><span>Support</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/joints-and-interfaces.html"><span class="n">2.9</span><span>Joints, interfaces and piles</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/analysis.html"><span class="n">2.10</span><span>Analysis</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/dynamic.html"><span class="n">2.11</span><span>Dynamic analysis</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/thermal.html"><span class="n">2.12</span><span>Thermal analysis</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/statistics.html"><span class="n">2.13</span><span>Probabilistic analysis</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/results.html"><span class="n">2.14</span><span>Results</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/view-edit-tools.html"><span class="n">2.15</span><span>View, Edit, Tools, Window and Help</span></a></li>
+</ul></details>
+<details open><summary>3 · Theory manual</summary><ul>
+<li><a href="../../../docs/fem2d/theory/formulation.html"><span class="n">3.1</span><span>Formulation</span></a></li>
+<li><a href="../../../docs/fem2d/theory/elements.html"><span class="n">3.2</span><span>Elements</span></a></li>
+<li><a href="../../../docs/fem2d/theory/solution.html"><span class="n">3.3</span><span>Solution of the non-linear equations</span></a></li>
+<li><a href="../../../docs/fem2d/theory/plasticity.html"><span class="n">3.4</span><span>Plasticity and the stress update</span></a></li>
+<li><a href="../../../docs/fem2d/theory/hoek-brown.html"><span class="n">3.5</span><span>Hoek–Brown and the power curve</span></a></li>
+<li><a href="../../../docs/fem2d/theory/advanced-models.html"><span class="n">3.6</span><span>Advanced constitutive models</span></a></li>
+<li><a href="../../../docs/fem2d/theory/strength-reduction.html"><span class="n">3.7</span><span>Shear strength reduction</span></a></li>
+<li><a href="../../../docs/fem2d/theory/stages.html"><span class="n">3.8</span><span>Initial stress and construction stages</span></a></li>
+<li><a href="../../../docs/fem2d/theory/groundwater.html"><span class="n">3.9</span><span>Groundwater and effective stress</span></a></li>
+<li><a href="../../../docs/fem2d/theory/consolidation.html"><span class="n">3.10</span><span>Consolidation and undrained analysis</span></a></li>
+<li><a href="../../../docs/fem2d/theory/structural-elements.html"><span class="n">3.11</span><span>Structural elements: liners, bolts and piles</span></a></li>
+<li><a href="../../../docs/fem2d/theory/joints-and-interfaces.html"><span class="n">3.12</span><span>Joints, interfaces and infinite elements</span></a></li>
+<li><a href="../../../docs/fem2d/theory/dynamics.html"><span class="n">3.13</span><span>Dynamic analysis</span></a></li>
+<li><a href="../../../docs/fem2d/theory/thermal.html"><span class="n">3.14</span><span>Thermal analysis</span></a></li>
+<li><a href="../../../docs/fem2d/theory/probabilistic.html"><span class="n">3.15</span><span>Probabilistic analysis</span></a></li>
+<li><a href="../../../docs/fem2d/theory/meshing.html"><span class="n">3.16</span><span>Meshing</span></a></li>
+<li><a href="../../../docs/fem2d/theory/rust-engine.html"><span class="n">3.17</span><span>The Rust engine</span></a></li>
+</ul></details>
+<details open><summary>4 · Verification</summary><ul>
+<li><a href="../../../docs/fem2d/verification/methodology.html"><span class="n">4.1</span><span>How OGR FEM2D is validated</span></a></li>
+<li><a href="../../../docs/fem2d/verification/elasticity.html"><span class="n">4.2</span><span>Elastic cases</span></a></li>
+<li><a href="../../../docs/fem2d/verification/plasticity.html"><span class="n">4.3</span><span>Plastic cases: holes and footings</span></a></li>
+<li><a href="../../../docs/fem2d/verification/strength-reduction.html"><span class="n">4.4</span><span>Strength reduction cases</span></a></li>
+<li><a href="../../../docs/fem2d/verification/structures-and-joints.html"><span class="n">4.5</span><span>Structures, joints and interfaces</span></a></li>
+<li><a href="../../../docs/fem2d/verification/water-and-consolidation.html"><span class="n">4.6</span><span>Groundwater and consolidation cases</span></a></li>
+<li><a href="../../../docs/fem2d/verification/constitutive-models.html"><span class="n">4.7</span><span>Constitutive model cases</span></a></li>
+<li><a href="../../../docs/fem2d/verification/dynamics-and-thermal.html" aria-current="page"><span class="n">4.8</span><span>Dynamic and thermal cases</span></a><ol class="subs"><li><a href="#summary"><span class="n">4.8.1</span><span>The cases at a glance</span></a></li><li><a href="#what-is-checked"><span class="n">4.8.2</span><span>What these cases check</span></a></li><li><a href="#findings"><span class="n">4.8.3</span><span>Findings</span></a></li><li><a href="#cases"><span class="n">4.8.4</span><span>Case by case</span></a></li><li><a href="#references"><span class="n">4.8.5</span><span>References</span></a></li></ol></li>
+</ul></details>
+<details open><summary>5 · Reference</summary><ul>
+<li><a href="../../../docs/fem2d/reference/file-format.html"><span class="n">5.1</span><span>File formats</span></a></li>
+<li><a href="../../../docs/fem2d/reference/python-api.html"><span class="n">5.2</span><span>Python API</span></a></li>
+<li><a href="../../../docs/fem2d/reference/cli.html"><span class="n">5.3</span><span>Command line</span></a></li>
+<li><a href="../../../docs/fem2d/reference/mcp.html"><span class="n">5.4</span><span>MCP server</span></a></li>
+<li><a href="../../../docs/fem2d/reference/notation.html"><span class="n">5.5</span><span>Notation, units and signs</span></a></li>
+<li><a href="../../../docs/fem2d/reference/bibliography.html"><span class="n">5.6</span><span>Bibliography</span></a></li>
+</ul></details>
+<details open><summary>Tutorials</summary><ul>
+<li><a class="nonum" href="../../../docs/fem2d/tutorials/01-circular-tunnel.html"><span>A circular tunnel in elastic rock</span></a></li>
+<li><a class="nonum" href="../../../docs/fem2d/tutorials/02-slope-strength-reduction.html"><span>The factor of safety of a slope</span></a></li>
+<li><a class="nonum" href="../../../docs/fem2d/tutorials/03-confined-well.html"><span>Seepage to a well in a confined aquifer</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contents</button>
+<nav class="crumbs label" aria-label="Breadcrumb"><a href="../../../docs/index.html">Documentation</a><span aria-hidden="true">/</span><a href="../../../docs/fem2d/index.html">OGR FEM2D</a><span aria-hidden="true">/</span><span>4 · Verification</span></nav>
+<div class="chapter label">4.8</div>
+<h1>Dynamic and thermal cases</h1>
+<div class="meta label"><span>Describes OGR FEM2D <span data-v="fem2d">0.0.179</span></span><span class="meta-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Source code on GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <p class="lede">Twenty cases check the two newest parts of OGR FEM2D: the implicit dynamics of <a href="../theory/dynamics.html">the dynamic analysis</a> and the heat transfer of <a href="../theory/thermal.html">the thermal analysis</a>, with phase change, advection by the groundwater and the stresses that temperature causes. All of them run in the test suite, and every one of them has its numbers in the record of version 0.0.174.</p>
+
+      <h2 id="summary"><span class="secnum">4.8.1</span><span class="ht">The cases at a glance</span><a class="anchor" href="#summary" aria-label="Link to this section">#</a></h2>
+      <p>All twenty meet their tolerances (<a class="xref" href="#tbl-summary-dynamics-and-thermal">Table 4.8.1</a>). Many are one-dimensional problems solved on a two-dimensional mesh, so a one-dimensional prototype written in the project predicted each error before the case was measured; in cases 080, 085 and 093 the program lands on those predictions to their last digits.</p>
+      <!-- resumen:dynamics-and-thermal -->
+      <figure class="tbl" id="tbl-summary-dynamics-and-thermal">
+        <figcaption><span class="fignum">Table 4.8.1</span> The cases of this page. The worst ratio is the largest |error|/tolerance over the comparisons of the case that have a tolerance; below 1 the comparison is met.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Case</th><th>Title</th><th>Reference</th><th>Element</th><th>Worst ratio</th><th>Verdict</th><th>Measured with</th></tr></thead>
+            <tbody>
+              <tr><td><a href="#case-070">070</a></td><td>Column falling under its own weight: period of the oscillation</td><td>closed form</td><td>T6</td><td class="n">0.24</td><td>meets</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-071">071</a></td><td>Bar with an initial velocity</td><td>closed form</td><td>T6</td><td class="n">0.61</td><td>meets</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-072">072</a></td><td>Single element on springs: the oscillator</td><td>closed form</td><td>Q4</td><td class="n">0.0078</td><td>meets</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-073">073</a></td><td>Shear wave in a column: reflected and absorbed</td><td>closed form</td><td>T6</td><td class="n">0.14</td><td>meets</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-074">074</a></td><td>Sudden pressure in a spherical cavity</td><td>closed form</td><td>T6</td><td class="n">0.75</td><td>meets</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-093">093</a></td><td>Shear wave through a joint: transmitted by a spring and limited by sliding</td><td>closed form</td><td>T6</td><td class="n">0.26</td><td>meets</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-075">075</a></td><td>Square plate in steady state</td><td>closed form</td><td>T3 (A), T6 (B)</td><td class="n">5 × 10⁻⁴</td><td>meets</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-076">076</a></td><td>Bar with a heat flux at its end</td><td>closed form</td><td>Q4</td><td class="n">0.26</td><td>meets</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-077">077</a></td><td>Convective surface of a half-space</td><td>closed form</td><td>Q4</td><td class="n">0.26</td><td>meets</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-078">078</a></td><td>Column expanding freely</td><td>closed form</td><td>Q8</td><td class="n">0.0022</td><td>meets</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-079">079</a></td><td>Beam expanding with the ground</td><td>closed form</td><td>T6</td><td class="n">0.032</td><td>meets</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-080">080</a></td><td>Hollow cylinder with steady heat flow</td><td>closed form</td><td>Q8</td><td class="n">0.34</td><td>meets</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-084">084</a></td><td>Thawing of a column of water (Neumann)</td><td>closed form</td><td>Q4</td><td class="n">0.7</td><td>meets</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-085">085</a></td><td>Freezing with unfrozen water in three zones (Lunardini)</td><td>closed form</td><td>Q4</td><td class="n">0.66</td><td>meets</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-086">086</a></td><td>Côté and Konrad thermal conductivity, frozen and unfrozen</td><td>closed form</td><td>Q4</td><td class="n">0.014</td><td>meets</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-087">087</a></td><td>Johansen thermal conductivity with the quartz content</td><td>closed form</td><td>Q4</td><td class="n">0.026</td><td>meets</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-088">088</a></td><td>Column with conduction and advection (Bredehoeft and Papadopulos)</td><td>closed form</td><td>T3</td><td class="n">0.87</td><td>meets</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-089">089</a></td><td>Thaw with conduction, advection and phase change (Lunardini)</td><td>closed form</td><td>T3</td><td class="n">0.9</td><td>meets</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-090">090</a></td><td>Two-layer column with an insulating joint</td><td>closed form</td><td>T3</td><td class="n">0.66</td><td>meets</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-091">091</a></td><td>Steady column with the surface energy balance</td><td>closed form</td><td>T3</td><td class="n">3 × 10⁻⁴</td><td>meets</td><td>0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <!-- /resumen -->
+
+      <figure class="fig" id="fig-ver-dynamics-and-thermal">
+        <div class="art"><!-- svg:ver-dynamics-and-thermal --><svg class="dg" id="fig-ver-dynamics-and-thermal-svg" viewBox="0 0 640 480" role="img" aria-labelledby="fig-ver-dynamics-and-thermal-t"><title id="fig-ver-dynamics-and-thermal-t">Dynamic and thermal cases: the ratio of the error to the tolerance of every comparison of each case, on a logarithmic scale; a ring marks a comparison past its tolerance</title>
+<rect class="s0" x="532.9" y="24" width="77.1" height="410"/>
+<path class="thin" d="M70 434H610"/>
+<path class="thin" d="M70.0 434v5"/>
+<text class="mute" x="70.0" y="452" text-anchor="middle">10<tspan dy="-6" font-size="9">−12</tspan></text>
+<path class="thin" d="M147.1 434v5"/>
+<text class="mute" x="147.1" y="452" text-anchor="middle">10<tspan dy="-6" font-size="9">−10</tspan></text>
+<path class="thin" d="M224.3 434v5"/>
+<text class="mute" x="224.3" y="452" text-anchor="middle">10<tspan dy="-6" font-size="9">−8</tspan></text>
+<path class="thin" d="M301.4 434v5"/>
+<text class="mute" x="301.4" y="452" text-anchor="middle">10<tspan dy="-6" font-size="9">−6</tspan></text>
+<path class="thin" d="M378.6 434v5"/>
+<text class="mute" x="378.6" y="452" text-anchor="middle">10<tspan dy="-6" font-size="9">−4</tspan></text>
+<path class="thin" d="M455.7 434v5"/>
+<text class="mute" x="455.7" y="452" text-anchor="middle">10<tspan dy="-6" font-size="9">−2</tspan></text>
+<path class="thin" d="M532.9 434v5"/>
+<text class="mute" x="532.9" y="452" text-anchor="middle">1</text>
+<path class="thin" d="M610.0 434v5"/>
+<text class="mute" x="610.0" y="452" text-anchor="middle">10<tspan dy="-6" font-size="9">2</tspan></text>
+<path class="dash" d="M532.9 24V434"/>
+<text class="mute" x="610.0" y="18" text-anchor="end">past the tolerance</text>
+<text x="340" y="472" text-anchor="middle">|error| / tolerance (values ≤ 10<tspan dy="-6" font-size="9">−12</tspan><tspan dy="6"> are drawn at the left edge)</tspan></text>
+<text class="mute" x="60" y="44.0" text-anchor="end">070</text>
+<path class="thin dash" d="M70 40.0H610"/>
+<circle class="pt" cx="495.8" cy="40.0" r="3"/>
+<circle class="pt" cx="474.4" cy="40.0" r="3"/>
+<circle class="pt" cx="508.7" cy="40.0" r="3"/>
+<text class="mute" x="60" y="64.0" text-anchor="end">071</text>
+<path class="thin dash" d="M70 60.0H610"/>
+<circle class="pt" cx="429.9" cy="60.0" r="3"/>
+<circle class="pt" cx="509.6" cy="60.0" r="3"/>
+<circle class="pt" cx="524.7" cy="60.0" r="3"/>
+<text class="mute" x="60" y="84.0" text-anchor="end">072</text>
+<path class="thin dash" d="M70 80.0H610"/>
+<circle class="pt" cx="450.0" cy="80.0" r="3"/>
+<circle class="pt" cx="451.5" cy="80.0" r="3"/>
+<circle class="pt" cx="449.5" cy="80.0" r="3"/>
+<circle class="pt" cx="449.8" cy="80.0" r="3"/>
+<circle class="pt" cx="449.5" cy="80.0" r="3"/>
+<circle class="pt" cx="449.9" cy="80.0" r="3"/>
+<text class="mute" x="60" y="104.0" text-anchor="end">073</text>
+<path class="thin dash" d="M70 100.0H610"/>
+<circle class="pt" cx="499.4" cy="100.0" r="3"/>
+<circle class="pt" cx="490.6" cy="100.0" r="3"/>
+<circle class="pt" cx="499.4" cy="100.0" r="3"/>
+<circle class="pt" cx="472.1" cy="100.0" r="3"/>
+<text class="mute" x="60" y="124.0" text-anchor="end">074</text>
+<path class="thin dash" d="M70 120.0H610"/>
+<circle class="pt" cx="502.4" cy="120.0" r="3"/>
+<circle class="pt" cx="508.7" cy="120.0" r="3"/>
+<circle class="pt" cx="505.3" cy="120.0" r="3"/>
+<circle class="pt" cx="512.6" cy="120.0" r="3"/>
+<circle class="pt" cx="523.0" cy="120.0" r="3"/>
+<circle class="pt" cx="528.1" cy="120.0" r="3"/>
+<text class="mute" x="60" y="144.0" text-anchor="end">093</text>
+<path class="thin dash" d="M70 140.0H610"/>
+<circle class="pt" cx="460.9" cy="140.0" r="3"/>
+<circle class="pt" cx="459.8" cy="140.0" r="3"/>
+<circle class="pt" cx="510.3" cy="140.0" r="3"/>
+<circle class="pt" cx="510.0" cy="140.0" r="3"/>
+<circle class="pt" cx="499.9" cy="140.0" r="3"/>
+<circle class="pt" cx="500.4" cy="140.0" r="3"/>
+<text class="mute" x="60" y="164.0" text-anchor="end">075</text>
+<path class="thin dash" d="M70 160.0H610"/>
+<circle class="pt" cx="357.5" cy="160.0" r="3"/>
+<circle class="pt" cx="405.8" cy="160.0" r="3"/>
+<text class="mute" x="60" y="184.0" text-anchor="end">076</text>
+<path class="thin dash" d="M70 180.0H610"/>
+<circle class="pt" cx="510.3" cy="180.0" r="3"/>
+<circle class="pt" cx="510.3" cy="180.0" r="3"/>
+<circle class="pt" cx="368.6" cy="180.0" r="3"/>
+<text class="mute" x="60" y="204.0" text-anchor="end">077</text>
+<path class="thin dash" d="M70 200.0H610"/>
+<circle class="pt" cx="510.5" cy="200.0" r="3"/>
+<circle class="pt" cx="509.2" cy="200.0" r="3"/>
+<text class="mute" x="60" y="224.0" text-anchor="end">078</text>
+<path class="thin dash" d="M70 220.0H610"/>
+<circle class="pt" cx="364.2" cy="220.0" r="3"/>
+<circle class="pt" cx="354.7" cy="220.0" r="3"/>
+<circle class="pt" cx="410.7" cy="220.0" r="3"/>
+<circle class="pt" cx="388.3" cy="220.0" r="3"/>
+<circle class="pt" cx="382.2" cy="220.0" r="3"/>
+<circle class="pt" cx="430.5" cy="220.0" r="3"/>
+<text class="mute" x="60" y="244.0" text-anchor="end">079</text>
+<path class="thin dash" d="M70 240.0H610"/>
+<circle class="pt" cx="475.5" cy="240.0" r="3"/>
+<circle class="pt" cx="475.5" cy="240.0" r="3"/>
+<circle class="pt" cx="378.3" cy="240.0" r="3"/>
+<text class="mute" x="60" y="264.0" text-anchor="end">080</text>
+<path class="thin dash" d="M70 260.0H610"/>
+<circle class="pt" cx="514.7" cy="260.0" r="3"/>
+<circle class="pt" cx="466.8" cy="260.0" r="3"/>
+<circle class="pt" cx="487.0" cy="260.0" r="3"/>
+<circle class="pt" cx="506.3" cy="260.0" r="3"/>
+<circle class="pt" cx="513.2" cy="260.0" r="3"/>
+<circle class="pt" cx="494.9" cy="260.0" r="3"/>
+<text class="mute" x="60" y="284.0" text-anchor="end">084</text>
+<path class="thin dash" d="M70 280.0H610"/>
+<circle class="pt" cx="431.2" cy="280.0" r="3"/>
+<circle class="pt" cx="526.8" cy="280.0" r="3"/>
+<circle class="pt" cx="525.9" cy="280.0" r="3"/>
+<circle class="pt" cx="493.8" cy="280.0" r="3"/>
+<circle class="pt" cx="478.0" cy="280.0" r="3"/>
+<text class="mute" x="60" y="304.0" text-anchor="end">085</text>
+<path class="thin dash" d="M70 300.0H610"/>
+<circle class="pt" cx="524.6" cy="300.0" r="3"/>
+<circle class="pt" cx="526.0" cy="300.0" r="3"/>
+<circle class="pt" cx="525.4" cy="300.0" r="3"/>
+<circle class="pt" cx="524.5" cy="300.0" r="3"/>
+<circle class="pt" cx="525.0" cy="300.0" r="3"/>
+<circle class="pt" cx="524.2" cy="300.0" r="3"/>
+<text class="mute" x="60" y="324.0" text-anchor="end">086</text>
+<path class="thin dash" d="M70 320.0H610"/>
+<circle class="pt" cx="442.3" cy="320.0" r="3"/>
+<circle class="pt" cx="442.3" cy="320.0" r="3"/>
+<circle class="pt" cx="461.5" cy="320.0" r="3"/>
+<circle class="pt" cx="461.5" cy="320.0" r="3"/>
+<text class="mute" x="60" y="344.0" text-anchor="end">087</text>
+<path class="thin dash" d="M70 340.0H610"/>
+<circle class="pt" cx="466.5" cy="340.0" r="3"/>
+<circle class="pt" cx="466.5" cy="340.0" r="3"/>
+<circle class="pt" cx="461.6" cy="340.0" r="3"/>
+<circle class="pt" cx="471.8" cy="340.0" r="3"/>
+<text class="mute" x="60" y="364.0" text-anchor="end">088</text>
+<path class="thin dash" d="M70 360.0H610"/>
+<circle class="pt" cx="530.5" cy="360.0" r="3"/>
+<circle class="pt" cx="500.3" cy="360.0" r="3"/>
+<circle class="pt" cx="520.0" cy="360.0" r="3"/>
+<circle class="pt" cx="503.5" cy="360.0" r="3"/>
+<circle class="pt" cx="392.3" cy="360.0" r="3"/>
+<circle class="pt" cx="521.3" cy="360.0" r="3"/>
+<circle class="pt" cx="514.3" cy="360.0" r="3"/>
+<text class="mute" x="60" y="384.0" text-anchor="end">089</text>
+<path class="thin dash" d="M70 380.0H610"/>
+<circle class="pt" cx="524.5" cy="380.0" r="3"/>
+<circle class="pt" cx="454.9" cy="380.0" r="3"/>
+<circle class="pt" cx="531.1" cy="380.0" r="3"/>
+<circle class="pt" cx="470.7" cy="380.0" r="3"/>
+<circle class="pt" cx="472.6" cy="380.0" r="3"/>
+<text class="mute" x="60" y="404.0" text-anchor="end">090</text>
+<path class="thin dash" d="M70 400.0H610"/>
+<circle class="pt" cx="355.6" cy="400.0" r="3"/>
+<circle class="pt" cx="358.5" cy="400.0" r="3"/>
+<circle class="pt" cx="360.4" cy="400.0" r="3"/>
+<circle class="pt" cx="525.9" cy="400.0" r="3"/>
+<circle class="pt" cx="210.3" cy="400.0" r="3"/>
+<text class="mute" x="60" y="424.0" text-anchor="end">091</text>
+<path class="thin dash" d="M70 420.0H610"/>
+<circle class="pt" cx="398.8" cy="420.0" r="3"/>
+<circle class="pt" cx="308.3" cy="420.0" r="3"/>
+<circle class="pt" cx="388.6" cy="420.0" r="3"/>
+<circle class="pt" cx="297.2" cy="420.0" r="3"/>
+</svg><!-- /svg:ver-dynamics-and-thermal --></div>
+        <figcaption><span class="fignum">Figure 4.8.1</span> Each comparison of the dynamic and thermal cases as the ratio of its error to its tolerance (logarithmic scale), from the record of version 0.0.174. The conductivities (086, 087), the free thermal expansion (078, 079) and the insulating joint at steady state (090) are identities met to rounding.</figcaption>
+      </figure>
+
+      <h2 id="what-is-checked"><span class="secnum">4.8.2</span><span class="ht">What these cases check</span><a class="anchor" href="#what-is-checked" aria-label="Link to this section">#</a></h2>
+      <h3 id="dynamics"><span class="ht">Dynamics</span><a class="anchor" href="#dynamics" aria-label="Link to this section">#</a></h3>
+      <p>Every dynamic case integrates in time with Newmark's average acceleration (γ = 1/2, β = 1/4). Case 070 lets an elastic column fall under its own weight and compares the period and the lowest point of its top with the standing-wave solution of <a class="cite" href="../reference/bibliography.html#jaeger2007">Jaeger, Cook and Zimmerman (2007)</a>, §11.2. Case 071 gives a bar a uniform initial velocity against a support, case 072 puts a nearly rigid element on springs and dashpots (undamped, with dampers at the vertices and with mass-proportional Rayleigh damping), and case 073 sends a shear wave up a soil column whose top is fixed or absorbing. Case 074 applies a sudden pressure inside a spherical cavity, computed in axisymmetry with an absorbing outer boundary. Case 093 sends the wave of case 073 through a horizontal joint that either transmits it through its stiffness or limits it by sliding, with conforming and XFEM joints.</p>
+      <h3 id="heat"><span class="ht">Heat</span><a class="anchor" href="#heat" aria-label="Link to this section">#</a></h3>
+      <p>Cases 075 to 077 are conduction: a square plate in steady state, a bar heated at one end and the surface of a half-space cooled by convection. Cases 078 to 080 couple temperature and stress: a column and a beam that expand freely, and a hollow cylinder with steady radial heat flow. Cases 084 and 085 are phase change, the thawing of a column of ice (Neumann) and a freezing with unfrozen water in three zones; cases 086 and 087 check the conductivity laws of frozen and unfrozen soil. Cases 088 and 089 add advection by a steady groundwater flow, without and with thaw. Case 090 puts a joint with a thermal conductance between two layers, and case 091 drives a column with the surface energy balance of <a class="cite" href="../reference/bibliography.html#saito2009">Saito and Šimůnek (2009)</a>, with and without the stability correction of the Richardson number, which cools the surface by 2.69 °C.</p>
+
+      <h2 id="findings"><span class="secnum">4.8.3</span><span class="ht">Findings</span><a class="anchor" href="#findings" aria-label="Link to this section">#</a></h2>
+      <p>No case fails. The notes below say where a source was corrected and what the cases chose where their cards were silent.</p>
+      <div class="note"><span class="label">Source corrected</span><p><a class="cite" href="../reference/bibliography.html#tubini2021">Tubini, Gruber and Rigon (2021)</a> have two misprints in the Neumann solution of their appendix E (erf in place of erfc, and α<sub>w</sub> in place of λ<sub>w</sub>) and two in appendix F (eqs. F3 and F8); the cases use the corrected forms (084, 085). The card of case 089 writes exp(+v<sub>t</sub>X/α) in Lunardini's solution, where the source has exp(−v<sub>t</sub>X/α). The card of case 078 gives αΔT·y for the free column, which holds only with ν = 0; in plane strain it is (1 + ν)αΔT·y, and that is what the program gives. The card of case 075 gives 200.11 °C at the centre of the plate; by superposition, and by the series summed in full, the exact value is 200 °C.</p></div>
+      <div class="note"><span class="label">Engineering judgement</span><p>In case 089, the thaw front from the latent heat sits between −0.41 % and −0.61 % of Lunardini's front with any mesh or step, as in the numerical solution of <a class="cite" href="../reference/bibliography.html#kurylyk2014">Kurylyk et al. (2014)</a>: it is the error of the approximate solution, not of the program. In case 074, at the farthest point the largest error is 3.8 % (tolerance 5 %): the viscous absorbing boundary does not hold the static part of a spherical wave, as the prototype predicted (3.5 %). In case 071, behind the fronts the history oscillates, with a largest error of 22 % of the plateau; the mesh cannot represent the jump in velocity, and the case compares the plateau, the period and the root mean square, as written before measuring. In case 088, the T3 mesh gives about three times the error of the one-dimensional prototype (1.73 × 10⁻³ °C against 5.4 × 10⁻⁴ °C), because the diagonals couple the nodes of each row; it falls with h².</p></div>
+      <div class="note"><span class="label">Chosen by the case</span><p>Where the cards were silent the cases fixed their own data and say so: the radius of the cavity of case 074 (a = 10 m), the section of the beam of case 079 (steel, 0.1 m thick), the stiffness of the "nearly rigid" element of case 072 (E = 10⁸ kPa, half the damper at each vertex), and E = 20 000 kPa in case 073, where the card's 20 000 MPa gives an impossible density. Cases 080, 085, 090 and 091 have no card: they come straight from their sources.</p></div>
+
+      <h2 id="cases"><span class="secnum">4.8.4</span><span class="ht">Case by case</span><a class="anchor" href="#cases" aria-label="Link to this section">#</a></h2>
+      <p>Errors marked <sup>n</sup> are normalised by a scale of the case, as its test defines it: the initial velocity, the peak, the plateau or the largest value of the field. Temperatures are compared as absolute errors in °C.</p>
+      <!-- casos:dynamics-and-thermal -->
+      <h3 id="case-070"><span class="ht">Case 070: Column falling under its own weight: period of the oscillation</span><a class="anchor" href="#case-070" aria-label="Link to this section">#</a></h3>
+      <p>A 1 × 10 m elastic column (E = 50 000 kPa, ν = 0, γ = 20 kN/m³), fixed at the base and starting at rest with no stress, has its self-weight applied suddenly. The vertical displacement of its top is compared with the closed-form wave solution: period 4L/c = 0.255420 s and lowest point −g(L/c)² = −0.040000 m, and the whole history.</p>
+      <p class="case-meta">Reference (closed form): <a class="cite" href="../reference/bibliography.html#jaeger2007">Jaeger, Cook and Zimmerman (2007)</a>, §11.2, eqs. (11.3)–(11.11) and (11.19), pp. 322–326. Analysis: plane strain; linear elastic; implicit dynamics, Newmark average acceleration (γ = 1/2, β = 1/4), Δt = 5·10⁻⁴ s to 1 s; undamped. Mesh: structured mapped mesh of 1 × 10 squares split in two: 20 six-noded triangles. Measured in the test suite (<code>tests/test_cases_070_074_v0128.py</code>).</p>
+      <figure class="tbl" id="tbl-case-070">
+        <figcaption><span class="fignum">Table 4.8.2</span> Case 070: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>period of the oscillation of the top</td><td class="n">0.25542</td><td>s</td><td class="n">0.25548</td><td class="n">+0.0219 %</td><td class="n">0.2 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>lowest displacement of the top</td><td class="n">−0.04</td><td>m</td><td class="n">−0.040006</td><td class="n">+0.0152 %</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>history of the top displacement</td><td class="n">—</td><td>m</td><td class="n">—</td><td class="n">+0.118 %<sup>n</sup></td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-071"><span class="ht">Case 071: Bar with an initial velocity</span><a class="anchor" href="#case-071" aria-label="Link to this section">#</a></h3>
+      <p>A 10.5 × 0.5 m elastic bar (E = 10 000 kPa, ν = 0, ρ = 1 t/m³, c = 100 m/s), fixed at one end, starts with a uniform axial velocity of 1 m/s. The axial displacement 0.5 m from the support is compared with the d'Alembert solution: a plateau of v₀x/c = 0.005 m, period 4L/c = 0.42 s, and the root mean square of the error of the whole history.</p>
+      <p class="case-meta">Reference (closed form): <a class="cite" href="../reference/bibliography.html#jaeger2007">Jaeger, Cook and Zimmerman (2007)</a>, §11.2, eq. (11.11), p. 324. Analysis: plane strain; linear elastic; implicit dynamics, Newmark average acceleration (γ = 1/2, β = 1/4), Δt = 5·10⁻⁴ s to 1 s, from a uniform initial velocity; no gravity. Mesh: structured mapped mesh of 42 × 2 squares split in two: 168 six-noded triangles. Measured in the test suite (<code>tests/test_cases_070_074_v0128.py</code>).</p>
+      <figure class="tbl" id="tbl-case-071">
+        <figcaption><span class="fignum">Table 4.8.3</span> Case 071: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>plateau of the displacement 0.5 m from the support</td><td class="n">0.005</td><td>m</td><td class="n">0.0050001</td><td class="n">+0.00107 %</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>period of the oscillation</td><td class="n">0.42</td><td>s</td><td class="n">0.42052</td><td class="n">+0.124 %</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>root mean square of the error of the history</td><td class="n">—</td><td>m</td><td class="n">—</td><td class="n">+3.07 %<sup>n</sup></td><td class="n">5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-072"><span class="ht">Case 072: Single element on springs: the oscillator</span><a class="anchor" href="#case-072" aria-label="Link to this section">#</a></h3>
+      <p>One 0.5 × 0.5 m quadrilateral (M = 0.25 t) on vertical springs (K = 200 kN/m in total) is driven by a harmonic force of 10 sin(2π·10t) kN at each lower vertex. The vertical displacement of its centre is compared with the closed-form oscillator response, undamped (largest 0.07604 m) and with 10 % damping as dashpots or as mass-proportional Rayleigh damping (largest 0.06693 m).</p>
+      <p class="case-meta">Reference (closed form): <a class="cite" href="../reference/bibliography.html#zienkiewicz2000">Zienkiewicz and Taylor (2000)</a>, eqs. (17.64)–(17.65), p. 489; the harmonic solution, derived in the project. Analysis: plane strain; nearly rigid elastic element; implicit dynamics, Newmark average acceleration (γ = 1/2, β = 1/4), Δt = 2.5·10⁻⁴ s to 0.25 s; three damping variants. Mesh: a single four-noded quadrilateral with springs and dashpots at its two lower vertices. Measured in the test suite (<code>tests/test_cases_070_074_v0128.py</code>).</p>
+      <figure class="tbl" id="tbl-case-072">
+        <figcaption><span class="fignum">Table 4.8.4</span> Case 072: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>largest displacement of the centre, variant A, undamped</td><td class="n">0.076041</td><td>m</td><td class="n">0.076039</td><td class="n">+0.00355 %</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>history of the displacement of the centre, variant A, undamped</td><td class="n">—</td><td>m</td><td class="n">—</td><td class="n">+0.0039 %<sup>n</sup></td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>largest displacement of the centre, variant B, dampers at the vertices</td><td class="n">0.066931</td><td>m</td><td class="n">0.066929</td><td class="n">+0.00345 %</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>history of the displacement of the centre, variant B, dampers at the vertices</td><td class="n">—</td><td>m</td><td class="n">—</td><td class="n">+0.00352 %<sup>n</sup></td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>largest displacement of the centre, variant C, mass-proportional Rayleigh damping</td><td class="n">0.066931</td><td>m</td><td class="n">0.066929</td><td class="n">+0.00346 %</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>history of the displacement of the centre, variant C, mass-proportional Rayleigh damping</td><td class="n">—</td><td>m</td><td class="n">—</td><td class="n">+0.00353 %<sup>n</sup></td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-073"><span class="ht">Case 073: Shear wave in a column: reflected and absorbed</span><a class="anchor" href="#case-073" aria-label="Link to this section">#</a></h3>
+      <p>The base of a 2 × 20 m elastic column (E = 20 000 kPa, ν = 0.25, c_T = 62.64 m/s) moves 0.01 m horizontally at once. At mid height the arrival of the front, L/(2c_T) = 0.1596 s, and the mean levels between fronts are compared with the plane shear wave, with the top fixed (levels U, 0, U) and absorbing (U, U, U).</p>
+      <p class="case-meta">Reference (closed form): <a class="cite" href="../reference/bibliography.html#jaeger2007">Jaeger, Cook and Zimmerman (2007)</a>, eqs. (11.19) and (11.55), pp. 326 and 333. Analysis: plane strain; linear elastic; implicit dynamics, Newmark average acceleration (γ = 1/2, β = 1/4), Δt = 10⁻³ s to 1.1 s; fixed or viscous absorbing top. Mesh: structured mapped mesh of 4 × 40 squares split in two: 320 six-noded triangles. Measured in the test suite (<code>tests/test_cases_070_074_v0128.py</code>).</p>
+      <figure class="tbl" id="tbl-case-073">
+        <figcaption><span class="fignum">Table 4.8.5</span> Case 073: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>arrival time of the front at mid height, variant A, top fixed</td><td class="n">0.15964</td><td>s</td><td class="n">0.15985</td><td class="n">+0.135 %</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>mean level between two fronts, variant A, top fixed (worst of three)</td><td class="n">0</td><td>fracción de U = 0.01 m</td><td class="n">−8.00 × 10⁻⁴</td><td class="n">8.00 × 10⁻⁴ fracción de U = 0.01 m</td><td class="n">0.01 fracción de U = 0.01 m</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>arrival time of the front at mid height, variant B, absorbing top</td><td class="n">0.15964</td><td>s</td><td class="n">0.15985</td><td class="n">+0.135 %</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>mean level between two fronts, variant B, absorbing top (worst of three)</td><td class="n">1</td><td>fracción de U = 0.01 m</td><td class="n">0.99973</td><td class="n">2.66 × 10⁻⁴ fracción de U = 0.01 m</td><td class="n">0.01 fracción de U = 0.01 m</td><td>meets</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-074"><span class="ht">Case 074: Sudden pressure in a spherical cavity</span><a class="anchor" href="#case-074" aria-label="Link to this section">#</a></h3>
+      <p>A pressure of 1 kPa is applied suddenly inside a spherical cavity of radius 10 m in an elastic medium (E = 2.4975·10⁷ kPa, ν = 0.25, c_L = 4189.6 m/s), modelled axisymmetrically with an absorbing outer boundary at 100 m. The radial displacement histories at r = 20.51, 34.24 and 48.67 m (peaks 1.035·10⁻⁷, 5.33·10⁻⁸ and 3.51·10⁻⁸ m) are compared with the closed-form solution, by root mean square and largest error.</p>
+      <p class="case-meta">Reference (closed form): <a class="cite" href="../reference/bibliography.html#jaeger2007">Jaeger, Cook and Zimmerman (2007)</a>, §11.7, eqs. (11.142)–(11.144), pp. 350–351. Analysis: axisymmetric; linear elastic; implicit dynamics, Newmark average acceleration (γ = 1/2, β = 1/4), Δt = 5·10⁻⁵ s to 0.04 s; viscous absorbing outer boundary. Mesh: radial mapped mesh of a quarter annulus, 90 radial × 24 angular divisions: 4320 six-noded triangles. Measured in the test suite (<code>tests/test_cases_070_074_v0128.py</code>).</p>
+      <figure class="tbl" id="tbl-case-074">
+        <figcaption><span class="fignum">Table 4.8.6</span> Case 074: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>root mean square error of the radial displacement history at r = 20.51 m</td><td class="n">1.04 × 10⁻⁷</td><td>m</td><td class="n">—</td><td class="n">+0.244 %<sup>n</sup></td><td class="n">1.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>largest error of the radial displacement history at r = 20.51 m</td><td class="n">1.04 × 10⁻⁷</td><td>m</td><td class="n">—</td><td class="n">+1.18 %<sup>n</sup></td><td class="n">5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>root mean square error of the radial displacement history at r = 34.24 m</td><td class="n">5.33 × 10⁻⁸</td><td>m</td><td class="n">—</td><td class="n">+0.29 %<sup>n</sup></td><td class="n">1.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>largest error of the radial displacement history at r = 34.24 m</td><td class="n">5.33 × 10⁻⁸</td><td>m</td><td class="n">—</td><td class="n">+1.49 %<sup>n</sup></td><td class="n">5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>root mean square error of the radial displacement history at r = 48.67 m</td><td class="n">3.51 × 10⁻⁸</td><td>m</td><td class="n">—</td><td class="n">+0.835 %<sup>n</sup></td><td class="n">1.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>largest error of the radial displacement history at r = 48.67 m</td><td class="n">3.51 × 10⁻⁸</td><td>m</td><td class="n">—</td><td class="n">+3.77 %<sup>n</sup></td><td class="n">5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-093"><span class="ht">Case 093: Shear wave through a joint: transmitted by a spring and limited by sliding</span><a class="anchor" href="#case-093" aria-label="Link to this section">#</a></h3>
+      <p>A shear wave driven by a ramped base velocity of 0.1 m/s rises through a 2 × 40 m elastic column with an absorbing top and crosses a horizontal joint at 20.25 m, modelled as a conforming and as an XFEM joint. The horizontal velocity of the head is compared with the closed form for an elastic joint, a joint that slides and passes only c/Z = 0.0392 m/s, and a joint that sticks.</p>
+      <p class="case-meta">Reference (closed form): The plane shear wave and its impedance, <a class="cite" href="../reference/bibliography.html#jaeger2007">Jaeger, Cook and Zimmerman (2007)</a>, eqs. (11.9), (11.22) and (11.25); the joint of finite stiffness and the one that slides, derived in the project. Analysis: plane strain; linear elastic with an elastic or Mohr-Coulomb joint (conforming and XFEM); implicit dynamics, Newmark average acceleration, Δt = 10⁻³ s to 1.15 s; viscous absorbing top. Mesh: structured mapped mesh of 4 × 80 squares split in two (six-noded triangles); the conforming joint follows a row of nodes, the XFEM one cuts the row from 20 to 20.5 m. Measured in the test suite (<code>tests/test_cases_092_094_v0172.py</code>).</p>
+      <figure class="tbl" id="tbl-case-093">
+        <figcaption><span class="fignum">Table 4.8.7</span> Case 093: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>horizontal velocity of the head in the window, variant a, elastic joint (k_s = 1277.1 kPa/m), conforming joint</td><td class="n">—</td><td>m/s</td><td class="n">—</td><td class="n">+0.0136 %<sup>n</sup></td><td class="n">1 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>horizontal velocity of the head in the window, variant a, elastic joint (k_s = 1277.1 kPa/m), XFEM joint</td><td class="n">—</td><td>m/s</td><td class="n">—</td><td class="n">+0.0128 %<sup>n</sup></td><td class="n">1 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>horizontal velocity of the head in the window, variant b, Mohr-Coulomb joint that slides (c = 5 kPa), conforming joint</td><td class="n">0.039151</td><td>m/s</td><td class="n">—</td><td class="n">+0.259 %<sup>n</sup></td><td class="n">1 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>horizontal velocity of the head in the window, variant b, Mohr-Coulomb joint that slides (c = 5 kPa), XFEM joint</td><td class="n">0.039151</td><td>m/s</td><td class="n">—</td><td class="n">+0.256 %<sup>n</sup></td><td class="n">1 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>horizontal velocity of the head in the window, variant c, Mohr-Coulomb joint that sticks (c = 50 kPa), conforming joint</td><td class="n">—</td><td>m/s</td><td class="n">—</td><td class="n">+0.14 %<sup>n</sup></td><td class="n">1 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>horizontal velocity of the head in the window, variant c, Mohr-Coulomb joint that sticks (c = 50 kPa), XFEM joint</td><td class="n">—</td><td>m/s</td><td class="n">—</td><td class="n">+0.144 %<sup>n</sup></td><td class="n">1 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-075"><span class="ht">Case 075: Square plate in steady state</span><a class="anchor" href="#case-075" aria-label="Link to this section">#</a></h3>
+      <p>A 1 × 1 m plate (k = 10 W/(m·°C)) has its top side at 500 °C and the other three at 100 °C. The centre temperature is compared with the exact 200 °C on a mesh of eight linear triangles (A), and seven interior points with the Fourier series on a 20 × 20 mapped mesh of quadratic triangles (B).</p>
+      <p class="case-meta">Reference (closed form): The centre by superposition, (T<sub>top</sub> + 3T<sub>side</sub>)/4, and the Fourier series by separation of variables; the conduction, <a class="cite" href="../reference/bibliography.html#zienkiewicz2000">Zienkiewicz and Taylor (2000)</a>, eqs. (7.6)–(7.17). Analysis: plane strain; thermal only, steady-state conduction; constant conductivity. Mesh: A: mapped mesh of 8 three-noded triangles (9 nodes); B: mapped 20 × 20 mesh of 800 six-noded triangles. Measured in the test suite (<code>tests/test_cases_075_077_v0133.py</code>).</p>
+      <figure class="tbl" id="tbl-case-075">
+        <figcaption><span class="fignum">Table 4.8.8</span> Case 075: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>temperature at the centre, mesh A (8 T3)</td><td class="n">200</td><td>°C</td><td class="n">200</td><td class="n">2.84 × 10⁻¹⁴ °C</td><td class="n">1.00 × 10⁻⁹ °C</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>temperature at the worst of seven interior points, mesh B (800 T6), at (0.5, 0.75)</td><td class="n">316.21</td><td>°C</td><td class="n">316.21</td><td class="n">2.55 × 10⁻⁴ °C</td><td class="n">0.5 °C</td><td>meets</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-076"><span class="ht">Case 076: Bar with a heat flux at its end</span><a class="anchor" href="#case-076" aria-label="Link to this section">#</a></h3>
+      <p>A 20 m bar at 0 °C (k = 1 W/(m·°C), ρc = 1 J/(m³·°C)) receives a heat flux of 1 W/m² at one end. The temperature profile at t = 1 s over the first 2.5 m is compared with the half-space solution, T(0, 1) = 2/√π = 1.12838 °C.</p>
+      <p class="case-meta">Reference (closed form): <a class="cite" href="../reference/bibliography.html#jaeger2007">Jaeger, Cook and Zimmerman (2007)</a>, eq. (7.144), p. 203: T = (q/k)(4αt)<sup>1/2</sup> ierfc. Analysis: plane strain; thermal only, transient conduction; implicit Euler (θ = 1), 100 equal steps to 1 s, consistent capacity. Mesh: mapped mesh of 400 × 1 four-noded quadrilaterals. Measured in the test suite (<code>tests/test_cases_075_077_v0133.py</code>).</p>
+      <figure class="tbl" id="tbl-case-076">
+        <figcaption><span class="fignum">Table 4.8.9</span> Case 076: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>temperature profile at t = 1 s, 0 to 2.5 m every 0.05 m</td><td class="n">1.1284</td><td>°C</td><td class="n">—</td><td class="n">+0.13 %<sup>n</sup></td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>temperature at the heated end, t = 1 s</td><td class="n">1.1284</td><td>°C</td><td class="n">1.1269</td><td class="n">+0.13 %</td><td class="n">0.5 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>heat stored against heat that entered</td><td class="n">1</td><td>J/m</td><td class="n">1</td><td class="n">5.52 × 10⁻¹⁴ J/m</td><td class="n">1.00 × 10⁻⁹ J/m</td><td>meets</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-077"><span class="ht">Case 077: Convective surface of a half-space</span><a class="anchor" href="#case-077" aria-label="Link to this section">#</a></h3>
+      <p>A 10 m column at 20 °C (k = 0.52 W/(m·°C), ρc = 3.772·10⁶ J/(m³·°C)) is cooled by convection (h = 40 W/(m²·°C)) to a medium at −15 °C for one day. The surface temperature history from 600 s and after one day (−12.6642 °C) is compared with the closed-form half-space solution.</p>
+      <p class="case-meta">Reference (closed form): <a class="cite" href="../reference/bibliography.html#jaeger2007">Jaeger, Cook and Zimmerman (2007)</a>, eq. (7.144), p. 203, for w = T − (k/h) ∂T/∂z. Analysis: plane strain; thermal only, transient conduction with a convective boundary; implicit Euler (θ = 1), 200 steps growing by 3 %, consistent capacity. Mesh: five stacked mapped regions refined towards the top: 87 four-noded quadrilaterals. Measured in the test suite (<code>tests/test_cases_075_077_v0133.py</code>).</p>
+      <figure class="tbl" id="tbl-case-077">
+        <figcaption><span class="fignum">Table 4.8.10</span> Case 077: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>surface temperature after one day</td><td class="n">−12.664</td><td>°C</td><td class="n">−12.651</td><td class="n">0.0132 °C</td><td class="n">0.05 °C</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>surface temperature history from 600 s</td><td class="n">—</td><td>°C</td><td class="n">—</td><td class="n">0.0609 °C</td><td class="n">0.25 °C</td><td>meets</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-078"><span class="ht">Case 078: Column expanding freely</span><a class="anchor" href="#case-078" aria-label="Link to this section">#</a></h3>
+      <p>A free 0.1 × 1 m elastic column (α = 10⁻⁵ 1/°C) is heated uniformly from 125 °C to 250 °C and 500 °C in three stages. The change of displacement since the first stage is compared with (1 + ν)αΔT·y: at the top, 0.00125 and 0.00375 m with ν = 0 (the card's values) and 0.001625 and 0.004875 m with ν = 0.3.</p>
+      <p class="case-meta">Reference (closed form): <a class="cite" href="../reference/bibliography.html#zienkiewicz2000">Zienkiewicz and Taylor (2000)</a>, eqs. (4.26)–(4.28), p. 94; Timoshenko and Goodier, §135(b), p. 408: ε = (1 + ν)αΔT in plane strain. Analysis: plane strain; linear elastic; coupled steady-state thermal (temperatures applied per stage); three stages. Mesh: mapped mesh of 2 × 10 eight-noded quadrilaterals. Measured in the test suite (<code>tests/test_cases_078_080_v0137.py</code>).</p>
+      <figure class="tbl" id="tbl-case-078">
+        <figcaption><span class="fignum">Table 4.8.11</span> Case 078: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>change of the vertical displacement of the top since stage 1, stage 2, variant A (ν = 0)</td><td class="n">0.00125</td><td>m</td><td class="n">0.00125</td><td class="n">+4.3 × 10⁻¹⁴</td><td class="n">1.0 × 10⁻⁹</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>change of the vertical displacement of the top since stage 1, stage 3, variant A (ν = 0)</td><td class="n">0.00375</td><td>m</td><td class="n">0.00375</td><td class="n">+2.4 × 10⁻¹⁴</td><td class="n">1.0 × 10⁻⁹</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>displacement field at every node, variant A (ν = 0), worst stage (2)</td><td class="n">—</td><td>m</td><td class="n">—</td><td class="n">+6.8 × 10⁻¹³<sup>n</sup></td><td class="n">1.0 × 10⁻⁹</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>change of the vertical displacement of the top since stage 1, stage 2, variant B (ν = 0.3)</td><td class="n">0.001625</td><td>m</td><td class="n">0.001625</td><td class="n">+1.8 × 10⁻¹³</td><td class="n">1.0 × 10⁻⁹</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>change of the vertical displacement of the top since stage 1, stage 3, variant B (ν = 0.3)</td><td class="n">0.004875</td><td>m</td><td class="n">0.004875</td><td class="n">+1.2 × 10⁻¹³</td><td class="n">1.0 × 10⁻⁹</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>displacement field at every node, variant B (ν = 0.3), worst stage (2)</td><td class="n">—</td><td>m</td><td class="n">—</td><td class="n">+2.2 × 10⁻¹²<sup>n</sup></td><td class="n">1.0 × 10⁻⁹</td><td>meets</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-079"><span class="ht">Case 079: Beam expanding with the ground</span><a class="anchor" href="#case-079" aria-label="Link to this section">#</a></h3>
+      <p>A vertical 10 m steel beam on the side of a soft 1 × 10 m column, both with α = 5·10⁻⁵ 1/°C and ν = 0, is heated from 20 °C to 60 °C. The change of vertical displacement of the beam is compared with αΔT·y (0.02 m at the top), and the change of its axial force, bending moment and shear with zero.</p>
+      <p class="case-meta">Reference (closed form): <a class="cite" href="../reference/bibliography.html#zienkiewicz2000">Zienkiewicz and Taylor (2000)</a>, eq. (4.28), p. 94, on the strip of the beam. Analysis: plane strain; linear elastic with Euler-Bernoulli beam (liner) elements; coupled steady-state thermal; two stages. Mesh: mapped mesh of 2 × 20 squares split in two: 80 six-noded triangles and 20 beam elements. Measured in the test suite (<code>tests/test_cases_078_080_v0137.py</code>).</p>
+      <figure class="tbl" id="tbl-case-079">
+        <figcaption><span class="fignum">Table 4.8.12</span> Case 079: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>change of the vertical displacement of the top of the beam</td><td class="n">0.02</td><td>m</td><td class="n">0.02</td><td class="n">+3.2 × 10⁻¹¹</td><td class="n">1.0 × 10⁻⁹</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>change of the vertical displacement along the beam</td><td class="n">—</td><td>m</td><td class="n">—</td><td class="n">+3.2 × 10⁻¹¹<sup>n</sup></td><td class="n">1.0 × 10⁻⁹</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>change of the axial force, bending moment and shear of the beam</td><td class="n">0</td><td>kN, kN·m</td><td class="n">—</td><td class="n">+9.8 × 10⁻¹⁴<sup>n</sup></td><td class="n">1.0 × 10⁻⁹</td><td>meets</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-080"><span class="ht">Case 080: Hollow cylinder with steady heat flow</span><a class="anchor" href="#case-080" aria-label="Link to this section">#</a></h3>
+      <p>A long hollow cylinder (a = 0.3 m, b = 1.0 m, E = 10⁶ kPa, ν = 0.3, α = 10⁻⁵ 1/°C) has its inner face raised to 100 °C with the outer face at 0 °C. The radial displacement at the nodes (u(a) = 1.2339·10⁻⁴ m, u(b) = 4.1131·10⁻⁴ m) and σ_r, σ_θ and σ_z at the integration points (σ_θ(a) = −976.585 kPa) are compared with the plane-strain closed form.</p>
+      <p class="case-meta">Reference (closed form): Timoshenko and Goodier, <em>Theory of Elasticity</em>, 2nd ed., §135, (c)–(f), pp. 408–409, and eq. (247), p. 413. Analysis: axisymmetric with zero axial displacement (plane strain of a long cylinder); linear elastic; coupled steady-state thermal; two stages. Mesh: mapped mesh of 16 × 1 eight-noded quadrilaterals across the wall. Measured in the test suite (<code>tests/test_cases_078_080_v0137.py</code>).</p>
+      <figure class="tbl" id="tbl-case-080">
+        <figcaption><span class="fignum">Table 4.8.13</span> Case 080: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>radial displacement at every node</td><td class="n">4.26 × 10⁻⁴</td><td>m</td><td class="n">—</td><td class="n">+3.4 × 10⁻⁶<sup>n</sup></td><td class="n">0.001 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>radial displacement of the inner face, r = a</td><td class="n">1.23 × 10⁻⁴</td><td>m</td><td class="n">1.23 × 10⁻⁴</td><td class="n">8.27 × 10⁻¹¹ m</td><td class="n">4.26 × 10⁻⁹ m</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>radial displacement of the outer face, r = b</td><td class="n">4.11 × 10⁻⁴</td><td>m</td><td class="n">4.11 × 10⁻⁴</td><td class="n">2.76 × 10⁻¹⁰ m</td><td class="n">4.26 × 10⁻⁹ m</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>radial stress σ_r at every integration point</td><td class="n">976.58</td><td>kPa</td><td class="n">—</td><td class="n">+0.0103 %<sup>n</sup></td><td class="n">0.05 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>hoop stress σ_θ at every integration point</td><td class="n">976.58</td><td>kPa</td><td class="n">—</td><td class="n">+0.0154 %<sup>n</sup></td><td class="n">0.05 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>axial stress σ_z at every integration point</td><td class="n">976.58</td><td>kPa</td><td class="n">—</td><td class="n">+0.0052 %<sup>n</sup></td><td class="n">0.05 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-084"><span class="ht">Case 084: Thawing of a column of water (Neumann)</span><a class="anchor" href="#case-084" aria-label="Link to this section">#</a></h3>
+      <p>A 10 m column of nearly pure water at −2 °C (k = 1.5 W/(m·°C), latent heat) is thawed from the top at +2 °C. At 10, 50 and 100 days the temperature in the top 3 m and the 0 °C front (0.1183, 0.2645 and 0.3741 m) are compared with the two-phase Neumann solution, λ = 0.10627.</p>
+      <p class="case-meta">Reference (closed form): <a class="cite" href="../reference/bibliography.html#tubini2021">Tubini, Gruber and Rigon (2021)</a>, app. E, eqs. (E5)–(E8), p. 2557, with two misprints corrected. Analysis: plane strain; transient heat conduction with phase change (enthalpy, NCZ iterations); implicit Euler (θ = 1), lumped capacity, 10 steps per stage; three stages. Mesh: mapped mesh of 1 × 400 four-noded quadrilaterals. Measured in the test suite (<code>tests/test_cases_084_086_v0159.py</code>).</p>
+      <figure class="tbl" id="tbl-case-084">
+        <figcaption><span class="fignum">Table 4.8.14</span> Case 084: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>Neumann coefficient λ</td><td class="n">0.10627</td><td></td><td class="n">0.10627</td><td class="n">2.31 × 10⁻¹³</td><td class="n">1.00 × 10⁻¹⁰</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>temperature in the top 3 m, worst stage (50 days)</td><td class="n">—</td><td>°C</td><td class="n">—</td><td class="n">0.0699 °C</td><td class="n">0.1 °C</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>depth of the 0 °C front, worst stage (50 days)</td><td class="n">0.26454</td><td>m</td><td class="n">0.27441</td><td class="n">0.00987 m</td><td class="n">0.015 m</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>temperature 3 m below the top, worst stage (100 days)</td><td class="n">−1.1422</td><td>°C</td><td class="n">−1.1519</td><td class="n">0.00971 °C</td><td class="n">0.1 °C</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>largest temperature error against that of the one-dimensional prototype</td><td class="n">0.0699</td><td>°C</td><td class="n">0.069862</td><td class="n">3.79 × 10⁻⁵ °C</td><td class="n">0.001 °C</td><td>meets</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-085"><span class="ht">Case 085: Freezing with unfrozen water in three zones (Lunardini)</span><a class="anchor" href="#case-085" aria-label="Link to this section">#</a></h3>
+      <p>A 2 m bar at +4 °C is frozen from one end at −6 °C for 24 h, with a linear unfrozen-water curve from 0 °C to a solidus of −0.1, −1 or −4 °C (three variants). The temperature in the coldest 0.5 m and the 0 °C front (0.2163, 0.2497 and 0.3338 m) are compared with Lunardini's three-zone solution.</p>
+      <p class="case-meta">Reference (closed form): <a class="cite" href="../reference/bibliography.html#tubini2021">Tubini, Gruber and Rigon (2021)</a>, app. F, eqs. (F1)–(F8) and table F1, pp. 2558–2559, after <a class="cite" href="../reference/bibliography.html#mckenzie2007">McKenzie, Voss and Siegel (2007)</a>. Analysis: plane strain; transient heat conduction with phase change (enthalpy, NCZ iterations); implicit Euler (θ = 1), lumped capacity, 24 one-hour steps; three variants. Mesh: mapped mesh of 1 × 200 four-noded quadrilaterals (Δx = 0.01 m). Measured in the test suite (<code>tests/test_cases_084_086_v0159.py</code>).</p>
+      <figure class="tbl" id="tbl-case-085">
+        <figcaption><span class="fignum">Table 4.8.15</span> Case 085: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>temperature in the coldest 0.5 m after 24 h, solidus -0.1 °C</td><td class="n">—</td><td>°C</td><td class="n">—</td><td class="n">0.0214 °C</td><td class="n">0.035 °C</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>position of the 0 °C front after 24 h, solidus -0.1 °C</td><td class="n">0.21625</td><td>m</td><td class="n">0.22023</td><td class="n">0.00398 m</td><td class="n">0.006 m</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>temperature in the coldest 0.5 m after 24 h, solidus -1.0 °C</td><td class="n">—</td><td>°C</td><td class="n">—</td><td class="n">0.0833 °C</td><td class="n">0.13 °C</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>position of the 0 °C front after 24 h, solidus -1.0 °C</td><td class="n">0.24971</td><td>m</td><td class="n">0.25123</td><td class="n">0.00152 m</td><td class="n">0.0025 m</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>temperature in the coldest 0.5 m after 24 h, solidus -4.0 °C</td><td class="n">—</td><td>°C</td><td class="n">—</td><td class="n">0.0501 °C</td><td class="n">0.08 °C</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>position of the 0 °C front after 24 h, solidus -4.0 °C</td><td class="n">0.3338</td><td>m</td><td class="n">0.33338</td><td class="n">4.18 × 10⁻⁴ m</td><td class="n">7.00 × 10⁻⁴ m</td><td>meets</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-086"><span class="ht">Case 086: Côté and Konrad thermal conductivity, frozen and unfrozen</span><a class="anchor" href="#case-086" aria-label="Link to this section">#</a></h3>
+      <p>Two columns of eleven layers with degrees of saturation 0 to 1 (Fairbanks sand and Healy clay) are held at a uniform 20 °C and then −5 °C. The conductivity of each layer is compared with the Côté and Konrad law evaluated apart: saturated, 2.8177 and 4.0649 W/(m·°C) for the sand and 1.4661 and 2.0860 W/(m·°C) for the clay, unfrozen and frozen.</p>
+      <p class="case-meta">Reference (closed form): <a class="cite" href="../reference/bibliography.html#cote2005">Côté and Konrad (2005)</a>, eqs. (13), (14), (18), (19), (22), (28) and (29), pp. 446–454. Analysis: plane strain; steady-state heat conduction with temperature-dependent conductivity (material law checked at each point); two stages. Mesh: mapped mesh of 1 × 11 four-noded quadrilaterals, one layer per element. Measured in the test suite (<code>tests/test_cases_084_086_v0159.py</code>).</p>
+      <figure class="tbl" id="tbl-case-086">
+        <figcaption><span class="fignum">Table 4.8.16</span> Case 086: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>thermal conductivity of Fairbanks sand, unfrozen, 20 °C, worst of S_r = 0 to 1</td><td class="n">0.33656</td><td>W/(m·°C)</td><td class="n">0.33656</td><td class="n">+4.5 × 10⁻¹³</td><td class="n">1.0 × 10⁻¹⁰</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>thermal conductivity of Fairbanks sand, frozen, −5 °C, worst of S_r = 0 to 1</td><td class="n">0.33656</td><td>W/(m·°C)</td><td class="n">0.33656</td><td class="n">+4.5 × 10⁻¹³</td><td class="n">1.0 × 10⁻¹⁰</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>thermal conductivity of Healy clay, unfrozen, 20 °C, worst of S_r = 0 to 1</td><td class="n">0.235</td><td>W/(m·°C)</td><td class="n">0.235</td><td class="n">+1.4 × 10⁻¹²</td><td class="n">1.0 × 10⁻¹⁰</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>thermal conductivity of Healy clay, frozen, −5 °C, worst of S_r = 0 to 1</td><td class="n">0.235</td><td>W/(m·°C)</td><td class="n">0.235</td><td class="n">+1.4 × 10⁻¹²</td><td class="n">1.0 × 10⁻¹⁰</td><td>meets</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-087"><span class="ht">Case 087: Johansen thermal conductivity with the quartz content</span><a class="anchor" href="#case-087" aria-label="Link to this section">#</a></h3>
+      <p>Four columns of eleven layers with degrees of saturation 0 to 1 (two sands, a silt loam and a silty clay loam) are held at 20 °C. The conductivity of each layer is compared with Johansen's law, with the solid conductivity from the quartz content, evaluated apart: saturated, 2.2138, 1.8420, 1.4834 and 1.3533 W/(m·°C).</p>
+      <p class="case-meta">Reference (closed form): Johansen (1975), through <a class="cite" href="../reference/bibliography.html#cote2005">Côté and Konrad (2005)</a>, eqs. (4), (5), (14) and (27); the natural k<sub>dry</sub> of <a class="cite" href="../reference/bibliography.html#dai2019">Dai et al. (2019)</a>, eq. (4). Analysis: plane strain; steady-state heat conduction (material law checked at each point); one stage. Mesh: mapped mesh of 1 × 11 four-noded quadrilaterals, one layer per element. Measured in the test suite (<code>tests/test_case_087_v0160.py</code>).</p>
+      <figure class="tbl" id="tbl-case-087">
+        <figcaption><span class="fignum">Table 4.8.17</span> Case 087: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>thermal conductivity of sand 1 (quartz 0.74), worst of S_r = 0 to 1</td><td class="n">0.23692</td><td>W/(m·°C)</td><td class="n">0.23692</td><td class="n">+1.9 × 10⁻¹²</td><td class="n">1.0 × 10⁻¹⁰</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>thermal conductivity of sand 2 (quartz 0.51), worst of S_r = 0 to 1</td><td class="n">0.23692</td><td>W/(m·°C)</td><td class="n">0.23692</td><td class="n">+1.9 × 10⁻¹²</td><td class="n">1.0 × 10⁻¹⁰</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>thermal conductivity of silt loam, worst of S_r = 0 to 1</td><td class="n">0.16956</td><td>W/(m·°C)</td><td class="n">0.16956</td><td class="n">+1.4 × 10⁻¹²</td><td class="n">1.0 × 10⁻¹⁰</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>thermal conductivity of silty clay loam, worst of S_r = 0 to 1</td><td class="n">0.16352</td><td>W/(m·°C)</td><td class="n">0.16352</td><td class="n">+2.6 × 10⁻¹²</td><td class="n">1.0 × 10⁻¹⁰</td><td>meets</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-088"><span class="ht">Case 088: Column with conduction and advection (Bredehoeft and Papadopulos)</span><a class="anchor" href="#case-088" aria-label="Link to this section">#</a></h3>
+      <p>Water flows at 3.33·10⁻⁸ m/s through a 0.3 m column held at 0 °C at the base and 1 °C at the top (Péclet number 4.186), downward, upward and horizontally. The temperature at every node, steady and after 150 days, is compared with the steady advection–conduction solution: 0.890221 °C at mid height with the flow downward, 0.109779 °C upward, and the straight line T = y/L with horizontal flow.</p>
+      <p class="case-meta">Reference (closed form): Bredehoeft and Papadopulos (1965), through <a class="cite" href="../reference/bibliography.html#kurylyk2014">Kurylyk, McKenzie, MacQuarrie and Voss (2014)</a>, eqs. (21)–(28), p. 176. Analysis: plane strain; steady groundwater flow coupled to heat conduction with advection, steady and transient (implicit Euler, θ = 1, lumped capacity, 150 daily steps). Mesh: mapped mesh of 2 × 30 squares split in two: 60 three-noded triangles (h = 0.01 m). Measured in the test suite (<code>tests/test_cases_088_089_v0165.py</code>).</p>
+      <figure class="tbl" id="tbl-case-088">
+        <figcaption><span class="fignum">Table 4.8.18</span> Case 088: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>steady temperature at every node, downward flow</td><td class="n">—</td><td>°C</td><td class="n">—</td><td class="n">0.00173 °C</td><td class="n">0.002 °C</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>steady temperature at mid height, downward flow</td><td class="n">0.89022</td><td>°C</td><td class="n">0.89051</td><td class="n">2.86 × 10⁻⁴ °C</td><td class="n">0.002 °C</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>steady temperature at every node, upward flow</td><td class="n">—</td><td>°C</td><td class="n">—</td><td class="n">9.29 × 10⁻⁴ °C</td><td class="n">0.002 °C</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>steady temperature at mid height, upward flow</td><td class="n">0.10978</td><td>°C</td><td class="n">0.10943</td><td class="n">3.46 × 10⁻⁴ °C</td><td class="n">0.002 °C</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>steady temperature at every node, horizontal flow</td><td class="n">—</td><td>°C</td><td class="n">—</td><td class="n">2.26 × 10⁻¹⁴ °C</td><td class="n">1.00 × 10⁻¹⁰ °C</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>temperature at every node after 150 days, downward flow</td><td class="n">—</td><td>°C</td><td class="n">—</td><td class="n">0.00151 °C</td><td class="n">0.003 °C</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>temperature at every node after 150 days, upward flow</td><td class="n">—</td><td>°C</td><td class="n">—</td><td class="n">9.93 × 10⁻⁴ °C</td><td class="n">0.003 °C</td><td>meets</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-089"><span class="ht">Case 089: Thaw with conduction, advection and phase change (Lunardini)</span><a class="anchor" href="#case-089" aria-label="Link to this section">#</a></h3>
+      <p>A 2 m frozen column at −0.001 °C is thawed from the top at 1 °C while water flows downward at 3.17·10⁻⁶ m/s. At 5, 10, 15 and 20 days the thaw front, from the latent heat stored and from the 0 °C isotherm, is compared with Lunardini's approximate solution (0.1104, 0.1651, 0.2114 and 0.2536 m) and with a one-dimensional prototype.</p>
+      <p class="case-meta">Reference (closed form): Lunardini (1998), through <a class="cite" href="../reference/bibliography.html#kurylyk2014">Kurylyk et al. (2014)</a>, eq. (33), p. 176, reference case 3. Analysis: plane strain; steady groundwater flow coupled to transient heat conduction with advection and phase change (enthalpy, NCZ iterations with a non-symmetric matrix); implicit Euler (θ = 1), lumped capacity, 20 steps per stage; four stages. Mesh: mapped mesh of 1 × 400 squares split in two: 400 three-noded triangles (h = 5 mm). Measured in the test suite (<code>tests/test_cases_088_089_v0165.py</code>).</p>
+      <figure class="tbl" id="tbl-case-089">
+        <figcaption><span class="fignum">Table 4.8.19</span> Case 089: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>thaw front from the latent heat, against Lunardini, worst stage (20 days)</td><td class="n">0.2536</td><td>m</td><td class="n">0.25206</td><td class="n">+0.606 %</td><td class="n">1 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>thaw front from the latent heat, against the prototype, worst stage (10 days)</td><td class="n">0.16431</td><td>m</td><td class="n">0.16431</td><td class="n">1.90 × 10⁻⁶ m</td><td class="n">2.00 × 10⁻⁴ m</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>0 °C front against Lunardini, worst stage (20 days)</td><td class="n">0.2536</td><td>m</td><td class="n">0.24999</td><td class="n">0.0036 m</td><td class="n">0.004 m</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>0 °C front against the prototype, worst stage (20 days)</td><td class="n">0.24999</td><td>m</td><td class="n">0.24999</td><td class="n">4.88 × 10⁻⁶ m</td><td class="n">2.00 × 10⁻⁴ m</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>energy balance, worst stage (10 days)</td><td class="n">0</td><td></td><td class="n">—</td><td class="n">+2.7 × 10⁻⁶</td><td class="n">0.01 %</td><td>meets</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-090"><span class="ht">Case 090: Two-layer column with an insulating joint</span><a class="anchor" href="#case-090" aria-label="Link to this section">#</a></h3>
+      <p>A 3 m column of two layers (k = 2 and 0.5 W/(m·°C)) held at 0 °C at the base and 10 °C at the top has a horizontal joint between them with a thermal conductance of 1 W/(m²·°C), perfectly insulating, or not insulating. The steady temperatures are compared with resistances in series (faces at 2.5 and 5.0 °C, flux 2.5 W/m², with the conductance), and the temperatures after 30 days with a converged one-dimensional solution.</p>
+      <p class="case-meta">Reference (closed form): Resistances in series: Fourier's law in each layer and the contact q = h<sub>j</sub> (T⁻ − T⁺) of the convection of <a class="cite" href="../reference/bibliography.html#zienkiewicz2000">Zienkiewicz and Taylor (2000)</a>, eq. (7.7b). Analysis: plane strain; heat conduction, steady and transient (implicit Euler, θ = 1, lumped capacity, 300 steps to 30 days), with a joint that carries a thermal conductance. Mesh: mapped mesh of 1 × (20 + 10) squares split in two: 60 three-noded triangles. Measured in the test suite (<code>tests/test_cases_090_091_v0169.py</code>).</p>
+      <figure class="tbl" id="tbl-case-090">
+        <figcaption><span class="fignum">Table 4.8.20</span> Case 090: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>steady temperature at every node, joint with a conductance of 1 W/(m²·°C)</td><td class="n">—</td><td>°C</td><td class="n">—</td><td class="n">2.53 × 10⁻¹⁴ °C</td><td class="n">1.00 × 10⁻⁹ °C</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>steady temperature at every node, perfectly insulating joint</td><td class="n">—</td><td>°C</td><td class="n">—</td><td class="n">3.02 × 10⁻¹⁴ °C</td><td class="n">1.00 × 10⁻⁹ °C</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>steady temperature at every node, joint that does not insulate</td><td class="n">—</td><td>°C</td><td class="n">—</td><td class="n">3.38 × 10⁻¹⁴ °C</td><td class="n">1.00 × 10⁻⁹ °C</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>temperature after 30 days, worst of six points (y = 2.0 m, above the joint)</td><td class="n">4.0844</td><td>°C</td><td class="n">4.1013</td><td class="n">0.0169 °C</td><td class="n">0.0256 °C</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>energy balance of the transient</td><td class="n">0</td><td></td><td class="n">—</td><td class="n">+4.3 × 10⁻¹⁵</td><td class="n">1.0 × 10⁻⁶</td><td>meets</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-091"><span class="ht">Case 091: Steady column with the surface energy balance</span><a class="anchor" href="#case-091" aria-label="Link to this section">#</a></h3>
+      <p>A 10 m column (k = 1.5 W/(m·°C), 2 °C at the base) has a surface energy balance at the top: air at 10 °C, wind 2 m/s, solar radiation 261.585 W/m², long-wave radiation, sensible and latent heat. The surface temperature and the ground heat flux are compared with the root of the column's balance equation: 15.23705 °C and 1.98556 W/m² with the Richardson stability correction, 17.92340 °C and 2.38851 W/m² neutral.</p>
+      <p class="case-meta">Reference (closed form): The surface energy balance of <a class="cite" href="../reference/bibliography.html#saito2009">Saito and Šimůnek (2009)</a>, eqs. (1), (8), (14), (15), (30), (39)–(41) and (49), with L<sub>w</sub> of <a class="cite" href="../reference/bibliography.html#saito2006">Saito, Šimůnek and Mohanty (2006)</a> and the radiation of <a class="cite" href="../reference/bibliography.html#allen1998">Allen et al. (1998)</a>. Analysis: plane strain; steady-state heat conduction with a non-linear surface energy balance boundary (Picard iterations). Mesh: mapped mesh of 1 × 10 squares split in two: 20 three-noded triangles. Measured in the test suite (<code>tests/test_cases_090_091_v0169.py</code>).</p>
+      <figure class="tbl" id="tbl-case-091">
+        <figcaption><span class="fignum">Table 4.8.21</span> Case 091: the reference and what OGR FEM2D computes.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th>Reference</th><th>Unit</th><th>OGR FEM2D</th><th>Error</th><th>Tolerance</th><th>Verdict</th><th>Version</th></tr></thead>
+            <tbody>
+              <tr><td>surface temperature, stability correction by the Richardson number</td><td class="n">15.237</td><td>°C</td><td class="n">15.237</td><td class="n">3.34 × 10⁻¹⁰ °C</td><td class="n">1.00 × 10⁻⁶ °C</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>ground heat flux, stability correction by the Richardson number</td><td class="n">1.9856</td><td>W/m²</td><td class="n">1.9856</td><td class="n">1.50 × 10⁻¹¹ W/m²</td><td class="n">1.00 × 10⁻⁵ W/m²</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>surface temperature, neutral stability</td><td class="n">17.923</td><td>°C</td><td class="n">17.923</td><td class="n">1.82 × 10⁻¹⁰ °C</td><td class="n">1.00 × 10⁻⁶ °C</td><td>meets</td><td class="n">0.0.174</td></tr>
+              <tr><td>ground heat flux, neutral stability</td><td class="n">2.3885</td><td>W/m²</td><td class="n">2.3885</td><td class="n">7.76 × 10⁻¹² W/m²</td><td class="n">1.00 × 10⁻⁵ W/m²</td><td>meets</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <!-- /casos -->
+
+      <h2 id="references"><span class="secnum">4.8.5</span><span class="ht">References</span><a class="anchor" href="#references" aria-label="Link to this section">#</a></h2>
+      <ul class="refs">
+      <!-- refs:dynamics-and-thermal -->
+        <li><a href="../reference/bibliography.html#allen1998">Allen et al. (1998)</a></li>
+        <li><a href="../reference/bibliography.html#cote2005">Côté and Konrad (2005)</a></li>
+        <li><a href="../reference/bibliography.html#dai2019">Dai et al. (2019)</a></li>
+        <li><a href="../reference/bibliography.html#jaeger2007">Jaeger, Cook and Zimmerman (2007)</a></li>
+        <li><a href="../reference/bibliography.html#kurylyk2014">Kurylyk, McKenzie, MacQuarrie and Voss (2014)</a></li>
+        <li><a href="../reference/bibliography.html#mckenzie2007">McKenzie, Voss and Siegel (2007)</a></li>
+        <li><a href="../reference/bibliography.html#saito2006">Saito, Šimůnek and Mohanty (2006)</a></li>
+        <li><a href="../reference/bibliography.html#saito2009">Saito and Šimůnek (2009)</a></li>
+        <li><a href="../reference/bibliography.html#tubini2021">Tubini, Gruber and Rigon (2021)</a></li>
+        <li><a href="../reference/bibliography.html#zienkiewicz2000">Zienkiewicz and Taylor (2000)</a></li>
+      <!-- /refs -->
+      </ul>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Pages">
+<a class="prev" href="../../../docs/fem2d/verification/constitutive-models.html"><span class="label">← Previous · 4.7</span><b>Constitutive model cases</b></a>
+<a class="next" href="../../../docs/fem2d/reference/file-format.html"><span class="label">5.1 · Next →</span><b>File formats</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/docs/fem2d/verification/dynamics-and-thermal.html" target="_blank" rel="noopener">Edit this page ↗</a><a href="https://github.com/samuelsl27/OGR-FEM2D/issues" target="_blank" rel="noopener">Report a problem ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="On this page">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">On this page</span><ul><li class="h2"><a href="#summary">4.8.1 The cases at a glance</a></li><li class="h2"><a href="#what-is-checked">4.8.2 What these cases check</a></li><li class="h3"><a href="#dynamics">Dynamics</a></li><li class="h3"><a href="#heat">Heat</a></li><li class="h2"><a href="#findings">4.8.3 Findings</a></li><li class="h2"><a href="#cases">4.8.4 Case by case</a></li><li class="h3"><a href="#case-070">Case 070: Column falling under its own weight: period of the oscillation</a></li><li class="h3"><a href="#case-071">Case 071: Bar with an initial velocity</a></li><li class="h3"><a href="#case-072">Case 072: Single element on springs: the oscillator</a></li><li class="h3"><a href="#case-073">Case 073: Shear wave in a column: reflected and absorbed</a></li><li class="h3"><a href="#case-074">Case 074: Sudden pressure in a spherical cavity</a></li><li class="h3"><a href="#case-093">Case 093: Shear wave through a joint: transmitted by a spring and limited by sliding</a></li><li class="h3"><a href="#case-075">Case 075: Square plate in steady state</a></li><li class="h3"><a href="#case-076">Case 076: Bar with a heat flux at its end</a></li><li class="h3"><a href="#case-077">Case 077: Convective surface of a half-space</a></li><li class="h3"><a href="#case-078">Case 078: Column expanding freely</a></li><li class="h3"><a href="#case-079">Case 079: Beam expanding with the ground</a></li><li class="h3"><a href="#case-080">Case 080: Hollow cylinder with steady heat flow</a></li><li class="h3"><a href="#case-084">Case 084: Thawing of a column of water (Neumann)</a></li><li class="h3"><a href="#case-085">Case 085: Freezing with unfrozen water in three zones (Lunardini)</a></li><li class="h3"><a href="#case-086">Case 086: Côté and Konrad thermal conductivity, frozen and unfrozen</a></li><li class="h3"><a href="#case-087">Case 087: Johansen thermal conductivity with the quartz content</a></li><li class="h3"><a href="#case-088">Case 088: Column with conduction and advection (Bredehoeft and Papadopulos)</a></li><li class="h3"><a href="#case-089">Case 089: Thaw with conduction, advection and phase change (Lunardini)</a></li><li class="h3"><a href="#case-090">Case 090: Two-layer column with an insulating joint</a></li><li class="h3"><a href="#case-091">Case 091: Steady column with the surface energy balance</a></li><li class="h2"><a href="#references">4.8.5 References</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Print this page</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Project</div><div class="v">OpenGeoRock · open-source geotechnical software</div></div>
+      <div><div class="k">Institution</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Available</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span> · SupraBlock <span data-v="suprablock">0.1.0</span></div></div>
+      <div><div class="k">Revision</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../index.html" aria-label="OpenGeoRock, home"><img src="../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Open-source geotechnical programs developed at the Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Language"><a href="../../../docs/fem2d/verification/dynamics-and-thermal.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/index.html" hreflang="es" lang="es">ES</a></span>
+      </div>
+      <div>
+        <h5 class="fam-key fam-materials"><a href="../../../products/materials.html">Materials</a></h5>
+        <ul><li><a href="../../../products/data.html">OGR Data</a></li></ul>
+        <h5 class="fam-key fam-limit-equilibrium mt-m"><a href="../../../products/limit-equilibrium.html">Limit equilibrium</a></h5>
+        <ul><li><a href="../../../products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5 class="fam-key fam-finite-elements"><a href="../../../products/finite-elements.html">Finite elements</a></h5>
+        <ul><li><a href="../../../products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="fam-key fam-blocks mt-m"><a href="../../../products/blocks.html">Wedges and blocks</a></h5>
+        <ul><li><a href="../../../products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Resources</h5>
+        <ul><li><a href="../../../docs/index.html">Documentation</a></li><li><a href="../../../download/index.html">Downloads</a></li><li><a href="../../../ai/index.html">AI &amp; MCP</a></li><li><a href="../../../examples/index.html">Examples</a></li><li><a href="../../../verification/index.html">Verification</a></li></ul>
+      </div>
+      <div>
+        <h5>Project</h5>
+        <ul><li><a href="../../../about/index.html">About</a></li><li><a href="../../../about/index.html#cite">How to cite</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Email</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · The OpenGeoRock programs are free software under AGPL-3.0-or-later, with no warranty of any kind.</span>
+      <span>Pre-release versions · revised 2026-12-08</span>
+    </div>
+  </div>
+  <div class="lang-hint" role="dialog" aria-label="Idioma" lang="es">
+    ¿Prefieres leer esta web en español?
+    <div class="row"><a class="btn sm primary go" href="../../../es/index.html">Ver en español</a><button class="btn sm" type="button" data-dismiss>No, gracias</button></div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>

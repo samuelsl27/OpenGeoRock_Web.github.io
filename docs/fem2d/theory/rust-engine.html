@@ -1,0 +1,584 @@
+<!doctype html>
+<html class="no-js" lang="en" data-root="../../../">
+<head>
+<meta charset="utf-8">
+<title>The Rust engine — OGR FEM2D documentation</title>
+<meta name="description" content="Why the engine of OGR FEM2D is written in Rust with a Python reference as its oracle: the decision and its proof of concept, the identity between the two, the call per iteration, the material table, the Rust modules, the linear solver and the threads.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/docs/fem2d/theory/rust-engine.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/fem2d/theory/rust-engine.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/fem2d/theory/rust-engine.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="The Rust engine — OGR FEM2D documentation">
+<meta property="og:description" content="Why the engine of OGR FEM2D is written in Rust with a Python reference as its oracle: the decision and its proof of concept, the identity between the two, the call per iteration, the material table, the Rust modules, the linear solver and the threads.">
+<meta property="og:url" content="https://opengeorock.org/docs/fem2d/theory/rust-engine.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../assets/css/docs.css">
+<link rel="stylesheet" href="../../../assets/vendor/katex/katex.min.css">
+<script src="../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../index.html" aria-label="OpenGeoRock, home">
+      <img src="../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Products <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Products · seven programs in four families</span><a class="label" href="../../../products/index.html">All products →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col fam-materials">
+              <a class="fam-label fam-key" href="../../../products/materials.html"><b>Materials</b></a>
+              <a class="mega-item" href="../../../products/data.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Available · 0.1.3</span></b><span class="d">Strength properties of rocks and soils</span></span></a>
+              <a class="mega-shot" href="../../../products/data.html" tabindex="-1"><img src="../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, laboratory fits</p>
+            </div>
+            <div class="mega-col fam-limit-equilibrium">
+              <a class="fam-label fam-key" href="../../../products/limit-equilibrium.html"><b>Limit equilibrium</b></a>
+              <a class="mega-item" href="../../../products/slip2d.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Available · 0.1.549</span></b><span class="d">2D slope stability</span></span></a>
+              <a class="mega-item" href="../../../products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planned</span></b><span class="d">3D slip surfaces</span></span></a>
+            </div>
+            <div class="mega-col fam-finite-elements">
+              <a class="fam-label fam-key" href="../../../products/finite-elements.html"><b>Finite elements</b></a>
+              <a class="mega-item" href="../../../products/fem2d.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">In development · 0.0.179</span></b><span class="d">Stress, deformation and tunnels in 2D</span></span></a>
+              <a class="mega-item" href="../../../products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planned</span></b><span class="d">3D finite elements</span></span></a>
+            </div>
+            <div class="mega-col fam-blocks">
+              <a class="fam-label fam-key" href="../../../products/blocks.html"><b>Wedges and blocks</b></a>
+              <a class="mega-item" href="../../../products/suprablock.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="34" height="34"><span><b>OGR SupraBlock <span class="st live">Available · 0.1.0</span></b><span class="d">Planar, wedge and toppling failure in rock slopes</span></span></a>
+              <a class="mega-item" href="../../../products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">In development</span></b><span class="d">Wedges around underground excavations</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Latest versions</span>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Slip2D/releases/latest" target="_blank" rel="noopener"><span><b>OGR Slip2D</b><br><span class="num">GitHub Releases · latest</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Data/releases/latest" target="_blank" rel="noopener"><span><b>OGR Data</b><br><span class="num">GitHub Releases · latest</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-SupraBlock/releases/latest" target="_blank" rel="noopener"><span><b>OGR SupraBlock</b><br><span class="num">GitHub Releases · latest</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../download/index.html">All downloads <span>→</span></a></li>
+                <li><a href="../../../ai/index.html">AI and the MCP server <span>→</span></a></li>
+                <li><a href="../../../docs/index.html">Documentation by program <span>→</span></a></li>
+                <li><a href="../../../verification/index.html">Verification <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Code on GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../docs/index.html" data-nav="docs" aria-current="page">Documentation</a>
+      <a href="../../../download/index.html" data-nav="download">Downloads</a>
+      <a href="../../../ai/index.html" data-nav="ai">AI &amp; MCP</a>
+      <a href="../../../examples/index.html" data-nav="examples">Examples</a>
+      <a href="../../../verification/index.html" data-nav="verification">Verification</a>
+      <a href="../../../about/index.html" data-nav="about">About</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Language"><a href="../../../docs/fem2d/theory/rust-engine.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/index.html" hreflang="es" lang="es">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Main (mobile)">
+    <span class="label fam-key fam-materials">Materials</span>
+    <a href="../../../products/data.html"><img src="../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label fam-key fam-limit-equilibrium">Limit equilibrium</span>
+    <a href="../../../products/slip2d.html"><img src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label fam-key fam-finite-elements">Finite elements</span>
+    <a href="../../../products/fem2d.html"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.179</small></a>
+    <span class="label fam-key fam-blocks">Wedges and blocks</span>
+    <a href="../../../products/suprablock.html"><img src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="28" height="28">OGR SupraBlock<small>0.1.0</small></a>
+    <a href="../../../products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>In development</small></a>
+    <span class="label">Resources</span>
+    <a href="../../../products/index.html" data-nav="products">All products</a>
+    <a href="../../../docs/index.html" data-nav="docs" aria-current="page">Documentation</a>
+    <a href="../../../download/index.html" data-nav="download">Downloads</a>
+    <a href="../../../ai/index.html" data-nav="ai">AI &amp; MCP</a>
+    <a href="../../../examples/index.html" data-nav="examples">Examples</a>
+    <a href="../../../verification/index.html" data-nav="verification">Verification</a>
+    <a href="../../../about/index.html" data-nav="about">About</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Code on GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Language"><a href="../../../docs/fem2d/theory/rust-engine.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/index.html" hreflang="es" lang="es">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Search the documentation  /" aria-label="Search the documentation" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programs"><a href="../../../docs/data/index.html"><img src="../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../docs/slip2d/index.html"><img src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><a href="../../../docs/fem2d/index.html" aria-current="true"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>0.0.179</small></a><span class="soon" title="In preparation"><img src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>In preparation</small></span><a href="../../../docs/infrablock/index.html"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
+<nav class="doc-nav" aria-label="Documentation">
+<a class="home" href="../../../docs/fem2d/index.html"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"> OGR FEM2D</a>
+<span class="prog-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Source code on GitHub ↗</a></span>
+<details open><summary>1 · Getting started</summary><ul>
+<li><a href="../../../docs/fem2d/getting-started/installation.html"><span class="n">1.1</span><span>Installation</span></a></li>
+<li><a href="../../../docs/fem2d/getting-started/quick-start.html"><span class="n">1.2</span><span>Quick start</span></a></li>
+<li><a href="../../../docs/fem2d/getting-started/interface.html"><span class="n">1.3</span><span>The interface</span></a></li>
+</ul></details>
+<details open><summary>2 · User guide</summary><ul>
+<li><a href="../../../docs/fem2d/user-guide/files-and-project.html"><span class="n">2.1</span><span>Files and project settings</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/boundaries.html"><span class="n">2.2</span><span>Boundaries</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/mesh.html"><span class="n">2.3</span><span>Mesh</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/materials.html"><span class="n">2.4</span><span>Materials</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/loading-and-restraints.html"><span class="n">2.5</span><span>Loading and restraints</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/stages.html"><span class="n">2.6</span><span>Stages</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/groundwater.html"><span class="n">2.7</span><span>Groundwater</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/support.html"><span class="n">2.8</span><span>Support</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/joints-and-interfaces.html"><span class="n">2.9</span><span>Joints, interfaces and piles</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/analysis.html"><span class="n">2.10</span><span>Analysis</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/dynamic.html"><span class="n">2.11</span><span>Dynamic analysis</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/thermal.html"><span class="n">2.12</span><span>Thermal analysis</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/statistics.html"><span class="n">2.13</span><span>Probabilistic analysis</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/results.html"><span class="n">2.14</span><span>Results</span></a></li>
+<li><a href="../../../docs/fem2d/user-guide/view-edit-tools.html"><span class="n">2.15</span><span>View, Edit, Tools, Window and Help</span></a></li>
+</ul></details>
+<details open><summary>3 · Theory manual</summary><ul>
+<li><a href="../../../docs/fem2d/theory/formulation.html"><span class="n">3.1</span><span>Formulation</span></a></li>
+<li><a href="../../../docs/fem2d/theory/elements.html"><span class="n">3.2</span><span>Elements</span></a></li>
+<li><a href="../../../docs/fem2d/theory/solution.html"><span class="n">3.3</span><span>Solution of the non-linear equations</span></a></li>
+<li><a href="../../../docs/fem2d/theory/plasticity.html"><span class="n">3.4</span><span>Plasticity and the stress update</span></a></li>
+<li><a href="../../../docs/fem2d/theory/hoek-brown.html"><span class="n">3.5</span><span>Hoek–Brown and the power curve</span></a></li>
+<li><a href="../../../docs/fem2d/theory/advanced-models.html"><span class="n">3.6</span><span>Advanced constitutive models</span></a></li>
+<li><a href="../../../docs/fem2d/theory/strength-reduction.html"><span class="n">3.7</span><span>Shear strength reduction</span></a></li>
+<li><a href="../../../docs/fem2d/theory/stages.html"><span class="n">3.8</span><span>Initial stress and construction stages</span></a></li>
+<li><a href="../../../docs/fem2d/theory/groundwater.html"><span class="n">3.9</span><span>Groundwater and effective stress</span></a></li>
+<li><a href="../../../docs/fem2d/theory/consolidation.html"><span class="n">3.10</span><span>Consolidation and undrained analysis</span></a></li>
+<li><a href="../../../docs/fem2d/theory/structural-elements.html"><span class="n">3.11</span><span>Structural elements: liners, bolts and piles</span></a></li>
+<li><a href="../../../docs/fem2d/theory/joints-and-interfaces.html"><span class="n">3.12</span><span>Joints, interfaces and infinite elements</span></a></li>
+<li><a href="../../../docs/fem2d/theory/dynamics.html"><span class="n">3.13</span><span>Dynamic analysis</span></a></li>
+<li><a href="../../../docs/fem2d/theory/thermal.html"><span class="n">3.14</span><span>Thermal analysis</span></a></li>
+<li><a href="../../../docs/fem2d/theory/probabilistic.html"><span class="n">3.15</span><span>Probabilistic analysis</span></a></li>
+<li><a href="../../../docs/fem2d/theory/meshing.html"><span class="n">3.16</span><span>Meshing</span></a></li>
+<li><a href="../../../docs/fem2d/theory/rust-engine.html" aria-current="page"><span class="n">3.17</span><span>The Rust engine</span></a><ol class="subs"><li><a href="#why-rust"><span class="n">3.17.1</span><span>Why Rust</span></a></li><li><a href="#oracle"><span class="n">3.17.2</span><span>The Python reference as the oracle</span></a></li><li><a href="#boundary"><span class="n">3.17.3</span><span>One call per global iteration</span></a></li><li><a href="#material-table"><span class="n">3.17.4</span><span>The material table</span></a></li><li><a href="#modules"><span class="n">3.17.5</span><span>What each module of rust/src does</span></a></li><li><a href="#building"><span class="n">3.17.6</span><span>Building and linking</span></a></li><li><a href="#linear-solver"><span class="n">3.17.7</span><span>The linear solver and the threads</span></a></li><li><a href="#references"><span class="n">3.17.8</span><span>References</span></a></li></ol></li>
+</ul></details>
+<details open><summary>4 · Verification</summary><ul>
+<li><a href="../../../docs/fem2d/verification/methodology.html"><span class="n">4.1</span><span>How OGR FEM2D is validated</span></a></li>
+<li><a href="../../../docs/fem2d/verification/elasticity.html"><span class="n">4.2</span><span>Elastic cases</span></a></li>
+<li><a href="../../../docs/fem2d/verification/plasticity.html"><span class="n">4.3</span><span>Plastic cases: holes and footings</span></a></li>
+<li><a href="../../../docs/fem2d/verification/strength-reduction.html"><span class="n">4.4</span><span>Strength reduction cases</span></a></li>
+<li><a href="../../../docs/fem2d/verification/structures-and-joints.html"><span class="n">4.5</span><span>Structures, joints and interfaces</span></a></li>
+<li><a href="../../../docs/fem2d/verification/water-and-consolidation.html"><span class="n">4.6</span><span>Groundwater and consolidation cases</span></a></li>
+<li><a href="../../../docs/fem2d/verification/constitutive-models.html"><span class="n">4.7</span><span>Constitutive model cases</span></a></li>
+<li><a href="../../../docs/fem2d/verification/dynamics-and-thermal.html"><span class="n">4.8</span><span>Dynamic and thermal cases</span></a></li>
+</ul></details>
+<details open><summary>5 · Reference</summary><ul>
+<li><a href="../../../docs/fem2d/reference/file-format.html"><span class="n">5.1</span><span>File formats</span></a></li>
+<li><a href="../../../docs/fem2d/reference/python-api.html"><span class="n">5.2</span><span>Python API</span></a></li>
+<li><a href="../../../docs/fem2d/reference/cli.html"><span class="n">5.3</span><span>Command line</span></a></li>
+<li><a href="../../../docs/fem2d/reference/mcp.html"><span class="n">5.4</span><span>MCP server</span></a></li>
+<li><a href="../../../docs/fem2d/reference/notation.html"><span class="n">5.5</span><span>Notation, units and signs</span></a></li>
+<li><a href="../../../docs/fem2d/reference/bibliography.html"><span class="n">5.6</span><span>Bibliography</span></a></li>
+</ul></details>
+<details open><summary>Tutorials</summary><ul>
+<li><a class="nonum" href="../../../docs/fem2d/tutorials/01-circular-tunnel.html"><span>A circular tunnel in elastic rock</span></a></li>
+<li><a class="nonum" href="../../../docs/fem2d/tutorials/02-slope-strength-reduction.html"><span>The factor of safety of a slope</span></a></li>
+<li><a class="nonum" href="../../../docs/fem2d/tutorials/03-confined-well.html"><span>Seepage to a well in a confined aquifer</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contents</button>
+<nav class="crumbs label" aria-label="Breadcrumb"><a href="../../../docs/index.html">Documentation</a><span aria-hidden="true">/</span><a href="../../../docs/fem2d/index.html">OGR FEM2D</a><span aria-hidden="true">/</span><span>3 · Theory manual</span></nav>
+<div class="chapter label">3.17</div>
+<h1>The Rust engine</h1>
+<div class="meta label"><span>Describes OGR FEM2D <span data-v="fem2d">0.0.179</span></span><span class="meta-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Source code on GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+<p class="lede">The engine of OGR FEM2D has two implementations of everything done per integration point: a reference in Python, written to be read, and a compiled one in Rust, which is what the program runs. Both sit behind one interface, called once per global iteration, and both must give the same numbers to rounding. This page explains why the program is built this way, how the two halves are joined, what each Rust module does, and what was measured.</p>
+
+      <h2 id="why-rust"><span class="secnum">3.17.1</span><span class="ht">Why Rust</span><a class="anchor" href="#why-rust" aria-label="Link to this section">#</a></h2>
+      <p>The interface, the model and the orchestration of OGR FEM2D are Python, shared with OGR Slip2D. The numerical engine has to integrate elastoplastic laws point by point, repeat the whole analysis many times (strength reduction, probabilistic analysis, construction stages) and, later, run explicit methods with millions of steps. It is developed by one person with intensive help from AI agents, and has to ship as installers for Windows, macOS and Linux. The decision record of the program, ADR-0001, weighs the options:</p>
+      <ul>
+        <li>Python with NumPy and SciPy: not enough for return mapping that varies from point to point, or for the explicit methods to come.</li>
+        <li>Numba: good for prototypes, but without bounds checking by default, with data races that go undetected and with heavy packaging.</li>
+        <li>C++ with nanobind: a richer ecosystem, set aside in the first place for memory safety and concurrency in a project written with AI, and for the cost of distributing native dependencies. It stays the fallback.</li>
+        <li>Rust, exposed to Python with PyO3 and packaged with maturin: the choice, on condition that a proof of concept met five criteria fixed before measuring.</li>
+      </ul>
+
+      <figure class="tbl" id="tbl-poc">
+        <figcaption><span class="fignum">Table 3.17.1</span> The criteria of the proof of concept and their results (ADR-0001, spec 001, 2026-10-27), on the six-node triangle with elasticity and Mohr-Coulomb, cases 001 (Kirsch) and 002 (Salençon)</figcaption>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>#</th><th>Criterion</th><th>Result</th><th>Met</th></tr></thead>
+          <tbody>
+            <tr><td class="n">1</td><td>Python reference and Rust agree to about <span class="m" data-tex="10^{-10}"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>10</mn><mrow><mo>−</mo><mn>10</mn></mrow></msup></mrow><annotation encoding="application/x-tex">10^{-10}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">10</span></span></span></span></span></span></span></span></span></span></span></span><!--/k--></span></td><td><span class="m" data-tex="7\times10^{-16}"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>16</mn></mrow></msup></mrow><annotation encoding="application/x-tex">7\times10^{-16}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">7</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">16</span></span></span></span></span></span></span></span></span></span></span></span><!--/k--></span> in stresses and <span class="m" data-tex="5\times10^{-16}"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>16</mn></mrow></msup></mrow><annotation encoding="application/x-tex">5\times10^{-16}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">16</span></span></span></span></span></span></span></span></span></span></span></span><!--/k--></span> in tangents at a material point, every region of the return; <span class="m" data-tex="10^{-14}"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>10</mn><mrow><mo>−</mo><mn>14</mn></mrow></msup></mrow><annotation encoding="application/x-tex">10^{-14}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">14</span></span></span></span></span></span></span></span></span></span></span></span><!--/k--></span> on a mesh, with the same iterations</td><td>yes</td></tr>
+            <tr><td class="n">2</td><td>the cases meet the tolerance of their <code>esperado.json</code></td><td>001: 0.19 % at the worst point (0.5 % allowed); 002: 1.10 % with <span class="m" data-tex="\psi = 0°"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ψ</mi><mo>=</mo><mn>0</mn><mi mathvariant="normal">°</mi></mrow><annotation encoding="application/x-tex">\psi = 0°</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">ψ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord">0°</span></span></span></span><!--/k--></span> and 1.47 % with <span class="m" data-tex="\psi = 30°"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ψ</mi><mo>=</mo><mn>30</mn><mi mathvariant="normal">°</mi></mrow><annotation encoding="application/x-tex">\psi = 30°</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">ψ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord">30°</span></span></span></span><!--/k--></span> (2 % allowed)</td><td>yes</td></tr>
+            <tr><td class="n">3</td><td>wheels on Windows, macOS ARM and Linux, frozen with PyInstaller</td><td>15 CI jobs green; the frozen executable solves both cases on the three systems</td><td>yes</td></tr>
+            <tr><td class="n">4</td><td>the owner reads the Mohr-Coulomb in Rust at least as well as in Python</td><td>a side-by-side page generated from the sources</td><td>yes</td></tr>
+            <tr><td class="n">5</td><td>Rust at least 10 times faster than vectorised NumPy in the constitutive integration</td><td>about ×9.6; about ×16 for the whole call per iteration</td><td>no, narrowly</td></tr>
+          </tbody>
+        </table></div>
+      </figure>
+      <p>The threshold of criterion 5 was the owner's own, not a published figure: what a second language had to gain to pay for itself. With the measurements in front of her she kept Rust, since ×9.6 is within what the measurement could tell apart from ×10 on that computer, and the call the engine makes once per iteration gained about 16 times.</p>
+
+      <h2 id="oracle"><span class="secnum">3.17.2</span><span class="ht">The Python reference as the oracle</span><a class="anchor" href="#oracle" aria-label="Link to this section">#</a></h2>
+      <p>ADR-0001 has a second half that matters as much as the language: every element and every constitutive law has a reference implementation in Python, without exception. It lives in <code>ogr_fem2d/engine/reference/</code> and is written to be read, one point at a time in plain Python, citing the equation it implements. It is the oracle of the tests of the compiled engine: the same integration point with the same strain increment must give the same result to rounding. The compiled code is never the only truth, and any result can be reproduced in Python. A third variant, vectorised NumPy (<code>poc/vectorized.py</code>), exists only to measure against.</p>
+      <p>An example with the program as it stands: the strip footing of the <a href="solution.html#collapse">solution page</a>, made frictional (<span class="m" data-tex="c = 100"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">c = 100</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">100</span></span></span></span><!--/k--></span> kPa, <span class="m" data-tex="\phi = 20°"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mo>=</mo><mn>20</mn><mi mathvariant="normal">°</mi></mrow><annotation encoding="application/x-tex">\phi = 20°</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">ϕ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord">20°</span></span></span></span><!--/k--></span>, <span class="m" data-tex="\psi = 5°"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ψ</mi><mo>=</mo><mn>5</mn><mi mathvariant="normal">°</mi></mrow><annotation encoding="application/x-tex">\psi = 5°</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">ψ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord">5°</span></span></span></span><!--/k--></span>) and taken to 0.03 m of settlement in one stage of 20 increments. With both variants of OGR FEM2D 0.0.179 the stage takes the same 176 iterations and leaves 297 of its 840 points plastic. The largest difference between the two is <span class="m" data-tex="3.5\times10^{-16}"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3.5</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>16</mn></mrow></msup></mrow><annotation encoding="application/x-tex">3.5\times10^{-16}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">16</span></span></span></span></span></span></span></span></span></span></span></span><!--/k--></span> of the largest displacement and <span class="m" data-tex="2.1\times10^{-15}"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.1</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>15</mn></mrow></msup></mrow><annotation encoding="application/x-tex">2.1\times10^{-15}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2.1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">15</span></span></span></span></span></span></span></span></span></span></span></span><!--/k--></span> of the largest stress, although each variant solves its linear systems with a different library. On the computer where this page was written, in one run, the Rust variant took 1.2 s and the reference 17.0 s.</p>
+      <div class="impl">
+        <span class="label">In OGR FEM2D</span>
+        <p>The program calculates with the Rust variant. The reference can be chosen to check a result: <code>--variant reference</code> on the command line (<code>calculate</code>), or <code>variant="reference"</code> in the operation <code>analysis_run</code> of the API and the MCP server. The results say which variant produced them.</p>
+        <span class="src">Source: <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/ogr_fem2d/api/worker.py" target="_blank" rel="noopener">ogr_fem2d/api/worker.py</a> · <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/ogr_fem2d/api/ops/analysis.py" target="_blank" rel="noopener">ogr_fem2d/api/ops/analysis.py</a></span>
+      </div>
+
+      <h2 id="boundary"><span class="secnum">3.17.3</span><span class="ht">One call per global iteration</span><a class="anchor" href="#boundary" aria-label="Link to this section">#</a></h2>
+      <p>The line between Python and Rust is drawn at one call per global iteration (<a class="xref" href="#fig-layers">Figure 3.17.1</a>). Python sets up the stage, solves the linear systems and drives the increments and the iterations (<a href="solution.html">§ 3.3</a>). Once per iteration it asks the variant: given the displacement increment of the step, update the stress of every integration point from the converged state at the start of the step, and return the internal forces and the tangent stiffness. Everything that is per integration point belongs to the variant. This is the structure of Box 4.2 of <a class="cite" href="../reference/bibliography.html#desouzaneto2008">de Souza Neto et al. (2008)</a>, where each iteration integrates the laws again from the converged state.</p>
+
+      <figure class="fig" id="fig-layers">
+        <div class="art"><!-- svg:rust-layers --><svg class="dg" viewBox="0 0 680 370" role="img" aria-labelledby="rust-layers-t"><title id="rust-layers-t">The layers of the engine: Python drives the stages and the iterations; once per iteration a variant updates every integration point</title><defs><marker id="rust-layers-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrowhead ink"/></marker></defs>
+<text class="mute" x="20.0" y="22.0">Python</text>
+<rect class="thin" x="140" y="10" width="400" height="40" rx="3"/><text x="340.0" y="28.0" text-anchor="middle">window, CLI, MCP server, Python API</text><text class="mute" x="340.0" y="43.0" text-anchor="middle">model/translate.py → EngineModel</text>
+<path class="frc ink" d="M340 50V66" marker-end="url(#rust-layers-ah)"/>
+<rect class="thin" x="140" y="68" width="400" height="40" rx="3"/><text x="340.0" y="86.0" text-anchor="middle">engine/analysis.py</text><text class="mute" x="340.0" y="101.0" text-anchor="middle">stages, totals → increments, checks</text>
+<path class="frc ink" d="M340 108V124" marker-end="url(#rust-layers-ah)"/>
+<rect class="thin" x="140" y="126" width="400" height="54" rx="3"/><text x="340.0" y="144.0" text-anchor="middle">engine/reference/solver.py: solve_stage</text><text class="mute" x="340.0" y="159.0" text-anchor="middle">steps, Newton, line search, cuts,</text><text class="mute" x="340.0" y="174.0" text-anchor="middle">regularized path, linear solves</text>
+<path class="dash" d="M20.0 206.0L660.0 206.0"/>
+<text class="mute" x="340.0" y="200.0" text-anchor="middle">interface.py: one call per iteration</text>
+<path class="frc ink" d="M185 180V230" marker-end="url(#rust-layers-ah)"/>
+<path class="frc ink" d="M495 180V230" marker-end="url(#rust-layers-ah)"/>
+<rect class="thin" x="40" y="232" width="290" height="86" rx="3"/><text x="185.0" y="250.0" text-anchor="middle">reference variant (Python)</text><text class="mute" x="185.0" y="265.0" text-anchor="middle">engine/reference/*.py</text><text class="mute" x="185.0" y="280.0" text-anchor="middle">every element and every law</text><text class="mute" x="185.0" y="295.0" text-anchor="middle">linear solver: SciPy SuperLU</text>
+<rect class="thin" x="350" y="232" width="290" height="86" rx="3"/><text x="495.0" y="250.0" text-anchor="middle">Rust variant: ogr_fem2d._engine</text><text class="mute" x="495.0" y="265.0" text-anchor="middle">rust/src/*.rs, built by maturin</text><text class="mute" x="495.0" y="280.0" text-anchor="middle">elastic, Mohr-Coulomb,</text><text class="mute" x="495.0" y="295.0" text-anchor="middle">Drucker-Prager, Hoek-Brown</text><text class="mute" x="495.0" y="310.0" text-anchor="middle">linear solver: faer sparse LU</text>
+<path class="frc ink" d="M400 318C390 345 330 345 300 322" marker-end="url(#rust-layers-ah)"/>
+<text class="mute" x="340.0" y="360.0" text-anchor="middle">a law with no Rust twin sends the whole stage to the reference</text>
+<text class="mute" x="20.0" y="228.0">per point</text>
+</svg><!-- /svg:rust-layers --></div>
+        <figcaption><span class="fignum">Figure 3.17.1</span> The layers of the engine. Above the dashed line everything is Python; below it, the per-point work of one of the two variants, called once per global iteration through <code>engine/interface.py</code>. Schematic.</figcaption>
+      </figure>
+
+      <p>What crosses the line is NumPy arrays of float64 (int64 for indices), so that every variant receives exactly the same numbers:</p>
+      <ul>
+        <li>once per stage, the <code>Geometry</code> of the integration points: for each, the <span class="m" data-tex="k"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span><!--/k--></span> nodes of its element, <span class="m" data-tex="\partial N_a/\partial x"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∂</mi><msub><mi>N</mi><mi>a</mi></msub><mi mathvariant="normal">/</mi><mi mathvariant="normal">∂</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">\partial N_a/\partial x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord" style="margin-right:0.0556em;">∂</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">a</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/</span><span class="mord" style="margin-right:0.0556em;">∂</span><span class="mord mathnormal">x</span></span></span></span><!--/k--></span> and <span class="m" data-tex="\partial N_a/\partial y"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∂</mi><msub><mi>N</mi><mi>a</mi></msub><mi mathvariant="normal">/</mi><mi mathvariant="normal">∂</mi><mi>y</mi></mrow><annotation encoding="application/x-tex">\partial N_a/\partial y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord" style="margin-right:0.0556em;">∂</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">a</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/</span><span class="mord" style="margin-right:0.0556em;">∂</span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span></span></span></span><!--/k--></span>, its weight <span class="m" data-tex="w\det\mathbf J/d"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mi>det</mi><mo>⁡</mo><mi mathvariant="bold">J</mi><mi mathvariant="normal">/</mi><mi>d</mi></mrow><annotation encoding="application/x-tex">w\det\mathbf J/d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">det</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathbf">J</span><span class="mord">/</span><span class="mord mathnormal">d</span></span></span></span><!--/k--></span> (times <span class="m" data-tex="2\pi r"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>π</mi><mi>r</mi></mrow><annotation encoding="application/x-tex">2\pi r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span><!--/k--></span> in axisymmetry, with <span class="m" data-tex="N_a/r"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mi>a</mi></msub><mi mathvariant="normal">/</mi><mi>r</mi></mrow><annotation encoding="application/x-tex">N_a/r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">a</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span><!--/k--></span> as well), and its material as one row of a fixed table;</li>
+        <li>per iteration, the stresses at the start of the step, <span class="m" data-tex="(\sigma_{xx}, \sigma_{yy}, \sigma_{zz}, \tau_{xy})"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><msub><mi>σ</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub><mo separator="true">,</mo><msub><mi>σ</mi><mrow><mi>y</mi><mi>y</mi></mrow></msub><mo separator="true">,</mo><msub><mi>σ</mi><mrow><mi>z</mi><mi>z</mi></mrow></msub><mo separator="true">,</mo><msub><mi>τ</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(\sigma_{xx}, \sigma_{yy}, \sigma_{zz}, \tau_{xy})</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">xx</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">y</span><span class="mord mathnormal mtight" style="margin-right:0.0359em;">y</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.044em;">z</span><span class="mord mathnormal mtight" style="margin-right:0.044em;">z</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1132em;">τ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1132em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">x</span><span class="mord mathnormal mtight" style="margin-right:0.0359em;">y</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span><!--/k--></span> per point, the displacement increment of the step and, when a law keeps any, the state variables;</li>
+        <li>back, the stresses, the assembled internal forces, which points are plastic and how (shear, tension, residual), the consistent tangent of each point and its stiffness block <span class="m" data-tex="\omega\,\mathbf B^{\mathsf T}\mathbf D\mathbf B"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ω</mi><mtext> </mtext><msup><mi mathvariant="bold">B</mi><mi mathvariant="sans-serif">T</mi></msup><mi mathvariant="bold">D</mi><mi mathvariant="bold">B</mi></mrow><annotation encoding="application/x-tex">\omega\,\mathbf B^{\mathsf T}\mathbf D\mathbf B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8491em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">ω</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathbf">B</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathsf mtight">T</span></span></span></span></span></span></span></span></span><span class="mord mathbf">DB</span></span></span></span><!--/k--></span> as <span class="m" data-tex="4k^2"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><msup><mi>k</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">4k^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord">4</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span><!--/k--></span> numbers, whose global rows and columns are fixed for the stage (<code>stiffness_pattern</code>).</li>
+      </ul>
+
+      <section class="impl-code" data-prog="fem2d" data-path="rust/src/lib.rs" data-symbol="update" data-sha="5a0ac346f72d" data-lines="399-417" data-from="for p in 0..n {" data-to="None =&gt; triangle::point_stiffness" aria-label="How it is implemented: the call per global iteration">
+<header class="ic-head"><span class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>How it is implemented</span><span class="label ic-ver">OGR FEM2D v0.0.179</span></header>
+<div class="ic-body">
+<div class="ic-step">
+        <span class="label">The algorithm</span>
+        <ol>
+          <li>For each point, take the slices of its <span class="m" data-tex="k"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span><!--/k--></span> nodes and derivatives, and compute its strain increment from the displacement increment (<a href="elements.html#b-matrix">§ 3.2</a>).</li>
+          <li>Integrate its law from the stress at the start of the step; a point that cannot be updated stops the loop and its index is returned, so that Python raises the engine's error with its element and point.</li>
+          <li>Store the stress, the tangent and the mode of failure, add <span class="m" data-tex="\omega\,\mathbf B^{\mathsf T}\boldsymbol\sigma"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ω</mi><mtext> </mtext><msup><mi mathvariant="bold">B</mi><mi mathvariant="sans-serif">T</mi></msup><mi mathvariant="bold-italic">σ</mi></mrow><annotation encoding="application/x-tex">\omega\,\mathbf B^{\mathsf T}\boldsymbol\sigma</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8491em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">ω</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathbf">B</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathsf mtight">T</span></span></span></span></span></span></span></span></span><span class="mord"><span class="mord"><span class="mord boldsymbol" style="margin-right:0.037em;">σ</span></span></span></span></span></span><!--/k--></span> to the internal forces and write the point's stiffness block, with the extra hoop row in axisymmetry.</li>
+        </ol>
+      </div>
+<div class="ic-src">
+<div class="ic-file"><b>rust/src/lib.rs</b><span>lines 399–417</span></div>
+<pre><code><span class="n">399</span>    <span class="k">for</span> p <span class="k">in</span> <span class="p">0</span>..n {
+<span class="n">400</span>        <span class="k">let</span> r = k * p..k * p + k;
+<span class="n">401</span>        <span class="k">let</span> (pn, px, py_) = (&amp;nd[r.clone()], &amp;dx[r.clone()], &amp;dy[r.clone()]);
+<span class="n">402</span>        <span class="k">let</span> ph = nr.map(|h| &amp;h[r]);
+<span class="n">403</span>        <span class="k">let</span> eps = triangle::strain(pn, px, py_, ph, du);
+<span class="n">404</span>        <span class="k">let</span> (s, mode, d) = <span class="k">match</span> integrate_point(&amp;m[WIDTH * p..WIDTH * p + WIDTH], stress_at(s0, p), &amp;eps[..c],
+<span class="n">405</span>                                                 &amp;<span class="k">mut</span> a[wa * p..wa * p + wa]) {
+<span class="n">406</span>            <span class="k">Ok</span>(result) =&gt; result,
+<span class="n">407</span>            <span class="k">Err</span>(()) =&gt; {
+<span class="n">408</span>                failed = p <span class="k">as</span> <span class="k">i64</span>;
+<span class="n">409</span>                <span class="k">break</span>;
+<span class="n">410</span>            }
+<span class="n">411</span>        };
+<span class="n">412</span>        store(p, s, &amp;d, c, mode, &amp;<span class="k">mut</span> stresses, &amp;<span class="k">mut</span> tangents, &amp;<span class="k">mut</span> plastic, &amp;<span class="k">mut</span> modes);
+<span class="n">413</span>        triangle::add_internal_forces(pn, px, py_, ph, w[p], s, &amp;<span class="k">mut</span> f);
+<span class="n">414</span>        <span class="k">let</span> kp = &amp;<span class="k">mut</span> stiffness[size * p..size * p + size];
+<span class="n">415</span>        <span class="k">match</span> ph {
+<span class="n">416</span>            <span class="k">Some</span>(h) =&gt; triangle::axisymmetric_point_stiffness(px, py_, h, w[p], &amp;d, kp),
+<span class="n">417</span>            <span class="k">None</span> =&gt; triangle::point_stiffness(px, py_, w[p], &amp;d, kp),</code></pre>
+</div>
+</div>
+<footer class="ic-foot"><a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac346f72d5fa2773d67eda9526b0cd457f722/rust/src/lib.rs#L399-L417" target="_blank" rel="noopener">Read lines 399–417 on GitHub at 5a0ac34 ↗</a><span>Pinned to commit 5a0ac34, version 0.0.179.</span></footer>
+</section>
+
+      <p>The inputs are read as contiguous slices and the outputs written into vectors allocated once, so nothing is allocated per point. The number of nodes per element is read from the width of the arrays, so the same functions serve the four elements.</p>
+
+      <h2 id="material-table"><span class="secnum">3.17.4</span><span class="ht">The material table</span><a class="anchor" href="#material-table" aria-label="Link to this section">#</a></h2>
+      <p>Each integration point carries its material as one row of 16 columns: the kind of law, then <span class="m" data-tex="E"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi></mrow><annotation encoding="application/x-tex">E</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">E</span></span></span></span><!--/k--></span> and <span class="m" data-tex="\nu"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ν</mi></mrow><annotation encoding="application/x-tex">\nu</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0637em;">ν</span></span></span></span><!--/k--></span> (or the law's own first parameters), then the rest of its parameters, padded with zeros. The last column is the same for every law, the viscous term <span class="m" data-tex="\bar\eta"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>η</mi><mo>ˉ</mo></mover></mrow><annotation encoding="application/x-tex">\bar\eta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7622em;vertical-align:-0.1944em;"></span><span class="mord katex-accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.5678em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">η</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1944em;"><span class="mord">ˉ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span></span></span></span><!--/k--></span> of the regularized path (<a href="solution.html#regularized">§ 3.3</a>), zero for the law of the source. A row per point, and not per material, lets the parameters vary from point to point (spec 020, D12) and lets the residual strength of a brittle point be read from the same row.</p>
+
+      <section class="impl-code" data-prog="fem2d" data-path="ogr_fem2d/engine/interface.py" data-symbol="material_row" data-sha="5a0ac346f72d" data-lines="167-175" data-trim-doc="1" aria-label="How it is implemented: a row of the material table">
+<header class="ic-head"><span class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>How it is implemented</span><span class="label ic-ver">OGR FEM2D v0.0.179</span></header>
+<div class="ic-body">
+<div class="ic-step">
+        <span class="label">The algorithm</span>
+        <ol>
+          <li>Start the row with the law's <code>KIND</code> and its <code>table_row()</code>, its parameters in a fixed order.</li>
+          <li>Refuse a law with more parameters than the table holds.</li>
+          <li>Pad with zeros and put the viscous term in the last column.</li>
+        </ol>
+      </div>
+<div class="ic-src">
+<div class="ic-file"><b>ogr_fem2d/engine/interface.py</b><span>lines 167–175</span></div>
+<pre><code><span class="n">167</span><span class="k">def</span> <span class="f">material_row</span>(material) -&gt; tuple[float, ...]:
+<span class="n">168</span>    <span class="c">"""The row of MATERIAL_COLUMNS of a law of the reference: its KIND and ..."""</span>
+<span class="n">171</span>    row = (float(material.KIND),) + tuple(float(x) <span class="k">for</span> x <span class="k">in</span> material.table_row())
+<span class="n">172</span>    <span class="k">if</span> len(row) &gt; VISCOSITY:
+<span class="n">173</span>        <span class="k">raise</span> ValueError(<span class="s">f"{type(material).__name__} has more parameters than the table"</span>)
+<span class="n">174</span>    <span class="k">return</span> (row + (<span class="p">0.0</span>,) * (VISCOSITY - len(row))
+<span class="n">175</span>            + (float(getattr(material, <span class="s">"viscosity"</span>, <span class="p">0.0</span>)),))</code></pre>
+</div>
+</div>
+<footer class="ic-foot"><a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac346f72d5fa2773d67eda9526b0cd457f722/ogr_fem2d/engine/interface.py#L167-L175" target="_blank" rel="noopener">Read lines 167–175 on GitHub at 5a0ac34 ↗</a><span>Pinned to commit 5a0ac34, version 0.0.179. The docstring is shortened here.</span></footer>
+</section>
+
+      <figure class="tbl" id="tbl-kinds">
+        <figcaption><span class="fignum">Table 3.17.2</span> The kinds of law in the material table (<code>engine/interface.py</code>) and which variant integrates them</figcaption>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>Kind</th><th>Law</th><th>Rust</th></tr></thead>
+          <tbody>
+            <tr><td class="n">0</td><td>linear elastic</td><td>yes, both analyses</td></tr>
+            <tr><td class="n">1</td><td>Mohr-Coulomb (with tension cut-off, residual values, viscous term)</td><td>yes, both analyses</td></tr>
+            <tr><td class="n">2</td><td>Drucker-Prager</td><td>yes, plane strain only</td></tr>
+            <tr><td class="n">3</td><td>generalised Hoek-Brown (with residual values)</td><td>yes, both analyses</td></tr>
+            <tr><td class="n">4</td><td>power curve</td><td>no</td></tr>
+            <tr><td class="n">5</td><td>anisotropic elasticity</td><td>no</td></tr>
+            <tr><td class="n">6</td><td>Duncan-Chang</td><td>no</td></tr>
+            <tr><td class="n">7</td><td>modified Cam-Clay</td><td>no</td></tr>
+            <tr><td class="n">8</td><td>Mohr-Coulomb with strain hardening and softening</td><td>no</td></tr>
+            <tr><td class="n">9</td><td>jointed rock</td><td>no</td></tr>
+            <tr><td class="n">10</td><td>Hardening Soil</td><td>no</td></tr>
+          </tbody>
+        </table></div>
+      </figure>
+
+      <p>A law with no Rust twin is integrated by the reference, and then the whole stage goes to the reference, not only its points: the Rust variant hands its <code>prepare</code> to the Python one, and the result says so. Those laws are validated against their sources in Python like the others (<a href="advanced-models.html">§ 3.6</a>); what changes is the speed.</p>
+
+      <section class="impl-code" data-prog="fem2d" data-path="ogr_fem2d/engine/compiled.py" data-symbol="RustVariant.prepare" data-sha="5a0ac346f72d" data-lines="105-113" data-trim-doc="1" aria-label="How it is implemented: laws only the reference integrates">
+<header class="ic-head"><span class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>How it is implemented</span><span class="label ic-ver">OGR FEM2D v0.0.179</span></header>
+<div class="ic-body">
+<div class="ic-step">
+        <span class="label">The algorithm</span>
+        <ol>
+          <li>If any row of the stage's table is of a kind with no Rust implementation (<code>PYTHON_ONLY</code>), prepare the stage with the reference variant instead.</li>
+          <li>Otherwise lay out the arrays for the compiled module and check the viscous column: only Mohr-Coulomb without the brittle drop and Drucker-Prager take it.</li>
+        </ol>
+      </div>
+<div class="ic-src">
+<div class="ic-file"><b>ogr_fem2d/engine/compiled.py</b><span>lines 105–113</span></div>
+<pre><code><span class="n">105</span>    <span class="k">def</span> <span class="f">prepare</span>(<span class="k">self</span>, g: interface.Geometry):
+<span class="n">106</span>        <span class="c">"""The arrays for the module; a table with rows of the power curve ..."""</span>
+<span class="n">110</span>        <span class="k">if</span> np.any(np.isin(np.asarray(g.materials)[:, <span class="p">0</span>], interface.PYTHON_ONLY)):
+<span class="n">111</span>            <span class="k">from</span> ogr_fem2d.engine.reference.solver <span class="k">import</span> REFERENCE
+<span class="n">112</span>            <span class="k">return</span> REFERENCE.prepare(g)
+<span class="n">113</span>        <span class="k">return</span> _Prepared(g)</code></pre>
+</div>
+</div>
+<footer class="ic-foot"><a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac346f72d5fa2773d67eda9526b0cd457f722/ogr_fem2d/engine/compiled.py#L105-L113" target="_blank" rel="noopener">Read lines 105–113 on GitHub at 5a0ac34 ↗</a><span>Pinned to commit 5a0ac34, version 0.0.179. The docstring is shortened here.</span></footer>
+</section>
+
+      <h2 id="modules"><span class="secnum">3.17.5</span><span class="ht">What each module of rust/src does</span><a class="anchor" href="#modules" aria-label="Link to this section">#</a></h2>
+      <p>The crate has seven modules. Each is the twin of a Python module of the reference, function by function and with the same names, so that the two can be read side by side.</p>
+
+      <figure class="tbl" id="tbl-modules">
+        <figcaption><span class="fignum">Table 3.17.3</span> The modules of the Rust engine at commit 5a0ac34</figcaption>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>Module</th><th>What it does</th><th>Twin in Python</th></tr></thead>
+          <tbody>
+            <tr><td><code>lib.rs</code></td><td>the module <code>ogr_fem2d._engine</code>: <code>integrate</code> (the constitutive integration alone, for the identity at a point and the measurements), <code>internal_forces</code> and <code>update</code>, the call per iteration; the reading of the material table and of the marks of brittle points; the class <code>SparseLu</code> and <code>set_threads</code></td><td><code>interface.py</code>, <code>reference/solver.py</code></td></tr>
+            <tr><td><code>triangle.rs</code></td><td>per point: the strain from the displacement increment, the internal forces <span class="m" data-tex="\omega\,\mathbf B^{\mathsf T}\boldsymbol\sigma"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ω</mi><mtext> </mtext><msup><mi mathvariant="bold">B</mi><mi mathvariant="sans-serif">T</mi></msup><mi mathvariant="bold-italic">σ</mi></mrow><annotation encoding="application/x-tex">\omega\,\mathbf B^{\mathsf T}\boldsymbol\sigma</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8491em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">ω</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathbf">B</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathsf mtight">T</span></span></span></span></span></span></span></span></span><span class="mord"><span class="mord"><span class="mord boldsymbol" style="margin-right:0.037em;">σ</span></span></span></span></span></span><!--/k--></span> and the stiffness block, in plane strain and in axisymmetry, for any number of nodes</td><td><code>reference/solver.py</code> (<code>IntegrationPoint</code>, <code>point_stiffness</code>)</td></tr>
+            <tr><td><code>elastic.rs</code></td><td>linear isotropic elasticity, the 3 × 3 and 4 × 4 matrices</td><td><code>reference/elastic.py</code></td></tr>
+            <tr><td><code>mohr_coulomb.rs</code></td><td>perfectly plastic Mohr-Coulomb with the return in principal stresses and its consistent tangent, in plane strain and in axisymmetry</td><td><code>reference/mohr_coulomb.py</code></td></tr>
+            <tr><td><code>drucker_prager.rs</code></td><td>perfectly plastic Drucker-Prager, plane strain</td><td><code>reference/drucker_prager.py</code></td></tr>
+            <tr><td><code>hoek_brown.rs</code></td><td>the generalised Hoek-Brown law, returns solved by Newton's method, in plane strain and in axisymmetry</td><td><code>reference/hoek_brown.py</code></td></tr>
+            <tr><td><code>sparse.rs</code></td><td>the linear solver: assembly of the free part through a map and the sparse LU of <code>faer</code></td><td>SciPy's SuperLU in <code>reference/solver.py</code></td></tr>
+          </tbody>
+        </table></div>
+      </figure>
+
+      <section class="impl-code" data-prog="fem2d" data-path="rust/src/lib.rs" data-symbol="integrate_plane_strain" data-sha="5a0ac346f72d" data-lines="160-177" aria-label="How it is implemented: integrating a point in plane strain">
+<header class="ic-head"><span class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>How it is implemented</span><span class="label ic-ver">OGR FEM2D v0.0.179</span></header>
+<div class="ic-body">
+<div class="ic-step">
+        <span class="label">The algorithm</span>
+        <ol>
+          <li>An elastic row: the stress increment and the elastic matrix, at once.</li>
+          <li>Drucker-Prager and Hoek-Brown go to a separate function that is not inlined, so that this path costs no more than it did before they existed (spec 008).</li>
+          <li>Mohr-Coulomb: choose the peak or the residual law by the point's mark, return, and give the stress, the mode of failure and the tangent; a return with no solution is an error the caller turns into the point's index.</li>
+        </ol>
+      </div>
+<div class="ic-src">
+<div class="ic-file"><b>rust/src/lib.rs</b><span>lines 160–177</span></div>
+<pre><code><span class="n">160</span><span class="c">/// integrate_point() in plane strain. The elastic and the Mohr-Coulomb</span>
+<span class="n">161</span><span class="c">/// points are here and nothing else: the other laws and axisymmetry go</span>
+<span class="n">162</span><span class="c">/// apart, in functions that are not inlined, so that this path costs what</span>
+<span class="n">163</span><span class="c">/// it did before them (spec 008, the A/B cost: changelog v0.0.22).</span>
+<span class="n">164</span><span class="k">fn</span> <span class="f">integrate_plane_strain</span>(row: &amp;[<span class="k">f64</span>], start: [<span class="k">f64</span>; <span class="p">4</span>], strain: [<span class="k">f64</span>; <span class="p">3</span>], state: &amp;<span class="k">mut</span> [<span class="k">f64</span>]) -&gt; Point {
+<span class="n">165</span>    <span class="k">let</span> (young, poisson) = (row[<span class="p">1</span>], row[<span class="p">2</span>]);
+<span class="n">166</span>    <span class="k">if</span> row[<span class="p">0</span>] == ELASTIC {
+<span class="n">167</span>        <span class="k">let</span> d = elastic::stress_increment(young, poisson, strain);
+<span class="n">168</span>        <span class="k">let</span> stress = [start[<span class="p">0</span>] + d[<span class="p">0</span>], start[<span class="p">1</span>] + d[<span class="p">1</span>], start[<span class="p">2</span>] + d[<span class="p">2</span>], start[<span class="p">3</span>] + d[<span class="p">3</span>]];
+<span class="n">169</span>        <span class="k">return</span> <span class="k">Ok</span>((stress, <span class="p">0</span>, padded(elastic::plane_strain_matrix(young, poisson))));
+<span class="n">170</span>    }
+<span class="n">171</span>    <span class="k">if</span> row[<span class="p">0</span>] == DRUCKER_PRAGER || row[<span class="p">0</span>] == HOEK_BROWN {
+<span class="n">172</span>        <span class="k">return</span> integrate_other_plane_strain(row, start, strain, state);
+<span class="n">173</span>    }
+<span class="n">174</span>    <span class="k">let</span> (m, residual) = mohr_coulomb_at(row, state);
+<span class="n">175</span>    <span class="k">let</span> u = mohr_coulomb::update(&amp;m, start, strain).map_err(|_| ())?;
+<span class="n">176</span>    <span class="k">Ok</span>((u.stress, mode_of(u.region) | residual, padded(u.tangent)))
+<span class="n">177</span>}</code></pre>
+</div>
+</div>
+<footer class="ic-foot"><a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac346f72d5fa2773d67eda9526b0cd457f722/rust/src/lib.rs#L160-L177" target="_blank" rel="noopener">Read lines 160–177 on GitHub at 5a0ac34 ↗</a><span>Pinned to commit 5a0ac34, version 0.0.179.</span></footer>
+</section>
+
+      <h2 id="building"><span class="secnum">3.17.6</span><span class="ht">Building and linking</span><a class="anchor" href="#building" aria-label="Link to this section">#</a></h2>
+      <p>The crate is built with maturin into the Python package, as the module <code>ogr_fem2d._engine</code> (<code>[tool.maturin]</code> in <code>pyproject.toml</code>, with <code>rust/Cargo.toml</code> as manifest). Its dependencies are PyO3 0.30 with the stable ABI of Python 3.11, so one wheel per platform serves every Python from 3.11 on; the <code>numpy</code> crate 0.30 for the arrays; and <code>faer</code>, pinned to 0.24.4, for the sparse LU. The release profile uses one code-generation unit and full link-time optimisation. The licences (MIT, Apache-2.0, BSD-2-Clause) were checked against the AGPL-3.0 of the program before adoption (spec 001, D6; spec 011).</p>
+      <p>On the Python side <code>engine/compiled.py</code> is a thin layer: it makes the arrays contiguous with the right types, calls the module and turns the index of a point the module could not update into the engine's <code>StateUpdateError</code>, with the same element, point and words as the reference. Importing it without the compiled module raises <code>ImportError</code>, and the tests that use the variant then fail instead of being skipped in silence.</p>
+
+      <h2 id="linear-solver"><span class="secnum">3.17.7</span><span class="ht">The linear solver and the threads</span><a class="anchor" href="#linear-solver" aria-label="Link to this section">#</a></h2>
+      <p>ADR-0001 started with SciPy's SuperLU and allowed <code>faer</code> «only after measuring it». Spec 011 measured it with the method of the proof of concept (a single thread for the numerical libraries, the load of other programs recorded, each variant run in the same process and the whole round repeated as a control). Before the change, a trial of a strength reduction on 4633 T6 spent 6.4 of its 14.6 s factorising with SuperLU, 3.3 s building the elastic stiffness in Python and about 2.0 s assembling the tangent, against 0.45 s in the Rust integration. With the elastic stiffness kept between trials, each trial after the first gained ×1.11 to ×1.13; with <code>faer</code> it went ×2.56 and ×2.46 faster than with SuperLU, above the threshold of ×1.5 fixed beforehand (<a class="xref" href="#fig-solver-speed">Figure 3.17.2</a>).</p>
+
+      <figure class="fig" id="fig-solver-speed">
+        <div class="art"><!-- svg:rust-solver-speed --><svg class="dg" viewBox="0 0 640 255" role="img" aria-labelledby="rust-solver-speed-t"><title id="rust-solver-speed-t">Time of one trial of a strength reduction with the sparse LU of faer and with SuperLU, as measured in spec 011</title>
+<path class="thin" d="M260.0 30.0L260.0 200.0"/>
+<path class="thin" d="M260.0 200.0L260.0 205.0"/>
+<text class="mute" x="260.0" y="220.0" text-anchor="middle">0 s</text>
+<path class="thin" d="M373.3 200.0L373.3 205.0"/>
+<text class="mute" x="373.3" y="220.0" text-anchor="middle">5 s</text>
+<path class="thin" d="M486.7 200.0L486.7 205.0"/>
+<text class="mute" x="486.7" y="220.0" text-anchor="middle">10 s</text>
+<path class="thin" d="M600.0 200.0L600.0 205.0"/>
+<text class="mute" x="600.0" y="220.0" text-anchor="middle">15 s</text>
+<text x="250.0" y="70.0" text-anchor="end">case 017 (a), h = 0.25 m, 2940 T6</text>
+<rect class="s3" x="260" y="44" width="78.9" height="20"/>
+<rect class="thin" x="260" y="44" width="78.9" height="20"/>
+<text class="mute" x="344.9" y="59.0">faer 3.48 s</text>
+<rect class="s1" x="260" y="70" width="203.5" height="20"/>
+<rect class="thin" x="260" y="70" width="203.5" height="20"/>
+<text class="mute" x="469.5" y="85.0">SuperLU 8.98 s</text>
+<text class="mute" x="250.0" y="86.0" text-anchor="end">×2.58</text>
+<text x="250.0" y="150.0" text-anchor="end">case 018, h = 1 m, 4633 T6</text>
+<rect class="s3" x="260" y="124" width="125.6" height="20"/>
+<rect class="thin" x="260" y="124" width="125.6" height="20"/>
+<text class="mute" x="391.6" y="139.0">faer 5.54 s</text>
+<rect class="s1" x="260" y="150" width="307.1" height="20"/>
+<rect class="thin" x="260" y="150" width="307.1" height="20"/>
+<text class="mute" x="573.1" y="165.0">SuperLU 13.55 s</text>
+<text class="mute" x="250.0" y="166.0" text-anchor="end">×2.45</text>
+<text class="mute" x="430.0" y="245.0" text-anchor="middle">one trial of a strength reduction, one thread (changelog v0.0.29)</text>
+</svg><!-- /svg:rust-solver-speed --></div>
+        <figcaption><span class="fignum">Figure 3.17.2</span> Time of one trial of a strength reduction with the sparse LU of <code>faer</code> and with SciPy's SuperLU, one thread, as measured in spec 011 (changelog v0.0.29, B3). Values from the changelog; the control runs gave 3.52, 8.91, 5.14 and 12.77 s.</figcaption>
+      </figure>
+
+      <p>The two solvers gave the same trials, the same answers, the same factor of safety and the same interval; the trials that converge took the same iterations, with displacements equal to <span class="m" data-tex="10^{-7}"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>10</mn><mrow><mo>−</mo><mn>7</mn></mrow></msup></mrow><annotation encoding="application/x-tex">10^{-7}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">7</span></span></span></span></span></span></span></span></span></span></span></span><!--/k--></span>. The reference keeps SuperLU and stays the oracle.</p>
+      <p>More threads change no bit but run slower on these meshes: with 2 threads ×0.70 of the speed with one, with 8, ×0.43. The engine therefore runs one thread per process, and the parallelism of the program is between processes: the trials of a strength reduction, and the samples of a probabilistic analysis, run in a pool of processes (<a href="strength-reduction.html">§ 3.7</a>, <a href="probabilistic.html">§ 3.15</a>).</p>
+
+      <section class="impl-code" data-prog="fem2d" data-path="rust/src/sparse.rs" data-symbol="set_threads" data-sha="5a0ac346f72d" data-lines="173-178" aria-label="How it is implemented: the threads of the linear solver">
+<header class="ic-head"><span class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>How it is implemented</span><span class="label ic-ver">OGR FEM2D v0.0.179</span></header>
+<div class="ic-body">
+<div class="ic-step">
+        <span class="label">The algorithm</span>
+        <ol>
+          <li>One thread, or fewer: run <code>faer</code> sequentially, the default when the module is loaded.</li>
+          <li>More: give it a pool of that many threads, for every factorisation and solve of the process.</li>
+        </ol>
+      </div>
+<div class="ic-src">
+<div class="ic-file"><b>rust/src/sparse.rs</b><span>lines 173–178</span></div>
+<pre><code><span class="n">173</span><span class="c">/// faer's threads for every factorisation and solve of this process: 1 is</span>
+<span class="n">174</span><span class="c">/// sequential (the default).</span>
+<span class="n">175</span>#[pyfunction]
+<span class="n">176</span><span class="k">pub</span> <span class="k">fn</span> <span class="f">set_threads</span>(n: <span class="k">usize</span>) {
+<span class="n">177</span>    faer::set_global_parallelism(<span class="k">if</span> n &lt;= <span class="p">1</span> { Par::Seq } <span class="k">else</span> { Par::rayon(n) });
+<span class="n">178</span>}</code></pre>
+</div>
+</div>
+<footer class="ic-foot"><a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac346f72d5fa2773d67eda9526b0cd457f722/rust/src/sparse.rs#L173-L178" target="_blank" rel="noopener">Read lines 173–178 on GitHub at 5a0ac34 ↗</a><span>Pinned to commit 5a0ac34, version 0.0.179.</span></footer>
+</section>
+
+      <div class="note warn"><span class="label">Version 0.0.179</span><p>The Rust variant integrates four laws (<a class="xref" href="#tbl-kinds">Table 3.17.2</a>); a stage with any other is solved entirely by the Python reference and runs at its speed. Drucker-Prager in axisymmetry has no Rust path, which matches what is validated: the engine refuses it before the calculation. A stage coupled to its pore water always solves its linear systems with SuperLU. The timings on this page are single measurements on one computer and only give orders of magnitude.</p></div>
+
+      <h2 id="references"><span class="secnum">3.17.8</span><span class="ht">References</span><a class="anchor" href="#references" aria-label="Link to this section">#</a></h2>
+      <ul class="refs">
+        <li><a href="../reference/bibliography.html#desouzaneto2008">de Souza Neto, E. A., Perić, D. and Owen, D. R. J. (2008)</a>. <i>Computational Methods for Plasticity: Theory and Applications</i>. Wiley.</li>
+      </ul>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Pages">
+<a class="prev" href="../../../docs/fem2d/theory/meshing.html"><span class="label">← Previous · 3.16</span><b>Meshing</b></a>
+<a class="next" href="../../../docs/fem2d/verification/methodology.html"><span class="label">4.1 · Next →</span><b>How OGR FEM2D is validated</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/docs/fem2d/theory/rust-engine.html" target="_blank" rel="noopener">Edit this page ↗</a><a href="https://github.com/samuelsl27/OGR-FEM2D/issues" target="_blank" rel="noopener">Report a problem ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="On this page">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">On this page</span><ul><li class="h2"><a href="#why-rust">3.17.1 Why Rust</a></li><li class="h2"><a href="#oracle">3.17.2 The Python reference as the oracle</a></li><li class="h2"><a href="#boundary">3.17.3 One call per global iteration</a></li><li class="h2"><a href="#material-table">3.17.4 The material table</a></li><li class="h2"><a href="#modules">3.17.5 What each module of rust/src does</a></li><li class="h2"><a href="#building">3.17.6 Building and linking</a></li><li class="h2"><a href="#linear-solver">3.17.7 The linear solver and the threads</a></li><li class="h2"><a href="#references">3.17.8 References</a></li></ul><div class="cited"><span class="label">Code cited on this page</span><ul><li><a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac346f72d5fa2773d67eda9526b0cd457f722/rust/src/lib.rs#L399-L417" target="_blank" rel="noopener">src/lib.rs</a><small>lines 399–417 · OGR FEM2D 5a0ac346f72d5fa2773d67eda9526b0cd457f722</small></li><li><a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac346f72d5fa2773d67eda9526b0cd457f722/ogr_fem2d/engine/interface.py#L167-L175" target="_blank" rel="noopener">engine/interface.py</a><small>lines 167–175 · OGR FEM2D 5a0ac346f72d5fa2773d67eda9526b0cd457f722</small></li><li><a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac346f72d5fa2773d67eda9526b0cd457f722/ogr_fem2d/engine/compiled.py#L105-L113" target="_blank" rel="noopener">engine/compiled.py</a><small>lines 105–113 · OGR FEM2D 5a0ac346f72d5fa2773d67eda9526b0cd457f722</small></li><li><a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac346f72d5fa2773d67eda9526b0cd457f722/rust/src/lib.rs#L160-L177" target="_blank" rel="noopener">src/lib.rs</a><small>lines 160–177 · OGR FEM2D 5a0ac346f72d5fa2773d67eda9526b0cd457f722</small></li><li><a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac346f72d5fa2773d67eda9526b0cd457f722/rust/src/sparse.rs#L173-L178" target="_blank" rel="noopener">src/sparse.rs</a><small>lines 173–178 · OGR FEM2D 5a0ac346f72d5fa2773d67eda9526b0cd457f722</small></li></ul></div><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Print this page</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Project</div><div class="v">OpenGeoRock · open-source geotechnical software</div></div>
+      <div><div class="k">Institution</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Available</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span> · SupraBlock <span data-v="suprablock">0.1.0</span></div></div>
+      <div><div class="k">Revision</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../index.html" aria-label="OpenGeoRock, home"><img src="../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Open-source geotechnical programs developed at the Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Language"><a href="../../../docs/fem2d/theory/rust-engine.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/index.html" hreflang="es" lang="es">ES</a></span>
+      </div>
+      <div>
+        <h5 class="fam-key fam-materials"><a href="../../../products/materials.html">Materials</a></h5>
+        <ul><li><a href="../../../products/data.html">OGR Data</a></li></ul>
+        <h5 class="fam-key fam-limit-equilibrium mt-m"><a href="../../../products/limit-equilibrium.html">Limit equilibrium</a></h5>
+        <ul><li><a href="../../../products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5 class="fam-key fam-finite-elements"><a href="../../../products/finite-elements.html">Finite elements</a></h5>
+        <ul><li><a href="../../../products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="fam-key fam-blocks mt-m"><a href="../../../products/blocks.html">Wedges and blocks</a></h5>
+        <ul><li><a href="../../../products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Resources</h5>
+        <ul><li><a href="../../../docs/index.html">Documentation</a></li><li><a href="../../../download/index.html">Downloads</a></li><li><a href="../../../ai/index.html">AI &amp; MCP</a></li><li><a href="../../../examples/index.html">Examples</a></li><li><a href="../../../verification/index.html">Verification</a></li></ul>
+      </div>
+      <div>
+        <h5>Project</h5>
+        <ul><li><a href="../../../about/index.html">About</a></li><li><a href="../../../about/index.html#cite">How to cite</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Email</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · The OpenGeoRock programs are free software under AGPL-3.0-or-later, with no warranty of any kind.</span>
+      <span>Pre-release versions · revised 2026-12-08</span>
+    </div>
+  </div>
+  <div class="lang-hint" role="dialog" aria-label="Idioma" lang="es">
+    ¿Prefieres leer esta web en español?
+    <div class="row"><a class="btn sm primary go" href="../../../es/index.html">Ver en español</a><button class="btn sm" type="button" data-dismiss>No, gracias</button></div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>
