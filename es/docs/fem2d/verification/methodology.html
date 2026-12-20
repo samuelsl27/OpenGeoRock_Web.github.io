@@ -1,0 +1,450 @@
+<!doctype html>
+<html class="no-js" lang="es" data-root="../../../../">
+<head>
+<meta charset="utf-8">
+<title>Cómo se valida OGR FEM2D — documentación de OGR FEM2D</title>
+<meta name="description" content="Cómo se valida OGR FEM2D 0.0.179: 94 casos contra soluciones analíticas, valores publicados e identidades, cada uno con su tolerancia y su malla; la batería de tests y el banco; el registro de lo que mide cada versión; la identidad del motor en Rust con la referencia en Python.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/es/docs/fem2d/verification/methodology.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/fem2d/verification/methodology.html">
+<link rel="alternate" hreflang="es" href="https://opengeorock.org/es/docs/fem2d/verification/methodology.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/fem2d/verification/methodology.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="Cómo se valida OGR FEM2D — documentación de OGR FEM2D">
+<meta property="og:description" content="Cómo se valida OGR FEM2D 0.0.179: 94 casos contra soluciones analíticas, valores publicados e identidades, cada uno con su tolerancia y su malla; la batería de tests y el banco; el registro de lo que mide cada versión; la identidad del motor en Rust con la referencia en Python.">
+<meta property="og:url" content="https://opengeorock.org/es/docs/fem2d/verification/methodology.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../../assets/css/docs.css">
+<link rel="stylesheet" href="../../../../assets/vendor/katex/katex.min.css">
+<script src="../../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio">
+      <img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Productos <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Productos · siete programas en cuatro familias</span><a class="label" href="../../../../es/products/index.html">Todos los productos →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col fam-materials">
+              <a class="fam-label fam-key" href="../../../../es/products/materials.html"><b>Materiales</b></a>
+              <a class="mega-item" href="../../../../es/products/data.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Disponible · 0.1.3</span></b><span class="d">Propiedades resistentes de rocas y suelos</span></span></a>
+              <a class="mega-shot" href="../../../../es/products/data.html" tabindex="-1"><img src="../../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, ajustes de laboratorio</p>
+            </div>
+            <div class="mega-col fam-limit-equilibrium">
+              <a class="fam-label fam-key" href="../../../../es/products/limit-equilibrium.html"><b>Equilibrio límite</b></a>
+              <a class="mega-item" href="../../../../es/products/slip2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Disponible · 0.1.549</span></b><span class="d">Estabilidad de taludes en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planificado</span></b><span class="d">Superficies de rotura en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-finite-elements">
+              <a class="fam-label fam-key" href="../../../../es/products/finite-elements.html"><b>Elementos finitos</b></a>
+              <a class="mega-item" href="../../../../es/products/fem2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">En desarrollo · 0.0.179</span></b><span class="d">Tensión, deformación y túneles en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planificado</span></b><span class="d">Elementos finitos en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-blocks">
+              <a class="fam-label fam-key" href="../../../../es/products/blocks.html"><b>Cuñas y bloques</b></a>
+              <a class="mega-item" href="../../../../es/products/suprablock.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="34" height="34"><span><b>OGR SupraBlock <span class="st live">Disponible · 0.1.0</span></b><span class="d">Rotura plana, en cuña y por vuelco en taludes de roca</span></span></a>
+              <a class="mega-item" href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">En desarrollo</span></b><span class="d">Cuñas alrededor de excavaciones subterráneas</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Últimas versiones</span>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Slip2D/releases/latest" target="_blank" rel="noopener"><span><b>OGR Slip2D</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Data/releases/latest" target="_blank" rel="noopener"><span><b>OGR Data</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-SupraBlock/releases/latest" target="_blank" rel="noopener"><span><b>OGR SupraBlock</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../../es/download/index.html">Todas las descargas <span>→</span></a></li>
+                <li><a href="../../../../es/ai/index.html">IA y servidor MCP <span>→</span></a></li>
+                <li><a href="../../../../es/docs/index.html">Documentación por programa <span>→</span></a></li>
+                <li><a href="../../../../es/verification/index.html">Verificación <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+      <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+      <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+      <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+      <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+      <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/fem2d/verification/methodology.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/fem2d/verification/methodology.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock en GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Principal (móvil)">
+    <span class="label fam-key fam-materials">Materiales</span>
+    <a href="../../../../es/products/data.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label fam-key fam-limit-equilibrium">Equilibrio límite</span>
+    <a href="../../../../es/products/slip2d.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label fam-key fam-finite-elements">Elementos finitos</span>
+    <a href="../../../../es/products/fem2d.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.179</small></a>
+    <span class="label fam-key fam-blocks">Cuñas y bloques</span>
+    <a href="../../../../es/products/suprablock.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="28" height="28">OGR SupraBlock<small>0.1.0</small></a>
+    <a href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>En desarrollo</small></a>
+    <span class="label">Recursos</span>
+    <a href="../../../../es/products/index.html" data-nav="products">Todos los productos</a>
+    <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+    <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+    <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+    <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+    <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+    <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/fem2d/verification/methodology.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/fem2d/verification/methodology.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Buscar en la documentación  /" aria-label="Buscar en la documentación" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programas"><a href="../../../../es/docs/data/index.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../../es/docs/slip2d/index.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><a href="../../../../es/docs/fem2d/index.html" aria-current="true"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>0.0.179</small></a><a href="../../../../es/docs/suprablock/index.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>0.1.0</small></a><a href="../../../../es/docs/infrablock/index.html"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
+<nav class="doc-nav" aria-label="Documentación">
+<a class="home" href="../../../../es/docs/fem2d/index.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"> OGR FEM2D</a>
+<span class="prog-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span>
+<details open><summary>1 · Primeros pasos</summary><ul>
+<li><a href="../../../../es/docs/fem2d/getting-started/installation.html"><span class="n">1.1</span><span>Instalación</span></a></li>
+<li><a href="../../../../es/docs/fem2d/getting-started/quick-start.html"><span class="n">1.2</span><span>Inicio rápido</span></a></li>
+<li><a href="../../../../es/docs/fem2d/getting-started/interface.html"><span class="n">1.3</span><span>La interfaz</span></a></li>
+</ul></details>
+<details open><summary>2 · Guía de usuario</summary><ul>
+<li><a href="../../../../es/docs/fem2d/user-guide/files-and-project.html"><span class="n">2.1</span><span>Archivos y ajustes del proyecto</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/boundaries.html"><span class="n">2.2</span><span>Contornos</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/mesh.html"><span class="n">2.3</span><span>Malla</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/materials.html"><span class="n">2.4</span><span>Materiales</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/loading-and-restraints.html"><span class="n">2.5</span><span>Cargas y restricciones</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/stages.html"><span class="n">2.6</span><span>Fases</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/groundwater.html"><span class="n">2.7</span><span>Agua subterránea</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/support.html"><span class="n">2.8</span><span>Sostenimiento</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/joints-and-interfaces.html"><span class="n">2.9</span><span>Juntas, interfaces y pilotes</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/analysis.html"><span class="n">2.10</span><span>Cálculo</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/dynamic.html"><span class="n">2.11</span><span>Análisis dinámico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/thermal.html"><span class="n">2.12</span><span>Análisis térmico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/statistics.html"><span class="n">2.13</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/results.html"><span class="n">2.14</span><span>Resultados</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/view-edit-tools.html"><span class="n">2.15</span><span>View, Edit, Tools, Window y Help</span></a></li>
+</ul></details>
+<details open><summary>3 · Manual de teoría</summary><ul>
+<li><a href="../../../../es/docs/fem2d/theory/formulation.html"><span class="n">3.1</span><span>Formulación</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/elements.html"><span class="n">3.2</span><span>Elementos</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/solution.html"><span class="n">3.3</span><span>Solución de las ecuaciones no lineales</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/plasticity.html"><span class="n">3.4</span><span>Plasticidad y actualización de tensiones</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/hoek-brown.html"><span class="n">3.5</span><span>Hoek–Brown y la curva potencial</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/advanced-models.html"><span class="n">3.6</span><span>Modelos constitutivos avanzados</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/strength-reduction.html"><span class="n">3.7</span><span>Reducción de la resistencia al corte</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/stages.html"><span class="n">3.8</span><span>Tensión inicial y fases constructivas</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/groundwater.html"><span class="n">3.9</span><span>Agua subterránea y tensión efectiva</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/consolidation.html"><span class="n">3.10</span><span>Consolidación y análisis no drenado</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/structural-elements.html"><span class="n">3.11</span><span>Elementos estructurales: revestimientos, bulones y pilotes</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/joints-and-interfaces.html"><span class="n">3.12</span><span>Juntas, interfaces y elementos infinitos</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/dynamics.html"><span class="n">3.13</span><span>Análisis dinámico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/thermal.html"><span class="n">3.14</span><span>Análisis térmico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/probabilistic.html"><span class="n">3.15</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/meshing.html"><span class="n">3.16</span><span>Mallado</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/rust-engine.html"><span class="n">3.17</span><span>El motor en Rust</span></a></li>
+</ul></details>
+<details open><summary>4 · Verificación</summary><ul>
+<li><a href="../../../../es/docs/fem2d/verification/methodology.html" aria-current="page"><span class="n">4.1</span><span>Cómo se valida OGR FEM2D</span></a><ol class="subs"><li><a href="#principle"><span class="n">4.1.1</span><span>El principio: una referencia externa</span></a></li><li><a href="#case"><span class="n">4.1.2</span><span>Qué es un caso</span></a></li><li><a href="#kinds"><span class="n">4.1.3</span><span>Cuatro tipos de referencia</span></a></li><li><a href="#tolerance"><span class="n">4.1.4</span><span>La tolerancia es parte del caso</span></a></li><li><a href="#suite-and-bench"><span class="n">4.1.5</span><span>Dónde se ejecuta un caso: la batería de tests y el banco</span></a></li><li><a href="#record"><span class="n">4.1.6</span><span>Qué mide cada versión</span></a></li><li><a href="#numbers-in-this-manual"><span class="n">4.1.7</span><span>De dónde salen los números de este manual</span></a></li><li><a href="#engine-identity"><span class="n">4.1.8</span><span>El motor en Rust y su referencia en Python</span></a></li><li><a href="#tests"><span class="n">4.1.9</span><span>Los tests</span></a></li><li><a href="#pages"><span class="n">4.1.10</span><span>Las páginas siguientes</span></a></li></ol></li>
+<li><a href="../../../../es/docs/fem2d/verification/elasticity.html"><span class="n">4.2</span><span>Casos elásticos</span></a></li>
+<li><a href="../../../../es/docs/fem2d/verification/plasticity.html"><span class="n">4.3</span><span>Casos plásticos: cavidades y zapatas</span></a></li>
+<li><a href="../../../../es/docs/fem2d/verification/strength-reduction.html"><span class="n">4.4</span><span>Casos de reducción de resistencia</span></a></li>
+<li><a href="../../../../es/docs/fem2d/verification/structures-and-joints.html"><span class="n">4.5</span><span>Estructuras, juntas e interfaces</span></a></li>
+<li><a href="../../../../es/docs/fem2d/verification/water-and-consolidation.html"><span class="n">4.6</span><span>Casos de agua subterránea y consolidación</span></a></li>
+<li><a href="../../../../es/docs/fem2d/verification/constitutive-models.html"><span class="n">4.7</span><span>Casos de modelos constitutivos</span></a></li>
+<li><a href="../../../../es/docs/fem2d/verification/dynamics-and-thermal.html"><span class="n">4.8</span><span>Casos dinámicos y térmicos</span></a></li>
+</ul></details>
+<details open><summary>5 · Referencia</summary><ul>
+<li><a href="../../../../es/docs/fem2d/reference/file-format.html"><span class="n">5.1</span><span>Formatos de archivo</span></a></li>
+<li><a href="../../../../es/docs/fem2d/reference/python-api.html"><span class="n">5.2</span><span>API de Python</span></a></li>
+<li><a href="../../../../es/docs/fem2d/reference/cli.html"><span class="n">5.3</span><span>Línea de órdenes</span></a></li>
+<li><a href="../../../../es/docs/fem2d/reference/mcp.html"><span class="n">5.4</span><span>Servidor MCP</span></a></li>
+<li><a href="../../../../es/docs/fem2d/reference/notation.html"><span class="n">5.5</span><span>Notación, unidades y signos</span></a></li>
+<li><a href="../../../../es/docs/fem2d/reference/bibliography.html"><span class="n">5.6</span><span>Bibliografía</span></a></li>
+</ul></details>
+<details open><summary>Tutoriales</summary><ul>
+<li><a class="nonum" href="../../../../es/docs/fem2d/tutorials/01-circular-tunnel.html"><span>Un túnel circular en roca elástica</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/fem2d/tutorials/02-slope-strength-reduction.html"><span>El factor de seguridad de un talud</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/fem2d/tutorials/03-confined-well.html"><span>Filtración hacia un pozo en un acuífero confinado</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contenido</button>
+<nav class="crumbs label" aria-label="Ruta de navegación"><a href="../../../../es/docs/index.html">Documentación</a><span aria-hidden="true">/</span><a href="../../../../es/docs/fem2d/index.html">OGR FEM2D</a><span aria-hidden="true">/</span><span>4 · Verificación</span></nav>
+<div class="chapter label">4.1</div>
+<h1>Cómo se valida OGR FEM2D</h1>
+<div class="meta label"><span>Válido para OGR FEM2D <span data-v="fem2d">0.0.179</span></span><span class="meta-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <p class="lede">OGR FEM2D se valida contra resultados que no ha calculado él mismo: soluciones analíticas, valores publicados en artículos y libros e identidades que se tienen que cumplir exactamente. En la versión 0.0.179 hay 94 casos de este tipo, cada uno con su fuente, su tolerancia y la malla con la que se fijó. En esta página se cuenta cómo se construye y se juzga un caso, dónde se ejecuta y de dónde sale cada número de las páginas siguientes.</p>
+
+      <h2 id="principle"><span class="secnum">4.1.1</span><span class="ht">El principio: una referencia externa</span><a class="anchor" href="#principle" aria-label="Enlace a esta sección">#</a></h2>
+      <p>La primera de las siete reglas que el programa comparte con OGR Slip2D dice que el trabajo numérico se valida contra algo externo: una solución analítica, un caso publicado o una identidad, nunca una captura de lo que el código imprime hoy. Un resultado que coincide sin una razón física, matemática y geotécnica no se da por válido. Un test que compara la salida con una grabación de la salida anterior del propio programa solo detecta cambios, y si la grabación contiene un fallo, el test lo protege.</p>
+      <p>La guía de los casos del repositorio los considera lo más valioso que contiene: un motor de cálculo vale lo que valen los casos cuya respuesta correcta se conoce y se reproduce.</p>
+      <div class="impl"><span class="label">En OGR FEM2D</span><p>Los casos están en <code>validacion/casos/</code>, cada uno en su carpeta, numerados del 001 al 094 (el 000 es la plantilla). Las reglas del proyecto están en <code>AGENTS.md</code> y las de los casos en <code>validacion/README.md</code>.</p><span class="src">Código: <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/validacion/README.md" target="_blank" rel="noopener">validacion/README.md</a></span></div>
+
+      <h2 id="case"><span class="secnum">4.1.2</span><span class="ht">Qué es un caso</span><a class="anchor" href="#case" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Un caso es una carpeta con tres archivos:</p>
+      <ul>
+        <li><code>caso.md</code>, la ficha: qué se modela, la geometría, los materiales, las condiciones de contorno y las fases, el valor esperado y de dónde sale, y la malla y el elemento con los que se fijó la tolerancia, con el estudio de convergencia que lo respalda.</li>
+        <li><code>esperado.json</code>, lo mismo en una forma que leen los tests: la fuente, el tipo de referencia, la tolerancia, las comparaciones con sus valores y unidades, el modelo y la malla y, en los casos largos, <code>"se_corre_en": "banco"</code> con el motivo.</li>
+        <li><code>modelo.ogrfem2d</code>, cuando el caso se debe calcular a través del archivo del modelo, como lo calcula la interfaz (casos 005 a 007, 013 a 015, 018 a 021, 023, 056, 057, 069 a 071, 074, 076, 077, 079, 080, 084 y 089). Se puede abrir en el programa.</li>
+      </ul>
+      <p>La mayoría de los casos parten de una ficha de trabajo que se guarda fuera del repositorio (la <code>ficha</code> que nombra <code>esperado.json</code>); el caso parte de esa ficha y sus valores se cotejan con la fuente original. Cuando la ficha cita el resultado de otro programa, ese número nunca es el valor esperado, y cuando la ficha está mal (una ecuación con una errata, parámetros intercambiados, un dominio demasiado pequeño) el caso lo dice y toma el valor de la fuente original.</p>
+
+      <h2 id="kinds"><span class="secnum">4.1.3</span><span class="ht">Cuatro tipos de referencia</span><a class="anchor" href="#kinds" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Cada caso declara el tipo de su referencia. La <a class="xref" href="#tbl-kinds">Tabla 4.1.1</a> los recoge con el número de casos, de los 94, que usa cada uno.</p>
+      <figure class="tbl" id="tbl-kinds">
+        <figcaption><span class="fignum">Tabla 4.1.1</span> Los tipos de referencia de los casos de validación de OGR FEM2D 0.0.179, contados a partir del campo <code>tipo_referencia</code> de cada <code>esperado.json</code>.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Tipo</th><th>Qué es la referencia</th><th>Ejemplo</th><th class="n">Casos</th></tr></thead>
+            <tbody>
+              <tr><td>Analítica (<code>analitica</code>)</td><td>Una solución exacta de las ecuaciones que resuelve el programa, tomada de su fuente original o deducida en el proyecto y comprobada aparte.</td><td>El hueco de Kirsch (001), la zapata de Prandtl (008), la consolidación de Terzaghi (048), el deshielo de Neumann (084).</td><td class="n">74</td></tr>
+              <tr><td>Publicada (<code>publicada</code>)</td><td>Un valor de un artículo o de un libro, con su propia precisión.</td><td>Los taludes de Griffiths y Lane (018, 019); las curvas triaxiales de Duncan y Chang (062).</td><td class="n">9</td></tr>
+              <tr><td>Identidad (<code>identidad</code>)</td><td>Una relación que se cumple exactamente por cómo están definidas las magnitudes.</td><td>Cada pareja de una junta en un ensayo de corte directo sigue la ley (032, 083); el caudal de Charnyi (040).</td><td class="n">3</td></tr>
+              <tr><td>Comparación (<code>comparacion</code>)</td><td>Un valor de otro método o de otro programa, o una recopilación de resultados de varios programas.</td><td>ACADS 1(a) (020); los bulones distribuidos (029); una presa después de un desembalse (047).</td><td class="n">8</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <div class="note"><span class="label">Una comparación no es una validación</span><p>Dos programas pueden equivocarse de la misma manera, así que la coincidencia con otro programa se registra como comparación y nunca cuenta como validación. Estas páginas no nombran al otro programa. Lo que el proyecto calculó reproduciendo un caso en otro programa nunca es un valor esperado: sirve para entender cómo se comporta ese programa. Un valor publicado en su manual se puede usar con su cita; si es un resultado de ese programa, el caso es una comparación, y si es una solución analítica, se cita por su fuente científica original. OGR Slip2D, un programa de la misma suite, se nombra donde su factor de equilibrio límite es la comparación (caso 056) o se cita junto a la referencia (casos 021, 023, 041 y 054).</p></div>
+
+      <h2 id="tolerance"><span class="secnum">4.1.4</span><span class="ht">La tolerancia es parte del caso</span><a class="anchor" href="#tolerance" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Una comparación se cumple cuando su error relativo queda dentro de la tolerancia del caso:</p>
+      <div class="eq" id="eq-relative-error" data-tex="\varepsilon = \dfrac{v_{\mathrm{FEM}} - v_{\mathrm{ref}}}{v_{\mathrm{ref}}}, \qquad \text{la comparación se cumple si } |\varepsilon| \le \tau" data-n="4.1.1"><!--k--><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>ε</mi><mo>=</mo><mstyle scriptlevel="0" displaystyle="true"><mfrac><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">F</mi><mi mathvariant="normal">E</mi><mi mathvariant="normal">M</mi></mrow></msub><mo>−</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub></mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub></mfrac></mstyle><mo separator="true">,</mo><mspace width="2em"/><mrow><mtext>la comparaci</mtext><mover accent="true"><mtext>o</mtext><mo>ˊ</mo></mover><mtext>n se cumple si </mtext></mrow><mi mathvariant="normal">∣</mi><mi>ε</mi><mi mathvariant="normal">∣</mi><mo>≤</mo><mi>τ</mi></mrow><annotation encoding="application/x-tex">\varepsilon = \dfrac{v_{\mathrm{FEM}} - v_{\mathrm{ref}}}{v_{\mathrm{ref}}}, \qquad \text{la comparación se cumple si } |\varepsilon| \le \tau</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">ε</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0963em;vertical-align:-0.836em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.2603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight" style="margin-right:0.0778em;">ref</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">FEM</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight" style="margin-right:0.0778em;">ref</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.836em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord text"><span class="mord">la comparaci</span><span class="mord katex-accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord">o</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.25em;"><span class="mord">ˊ</span></span></span></span></span></span></span><span class="mord">n se cumple si </span></span><span class="mord">∣</span><span class="mord mathnormal">ε</span><span class="mord">∣</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.1132em;">τ</span></span></span></span></span><!--/k--></div>
+      <p class="where">donde</p>
+      <dl class="symbols">
+        <dt><span class="m" data-tex="v_{\mathrm{FEM}}"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">F</mi><mi mathvariant="normal">E</mi><mi mathvariant="normal">M</mi></mrow></msub></mrow><annotation encoding="application/x-tex">v_{\mathrm{FEM}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">FEM</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span></dt><dd>el valor calculado por OGR FEM2D en el lugar que indica el caso (el peor punto de integración de la pared, un nudo, la última fase de una curva de carga, el extremo inferior del intervalo de una búsqueda);</dd>
+        <dt><span class="m" data-tex="v_{\mathrm{ref}}"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub></mrow><annotation encoding="application/x-tex">v_{\mathrm{ref}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight" style="margin-right:0.0778em;">ref</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span></dt><dd>el valor de referencia de <code>esperado.json</code>;</dd>
+        <dt><span class="m" data-tex="\tau"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi></mrow><annotation encoding="application/x-tex">\tau</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.1132em;">τ</span></span></span></span><!--/k--></span></dt><dd>la tolerancia de esa comparación.</dd>
+      </dl>
+      <p>Algunas comparaciones dividen en cambio por una escala del caso, porque la referencia pasa por cero: la mayor tensión tangencial a lo largo de una junta, el pico de una onda, la meseta de un desplazamiento. Unas pocas son absolutas (una temperatura en °C, el radio de una zona plástica medido respecto al tamaño del elemento en esa zona). Cada tabla de las páginas siguientes indica de qué tipo es. Las reglas sobre las tolerancias son estas:</p>
+      <ul>
+        <li>La tolerancia se escribe en el caso y no en el test, porque depende de la calidad de la fuente y de la malla con la que se fija.</li>
+        <li>Se escribe antes de medir. Los casos anotan el commit en el que apareció su <code>esperado.json</code> con la malla todavía vacía, para que el lector pueda comprobar que la tolerancia fue lo primero.</li>
+        <li>La malla forma parte del caso. Un estudio de convergencia sobre una familia de mallas anidadas, con un criterio escrito de antemano, fija la malla y el elemento; cambiar la malla es cambiar el caso (regla 9 del proyecto).</li>
+        <li>Un caso que falla no se toca. El fallo está en el código o en la referencia, y averiguar dónde es justo el trabajo que hace útil la validación.</li>
+      </ul>
+      <p>Cuando la propietaria del proyecto cambió algo después de medir (la tolerancia de una comparación, una familia de mallas más amplia, otro modelo), el caso lo dice con la fecha y el motivo, el cambio se guarda aparte de la tolerancia escrita al principio, y estas páginas lo recogen en una nota «Decidido después de medir». Una variante aceptada por encima de su tolerancia lleva el error aceptado en su <code>esperado.json</code>, y el banco la da por buena hasta ese error y no más allá.</p>
+
+      <h2 id="suite-and-bench"><span class="secnum">4.1.5</span><span class="ht">Dónde se ejecuta un caso: la batería de tests y el banco</span><a class="anchor" href="#suite-and-bench" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Cada caso se mide con su propia malla en uno de dos sitios, y su <code>esperado.json</code> dice en cuál.</p>
+      <ul>
+        <li>En la batería de tests (73 casos): un test lo ejecuta en cada pasada, con la malla, el dominio y los ajustes que fijaron sus estudios.</li>
+        <li>En el banco (19 casos): <code>validacion/banco.py</code> ejecuta los casos que con sus mallas tardan demasiado para la batería, de un minuto a cerca de una hora: las zapatas 009, 010, 013 a 015, 059 y 060, y las reducciones de resistencia 016 a 023 y 053 a 056. Lee del caso el valor esperado, las tolerancias y las comparaciones, imprime cada comparación y termina con código 1 si alguna no se cumple. La batería conserva la parte barata de un caso del banco (que su <code>esperado.json</code> sea coherente y que los dos motores coincidan en una malla gruesa), y un test comprueba que los casos que dicen ir al banco son los que ejecuta el banco.</li>
+        <li>Declarados pendientes (2 casos, 063 y 064): hallazgos para los que ninguna malla de la familia cumple el criterio. La batería los enumera con el motivo, de modo que el censo de casos los acepta por esa lista y por ninguna otra vía.</li>
+      </ul>
+      <p>El banco se ejecuta de vez en cuando, cuando el programa ha avanzado bastante, y siempre antes de cerrar un trabajo que toque las leyes o el motor de cálculo; lo que imprime va al registro de cambios de esa versión. Cada caso puede correr en su propio proceso (<code>--jobs N</code>), porque los casos son independientes y el cálculo es el mismo solo o en paralelo.</p>
+<section class="impl-code" data-prog="fem2d" data-path="validacion/banco.py" data-symbol="ssr_checks" data-sha="5a0ac346f72d" data-lines="272-288" data-from="lo, hi = result.interval" data-to="tolerancia {100 * tol:g}" aria-label="Cómo está implementado: cómo compara el banco un caso de reducción de resistencia con su tolerancia">
+<header class="ic-head"><span class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>Cómo está implementado</span><span class="label ic-ver">OGR FEM2D v0.0.179</span></header>
+<div class="ic-body">
+<div class="ic-step">
+<span class="label">El algoritmo</span>
+<ol>
+<li>Se toma el intervalo final [lo, hi] de la búsqueda del factor; un intervalo al que le falta un extremo no cumple nada.</li>
+<li>Se calcula el error relativo de los dos extremos respecto al factor esperado y se queda el peor.</li>
+<li>Si la propietaria aceptó la variante por encima de su tolerancia, el límite es el error aceptado (y no más); si no, es la tolerancia del caso.</li>
+<li>La comparación solo se cumple si los dos extremos quedan dentro del límite; el texto impreso da el intervalo, los dos errores y la tolerancia.</li>
+</ol>
+</div>
+<div class="ic-src">
+<div class="ic-file"><b>validacion/banco.py</b><span>líneas 272–288</span></div>
+<pre><code><span class="n">272</span>    lo, hi = result.interval
+<span class="n">273</span>    <span class="k">if</span> lo <span class="k">is</span> <span class="k">None</span> <span class="k">or</span> hi <span class="k">is</span> <span class="k">None</span>:
+<span class="n">274</span>        checks = [Check(<span class="s">f"{name}F"</span>, math.nan, tol, <span class="k">False</span>,
+<span class="n">275</span>                        <span class="s">f"sin intervalo: [{lo}, {hi}] ({result.reason})"</span>)]
+<span class="n">276</span>    <span class="k">else</span>:
+<span class="n">277</span>        errors = [x / want - <span class="p">1.0</span> <span class="k">for</span> x <span class="k">in</span> (lo, hi)]
+<span class="n">278</span>        worst = max(errors, key=abs)
+<span class="n">279</span>        <span class="c"># a variant the owner accepted past the tolerance (its «aceptado»): it</span>
+<span class="n">280</span>        <span class="c"># passes up to its accepted error, not more; the tolerance stays</span>
+<span class="n">281</span>        accepted = (variant <span class="k">or</span> {}).get(<span class="s">"aceptado"</span>)
+<span class="n">282</span>        bound = max(tol, accepted[<span class="s">"error_maximo"</span>]) <span class="k">if</span> accepted <span class="k">else</span> tol
+<span class="n">283</span>        note = (<span class="s">f", aceptado por la propietaria hasta {100 * bound:g} % ({accepted['fecha']})"</span>
+<span class="n">284</span>                <span class="k">if</span> accepted <span class="k">else</span> <span class="s">""</span>)
+<span class="n">285</span>        checks = [Check(<span class="s">f"{name}F"</span>, worst, bound, all(abs(e) &lt;= bound <span class="k">for</span> e <span class="k">in</span> errors),
+<span class="n">286</span>                        <span class="s">f"[{lo:.6g}, {hi:.6g}] frente a {want:.6g}: errores "</span>
+<span class="n">287</span>                        + <span class="s">", "</span>.join(<span class="s">f"{100 * e:+.3f} %"</span> <span class="k">for</span> e <span class="k">in</span> errors)
+<span class="n">288</span>                        + <span class="s">f" (tolerancia {100 * tol:g} %{note})"</span>)]</code></pre>
+</div>
+</div>
+<footer class="ic-foot"><a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac346f72d5fa2773d67eda9526b0cd457f722/validacion/banco.py#L272-L288" target="_blank" rel="noopener">Ver las líneas 272–288 en GitHub (5a0ac34) ↗</a><span>Fijado en el commit 5a0ac34, versión 0.0.179.</span></footer>
+</section>
+
+      <h2 id="record"><span class="secnum">4.1.6</span><span class="ht">Qué mide cada versión</span><a class="anchor" href="#record" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Desde la versión 0.0.147, cada test que mide un caso lleva el decorador <code>@registro.caso("NNN-…")</code> y declara lo que ha medido con <code>registro.mide(...)</code>; el banco escribe de la misma manera. Con la variable <code>OGR_FEM2D_REGISTRO</code> apuntando a una carpeta, cada test escribe allí su veredicto (cumple, o no cumple con el mensaje) y lo que ha medido, con la versión y el commit; sin ella no cambia nada, y un test comprueba que los resultados son idénticos bit a bit con registro y sin él. Otro test exige que cada caso tenga un test decorado, vaya al banco o esté declarado pendiente. A partir de una de estas pasadas, <code>validacion/paginas.py</code> escribe una página por caso y un índice: un caso que falla sale en rojo, uno sin nada registrado dice «no medido en esta versión», y una página cuyo texto nombra un producto comercial no se escribe (hoy, la del caso 037).</p>
+<section class="impl-code" data-prog="fem2d" data-path="validacion/registro.py" data-symbol="caso" data-sha="5a0ac346f72d" data-lines="123-138" data-from="@functools.wraps(fn)" data-to="return envuelto" aria-label="Cómo está implementado: el decorador que registra lo que ha medido un caso">
+<header class="ic-head"><span class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>Cómo está implementado</span><span class="label ic-ver">OGR FEM2D v0.0.179</span></header>
+<div class="ic-body">
+<div class="ic-step">
+<span class="label">El algoritmo</span>
+<ol>
+<li>Sin la variable <code>OGR_FEM2D_REGISTRO</code>, el decorador devuelve el test sin cambios: no se registra nada y no cuesta nada.</li>
+<li>Con ella, el test corre dentro de un envoltorio que abre una lista vacía para lo que mida el test (<code>registro.mide</code> va añadiendo a ella).</li>
+<li>Si el test lanza una excepción, el veredicto pasa a <em>no cumple</em> con el mensaje de error, y el error se vuelve a lanzar: el test sigue fallando.</li>
+<li>Pase lo que pase, se escribe un archivo JSON por caso y test con el veredicto, los valores medidos, la versión y el commit (<code>anota</code>).</li>
+</ol>
+</div>
+<div class="ic-src">
+<div class="ic-file"><b>validacion/registro.py</b><span>líneas 123–138</span></div>
+<pre><code><span class="n">123</span>        @functools.wraps(fn)
+<span class="n">124</span>        <span class="k">def</span> <span class="f">envuelto</span>(*args, **kwargs):
+<span class="n">125</span>            medido: list = []
+<span class="n">126</span>            _en_curso.append(medido)
+<span class="n">127</span>            veredicto, mensaje = CUMPLE, <span class="s">""</span>
+<span class="n">128</span>            <span class="k">try</span>:
+<span class="n">129</span>                <span class="k">return</span> fn(*<span class="f">args</span>, **kwargs)
+<span class="n">130</span>            <span class="k">except</span> BaseException <span class="k">as</span> err:
+<span class="n">131</span>                veredicto, mensaje = NO_CUMPLE, <span class="s">f"{type(err).__name__}: {err}"</span>
+<span class="n">132</span>                <span class="k">raise</span>
+<span class="n">133</span>            <span class="k">finally</span>:
+<span class="n">134</span>                _en_curso.pop()
+<span class="n">135</span>                test = <span class="s">f"{fn.__module__}.{fn.__qualname__}"</span>
+<span class="n">136</span>                <span class="k">for</span> c <span class="k">in</span> casos:
+<span class="n">137</span>                    anota(c, test, veredicto, mensaje, medido)
+<span class="n">138</span>        <span class="k">return</span> envuelto</code></pre>
+</div>
+</div>
+<footer class="ic-foot"><a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac346f72d5fa2773d67eda9526b0cd457f722/validacion/registro.py#L123-L138" target="_blank" rel="noopener">Ver las líneas 123–138 en GitHub (5a0ac34) ↗</a><span>Fijado en el commit 5a0ac34, versión 0.0.179.</span></footer>
+</section>
+      <p>La última pasada con registro antes de este manual se hizo con la versión 0.0.174 (commit 3f62ef3), con la batería completa en ocho procesos (2968 de 2968 tests superados). Sus páginas dieron 72 casos que cumplen, 19 no medidos en esa versión (los del banco, que no se ejecutó), 2 pendientes (063 y 064) y 1 retenido (037).</p>
+      <div class="note warn"><span class="label">Encontrado al montar el registro</span><p>La primera pasada con registro, en la versión 0.0.149, dio 19 «no cumple» con la batería en verde. Los tests del banco lo llaman con ejecutores simulados para comprobar cómo decide, y con el registro activado el banco escribía esos veredictos simulados como si fueran los reales de los 19 casos del banco. Se detectó al comprobar de qué test venía cada «no cumple» antes de fiarse de las páginas. Desde entonces el banco solo registra cuando se ejecuta como programa, y un test lo vigila.</p></div>
+
+      <h2 id="numbers-in-this-manual"><span class="secnum">4.1.7</span><span class="ht">De dónde salen los números de este manual</span><a class="anchor" href="#numbers-in-this-manual" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Las tablas de las páginas siguientes recogen 384 comparaciones de los 94 casos. Cada fila indica la versión que produjo su número, porque no todos salen de la misma pasada:</p>
+      <ul>
+        <li>El registro de la versión 0.0.174 (commit 3f62ef3): 195 comparaciones en 49 casos, leídas de los archivos que escribieron los tests decorados e interpretadas con el código de cada test.</li>
+        <li>Calculados para este manual con la versión 0.0.179 (commit 5a0ac34, marcados con <sup>c</sup> en las tablas): 55 comparaciones en 16 casos cuyo test pasó en la 0.0.174 sin registrar el número (002, 003 a 008, 012, 024, 025, 030, 034, 057, 058, 061 y 067). Se calcularon repitiendo el cálculo del test, caso a caso, con el entorno del propio programa y sin escribir en el repositorio.</li>
+        <li>El banco, ejecutado de nuevo con la versión 0.0.179 para este manual: los 19 casos 009, 010, 013 a 023, 053 a 056, 059 y 060. Todos cumplen sus tolerancias, con los mismos números que en sus pasadas anteriores (versiones 0.0.37, 0.0.81, 0.0.82 y 0.0.87).</li>
+        <li>La versión que fijó el caso, cuando el registro guarda solo el veredicto y el número está en la ficha del caso, en su <code>esperado.json</code> o en su registro de cambios: casos 026 a 029, 033, 035, 036, 041, 047 a 051, 063 a 066 y 081, de las versiones 0.0.48 a 0.0.143.</li>
+      </ul>
+      <p>Una comparación que no tiene número en ninguno de estos sitios dice «no medido en esta versión». Hay cuatro: la reducción de resistencia del caso 037, el factor de equilibrio límite de OGR Slip2D con el flujo del caso 041 y la carga máxima de cada zapata de los casos 063 y 064.</p>
+
+      <h2 id="engine-identity"><span class="secnum">4.1.8</span><span class="ht">El motor en Rust y su referencia en Python</span><a class="anchor" href="#engine-identity" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Cada elemento y cada ley constitutiva tiene una implementación de referencia en Python, escrita para leerse junto a su fuente; el cálculo que lanza el usuario lo hace una variante compilada en Rust (<a href="../theory/rust-engine.html">el motor en Rust</a>). La variante en Rust tiene que calcular lo mismo que la referencia, con una tolerancia relativa del orden de 10⁻¹⁰, en un punto de integración y en una malla: es el primer criterio con el que se aceptó la decisión de usar Rust (ADR-0001). El test que lo comprueba hace pasar las dos variantes por una nube de estados generada con semilla que cubre todas las regiones del retorno, estados sobre la superficie de fluencia en los que solo decide la tolerancia, y la excavación de un anillo; cuando se escribió, las dos coincidían hasta 7 × 10⁻¹⁶ en las tensiones y 5 × 10⁻¹⁶ en las tangentes en un punto, y hasta 10⁻¹⁴ en la malla, porque el código en Rust sigue el orden de operaciones de la referencia. El mismo test falla si el módulo compilado es más antiguo que sus fuentes.</p>
+      <p>Para añadir una ley se sigue el mismo orden: la referencia con la fuente de cada ecuación, su test en un punto de Gauss contra esa fuente, su fila en la tabla de materiales y su variante en Rust con la identidad a 10⁻¹⁰, y solo después su caso de validación. Las leyes que solo existen en la referencia (la envolvente potencial, la elasticidad anisótropa y los modelos avanzados de <a href="constitutive-models.html">los casos de modelos constitutivos</a>) las integra la referencia aunque la variante en Rust resuelva el resto de la fase.</p>
+      <div class="impl"><span class="label">En OGR FEM2D</span><p>La identidad está en <code>tests/test_rust_variant_v001.py</code> (con <code>test_rust_variant_v002.py</code> y los tests de las variantes de leyes posteriores); un cálculo se puede lanzar con cualquiera de los dos motores, y el archivo de resultados anota cuál lo resolvió (<code>engine_variant</code>, véase <a href="../reference/file-format.html#results-root">el archivo de resultados</a>).</p><span class="src">Código: <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/tests/test_rust_variant_v001.py" target="_blank" rel="noopener">tests/test_rust_variant_v001.py</a></span></div>
+
+      <h2 id="tests"><span class="secnum">4.1.9</span><span class="ht">Los tests</span><a class="anchor" href="#tests" aria-label="Enlace a esta sección">#</a></h2>
+      <p>La versión 0.0.179 tiene 2968 tests en 316 archivos dentro de <code>tests/</code>, que ejecuta el lanzador de la batería sin pantalla (los tests de la interfaz construyen ventanas reales fuera de pantalla). Además de los casos, cubren cada ley en un punto de Gauss contra su fuente, las tangentes contra derivadas numéricas, cada regla del modelo, los formatos de archivo, las operaciones, la interfaz y su traducción, y las identidades entre los dos motores. Una regla del proyecto pide que cada ajuste tenga un test que demuestre que cambia el número.</p>
+      <div class="note warn"><span class="label">Versión 0.0.179</span><p>La versión 0.0.179 solo cambió documentos. Su pasada completa, hecha con el ordenador muy cargado, superó 2961 de los 2968 tests: cinco de los fallos comparan con el reloj y dos se quedaron sin memoria (uno de ellos, el test del caso 074). La última pasada que superó los 2968 fue la de la versión 0.0.175, la misma que para la 0.0.174.</p></div>
+
+      <h2 id="pages"><span class="secnum">4.1.10</span><span class="ht">Las páginas siguientes</span><a class="anchor" href="#pages" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Los casos se agrupan por temas. Cada página tiene una tabla resumen, una figura que sitúa cada comparación respecto a su tolerancia, los hallazgos y una sección por caso con su fuente, su malla y una tabla que enfrenta la referencia con lo que calcula OGR FEM2D.</p>
+      <figure class="tbl" id="tbl-pages">
+        <figcaption><span class="fignum">Tabla 4.1.2</span> Las páginas de verificación y sus casos.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Página</th><th>Casos</th><th class="n">Número</th></tr></thead>
+            <tbody>
+              <tr><td><a href="elasticity.html">Casos elásticos</a></td><td>001, 003–007, 034, 052, 057, 061, 069</td><td class="n">11</td></tr>
+              <tr><td><a href="plasticity.html">Casos plásticos: cavidades y zapatas</a></td><td>002, 008–015, 024, 058–060</td><td class="n">13</td></tr>
+              <tr><td><a href="strength-reduction.html">Casos de reducción de resistencia</a></td><td>016–023, 053–056</td><td class="n">12</td></tr>
+              <tr><td><a href="structures-and-joints.html">Estructuras, juntas e interfaces</a></td><td>025–033, 035–037, 081–083, 092</td><td class="n">16</td></tr>
+              <tr><td><a href="water-and-consolidation.html">Casos de agua subterránea y consolidación</a></td><td>038–051, 094</td><td class="n">15</td></tr>
+              <tr><td><a href="constitutive-models.html">Casos de modelos constitutivos</a></td><td>062–068</td><td class="n">7</td></tr>
+              <tr><td><a href="dynamics-and-thermal.html">Casos dinámicos y térmicos</a></td><td>070–080, 084–091, 093</td><td class="n">20</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Páginas">
+<a class="prev" href="../../../../es/docs/fem2d/theory/rust-engine.html"><span class="label">← Anterior · 3.17</span><b>El motor en Rust</b></a>
+<a class="next" href="../../../../es/docs/fem2d/verification/elasticity.html"><span class="label">4.2 · Siguiente →</span><b>Casos elásticos</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/es/docs/fem2d/verification/methodology.html" target="_blank" rel="noopener">Editar esta página ↗</a><a href="https://github.com/samuelsl27/OGR-FEM2D/issues" target="_blank" rel="noopener">Informar de un problema ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="En esta página">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">En esta página</span><ul><li class="h2"><a href="#principle">4.1.1 El principio: una referencia externa</a></li><li class="h2"><a href="#case">4.1.2 Qué es un caso</a></li><li class="h2"><a href="#kinds">4.1.3 Cuatro tipos de referencia</a></li><li class="h2"><a href="#tolerance">4.1.4 La tolerancia es parte del caso</a></li><li class="h2"><a href="#suite-and-bench">4.1.5 Dónde se ejecuta un caso: la batería de tests y el banco</a></li><li class="h2"><a href="#record">4.1.6 Qué mide cada versión</a></li><li class="h2"><a href="#numbers-in-this-manual">4.1.7 De dónde salen los números de este manual</a></li><li class="h2"><a href="#engine-identity">4.1.8 El motor en Rust y su referencia en Python</a></li><li class="h2"><a href="#tests">4.1.9 Los tests</a></li><li class="h2"><a href="#pages">4.1.10 Las páginas siguientes</a></li></ul><div class="cited"><span class="label">Código citado en esta página</span><ul><li><a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac346f72d5fa2773d67eda9526b0cd457f722/validacion/banco.py#L272-L288" target="_blank" rel="noopener">validacion/banco.py</a><small>líneas 272–288 · OGR FEM2D 5a0ac346f72d5fa2773d67eda9526b0cd457f722</small></li><li><a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac346f72d5fa2773d67eda9526b0cd457f722/validacion/registro.py#L123-L138" target="_blank" rel="noopener">validacion/registro.py</a><small>líneas 123–138 · OGR FEM2D 5a0ac346f72d5fa2773d67eda9526b0cd457f722</small></li></ul></div><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Imprimir esta página</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Proyecto</div><div class="v">OpenGeoRock · software geotécnico de código abierto</div></div>
+      <div><div class="k">Institución</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Disponibles</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span> · SupraBlock <span data-v="suprablock">0.1.0</span></div></div>
+      <div><div class="k">Revisión</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio"><img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Programas de geotecnia de código abierto, desarrollados en la Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/fem2d/verification/methodology.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/fem2d/verification/methodology.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      </div>
+      <div>
+        <h5 class="fam-key fam-materials"><a href="../../../../es/products/materials.html">Materiales</a></h5>
+        <ul><li><a href="../../../../es/products/data.html">OGR Data</a></li></ul>
+        <h5 class="fam-key fam-limit-equilibrium mt-m"><a href="../../../../es/products/limit-equilibrium.html">Equilibrio límite</a></h5>
+        <ul><li><a href="../../../../es/products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5 class="fam-key fam-finite-elements"><a href="../../../../es/products/finite-elements.html">Elementos finitos</a></h5>
+        <ul><li><a href="../../../../es/products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="fam-key fam-blocks mt-m"><a href="../../../../es/products/blocks.html">Cuñas y bloques</a></h5>
+        <ul><li><a href="../../../../es/products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../../es/products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Recursos</h5>
+        <ul><li><a href="../../../../es/docs/index.html">Documentación</a></li><li><a href="../../../../es/download/index.html">Descargas</a></li><li><a href="../../../../es/ai/index.html">IA y MCP</a></li><li><a href="../../../../es/examples/index.html">Ejemplos</a></li><li><a href="../../../../es/verification/index.html">Verificación</a></li></ul>
+      </div>
+      <div>
+        <h5>Proyecto</h5>
+        <ul><li><a href="../../../../es/about/index.html">El proyecto</a></li><li><a href="../../../../es/about/index.html#cite">Cómo citar</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Correo</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · Los programas de OpenGeoRock son software libre (licencia AGPL-3.0 o posterior) y se distribuyen sin ninguna garantía.</span>
+      <span>Versiones preliminares · revisión del 2026-12-08</span>
+    </div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>

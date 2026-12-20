@@ -1,0 +1,655 @@
+<!doctype html>
+<html class="no-js" lang="es" data-root="../../../../">
+<head>
+<meta charset="utf-8">
+<title>Casos plásticos: cavidades y zapatas — documentación de OGR FEM2D</title>
+<meta name="description" content="Trece casos de validación de OGR FEM2D en plasticidad perfecta y frágil: el hueco de Salençon, huecos frágiles en Mohr–Coulomb y Hoek–Brown, y las cargas de hundimiento de zapatas corridas y circulares (Prandtl; Cox, Eason y Hopkins) con elementos T6, Q4 y Q8.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/es/docs/fem2d/verification/plasticity.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/fem2d/verification/plasticity.html">
+<link rel="alternate" hreflang="es" href="https://opengeorock.org/es/docs/fem2d/verification/plasticity.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/fem2d/verification/plasticity.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="Casos plásticos: cavidades y zapatas — documentación de OGR FEM2D">
+<meta property="og:description" content="Trece casos de validación de OGR FEM2D en plasticidad perfecta y frágil: el hueco de Salençon, huecos frágiles en Mohr–Coulomb y Hoek–Brown, y las cargas de hundimiento de zapatas corridas y circulares (Prandtl; Cox, Eason y Hopkins) con elementos T6, Q4 y Q8.">
+<meta property="og:url" content="https://opengeorock.org/es/docs/fem2d/verification/plasticity.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../../assets/css/docs.css">
+<script src="../../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio">
+      <img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Productos <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Productos · siete programas en cuatro familias</span><a class="label" href="../../../../es/products/index.html">Todos los productos →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col fam-materials">
+              <a class="fam-label fam-key" href="../../../../es/products/materials.html"><b>Materiales</b></a>
+              <a class="mega-item" href="../../../../es/products/data.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Disponible · 0.1.3</span></b><span class="d">Propiedades resistentes de rocas y suelos</span></span></a>
+              <a class="mega-shot" href="../../../../es/products/data.html" tabindex="-1"><img src="../../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, ajustes de laboratorio</p>
+            </div>
+            <div class="mega-col fam-limit-equilibrium">
+              <a class="fam-label fam-key" href="../../../../es/products/limit-equilibrium.html"><b>Equilibrio límite</b></a>
+              <a class="mega-item" href="../../../../es/products/slip2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Disponible · 0.1.549</span></b><span class="d">Estabilidad de taludes en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planificado</span></b><span class="d">Superficies de rotura en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-finite-elements">
+              <a class="fam-label fam-key" href="../../../../es/products/finite-elements.html"><b>Elementos finitos</b></a>
+              <a class="mega-item" href="../../../../es/products/fem2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">En desarrollo · 0.0.179</span></b><span class="d">Tensión, deformación y túneles en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planificado</span></b><span class="d">Elementos finitos en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-blocks">
+              <a class="fam-label fam-key" href="../../../../es/products/blocks.html"><b>Cuñas y bloques</b></a>
+              <a class="mega-item" href="../../../../es/products/suprablock.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="34" height="34"><span><b>OGR SupraBlock <span class="st live">Disponible · 0.1.0</span></b><span class="d">Rotura plana, en cuña y por vuelco en taludes de roca</span></span></a>
+              <a class="mega-item" href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">En desarrollo</span></b><span class="d">Cuñas alrededor de excavaciones subterráneas</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Últimas versiones</span>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Slip2D/releases/latest" target="_blank" rel="noopener"><span><b>OGR Slip2D</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Data/releases/latest" target="_blank" rel="noopener"><span><b>OGR Data</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-SupraBlock/releases/latest" target="_blank" rel="noopener"><span><b>OGR SupraBlock</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../../es/download/index.html">Todas las descargas <span>→</span></a></li>
+                <li><a href="../../../../es/ai/index.html">IA y servidor MCP <span>→</span></a></li>
+                <li><a href="../../../../es/docs/index.html">Documentación por programa <span>→</span></a></li>
+                <li><a href="../../../../es/verification/index.html">Verificación <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+      <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+      <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+      <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+      <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+      <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/fem2d/verification/plasticity.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/fem2d/verification/plasticity.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock en GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Principal (móvil)">
+    <span class="label fam-key fam-materials">Materiales</span>
+    <a href="../../../../es/products/data.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label fam-key fam-limit-equilibrium">Equilibrio límite</span>
+    <a href="../../../../es/products/slip2d.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label fam-key fam-finite-elements">Elementos finitos</span>
+    <a href="../../../../es/products/fem2d.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.179</small></a>
+    <span class="label fam-key fam-blocks">Cuñas y bloques</span>
+    <a href="../../../../es/products/suprablock.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="28" height="28">OGR SupraBlock<small>0.1.0</small></a>
+    <a href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>En desarrollo</small></a>
+    <span class="label">Recursos</span>
+    <a href="../../../../es/products/index.html" data-nav="products">Todos los productos</a>
+    <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+    <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+    <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+    <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+    <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+    <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/fem2d/verification/plasticity.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/fem2d/verification/plasticity.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Buscar en la documentación  /" aria-label="Buscar en la documentación" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programas"><a href="../../../../es/docs/data/index.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../../es/docs/slip2d/index.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><a href="../../../../es/docs/fem2d/index.html" aria-current="true"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>0.0.179</small></a><a href="../../../../es/docs/suprablock/index.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>0.1.0</small></a><a href="../../../../es/docs/infrablock/index.html"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
+<nav class="doc-nav" aria-label="Documentación">
+<a class="home" href="../../../../es/docs/fem2d/index.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"> OGR FEM2D</a>
+<span class="prog-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span>
+<details open><summary>1 · Primeros pasos</summary><ul>
+<li><a href="../../../../es/docs/fem2d/getting-started/installation.html"><span class="n">1.1</span><span>Instalación</span></a></li>
+<li><a href="../../../../es/docs/fem2d/getting-started/quick-start.html"><span class="n">1.2</span><span>Inicio rápido</span></a></li>
+<li><a href="../../../../es/docs/fem2d/getting-started/interface.html"><span class="n">1.3</span><span>La interfaz</span></a></li>
+</ul></details>
+<details open><summary>2 · Guía de usuario</summary><ul>
+<li><a href="../../../../es/docs/fem2d/user-guide/files-and-project.html"><span class="n">2.1</span><span>Archivos y ajustes del proyecto</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/boundaries.html"><span class="n">2.2</span><span>Contornos</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/mesh.html"><span class="n">2.3</span><span>Malla</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/materials.html"><span class="n">2.4</span><span>Materiales</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/loading-and-restraints.html"><span class="n">2.5</span><span>Cargas y restricciones</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/stages.html"><span class="n">2.6</span><span>Fases</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/groundwater.html"><span class="n">2.7</span><span>Agua subterránea</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/support.html"><span class="n">2.8</span><span>Sostenimiento</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/joints-and-interfaces.html"><span class="n">2.9</span><span>Juntas, interfaces y pilotes</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/analysis.html"><span class="n">2.10</span><span>Cálculo</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/dynamic.html"><span class="n">2.11</span><span>Análisis dinámico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/thermal.html"><span class="n">2.12</span><span>Análisis térmico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/statistics.html"><span class="n">2.13</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/results.html"><span class="n">2.14</span><span>Resultados</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/view-edit-tools.html"><span class="n">2.15</span><span>View, Edit, Tools, Window y Help</span></a></li>
+</ul></details>
+<details open><summary>3 · Manual de teoría</summary><ul>
+<li><a href="../../../../es/docs/fem2d/theory/formulation.html"><span class="n">3.1</span><span>Formulación</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/elements.html"><span class="n">3.2</span><span>Elementos</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/solution.html"><span class="n">3.3</span><span>Solución de las ecuaciones no lineales</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/plasticity.html"><span class="n">3.4</span><span>Plasticidad y actualización de tensiones</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/hoek-brown.html"><span class="n">3.5</span><span>Hoek–Brown y la curva potencial</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/advanced-models.html"><span class="n">3.6</span><span>Modelos constitutivos avanzados</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/strength-reduction.html"><span class="n">3.7</span><span>Reducción de la resistencia al corte</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/stages.html"><span class="n">3.8</span><span>Tensión inicial y fases constructivas</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/groundwater.html"><span class="n">3.9</span><span>Agua subterránea y tensión efectiva</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/consolidation.html"><span class="n">3.10</span><span>Consolidación y análisis no drenado</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/structural-elements.html"><span class="n">3.11</span><span>Elementos estructurales: revestimientos, bulones y pilotes</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/joints-and-interfaces.html"><span class="n">3.12</span><span>Juntas, interfaces y elementos infinitos</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/dynamics.html"><span class="n">3.13</span><span>Análisis dinámico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/thermal.html"><span class="n">3.14</span><span>Análisis térmico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/probabilistic.html"><span class="n">3.15</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/meshing.html"><span class="n">3.16</span><span>Mallado</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/rust-engine.html"><span class="n">3.17</span><span>El motor en Rust</span></a></li>
+</ul></details>
+<details open><summary>4 · Verificación</summary><ul>
+<li><a href="../../../../es/docs/fem2d/verification/methodology.html"><span class="n">4.1</span><span>Cómo se valida OGR FEM2D</span></a></li>
+<li><a href="../../../../es/docs/fem2d/verification/elasticity.html"><span class="n">4.2</span><span>Casos elásticos</span></a></li>
+<li><a href="../../../../es/docs/fem2d/verification/plasticity.html" aria-current="page"><span class="n">4.3</span><span>Casos plásticos: cavidades y zapatas</span></a><ol class="subs"><li><a href="#summary"><span class="n">4.3.1</span><span>Los casos de un vistazo</span></a></li><li><a href="#what-is-checked"><span class="n">4.3.2</span><span>Qué comprueban estos casos</span></a></li><li><a href="#findings"><span class="n">4.3.3</span><span>Hallazgos</span></a></li><li><a href="#cases"><span class="n">4.3.4</span><span>Caso a caso</span></a></li><li><a href="#references"><span class="n">4.3.5</span><span>Referencias</span></a></li></ol></li>
+<li><a href="../../../../es/docs/fem2d/verification/strength-reduction.html"><span class="n">4.4</span><span>Casos de reducción de resistencia</span></a></li>
+<li><a href="../../../../es/docs/fem2d/verification/structures-and-joints.html"><span class="n">4.5</span><span>Estructuras, juntas e interfaces</span></a></li>
+<li><a href="../../../../es/docs/fem2d/verification/water-and-consolidation.html"><span class="n">4.6</span><span>Casos de agua subterránea y consolidación</span></a></li>
+<li><a href="../../../../es/docs/fem2d/verification/constitutive-models.html"><span class="n">4.7</span><span>Casos de modelos constitutivos</span></a></li>
+<li><a href="../../../../es/docs/fem2d/verification/dynamics-and-thermal.html"><span class="n">4.8</span><span>Casos dinámicos y térmicos</span></a></li>
+</ul></details>
+<details open><summary>5 · Referencia</summary><ul>
+<li><a href="../../../../es/docs/fem2d/reference/file-format.html"><span class="n">5.1</span><span>Formatos de archivo</span></a></li>
+<li><a href="../../../../es/docs/fem2d/reference/python-api.html"><span class="n">5.2</span><span>API de Python</span></a></li>
+<li><a href="../../../../es/docs/fem2d/reference/cli.html"><span class="n">5.3</span><span>Línea de órdenes</span></a></li>
+<li><a href="../../../../es/docs/fem2d/reference/mcp.html"><span class="n">5.4</span><span>Servidor MCP</span></a></li>
+<li><a href="../../../../es/docs/fem2d/reference/notation.html"><span class="n">5.5</span><span>Notación, unidades y signos</span></a></li>
+<li><a href="../../../../es/docs/fem2d/reference/bibliography.html"><span class="n">5.6</span><span>Bibliografía</span></a></li>
+</ul></details>
+<details open><summary>Tutoriales</summary><ul>
+<li><a class="nonum" href="../../../../es/docs/fem2d/tutorials/01-circular-tunnel.html"><span>Un túnel circular en roca elástica</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/fem2d/tutorials/02-slope-strength-reduction.html"><span>El factor de seguridad de un talud</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/fem2d/tutorials/03-confined-well.html"><span>Filtración hacia un pozo en un acuífero confinado</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contenido</button>
+<nav class="crumbs label" aria-label="Ruta de navegación"><a href="../../../../es/docs/index.html">Documentación</a><span aria-hidden="true">/</span><a href="../../../../es/docs/fem2d/index.html">OGR FEM2D</a><span aria-hidden="true">/</span><span>4 · Verificación</span></nav>
+<div class="chapter label">4.3</div>
+<h1>Casos plásticos: cavidades y zapatas</h1>
+<div class="meta label"><span>Válido para OGR FEM2D <span data-v="fem2d">0.0.179</span></span><span class="meta-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <p class="lede">Trece casos contrastan las leyes plásticas y el motor de cálculo no lineal con soluciones analíticas: la zona plástica alrededor de un hueco (Salençon, y las soluciones frágiles de Park y Kim y de Hoek y Brown) y la carga de hundimiento de una zapata (Prandtl para una zapata corrida; Cox, Eason y Hopkins para una circular). Las zapatas se cargan con asientos impuestos hasta que la presión deja de crecer, y la meseta se compara con la teoría.</p>
+
+      <h2 id="summary"><span class="secnum">4.3.1</span><span class="ht">Los casos de un vistazo</span><a class="anchor" href="#summary" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Los trece cumplen sus tolerancias, tres de ellos después de una decisión de la propietaria tomada cuando ya se conocían los números (casos 058, 059 y 060, aceptados los tres el 2026-12-12). Siete se ejecutan en el banco porque sus mallas tardan de uno a cincuenta minutos; se volvieron a ejecutar con la versión que documenta este manual (<a href="#bench-age">la nota sobre su versión</a>).</p>
+      <!-- resumen:plasticity -->
+      <figure class="tbl" id="tbl-summary-plasticity">
+        <figcaption><span class="fignum">Tabla 4.3.1</span> Los casos de esta página. El peor cociente es el mayor |error|/tolerancia entre las comparaciones del caso que tienen tolerancia; por debajo de 1, la comparación se cumple.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Caso</th><th>Título</th><th>Referencia</th><th>Elemento</th><th>Peor cociente</th><th>Veredicto</th><th>Medido con</th></tr></thead>
+            <tbody>
+              <tr><td><a href="#case-002">002</a></td><td>Hueco circular en un medio Mohr-Coulomb perfectamente plástico (Salençon)</td><td>analítica</td><td>T6</td><td class="n">0.73</td><td>cumple</td><td>0.0.174, 0.0.179</td></tr>
+              <tr><td><a href="#case-008">008</a></td><td>Zapata corrida sobre un material puramente cohesivo (Tresca) (Prandtl)</td><td>analítica</td><td>T6</td><td class="n">0.7</td><td>cumple</td><td>0.0.179</td></tr>
+              <tr><td><a href="#case-009">009</a></td><td>Zapata corrida sobre un material con cohesión y rozamiento, φ = 20° (Prandtl)</td><td>analítica</td><td>T6</td><td class="n">0.74</td><td>cumple</td><td>0.0.179</td></tr>
+              <tr><td><a href="#case-010">010</a></td><td>Zapata circular sobre un material con cohesión y rozamiento, φ = 20° (Cox, Eason y Hopkins)</td><td>analítica</td><td>T6</td><td class="n">0.69</td><td>cumple</td><td>0.0.179</td></tr>
+              <tr><td><a href="#case-011">011</a></td><td>Hueco circular en una roca Mohr-Coulomb elastoplástica frágil (Reed; Park y Kim)</td><td>analítica</td><td>T6</td><td class="n">4.3</td><td>cumple</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-012">012</a></td><td>Hueco circular en una roca Hoek-Brown elastoplástica frágil (Hoek y Brown)</td><td>analítica</td><td>T6</td><td class="n">0.19</td><td>cumple</td><td>0.0.179</td></tr>
+              <tr><td><a href="#case-013">013</a></td><td>Zapata corrida sobre un material sin rozamiento (Tresca) con una malla general, a través del modelo (Prandtl)</td><td>analítica</td><td>T6</td><td class="n">0.94</td><td>cumple</td><td>0.0.179</td></tr>
+              <tr><td><a href="#case-014">014</a></td><td>Zapata corrida sobre un material con cohesión y rozamiento con una malla general, a través del modelo (Prandtl, φ = 20°)</td><td>analítica</td><td>T6</td><td class="n">0.59</td><td>cumple</td><td>0.0.179</td></tr>
+              <tr><td><a href="#case-015">015</a></td><td>Zapata circular sobre un material con cohesión y rozamiento con una malla general, a través del modelo (Cox, Eason y Hopkins)</td><td>analítica</td><td>T6</td><td class="n">0.43</td><td>cumple</td><td>0.0.179</td></tr>
+              <tr><td><a href="#case-024">024</a></td><td>Hueco en Mohr-Coulomb con relajación antes de liberar el resto (Salençon con presión interior)</td><td>analítica</td><td>T6</td><td class="n">0.6</td><td>cumple</td><td>0.0.179</td></tr>
+              <tr><td><a href="#case-058">058</a></td><td>Hueco circular en Mohr-Coulomb (Salençon) con elementos Q4 y Q8</td><td>analítica</td><td>Q8, Q4</td><td class="n">0.47</td><td>cumple</td><td>0.0.174, 0.0.179</td></tr>
+              <tr><td><a href="#case-059">059</a></td><td>Zapata corrida sobre un material de Tresca (Prandtl) con elementos Q8</td><td>analítica</td><td>Q8</td><td class="n">0.92</td><td>cumple</td><td>0.0.179</td></tr>
+              <tr><td><a href="#case-060">060</a></td><td>Zapata circular sobre un material con cohesión y rozamiento (Cox et al.) con elementos Q8</td><td>analítica</td><td>Q8</td><td class="n">0.48</td><td>cumple</td><td>0.0.179</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <!-- /resumen -->
+
+      <figure class="fig" id="fig-ver-plasticity">
+        <div class="art"><!-- svg:ver-plasticity --><svg class="dg" id="fig-ver-plasticity-svg" viewBox="0 0 640 340" role="img" aria-labelledby="fig-ver-plasticity-t"><title id="fig-ver-plasticity-t">Casos plásticos: cavidades y zapatas: cociente entre el error y la tolerancia de cada comparación de cada caso, en escala logarítmica; un anillo marca una comparación fuera de su tolerancia</title>
+<rect class="s0" x="532.9" y="24" width="77.1" height="270"/>
+<path class="thin" d="M70 294H610"/>
+<path class="thin" d="M70.0 294v5"/>
+<text class="mute" x="70.0" y="312" text-anchor="middle">10<tspan dy="-6" font-size="9">−12</tspan></text>
+<path class="thin" d="M147.1 294v5"/>
+<text class="mute" x="147.1" y="312" text-anchor="middle">10<tspan dy="-6" font-size="9">−10</tspan></text>
+<path class="thin" d="M224.3 294v5"/>
+<text class="mute" x="224.3" y="312" text-anchor="middle">10<tspan dy="-6" font-size="9">−8</tspan></text>
+<path class="thin" d="M301.4 294v5"/>
+<text class="mute" x="301.4" y="312" text-anchor="middle">10<tspan dy="-6" font-size="9">−6</tspan></text>
+<path class="thin" d="M378.6 294v5"/>
+<text class="mute" x="378.6" y="312" text-anchor="middle">10<tspan dy="-6" font-size="9">−4</tspan></text>
+<path class="thin" d="M455.7 294v5"/>
+<text class="mute" x="455.7" y="312" text-anchor="middle">10<tspan dy="-6" font-size="9">−2</tspan></text>
+<path class="thin" d="M532.9 294v5"/>
+<text class="mute" x="532.9" y="312" text-anchor="middle">1</text>
+<path class="thin" d="M610.0 294v5"/>
+<text class="mute" x="610.0" y="312" text-anchor="middle">10<tspan dy="-6" font-size="9">2</tspan></text>
+<path class="dash" d="M532.9 24V294"/>
+<text class="mute" x="610.0" y="18" text-anchor="end">fuera de tolerancia</text>
+<text x="340" y="332" text-anchor="middle">|error| / tolerancia (valores ≤ 10<tspan dy="-6" font-size="9">−12</tspan><tspan dy="6"> se dibujan en el borde izquierdo)</tspan></text>
+<text class="mute" x="60" y="44.0" text-anchor="end">002</text>
+<path class="thin dash" d="M70 40.0H610"/>
+<circle class="pt" cx="522.8" cy="40.0" r="3"/>
+<circle class="pt" cx="468.2" cy="40.0" r="3"/>
+<circle class="pt" cx="527.7" cy="40.0" r="3"/>
+<circle class="pt" cx="479.7" cy="40.0" r="3"/>
+<text class="mute" x="60" y="64.0" text-anchor="end">008</text>
+<path class="thin dash" d="M70 60.0H610"/>
+<circle class="pt" cx="526.8" cy="60.0" r="3"/>
+<circle class="pt" cx="425.8" cy="60.0" r="3"/>
+<text class="mute" x="60" y="84.0" text-anchor="end">009</text>
+<path class="thin dash" d="M70 80.0H610"/>
+<circle class="pt" cx="527.7" cy="80.0" r="3"/>
+<circle class="pt" cx="447.2" cy="80.0" r="3"/>
+<circle class="pt" cx="527.7" cy="80.0" r="3"/>
+<circle class="pt" cx="447.2" cy="80.0" r="3"/>
+<text class="mute" x="60" y="104.0" text-anchor="end">010</text>
+<path class="thin dash" d="M70 100.0H610"/>
+<circle class="pt" cx="526.7" cy="100.0" r="3"/>
+<circle class="pt" cx="476.2" cy="100.0" r="3"/>
+<text class="mute" x="60" y="124.0" text-anchor="end">011</text>
+<path class="thin dash" d="M70 120.0H610"/>
+<circle class="pt" cx="510.2" cy="120.0" r="3"/>
+<circle class="pt" cx="509.5" cy="120.0" r="3"/>
+<circle class="pt" cx="557.1" cy="120.0" r="3"/>
+<circle class="ln" cx="557.1" cy="120.0" r="6.5"/>
+<text class="mute" x="60" y="144.0" text-anchor="end">012</text>
+<path class="thin dash" d="M70 140.0H610"/>
+<circle class="pt" cx="505.4" cy="140.0" r="3"/>
+<circle class="pt" cx="503.2" cy="140.0" r="3"/>
+<text class="mute" x="60" y="164.0" text-anchor="end">013</text>
+<path class="thin dash" d="M70 160.0H610"/>
+<circle class="pt" cx="531.9" cy="160.0" r="3"/>
+<circle class="pt" cx="440.4" cy="160.0" r="3"/>
+<text class="mute" x="60" y="184.0" text-anchor="end">014</text>
+<path class="thin dash" d="M70 180.0H610"/>
+<circle class="pt" cx="524.0" cy="180.0" r="3"/>
+<circle class="pt" cx="70.0" cy="180.0" r="3"/>
+<text class="mute" x="60" y="204.0" text-anchor="end">015</text>
+<path class="thin dash" d="M70 200.0H610"/>
+<circle class="pt" cx="518.7" cy="200.0" r="3"/>
+<circle class="pt" cx="470.4" cy="200.0" r="3"/>
+<text class="mute" x="60" y="224.0" text-anchor="end">024</text>
+<path class="thin dash" d="M70 220.0H610"/>
+<circle class="pt" cx="520.6" cy="220.0" r="3"/>
+<circle class="pt" cx="485.0" cy="220.0" r="3"/>
+<circle class="pt" cx="524.2" cy="220.0" r="3"/>
+<circle class="pt" cx="468.2" cy="220.0" r="3"/>
+<text class="mute" x="60" y="244.0" text-anchor="end">058</text>
+<path class="thin dash" d="M70 240.0H610"/>
+<circle class="pt" cx="474.2" cy="240.0" r="3"/>
+<circle class="pt" cx="506.4" cy="240.0" r="3"/>
+<circle class="pt" cx="481.3" cy="240.0" r="3"/>
+<circle class="pt" cx="506.4" cy="240.0" r="3"/>
+<circle class="pt" cx="520.3" cy="240.0" r="3"/>
+<circle class="pt" cx="512.5" cy="240.0" r="3"/>
+<circle class="pt" cx="517.9" cy="240.0" r="3"/>
+<circle class="pt" cx="517.0" cy="240.0" r="3"/>
+<text class="mute" x="60" y="264.0" text-anchor="end">059</text>
+<path class="thin dash" d="M70 260.0H610"/>
+<circle class="pt" cx="531.6" cy="260.0" r="3"/>
+<circle class="pt" cx="485.7" cy="260.0" r="3"/>
+<text class="mute" x="60" y="284.0" text-anchor="end">060</text>
+<path class="thin dash" d="M70 280.0H610"/>
+<circle class="pt" cx="520.6" cy="280.0" r="3"/>
+<circle class="pt" cx="452.0" cy="280.0" r="3"/>
+</svg><!-- /svg:ver-plasticity --></div>
+        <figcaption><span class="fignum">Figura 4.3.1</span> Cada comparación de los casos plásticos como cociente entre su error y su tolerancia (escala logarítmica). Las cargas de hundimiento se agrupan entre 0.5 y 1: una zapata calculada por elementos finitos sobrestima un poco la carga, y la tolerancia de estos casos es del 2 o el 3 %.</figcaption>
+      </figure>
+
+      <h2 id="what-is-checked"><span class="secnum">4.3.2</span><span class="ht">Qué comprueban estos casos</span><a class="anchor" href="#what-is-checked" aria-label="Enlace a esta sección">#</a></h2>
+      <h3 id="holes"><span class="ht">Huecos</span><a class="anchor" href="#holes" aria-label="Enlace a esta sección">#</a></h3>
+      <p>El caso 002 es el hueco del caso 001 en una roca Mohr–Coulomb perfectamente plástica (c = 3.45 MPa, φ = 30°), una vez con ψ = 0 y otra con ψ = 30°. La solución de Salençon supone que la tensión fuera del plano es la intermedia; cerca de la pared no lo es, así que el desplazamiento de la pared que se toma como referencia es la solución exacta del modelo con esa zona de arista (σ<sub>z</sub> = σ<sub>θ</sub>), un 0.99 % (ψ = 0) y un 1.90 % (ψ = 30°) por encima de la cifra publicada. El caso 024 libera el mismo hueco en dos fases, primero hasta el 20 % de las tensiones in situ y después del todo; el caso 058 repite el 002 con elementos Q8 y Q4.</p>
+      <p>Los casos 011 y 012 son frágiles: la resistencia cae a una residual en cuanto un punto rompe, en Mohr–Coulomb (011) y en Hoek–Brown (012). Comparan las tensiones y el radio de la zona rota con las soluciones analíticas.</p>
+      <h3 id="footings"><span class="ht">Zapatas</span><a class="anchor" href="#footings" aria-label="Enlace a esta sección">#</a></h3>
+      <p>El caso 008 es una zapata corrida rígida y lisa sobre un material de Tresca sin peso, donde la presión de hundimiento es (2 + π)c. Los casos 009 y 014 tienen rozamiento, φ = 20°, y la presión es N<sub>c</sub>c con N<sub>c</sub> = 14.83; el 009 calcula además Drucker–Prager con sus tres ajustes a Mohr–Coulomb, y solo del ajuste en deformación plana se espera la misma carga (la da con un 0.001 % de diferencia, mientras que los conos exterior e interior dan 2.388 y 1.155 veces más). Los casos 010, 015 y 060 son una zapata circular en axisimetría, donde la referencia es 20.1c. Del 013 al 015 son las mismas zapatas dibujadas como modelos y malladas con el mallador general, y el 059 y el 060, las mismas con Q8. La <a class="xref" href="#fig-footing-shear">Figura 4.3.2</a> muestra el mecanismo del caso 014.</p>
+
+      <figure class="fig shot-fig" id="fig-footing-shear">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-zapata-gamma-max.webp" alt="Isolíneas de la deformación de corte máxima bajo una zapata corrida en OGR FEM2D, con la cuña bajo la zapata y el abanico que sale a la superficie a su lado" width="1400" height="840" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 4.3.2</span> El caso 014 abierto en OGR FEM2D 0.0.179: la deformación de corte máxima en la última fase de asiento. La banda sigue el mecanismo de Prandtl, una cuña bajo la zapata y un abanico que sale a la superficie a su lado.</figcaption>
+      </figure>
+
+      <h2 id="findings"><span class="secnum">4.3.3</span><span class="ht">Hallazgos</span><a class="anchor" href="#findings" aria-label="Enlace a esta sección">#</a></h2>
+      <div class="note" id="bench-age"><span class="label">Versión 0.0.179</span><p>Las siete zapatas que se ejecutan en el banco (009, 010, 013, 014, 015, 059 y 060) se volvieron a ejecutar para este manual con la versión 0.0.179 (commit <code>5a0ac34</code>), cada una con su propia malla y de una en una. Las siete cumplen sus tolerancias. Todos los números coinciden, hasta la última cifra que dan los registros de cambios, con las pasadas anteriores de la versión 0.0.37 (009, 010 y 013 a 015) y del estudio de la versión 0.0.87 (059 y 060). El registro de la pasada se guarda con los borradores de este manual.</p></div>
+      <div class="note warn"><span class="label">Decidido después de medir</span><p>En los casos 011 y 012, con el cuarto de corona en deformación plana que describían al principio, ninguna malla cumplía la tolerancia y el error no bajaba al refinar: una caída frágil instantánea no fija una solución única en dos dimensiones. El 2026-12-04 la propietaria pasó los dos casos a una banda axisimétrica de una sola fila (deformación plana del hueco, ε<sub>z</sub> = 0) con 128 elementos. El desplazamiento de la pared del caso 011 queda un 8.5 % por encima de Park y Kim (un 6.8 % por la zona de arista y el resto por el frente) y se conserva solo como información; el caso 012 no compara desplazamientos. En el caso 012 el error no bajó de 32 a 64 elementos, porque el frente cae en el borde de una celda.</p><p>En los casos 008, 059 y 060, las iteraciones de Newton se subieron de 25 a 50 después de medir, porque las últimas fases de las mallas finas no convergían con 25. En el caso 058, Q4 con ψ = 30° no cumplía el 2 % con ninguna de las mallas escritas (−2.93 % con 32 × 128); el caso toma la siguiente, 64 × 256 (−0.82 %). En el caso 060, ninguna malla de la familia escrita cumplía el 3 % (h<sub>0</sub> = 0.25 m dio +3.08 %); el caso toma h<sub>0</sub> = 0.125 m (+1.44 %).</p></div>
+      <div class="note warn"><span class="label">Limitación conocida</span><p>Varias mallas más finas que las que fijan los casos no llegan a la última fase de asiento: las iteraciones de Newton fallan en la meseta de la carga (casos 009, 013 y 014; spec 011 del repositorio). Con ψ = 10°, la zapata del caso 009 no converge en su primera fase y se detiene en el 0.375 de ella con un error de la búsqueda lineal; ese cálculo no tiene criterio y solo se anota. El caso 013 cumple su tolerancia por poco, +1.88 % frente al 2 %.</p></div>
+      <div class="note"><span class="label">Sin validar</span><p>La variante (b) del caso 008, una presión uniforme en lugar de una zapata rígida, se juzga con una banda de ±5 %: que comparte la carga de hundimiento de la zapata rígida está por comprobar en Prandtl (1921) o Hill (1950), que el proyecto todavía no tiene.</p></div>
+
+      <h2 id="cases"><span class="secnum">4.3.4</span><span class="ht">Caso a caso</span><a class="anchor" href="#cases" aria-label="Enlace a esta sección">#</a></h2>
+      <p>En las tablas, <sup>c</sup> marca un valor calculado para este manual con la versión 0.0.179 (commit 5a0ac34); <sup>n</sup> marca un error normalizado por una escala del caso. La «meseta» es la variación relativa de la presión en las dos últimas fases de asiento, que muestra que se ha llegado al hundimiento. Un error con unidad es absoluto: para el radio plástico se compara con el tamaño del elemento en ese radio.</p>
+      <!-- casos:plasticity -->
+      <h3 id="case-002"><span class="ht">Caso 002: Hueco circular en un medio Mohr-Coulomb perfectamente plástico (Salençon)</span><a class="anchor" href="#case-002" aria-label="Enlace a esta sección">#</a></h3>
+      <p>El hueco del caso 001 (a = 1 m, b = 100 m, 30 MPa hidrostáticos) en un material Mohr-Coulomb perfectamente plástico (E = 10 000 MPa, ν = 0.2, c = 3.45 MPa, φ = 30°) con flujo no asociado (ψ = 0°) y asociado (ψ = 30°). El desplazamiento de la pared se compara con la solución exacta del modelo, que incluye la zona de arista σz = σθ cerca de la pared (8.318 mm y 19.447 mm), y la extensión de la zona plástica con el radio de Salençon, R0 = 1.735 m.</p>
+      <p class="case-meta">Referencia (analítica): <a class="cite" href="../reference/bibliography.html#salencon1969">Salençon (1969)</a>, §5, ecs. (2″), (3″) y (9″), p. 235, para las tensiones y el radio plástico; el desplazamiento de la pared es la solución exacta del modelo con la zona de arista, construida con <a class="cite" href="../reference/bibliography.html#desouzaneto2008">de Souza Neto, Perić y Owen (2008)</a>, ecs. (8.58)–(8.59). Análisis: deformación plana, Mohr-Coulomb perfectamente plástico (ψ = 0° y 30°), una fase de excavación en 5 pasos. Malla: T6, cuarto de corona: 32 × 8 con crecimiento 1.140 (ψ = 0°); 64 × 16 con crecimiento 1.068 (ψ = 30°). Medido en la batería de tests (<code>tests/test_validation_cases_v001.py</code>).</p>
+      <figure class="tbl" id="tbl-case-002">
+        <figcaption><span class="fignum">Tabla 4.3.2</span> Caso 002: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>ψ = 0°: ur en r = a (peor nudo)</td><td class="n">0.0083175</td><td>m</td><td class="n">0.0082263</td><td class="n">−1.1 %</td><td class="n">2 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>ψ = 0°: radio plástico R0 (punto de integración plástico más alejado)</td><td class="n">1.735</td><td>m</td><td class="n">1.7284</td><td class="n">0.0066 m</td><td class="n">0.314 m</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>ψ = 30°: ur en r = a (peor nudo)</td><td class="n">0.019447</td><td>m</td><td class="n">0.019162</td><td class="n">−1.47 %</td><td class="n">2 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>ψ = 30°: radio plástico R0 (punto de integración plástico más alejado)</td><td class="n">1.735</td><td>m</td><td class="n">1.7286</td><td class="n">0.00636 m</td><td class="n">0.152 m</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-008"><span class="ht">Caso 008: Zapata corrida sobre un material puramente cohesivo (Tresca) (Prandtl)</span><a class="anchor" href="#case-008" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Una zapata corrida lisa de semiancho b = 3 m sobre un material de Tresca sin peso (Mohr-Coulomb con φ = ψ = 0; E = 250 MPa, ν = 0.2, c = 0.1 MPa), medio dominio de 30 × 30 m. (a) Zapata rígida con asientos impuestos de hasta 32 veces el elástico: la presión media de la última fase se compara con la carga de hundimiento de Prandtl, (2 + π)c = 0.5142 MPa, y tiene que haber llegado a una meseta. (b) Zapata flexible con fases de presión uniforme: con los valores por defecto del programa convergen las fases hasta 0.95(2 + π)c y no converge la de 1.05(2 + π)c.</p>
+      <p class="case-meta">Referencia (analítica): Prandtl (1921) y Hill (1950), a través de <a class="cite" href="../reference/bibliography.html#desouzaneto2008">de Souza Neto, Perić y Owen (2008)</a>, §7.5.4, ec. (7.178), pp. 252–255, y §8.4.3, pp. 346–349. Análisis: deformación plana, Mohr-Coulomb con φ = ψ = 0 (Tresca), fases como totales: (a) 14 fases de asiento impuesto, (b) 5 fases de presión. Malla: T6, rectángulo estructurado graduado (diagonales alternas), h0 = 0.25 m bajo la zapata, crecimiento 1.5^(1/4) = 1.107, W = D = 30 m. Medido en la batería de tests (<code>tests/test_case008_prandtl_v0016.py</code>).</p>
+      <figure class="tbl" id="tbl-case-008">
+        <figcaption><span class="fignum">Tabla 4.3.3</span> Caso 008: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>(a) zapata rígida: presión media con 32 δe, P_lim</td><td class="n">0.51416</td><td>MPa</td><td class="n">0.52131</td><td class="n">+1.39 %</td><td class="n">2 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>(a) meseta: |P(32 δe) − P(24 δe)| / P(32 δe)</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+8.4 × 10⁻⁶<sup>n</sup></td><td class="n">0.5 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>(b) zapata flexible: las fases de 0.4, 0.8, 0.9 y 0.95 (2 + π)c convergen y la de 1.05 (2 + π)c no</td><td class="n">1</td><td>(2 + π)c</td><td class="n">1.0037</td><td class="n">—</td><td class="n">5 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-009"><span class="ht">Caso 009: Zapata corrida sobre un material con cohesión y rozamiento, φ = 20° (Prandtl)</span><a class="anchor" href="#case-009" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Una zapata corrida rígida y lisa de semiancho b = 3 m sobre un material Mohr-Coulomb asociado sin peso (E = 10⁴ MPa, ν = 0.48, c = 0.49 MPa, φ = ψ = 20°), medio dominio de 30 × 30 m, cargada con asientos impuestos de hasta 64 veces el elástico. La presión media de la última fase se compara con la de Prandtl, P_lim = N_c c = 7.269 MPa (N_c = 14.835), y tiene que haber llegado a una meseta. La misma zapata se calcula con Drucker-Prager ajustado en deformación plana, y los ajustes de cono exterior e interior tienen que dar cargas mayores.</p>
+      <p class="case-meta">Referencia (analítica): Prandtl (1921), a través de <a class="cite" href="../reference/bibliography.html#davis2002">Davis y Selvadurai (2002)</a>, ecs. (5.32)–(5.35), pp. 134–135 y p. 177; el planteamiento, <a class="cite" href="../reference/bibliography.html#desouzaneto2008">de Souza Neto, Perić y Owen (2008)</a>, §8.4.3, ecs. (8.148)–(8.151), pp. 347–350. Análisis: deformación plana, Mohr-Coulomb asociado (φ = ψ = 20°) y Drucker-Prager (ajustes en deformación plana, de cono exterior y de cono interior), 16 fases de asiento impuesto como totales. Malla: T6, rectángulo estructurado graduado (diagonales alternas), h0 = 0.25 m, crecimiento 1.5^(1/4) = 1.107, W = D = 30 m; 1924 elementos. Medido en el banco (<code>validacion/banco.py</code>).</p>
+      <figure class="tbl" id="tbl-case-009">
+        <figcaption><span class="fignum">Tabla 4.3.4</span> Caso 009: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>Mohr-Coulomb: presión media con 64 δe, P_lim</td><td class="n">7.269</td><td>MPa</td><td class="n">7.3759</td><td class="n">+1.47 %</td><td class="n">2 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>Mohr-Coulomb: meseta |P(64 δe) − P(48 δe)| / P(64 δe)</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+0.003 %<sup>n</sup></td><td class="n">0.5 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>Drucker-Prager, ajuste en deformación plana: presión media con 64 δe, P_lim</td><td class="n">7.269</td><td>MPa</td><td class="n">7.3759</td><td class="n">+1.47 %</td><td class="n">2 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>Drucker-Prager, ajuste en deformación plana: meseta</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+0.003 %<sup>n</sup></td><td class="n">0.5 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>Drucker-Prager, cono exterior: carga de hundimiento / carga con el ajuste en deformación plana (tiene que ser mayor que 1)</td><td class="n">1</td><td></td><td class="n">2.388</td><td class="n">—</td><td class="n">ninguna</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>Drucker-Prager, cono interior: carga de hundimiento / carga con el ajuste en deformación plana (tiene que ser mayor que 1)</td><td class="n">1</td><td></td><td class="n">1.155</td><td class="n">—</td><td class="n">ninguna</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-010"><span class="ht">Caso 010: Zapata circular sobre un material con cohesión y rozamiento, φ = 20° (Cox, Eason y Hopkins)</span><a class="anchor" href="#case-010" aria-label="Enlace a esta sección">#</a></h3>
+      <p>El análogo axisimétrico del caso 009: una zapata circular rígida y lisa de radio a = 3 m sobre un material Mohr-Coulomb asociado sin peso (E = 10⁴ MPa, ν = 0.48, c = 0.49 MPa, φ = ψ = 20°), dominio de 30 × 30 m en el plano meridiano, cargada con asientos impuestos de hasta 64 veces el elástico. La presión media de la última fase se compara con la solución de líneas de deslizamiento, P_lim = 20.1c = 9.849 MPa, y tiene que haber llegado a una meseta.</p>
+      <p class="case-meta">Referencia (analítica): Cox, Eason y Hopkins (1961), a través de <a class="cite" href="../reference/bibliography.html#desouzaneto2008">de Souza Neto, Perić y Owen (2008)</a>, §8.4.4, ecs. (8.152)–(8.153), pp. 350–351. Análisis: axisimétrico, Mohr-Coulomb asociado (φ = ψ = 20°), 16 fases de asiento impuesto como totales. Malla: T6, rectángulo estructurado graduado en el plano meridiano, h0 = 0.125 m, crecimiento 1.5^(1/8) = 1.052, W = D = 30 m; 7696 elementos. Medido en el banco (<code>validacion/banco.py</code>).</p>
+      <figure class="tbl" id="tbl-case-010">
+        <figcaption><span class="fignum">Tabla 4.3.5</span> Caso 010: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>presión media con 64 δe, P_lim</td><td class="n">9.849</td><td>MPa</td><td class="n">10.053</td><td class="n">+2.07 %</td><td class="n">3 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>meseta |P(64 δe) − P(48 δe)| / P(64 δe)</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+0.017 %<sup>n</sup></td><td class="n">0.5 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-011"><span class="ht">Caso 011: Hueco circular en una roca Mohr-Coulomb elastoplástica frágil (Reed; Park y Kim)</span><a class="anchor" href="#case-011" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Un hueco de radio a = 2 m en una roca Mohr-Coulomb frágil (E = 40 000 MPa, ν = 0.2; pico c = 30 MPa, φ = 30°; residual c = 5 MPa, φ = 30°; ψ = 30°) excavado a partir de una tensión hidrostática de 100 MPa, modelado como una banda axisimétrica con εz = 0 que impone la simetría axial de la solución, con el radio exterior fijo a 40 m. Las tensiones radial y tangencial lejos del frente de la zona rota se comparan con Park y Kim (2006), y las marcas de los puntos de integración tienen que acotar el radio de la zona rota, c = 3.850 m; el desplazamiento de la pared es informativo.</p>
+      <p class="case-meta">Referencia (analítica): <a class="cite" href="../reference/bibliography.html#park2006">Park y Kim (2006)</a>, ecs. (5)–(7) y (13)–(17) para las tensiones y el radio de la zona rota, ecs. (20)–(26) y (34)–(39) para el desplazamiento (su caso 3, según Reed 1986); el anillo finito con u(b) = 0 se dedujo en el proyecto. Análisis: hueco en deformación plana modelado como una banda axisimétrica (εz = 0); Mohr-Coulomb frágil (pico y residual); una fase de excavación en 20 pasos. Malla: T6, banda de una fila a ≤ r ≤ b con 128 elementos radiales, crecimiento 1.69^(1/16) = 1.033. Medido en la batería de tests (<code>tests/test_case_011_v0021.py</code>).</p>
+      <figure class="tbl" id="tbl-case-011">
+        <figcaption><span class="fignum">Tabla 4.3.6</span> Caso 011: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>σr y σθ en los puntos de integración a más de un elemento de c (peor, respecto a q = 100 MPa)</td><td class="n">Park y Kim (2006) en el anillo finito en cada r</td><td>q</td><td class="n">—</td><td class="n">0.00516 q</td><td class="n">0.02 q</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>radio de la zona rota c: punto marcado (residual) más alejado</td><td class="n">3.8503</td><td>m</td><td class="n">3.8699</td><td class="n">0.0196 m</td><td class="n">0.0792 m</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>ua, desplazamiento de la pared (peor nudo; informativo)</td><td class="n">0.081997</td><td>m</td><td class="n">0.088984</td><td class="n">+8.52 %</td><td class="n">2 %</td><td>aceptado</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-012"><span class="ht">Caso 012: Hueco circular en una roca Hoek-Brown elastoplástica frágil (Hoek y Brown)</span><a class="anchor" href="#case-012" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Un hueco de radio a = 1 m en una roca Hoek-Brown frágil (E = 10 000 MPa, ν = 0.25, σci = 100 MPa; pico mb = 2.515, s = 0.003865; residual mb = 0.5, s = 10⁻⁵; a = 0.5) excavado a partir de una tensión hidrostática de 30 MPa, modelado como una banda axisimétrica con εz = 0 y el radio exterior fijo a 20 m. Las tensiones radial y tangencial lejos del frente se comparan con la solución de la zona rota de Hoek y Brown, y las marcas de los puntos de integración tienen que acotar el radio de la zona rota, c = 2.145 m.</p>
+      <p class="case-meta">Referencia (analítica): <a class="cite" href="../reference/bibliography.html#hoek1980">Hoek y Brown (1980)</a>, la zona rota alrededor de un túnel (según Ladanyi), en la notación de <a class="cite" href="../reference/bibliography.html#park2006">Park y Kim (2006)</a>. Análisis: hueco en deformación plana modelado como una banda axisimétrica (εz = 0); Hoek-Brown frágil (pico y residual, a = 1/2); una fase de excavación en 20 pasos. Malla: T6, banda de una fila a ≤ r ≤ b con 128 elementos radiales, crecimiento 1.69^(1/16) = 1.033. Medido en la batería de tests (<code>tests/test_case_012_v0022.py</code>).</p>
+      <figure class="tbl" id="tbl-case-012">
+        <figcaption><span class="fignum">Tabla 4.3.7</span> Caso 012: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>σr y σθ en los puntos de integración a más de un elemento de c (peor, respecto a q = 30 MPa)</td><td class="n">Hoek y Brown (1980) en el anillo finito en cada r</td><td>q</td><td class="n">—</td><td class="n">0.00389 q</td><td class="n">0.02 q</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>radio de la zona rota c: punto marcado (residual) más alejado</td><td class="n">2.1453</td><td>m</td><td class="n">2.1532</td><td class="n">0.00794 m</td><td class="n">0.0467 m</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-013"><span class="ht">Caso 013: Zapata corrida sobre un material sin rozamiento (Tresca) con una malla general, a través del modelo (Prandtl)</span><a class="anchor" href="#case-013" aria-label="Enlace a esta sección">#</a></h3>
+      <p>La variante (a) del caso 008 construida a través del modelo del programa con la malla general graduada: una zapata corrida rígida y lisa de 3 m de semiancho sobre un material de Tresca sin peso (E = 250 MPa, ν = 0.2, c = 0.1 MPa), medio dominio de 30 × 30 m, con asientos impuestos de hasta 32δ (δ = 0.0191 m). La presión media de la última fase se compara con (2 + π)c = 0.5142 MPa y tiene que haber llegado a una meseta.</p>
+      <p class="case-meta">Referencia (analítica): la referencia del caso 008: Prandtl (1921) y Hill (1950), a través de <a class="cite" href="../reference/bibliography.html#desouzaneto2008">de Souza Neto, Perić y Owen (2008)</a>, ec. (7.178). Análisis: deformación plana, Mohr-Coulomb con φ = ψ = 0 (Tresca), 14 fases de asiento impuesto como totales. Malla: T6, malla general graduada con tres ventanas anidadas (tamaños h = 0.5 m, 2h y 4h; 8h fuera de ellas), zapata en tramos de h; 811 elementos. Medido en el banco (<code>validacion/banco.py</code>).</p>
+      <figure class="tbl" id="tbl-case-013">
+        <figcaption><span class="fignum">Tabla 4.3.8</span> Caso 013: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>presión media con 32δ, P_lim</td><td class="n">0.51416</td><td>MPa</td><td class="n">0.52385</td><td class="n">+1.88 %</td><td class="n">2 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>meseta |P(32δ) − P(24δ)| / P(32δ)</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+0.002 %<sup>n</sup></td><td class="n">0.5 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-014"><span class="ht">Caso 014: Zapata corrida sobre un material con cohesión y rozamiento con una malla general, a través del modelo (Prandtl, φ = 20°)</span><a class="anchor" href="#case-014" aria-label="Enlace a esta sección">#</a></h3>
+      <p>La variante Mohr-Coulomb asociada del caso 009 construida a través del modelo del programa con la malla general graduada: una zapata corrida rígida y lisa de 3 m de semiancho sobre un material sin peso con E = 10⁴ MPa, ν = 0.48, c = 0.49 MPa, φ = ψ = 20°, medio dominio de 30 × 30 m, asientos impuestos de hasta 64δ (δ = 0.00402 m). La presión media de la última fase se compara con N_c c = 7.269 MPa y tiene que haber llegado a una meseta.</p>
+      <p class="case-meta">Referencia (analítica): la referencia del caso 009: Prandtl (1921), a través de <a class="cite" href="../reference/bibliography.html#davis2002">Davis y Selvadurai (2002)</a>, ecs. (5.32)–(5.35). Análisis: deformación plana, Mohr-Coulomb asociado (φ = ψ = 20°), 16 fases de asiento impuesto como totales. Malla: T6, malla general graduada con tres ventanas anidadas (tamaños h = 0.25 m, 2h y 4h; 8h fuera de ellas), zapata en tramos de h; 2940 elementos. Medido en el banco (<code>validacion/banco.py</code>).</p>
+      <figure class="tbl" id="tbl-case-014">
+        <figcaption><span class="fignum">Tabla 4.3.9</span> Caso 014: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>presión media con 64δ, P_lim</td><td class="n">7.269</td><td>MPa</td><td class="n">7.3549</td><td class="n">+1.18 %</td><td class="n">2 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>meseta |P(64δ) − P(48δ)| / P(64δ)</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">0<sup>n</sup></td><td class="n">0.5 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-015"><span class="ht">Caso 015: Zapata circular sobre un material con cohesión y rozamiento con una malla general, a través del modelo (Cox, Eason y Hopkins)</span><a class="anchor" href="#case-015" aria-label="Enlace a esta sección">#</a></h3>
+      <p>El caso 010 construido a través del modelo del programa con la malla general graduada: una zapata circular rígida y lisa de 3 m de radio sobre un material Mohr-Coulomb asociado sin peso (E = 10⁴ MPa, ν = 0.48, c = 0.49 MPa, φ = ψ = 20°), dominio axisimétrico de 30 × 30 m, asientos impuestos de hasta 64δ (δ = 0.00307 m). La presión media de la última fase se compara con 20.1c = 9.849 MPa y tiene que haber llegado a una meseta.</p>
+      <p class="case-meta">Referencia (analítica): la referencia del caso 010: Cox, Eason y Hopkins (1961), a través de <a class="cite" href="../reference/bibliography.html#desouzaneto2008">de Souza Neto, Perić y Owen (2008)</a>, §8.4.4. Análisis: axisimétrico, Mohr-Coulomb asociado (φ = ψ = 20°), 16 fases de asiento impuesto como totales. Malla: T6, malla general graduada con tres ventanas anidadas (tamaños h = 0.125 m, 2h y 4h; 8h fuera de ellas), zapata en tramos de h; 11 488 elementos. Medido en el banco (<code>validacion/banco.py</code>).</p>
+      <figure class="tbl" id="tbl-case-015">
+        <figcaption><span class="fignum">Tabla 4.3.10</span> Caso 015: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>presión media con 64δ, P_lim</td><td class="n">9.849</td><td>MPa</td><td class="n">9.9758</td><td class="n">+1.29 %</td><td class="n">3 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>meseta |P(64δ) − P(48δ)| / P(64δ)</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+0.012 %<sup>n</sup></td><td class="n">0.5 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-024"><span class="ht">Caso 024: Hueco en Mohr-Coulomb con relajación antes de liberar el resto (Salençon con presión interior)</span><a class="anchor" href="#case-024" aria-label="Enlace a esta sección">#</a></h3>
+      <p>El hueco del caso 002 con ψ = 0° (a = 1 m, b = 100 m, 30 MPa hidrostáticos; E = 10 000 MPa, ν = 0.2, c = 3.45 MPa, φ = 30°) excavado en dos fases: la primera retiene el 20 % de la fuerza de excavación, lo que equivale a una presión interior de 6 MPa, y la segunda la libera entera. En cada fase, el desplazamiento de la pared y el radio plástico se comparan con la solución de Salençon con presión interior (R0 = 1.226 m y ur(a) = 3.46 mm en la primera fase; los del caso 002 en la segunda).</p>
+      <p class="case-meta">Referencia (analítica): <a class="cite" href="../reference/bibliography.html#salencon1969">Salençon (1969)</a>, §5, con una presión interior; la zona de arista con <a class="cite" href="../reference/bibliography.html#desouzaneto2008">de Souza Neto, Perić y Owen (2008)</a>, ecs. (8.58)–(8.59). Análisis: deformación plana, Mohr-Coulomb perfectamente plástico (ψ = 0°), dos fases (20 % retenido y después liberación completa), 5 pasos cada una. Malla: T6, cuarto de corona de 32 × 8 con crecimiento 1.140 (la malla del caso 002), más un abanico de 8 T6 en el hueco. Medido en la batería de tests (<code>tests/test_case_024_v0043.py</code>).</p>
+      <figure class="tbl" id="tbl-case-024">
+        <figcaption><span class="fignum">Tabla 4.3.11</span> Caso 024: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>fase 1 (20 % retenido, p_i = 6 MPa): ur en r = a (peor nudo)</td><td class="n">0.0034595</td><td>m</td><td class="n">0.0034928</td><td class="n">+0.961 %</td><td class="n">2 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>fase 1: radio plástico R0 (punto plástico más alejado)</td><td class="n">1.2256</td><td>m</td><td class="n">1.2117</td><td class="n">0.0138 m</td><td class="n">0.241 m</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>fase 2 (todo liberado): ur en r = a (peor nudo)</td><td class="n">0.0083175</td><td>m</td><td class="n">0.0082182</td><td class="n">−1.19 %</td><td class="n">2 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>fase 2: radio plástico R0 (punto plástico más alejado)</td><td class="n">1.735</td><td>m</td><td class="n">1.7284</td><td class="n">0.0066 m</td><td class="n">0.314 m</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-058"><span class="ht">Caso 058: Hueco circular en Mohr-Coulomb (Salençon) con elementos Q4 y Q8</span><a class="anchor" href="#case-058" aria-label="Enlace a esta sección">#</a></h3>
+      <p>El caso 002 (a = 1 m, b = 100 m, 30 MPa hidrostáticos; E = 10 000 MPa, ν = 0.2, c = 3.45 MPa, φ = 30°, ψ = 0° y 30°) resuelto con cuadriláteros de ocho nudos (Q8) y de cuatro nudos (Q4) con integración de Gauss 2 × 2. En cada una de las cuatro variantes, el desplazamiento de la pared se compara, con un margen del 2 %, con la solución exacta del modelo con la zona de arista, y el radio plástico con R0 = 1.735 m, con un margen de un elemento.</p>
+      <p class="case-meta">Referencia (analítica): la referencia del caso 002: <a class="cite" href="../reference/bibliography.html#salencon1969">Salençon (1969)</a> y la solución exacta del modelo con la zona de arista. Análisis: deformación plana, Mohr-Coulomb perfectamente plástico (ψ = 0° y 30°), una fase de excavación en 5 pasos; Q4 y Q8 con Gauss 2 × 2. Malla: cuarto de corona: Q8 de 32 × 8 (crecimiento 1.140) para los dos ψ; Q4 de 128 × 32 (crecimiento 1.033) para ψ = 0° y de 256 × 64 (crecimiento 1.017) para ψ = 30°. Medido en la batería de tests (<code>tests/test_cases_057_058_v0087.py</code>).</p>
+      <figure class="tbl" id="tbl-case-058">
+        <figcaption><span class="fignum">Tabla 4.3.12</span> Caso 058: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>Q8, ψ = 0°: ur en r = a (peor nudo)</td><td class="n">0.0083175</td><td>m</td><td class="n">0.0083125</td><td class="n">−0.0604 %</td><td class="n">2 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>Q8, ψ = 0°: radio plástico R0 (punto plástico más alejado)</td><td class="n">1.735</td><td>m</td><td class="n">1.6702</td><td class="n">0.0648 m</td><td class="n">0.314 m</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>Q8, ψ = 30°: ur en r = a (peor nudo)</td><td class="n">0.019447</td><td>m</td><td class="n">0.01943</td><td class="n">−0.092 %</td><td class="n">2 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>Q8, ψ = 30°: radio plástico R0 (punto plástico más alejado)</td><td class="n">1.735</td><td>m</td><td class="n">1.6702</td><td class="n">0.0648 m</td><td class="n">0.314 m</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>Q4, ψ = 0°: ur en r = a (peor nudo)</td><td class="n">0.0083175</td><td>m</td><td class="n">0.0082389</td><td class="n">−0.945 %</td><td class="n">2 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>Q4, ψ = 0°: radio plástico R0 (punto plástico más alejado)</td><td class="n">1.735</td><td>m</td><td class="n">1.7128</td><td class="n">0.0222 m</td><td class="n">0.0746 m</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>Q4, ψ = 30°: ur en r = a (peor nudo)</td><td class="n">0.019447</td><td>m</td><td class="n">0.019288</td><td class="n">−0.818 %</td><td class="n">2 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>Q4, ψ = 30°: radio plástico R0 (punto plástico más alejado)</td><td class="n">1.735</td><td>m</td><td class="n">1.7206</td><td class="n">0.0144 m</td><td class="n">0.037 m</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-059"><span class="ht">Caso 059: Zapata corrida sobre un material de Tresca (Prandtl) con elementos Q8</span><a class="anchor" href="#case-059" aria-label="Enlace a esta sección">#</a></h3>
+      <p>La variante (a) del caso 008 (zapata corrida rígida y lisa de 3 m de semiancho sobre un material de Tresca sin peso, E = 250 MPa, ν = 0.2, c = 0.1 MPa, medio dominio de 30 × 30 m, asientos impuestos de hasta 32 veces el elástico) con cuadriláteros de ocho nudos e integración reducida 2 × 2. La presión media de la última fase se compara con (2 + π)c = 0.5142 MPa y tiene que haber llegado a una meseta.</p>
+      <p class="case-meta">Referencia (analítica): la referencia del caso 008 (<a class="cite" href="../reference/bibliography.html#desouzaneto2008">de Souza Neto, Perić y Owen (2008)</a>, ec. 7.178). Análisis: deformación plana, Mohr-Coulomb con φ = ψ = 0 (Tresca), 14 fases de asiento impuesto como totales; Q8 con Gauss reducido 2 × 2. Malla: Q8, rectángulo estructurado graduado (la malla del caso 008), h0 = 0.25 m, crecimiento 1.5^(1/4) = 1.107, W = D = 30 m; 962 elementos. Medido en el banco (<code>validacion/banco.py</code>).</p>
+      <figure class="tbl" id="tbl-case-059">
+        <figcaption><span class="fignum">Tabla 4.3.13</span> Caso 059: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>presión media con 32 δe, P_lim</td><td class="n">0.51416</td><td>MPa</td><td class="n">0.52367</td><td class="n">+1.85 %</td><td class="n">2 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>meseta |P(32 δe) − P(24 δe)| / P(32 δe)</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+0.03 %<sup>n</sup></td><td class="n">0.5 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-060"><span class="ht">Caso 060: Zapata circular sobre un material con cohesión y rozamiento (Cox et al.) con elementos Q8</span><a class="anchor" href="#case-060" aria-label="Enlace a esta sección">#</a></h3>
+      <p>El caso 010 (zapata circular rígida y lisa de 3 m de radio sobre un material Mohr-Coulomb asociado sin peso, E = 10⁴ MPa, ν = 0.48, c = 0.49 MPa, φ = ψ = 20°, dominio axisimétrico de 30 × 30 m, asientos impuestos de hasta 64 veces el elástico) con cuadriláteros de ocho nudos. La presión media de la última fase se compara con 20.1c = 9.849 MPa y tiene que haber llegado a una meseta.</p>
+      <p class="case-meta">Referencia (analítica): la referencia del caso 010 (<a class="cite" href="../reference/bibliography.html#desouzaneto2008">de Souza Neto, Perić y Owen (2008)</a>, §8.4.4). Análisis: axisimétrico, Mohr-Coulomb asociado (φ = ψ = 20°), 16 fases de asiento impuesto como totales; Q8 con Gauss 2 × 2. Malla: Q8, rectángulo estructurado graduado en el plano meridiano (la malla del caso 010), h0 = 0.125 m, crecimiento 1.5^(1/8) = 1.052, W = D = 30 m; 3848 elementos. Medido en el banco (<code>validacion/banco.py</code>).</p>
+      <figure class="tbl" id="tbl-case-060">
+        <figcaption><span class="fignum">Tabla 4.3.14</span> Caso 060: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>presión media con 64 δe, P_lim</td><td class="n">9.849</td><td>MPa</td><td class="n">9.9908</td><td class="n">+1.44 %</td><td class="n">3 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>meseta |P(64 δe) − P(48 δe)| / P(64 δe)</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+0.004 %<sup>n</sup></td><td class="n">0.5 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <!-- /casos -->
+
+      <h2 id="references"><span class="secnum">4.3.5</span><span class="ht">Referencias</span><a class="anchor" href="#references" aria-label="Enlace a esta sección">#</a></h2>
+      <ul class="refs">
+      <!-- refs:plasticity -->
+        <li><a href="../reference/bibliography.html#davis2002">Davis, R. O. and Selvadurai, A. P. S. (2002)</a>. <i>Plasticity and geomechanics</i>. Cambridge University Press.</li>
+        <li><a href="../reference/bibliography.html#desouzaneto2008">de Souza Neto, E. A., Perić, D. and Owen, D. R. J. (2008)</a>. <i>Computational methods for plasticity: theory and applications</i>. Wiley.</li>
+        <li><a href="../reference/bibliography.html#hoek1980">Hoek, E. and Brown, E. T. (1980)</a>. <i>Underground excavations in rock</i>. Institution of Mining and Metallurgy, London.</li>
+        <li><a href="../reference/bibliography.html#park2006">Park, K.-H. and Kim, Y.-J. (2006)</a>. Analytical solution for a circular opening in an elastic–brittle–plastic rock. <i>International Journal of Rock Mechanics and Mining Sciences</i> 43, 616–622. <a href="https://doi.org/10.1016/j.ijrmms.2005.11.004" target="_blank" rel="noopener">doi:10.1016/j.ijrmms.2005.11.004</a></li>
+        <li><a href="../reference/bibliography.html#salencon1969">Salençon, J. (1969)</a>. Contraction quasi-statique d'une cavité à symétrie sphérique ou cylindrique dans un milieu élasto-plastique. <i>Annales des Ponts et Chaussées</i> IV, 231–236.</li>
+      <!-- /refs -->
+      </ul>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Páginas">
+<a class="prev" href="../../../../es/docs/fem2d/verification/elasticity.html"><span class="label">← Anterior · 4.2</span><b>Casos elásticos</b></a>
+<a class="next" href="../../../../es/docs/fem2d/verification/strength-reduction.html"><span class="label">4.4 · Siguiente →</span><b>Casos de reducción de resistencia</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/es/docs/fem2d/verification/plasticity.html" target="_blank" rel="noopener">Editar esta página ↗</a><a href="https://github.com/samuelsl27/OGR-FEM2D/issues" target="_blank" rel="noopener">Informar de un problema ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="En esta página">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">En esta página</span><ul><li class="h2"><a href="#summary">4.3.1 Los casos de un vistazo</a></li><li class="h2"><a href="#what-is-checked">4.3.2 Qué comprueban estos casos</a></li><li class="h3"><a href="#holes">Huecos</a></li><li class="h3"><a href="#footings">Zapatas</a></li><li class="h2"><a href="#findings">4.3.3 Hallazgos</a></li><li class="h2"><a href="#cases">4.3.4 Caso a caso</a></li><li class="h3"><a href="#case-002">Caso 002: Hueco circular en un medio Mohr-Coulomb perfectamente plástico (Salençon)</a></li><li class="h3"><a href="#case-008">Caso 008: Zapata corrida sobre un material puramente cohesivo (Tresca) (Prandtl)</a></li><li class="h3"><a href="#case-009">Caso 009: Zapata corrida sobre un material con cohesión y rozamiento, φ = 20° (Prandtl)</a></li><li class="h3"><a href="#case-010">Caso 010: Zapata circular sobre un material con cohesión y rozamiento, φ = 20° (Cox, Eason y Hopkins)</a></li><li class="h3"><a href="#case-011">Caso 011: Hueco circular en una roca Mohr-Coulomb elastoplástica frágil (Reed; Park y Kim)</a></li><li class="h3"><a href="#case-012">Caso 012: Hueco circular en una roca Hoek-Brown elastoplástica frágil (Hoek y Brown)</a></li><li class="h3"><a href="#case-013">Caso 013: Zapata corrida sobre un material sin rozamiento (Tresca) con una malla general, a través del modelo (Prandtl)</a></li><li class="h3"><a href="#case-014">Caso 014: Zapata corrida sobre un material con cohesión y rozamiento con una malla general, a través del modelo (Prandtl, φ = 20°)</a></li><li class="h3"><a href="#case-015">Caso 015: Zapata circular sobre un material con cohesión y rozamiento con una malla general, a través del modelo (Cox, Eason y Hopkins)</a></li><li class="h3"><a href="#case-024">Caso 024: Hueco en Mohr-Coulomb con relajación antes de liberar el resto (Salençon con presión interior)</a></li><li class="h3"><a href="#case-058">Caso 058: Hueco circular en Mohr-Coulomb (Salençon) con elementos Q4 y Q8</a></li><li class="h3"><a href="#case-059">Caso 059: Zapata corrida sobre un material de Tresca (Prandtl) con elementos Q8</a></li><li class="h3"><a href="#case-060">Caso 060: Zapata circular sobre un material con cohesión y rozamiento (Cox et al.) con elementos Q8</a></li><li class="h2"><a href="#references">4.3.5 Referencias</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Imprimir esta página</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Proyecto</div><div class="v">OpenGeoRock · software geotécnico de código abierto</div></div>
+      <div><div class="k">Institución</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Disponibles</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span> · SupraBlock <span data-v="suprablock">0.1.0</span></div></div>
+      <div><div class="k">Revisión</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio"><img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Programas de geotecnia de código abierto, desarrollados en la Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/fem2d/verification/plasticity.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/fem2d/verification/plasticity.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      </div>
+      <div>
+        <h5 class="fam-key fam-materials"><a href="../../../../es/products/materials.html">Materiales</a></h5>
+        <ul><li><a href="../../../../es/products/data.html">OGR Data</a></li></ul>
+        <h5 class="fam-key fam-limit-equilibrium mt-m"><a href="../../../../es/products/limit-equilibrium.html">Equilibrio límite</a></h5>
+        <ul><li><a href="../../../../es/products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5 class="fam-key fam-finite-elements"><a href="../../../../es/products/finite-elements.html">Elementos finitos</a></h5>
+        <ul><li><a href="../../../../es/products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="fam-key fam-blocks mt-m"><a href="../../../../es/products/blocks.html">Cuñas y bloques</a></h5>
+        <ul><li><a href="../../../../es/products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../../es/products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Recursos</h5>
+        <ul><li><a href="../../../../es/docs/index.html">Documentación</a></li><li><a href="../../../../es/download/index.html">Descargas</a></li><li><a href="../../../../es/ai/index.html">IA y MCP</a></li><li><a href="../../../../es/examples/index.html">Ejemplos</a></li><li><a href="../../../../es/verification/index.html">Verificación</a></li></ul>
+      </div>
+      <div>
+        <h5>Proyecto</h5>
+        <ul><li><a href="../../../../es/about/index.html">El proyecto</a></li><li><a href="../../../../es/about/index.html#cite">Cómo citar</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Correo</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · Los programas de OpenGeoRock son software libre (licencia AGPL-3.0 o posterior) y se distribuyen sin ninguna garantía.</span>
+      <span>Versiones preliminares · revisión del 2026-12-08</span>
+    </div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>

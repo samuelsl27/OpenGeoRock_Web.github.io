@@ -1,0 +1,604 @@
+<!doctype html>
+<html class="no-js" lang="es" data-root="../../../../">
+<head>
+<meta charset="utf-8">
+<title>Casos de reducción de resistencia — documentación de OGR FEM2D</title>
+<meta name="description" content="Doce casos de validación de la reducción de la resistencia al corte de OGR FEM2D: la presión de Prandtl, los taludes de Griffiths y Lane, ACADS 1(a) y 1(b), Arai y Tagyo, un talud sumergido, un talud pseudoestático, un terraplén sobre arcilla con resistencia creciente con la profundidad y una envolvente potencial.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/es/docs/fem2d/verification/strength-reduction.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/fem2d/verification/strength-reduction.html">
+<link rel="alternate" hreflang="es" href="https://opengeorock.org/es/docs/fem2d/verification/strength-reduction.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/fem2d/verification/strength-reduction.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="Casos de reducción de resistencia — documentación de OGR FEM2D">
+<meta property="og:description" content="Doce casos de validación de la reducción de la resistencia al corte de OGR FEM2D: la presión de Prandtl, los taludes de Griffiths y Lane, ACADS 1(a) y 1(b), Arai y Tagyo, un talud sumergido, un talud pseudoestático, un terraplén sobre arcilla con resistencia creciente con la profundidad y una envolvente potencial.">
+<meta property="og:url" content="https://opengeorock.org/es/docs/fem2d/verification/strength-reduction.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../../assets/css/docs.css">
+<script src="../../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio">
+      <img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Productos <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Productos · siete programas en cuatro familias</span><a class="label" href="../../../../es/products/index.html">Todos los productos →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col fam-materials">
+              <a class="fam-label fam-key" href="../../../../es/products/materials.html"><b>Materiales</b></a>
+              <a class="mega-item" href="../../../../es/products/data.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Disponible · 0.1.3</span></b><span class="d">Propiedades resistentes de rocas y suelos</span></span></a>
+              <a class="mega-shot" href="../../../../es/products/data.html" tabindex="-1"><img src="../../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, ajustes de laboratorio</p>
+            </div>
+            <div class="mega-col fam-limit-equilibrium">
+              <a class="fam-label fam-key" href="../../../../es/products/limit-equilibrium.html"><b>Equilibrio límite</b></a>
+              <a class="mega-item" href="../../../../es/products/slip2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Disponible · 0.1.549</span></b><span class="d">Estabilidad de taludes en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planificado</span></b><span class="d">Superficies de rotura en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-finite-elements">
+              <a class="fam-label fam-key" href="../../../../es/products/finite-elements.html"><b>Elementos finitos</b></a>
+              <a class="mega-item" href="../../../../es/products/fem2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">En desarrollo · 0.0.179</span></b><span class="d">Tensión, deformación y túneles en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planificado</span></b><span class="d">Elementos finitos en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-blocks">
+              <a class="fam-label fam-key" href="../../../../es/products/blocks.html"><b>Cuñas y bloques</b></a>
+              <a class="mega-item" href="../../../../es/products/suprablock.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="34" height="34"><span><b>OGR SupraBlock <span class="st live">Disponible · 0.1.0</span></b><span class="d">Rotura plana, en cuña y por vuelco en taludes de roca</span></span></a>
+              <a class="mega-item" href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">En desarrollo</span></b><span class="d">Cuñas alrededor de excavaciones subterráneas</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Últimas versiones</span>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Slip2D/releases/latest" target="_blank" rel="noopener"><span><b>OGR Slip2D</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Data/releases/latest" target="_blank" rel="noopener"><span><b>OGR Data</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-SupraBlock/releases/latest" target="_blank" rel="noopener"><span><b>OGR SupraBlock</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../../es/download/index.html">Todas las descargas <span>→</span></a></li>
+                <li><a href="../../../../es/ai/index.html">IA y servidor MCP <span>→</span></a></li>
+                <li><a href="../../../../es/docs/index.html">Documentación por programa <span>→</span></a></li>
+                <li><a href="../../../../es/verification/index.html">Verificación <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+      <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+      <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+      <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+      <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+      <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/fem2d/verification/strength-reduction.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/fem2d/verification/strength-reduction.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock en GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Principal (móvil)">
+    <span class="label fam-key fam-materials">Materiales</span>
+    <a href="../../../../es/products/data.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label fam-key fam-limit-equilibrium">Equilibrio límite</span>
+    <a href="../../../../es/products/slip2d.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label fam-key fam-finite-elements">Elementos finitos</span>
+    <a href="../../../../es/products/fem2d.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.179</small></a>
+    <span class="label fam-key fam-blocks">Cuñas y bloques</span>
+    <a href="../../../../es/products/suprablock.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="28" height="28">OGR SupraBlock<small>0.1.0</small></a>
+    <a href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>En desarrollo</small></a>
+    <span class="label">Recursos</span>
+    <a href="../../../../es/products/index.html" data-nav="products">Todos los productos</a>
+    <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+    <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+    <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+    <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+    <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+    <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/fem2d/verification/strength-reduction.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/fem2d/verification/strength-reduction.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Buscar en la documentación  /" aria-label="Buscar en la documentación" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programas"><a href="../../../../es/docs/data/index.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../../es/docs/slip2d/index.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><a href="../../../../es/docs/fem2d/index.html" aria-current="true"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>0.0.179</small></a><a href="../../../../es/docs/suprablock/index.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>0.1.0</small></a><a href="../../../../es/docs/infrablock/index.html"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
+<nav class="doc-nav" aria-label="Documentación">
+<a class="home" href="../../../../es/docs/fem2d/index.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"> OGR FEM2D</a>
+<span class="prog-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span>
+<details open><summary>1 · Primeros pasos</summary><ul>
+<li><a href="../../../../es/docs/fem2d/getting-started/installation.html"><span class="n">1.1</span><span>Instalación</span></a></li>
+<li><a href="../../../../es/docs/fem2d/getting-started/quick-start.html"><span class="n">1.2</span><span>Inicio rápido</span></a></li>
+<li><a href="../../../../es/docs/fem2d/getting-started/interface.html"><span class="n">1.3</span><span>La interfaz</span></a></li>
+</ul></details>
+<details open><summary>2 · Guía de usuario</summary><ul>
+<li><a href="../../../../es/docs/fem2d/user-guide/files-and-project.html"><span class="n">2.1</span><span>Archivos y ajustes del proyecto</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/boundaries.html"><span class="n">2.2</span><span>Contornos</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/mesh.html"><span class="n">2.3</span><span>Malla</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/materials.html"><span class="n">2.4</span><span>Materiales</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/loading-and-restraints.html"><span class="n">2.5</span><span>Cargas y restricciones</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/stages.html"><span class="n">2.6</span><span>Fases</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/groundwater.html"><span class="n">2.7</span><span>Agua subterránea</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/support.html"><span class="n">2.8</span><span>Sostenimiento</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/joints-and-interfaces.html"><span class="n">2.9</span><span>Juntas, interfaces y pilotes</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/analysis.html"><span class="n">2.10</span><span>Cálculo</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/dynamic.html"><span class="n">2.11</span><span>Análisis dinámico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/thermal.html"><span class="n">2.12</span><span>Análisis térmico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/statistics.html"><span class="n">2.13</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/results.html"><span class="n">2.14</span><span>Resultados</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/view-edit-tools.html"><span class="n">2.15</span><span>View, Edit, Tools, Window y Help</span></a></li>
+</ul></details>
+<details open><summary>3 · Manual de teoría</summary><ul>
+<li><a href="../../../../es/docs/fem2d/theory/formulation.html"><span class="n">3.1</span><span>Formulación</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/elements.html"><span class="n">3.2</span><span>Elementos</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/solution.html"><span class="n">3.3</span><span>Solución de las ecuaciones no lineales</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/plasticity.html"><span class="n">3.4</span><span>Plasticidad y actualización de tensiones</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/hoek-brown.html"><span class="n">3.5</span><span>Hoek–Brown y la curva potencial</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/advanced-models.html"><span class="n">3.6</span><span>Modelos constitutivos avanzados</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/strength-reduction.html"><span class="n">3.7</span><span>Reducción de la resistencia al corte</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/stages.html"><span class="n">3.8</span><span>Tensión inicial y fases constructivas</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/groundwater.html"><span class="n">3.9</span><span>Agua subterránea y tensión efectiva</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/consolidation.html"><span class="n">3.10</span><span>Consolidación y análisis no drenado</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/structural-elements.html"><span class="n">3.11</span><span>Elementos estructurales: revestimientos, bulones y pilotes</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/joints-and-interfaces.html"><span class="n">3.12</span><span>Juntas, interfaces y elementos infinitos</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/dynamics.html"><span class="n">3.13</span><span>Análisis dinámico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/thermal.html"><span class="n">3.14</span><span>Análisis térmico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/probabilistic.html"><span class="n">3.15</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/meshing.html"><span class="n">3.16</span><span>Mallado</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/rust-engine.html"><span class="n">3.17</span><span>El motor en Rust</span></a></li>
+</ul></details>
+<details open><summary>4 · Verificación</summary><ul>
+<li><a href="../../../../es/docs/fem2d/verification/methodology.html"><span class="n">4.1</span><span>Cómo se valida OGR FEM2D</span></a></li>
+<li><a href="../../../../es/docs/fem2d/verification/elasticity.html"><span class="n">4.2</span><span>Casos elásticos</span></a></li>
+<li><a href="../../../../es/docs/fem2d/verification/plasticity.html"><span class="n">4.3</span><span>Casos plásticos: cavidades y zapatas</span></a></li>
+<li><a href="../../../../es/docs/fem2d/verification/strength-reduction.html" aria-current="page"><span class="n">4.4</span><span>Casos de reducción de resistencia</span></a><ol class="subs"><li><a href="#summary"><span class="n">4.4.1</span><span>Los casos de un vistazo</span></a></li><li><a href="#what-is-checked"><span class="n">4.4.2</span><span>Qué comprueban estos casos</span></a></li><li><a href="#findings"><span class="n">4.4.3</span><span>Hallazgos</span></a></li><li><a href="#cases"><span class="n">4.4.4</span><span>Caso a caso</span></a></li><li><a href="#references"><span class="n">4.4.5</span><span>Referencias</span></a></li></ol></li>
+<li><a href="../../../../es/docs/fem2d/verification/structures-and-joints.html"><span class="n">4.5</span><span>Estructuras, juntas e interfaces</span></a></li>
+<li><a href="../../../../es/docs/fem2d/verification/water-and-consolidation.html"><span class="n">4.6</span><span>Casos de agua subterránea y consolidación</span></a></li>
+<li><a href="../../../../es/docs/fem2d/verification/constitutive-models.html"><span class="n">4.7</span><span>Casos de modelos constitutivos</span></a></li>
+<li><a href="../../../../es/docs/fem2d/verification/dynamics-and-thermal.html"><span class="n">4.8</span><span>Casos dinámicos y térmicos</span></a></li>
+</ul></details>
+<details open><summary>5 · Referencia</summary><ul>
+<li><a href="../../../../es/docs/fem2d/reference/file-format.html"><span class="n">5.1</span><span>Formatos de archivo</span></a></li>
+<li><a href="../../../../es/docs/fem2d/reference/python-api.html"><span class="n">5.2</span><span>API de Python</span></a></li>
+<li><a href="../../../../es/docs/fem2d/reference/cli.html"><span class="n">5.3</span><span>Línea de órdenes</span></a></li>
+<li><a href="../../../../es/docs/fem2d/reference/mcp.html"><span class="n">5.4</span><span>Servidor MCP</span></a></li>
+<li><a href="../../../../es/docs/fem2d/reference/notation.html"><span class="n">5.5</span><span>Notación, unidades y signos</span></a></li>
+<li><a href="../../../../es/docs/fem2d/reference/bibliography.html"><span class="n">5.6</span><span>Bibliografía</span></a></li>
+</ul></details>
+<details open><summary>Tutoriales</summary><ul>
+<li><a class="nonum" href="../../../../es/docs/fem2d/tutorials/01-circular-tunnel.html"><span>Un túnel circular en roca elástica</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/fem2d/tutorials/02-slope-strength-reduction.html"><span>El factor de seguridad de un talud</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/fem2d/tutorials/03-confined-well.html"><span>Filtración hacia un pozo en un acuífero confinado</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contenido</button>
+<nav class="crumbs label" aria-label="Ruta de navegación"><a href="../../../../es/docs/index.html">Documentación</a><span aria-hidden="true">/</span><a href="../../../../es/docs/fem2d/index.html">OGR FEM2D</a><span aria-hidden="true">/</span><span>4 · Verificación</span></nav>
+<div class="chapter label">4.4</div>
+<h1>Casos de reducción de resistencia</h1>
+<div class="meta label"><span>Válido para OGR FEM2D <span data-v="fem2d">0.0.179</span></span><span class="meta-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <p class="lede">Doce casos comprueban el método de reducción de resistencia de OGR FEM2D, descrito en <a href="../theory/strength-reduction.html">la teoría de la reducción de resistencia</a>. Dos de ellos tienen respuesta exacta, una carga a una fracción conocida de la presión de hundimiento de Prandtl; los otros diez son taludes cuyo factor de seguridad se publicó o se acordó en un ejercicio comparativo. Todos se ejecutan en el banco, porque una búsqueda cuesta de unos minutos a una hora con la malla del caso.</p>
+
+      <h2 id="summary"><span class="secnum">4.4.1</span><span class="ht">Los casos de un vistazo</span><a class="anchor" href="#summary" aria-label="Enlace a esta sección">#</a></h2>
+      <p>El factor que se compara es el crítico de la búsqueda, y el banco toma los dos extremos del intervalo final (de 0.002 de ancho): cada extremo tiene que quedar dentro de la tolerancia. Once casos cumplen sus tolerancias; la variante (a) del caso 054 la supera y la propietaria la aceptó hasta el 5.5 % (<a class="xref" href="#tbl-summary-strength-reduction">Tabla 4.4.1</a>).</p>
+      <!-- resumen:strength-reduction -->
+      <figure class="tbl" id="tbl-summary-strength-reduction">
+        <figcaption><span class="fignum">Tabla 4.4.1</span> Los casos de esta página. El peor cociente es el mayor |error|/tolerancia entre las comparaciones del caso que tienen tolerancia; por debajo de 1, la comparación se cumple.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Caso</th><th>Título</th><th>Referencia</th><th>Elemento</th><th>Peor cociente</th><th>Veredicto</th><th>Medido con</th></tr></thead>
+            <tbody>
+              <tr><td><a href="#case-016">016</a></td><td>Reducción de resistencia bajo la presión de Prandtl, material sin rozamiento (Tresca)</td><td>analítica</td><td>T6</td><td class="n">0.42</td><td>cumple</td><td>0.0.179</td></tr>
+              <tr><td><a href="#case-017">017</a></td><td>Reducción de resistencia bajo la presión de Prandtl, con cohesión y rozamiento</td><td>analítica</td><td>T6</td><td class="n">0.37</td><td>cumple</td><td>0.0.179</td></tr>
+              <tr><td><a href="#case-018">018</a></td><td>Talud de arcilla sin drenaje sobre una capa de cimiento (Griffiths y Lane, ejemplo 3)</td><td>publicada</td><td>T6</td><td class="n">0.43</td><td>cumple</td><td>0.0.179</td></tr>
+              <tr><td><a href="#case-019">019</a></td><td>Talud con cohesión y rozamiento sin capa de cimiento (Griffiths y Lane, ejemplo 1)</td><td>publicada</td><td>T6</td><td class="n">0.3</td><td>cumple</td><td>0.0.179</td></tr>
+              <tr><td><a href="#case-020">020</a></td><td>Problema ACADS 1(a) por reducción de resistencia</td><td>comparación</td><td>T6</td><td class="n">0.094</td><td>cumple</td><td>0.0.179</td></tr>
+              <tr><td><a href="#case-021">021</a></td><td>Arai y Tagyo (1985), ejemplo 1, por reducción de resistencia</td><td>comparación</td><td>T6</td><td class="n">0.47</td><td>cumple</td><td>0.0.179</td></tr>
+              <tr><td><a href="#case-022">022</a></td><td>Talud sumergido (Duncan, Wright y Brandon 2014) por reducción de resistencia</td><td>publicada</td><td>T6</td><td class="n">0.13</td><td>cumple</td><td>0.0.179</td></tr>
+              <tr><td><a href="#case-023">023</a></td><td>Arai y Tagyo (1985), ejemplo 3, con nivel freático, por reducción de resistencia</td><td>comparación</td><td>T6</td><td class="n">0.3</td><td>cumple</td><td>0.0.179</td></tr>
+              <tr><td><a href="#case-053">053</a></td><td>Talud con carga sísmica pseudoestática (Loukidis et al. 2003, ejemplo 1)</td><td>publicada</td><td>T6</td><td class="n">0.2</td><td>cumple</td><td>0.0.179</td></tr>
+              <tr><td><a href="#case-054">054</a></td><td>Terraplén sobre arcilla con resistencia sin drenaje creciente con la profundidad (Duncan y Wright 2005)</td><td>publicada</td><td>T6</td><td class="n">1.1</td><td>aceptado</td><td>0.0.179</td></tr>
+              <tr><td><a href="#case-055">055</a></td><td>Talud con una envolvente de resistencia potencial frente a Mohr–Coulomb (Baker 2003, ejemplos 1 y 3)</td><td>publicada</td><td>T6</td><td class="n">0.99</td><td>cumple</td><td>0.0.179</td></tr>
+              <tr><td><a href="#case-056">056</a></td><td>Problema ACADS 1(b): talud con una banda de grietas de tracción llenas de agua</td><td>comparación</td><td>T6</td><td class="n">0.27</td><td>cumple</td><td>0.0.179</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <!-- /resumen -->
+
+      <figure class="fig" id="fig-ver-strength-reduction">
+        <div class="art"><!-- svg:ver-strength-reduction --><svg class="dg" id="fig-ver-strength-reduction-svg" viewBox="0 0 640 320" role="img" aria-labelledby="fig-ver-strength-reduction-t"><title id="fig-ver-strength-reduction-t">Casos de reducción de resistencia: cociente entre el error y la tolerancia de cada comparación de cada caso, en escala logarítmica; un anillo marca una comparación fuera de su tolerancia</title>
+<rect class="s0" x="532.9" y="24" width="77.1" height="250"/>
+<path class="thin" d="M70 274H610"/>
+<path class="thin" d="M70.0 274v5"/>
+<text class="mute" x="70.0" y="292" text-anchor="middle">10<tspan dy="-6" font-size="9">−12</tspan></text>
+<path class="thin" d="M147.1 274v5"/>
+<text class="mute" x="147.1" y="292" text-anchor="middle">10<tspan dy="-6" font-size="9">−10</tspan></text>
+<path class="thin" d="M224.3 274v5"/>
+<text class="mute" x="224.3" y="292" text-anchor="middle">10<tspan dy="-6" font-size="9">−8</tspan></text>
+<path class="thin" d="M301.4 274v5"/>
+<text class="mute" x="301.4" y="292" text-anchor="middle">10<tspan dy="-6" font-size="9">−6</tspan></text>
+<path class="thin" d="M378.6 274v5"/>
+<text class="mute" x="378.6" y="292" text-anchor="middle">10<tspan dy="-6" font-size="9">−4</tspan></text>
+<path class="thin" d="M455.7 274v5"/>
+<text class="mute" x="455.7" y="292" text-anchor="middle">10<tspan dy="-6" font-size="9">−2</tspan></text>
+<path class="thin" d="M532.9 274v5"/>
+<text class="mute" x="532.9" y="292" text-anchor="middle">1</text>
+<path class="thin" d="M610.0 274v5"/>
+<text class="mute" x="610.0" y="292" text-anchor="middle">10<tspan dy="-6" font-size="9">2</tspan></text>
+<path class="dash" d="M532.9 24V274"/>
+<text class="mute" x="610.0" y="18" text-anchor="end">fuera de tolerancia</text>
+<text x="340" y="312" text-anchor="middle">|error| / tolerancia (valores ≤ 10<tspan dy="-6" font-size="9">−12</tspan><tspan dy="6"> se dibujan en el borde izquierdo)</tspan></text>
+<text class="mute" x="60" y="44.0" text-anchor="end">016</text>
+<path class="thin dash" d="M70 40.0H610"/>
+<circle class="pt" cx="517.1" cy="40.0" r="3"/>
+<circle class="pt" cx="518.1" cy="40.0" r="3"/>
+<circle class="pt" cx="70.0" cy="40.0" r="3"/>
+<text class="mute" x="60" y="64.0" text-anchor="end">017</text>
+<path class="thin dash" d="M70 60.0H610"/>
+<circle class="pt" cx="516.1" cy="60.0" r="3"/>
+<circle class="pt" cx="513.2" cy="60.0" r="3"/>
+<text class="mute" x="60" y="84.0" text-anchor="end">018</text>
+<path class="thin dash" d="M70 80.0H610"/>
+<circle class="pt" cx="518.6" cy="80.0" r="3"/>
+<text class="mute" x="60" y="104.0" text-anchor="end">019</text>
+<path class="thin dash" d="M70 100.0H610"/>
+<circle class="pt" cx="512.9" cy="100.0" r="3"/>
+<text class="mute" x="60" y="124.0" text-anchor="end">020</text>
+<path class="thin dash" d="M70 120.0H610"/>
+<circle class="pt" cx="493.3" cy="120.0" r="3"/>
+<text class="mute" x="60" y="144.0" text-anchor="end">021</text>
+<path class="thin dash" d="M70 140.0H610"/>
+<circle class="pt" cx="520.4" cy="140.0" r="3"/>
+<text class="mute" x="60" y="164.0" text-anchor="end">022</text>
+<path class="thin dash" d="M70 160.0H610"/>
+<circle class="pt" cx="498.7" cy="160.0" r="3"/>
+<circle class="pt" cx="498.7" cy="160.0" r="3"/>
+<text class="mute" x="60" y="184.0" text-anchor="end">023</text>
+<path class="thin dash" d="M70 180.0H610"/>
+<circle class="pt" cx="512.8" cy="180.0" r="3"/>
+<text class="mute" x="60" y="204.0" text-anchor="end">053</text>
+<path class="thin dash" d="M70 200.0H610"/>
+<circle class="pt" cx="505.5" cy="200.0" r="3"/>
+<circle class="pt" cx="505.5" cy="200.0" r="3"/>
+<text class="mute" x="60" y="224.0" text-anchor="end">054</text>
+<path class="thin dash" d="M70 220.0H610"/>
+<circle class="pt" cx="534.4" cy="220.0" r="3"/>
+<circle class="ln" cx="534.4" cy="220.0" r="6.5"/>
+<circle class="pt" cx="528.9" cy="220.0" r="3"/>
+<circle class="pt" cx="524.1" cy="220.0" r="3"/>
+<circle class="pt" cx="518.7" cy="220.0" r="3"/>
+<text class="mute" x="60" y="244.0" text-anchor="end">055</text>
+<path class="thin dash" d="M70 240.0H610"/>
+<circle class="pt" cx="499.7" cy="240.0" r="3"/>
+<circle class="pt" cx="521.7" cy="240.0" r="3"/>
+<circle class="pt" cx="487.3" cy="240.0" r="3"/>
+<circle class="pt" cx="523.5" cy="240.0" r="3"/>
+<circle class="pt" cx="524.5" cy="240.0" r="3"/>
+<circle class="pt" cx="532.8" cy="240.0" r="3"/>
+<text class="mute" x="60" y="264.0" text-anchor="end">056</text>
+<path class="thin dash" d="M70 260.0H610"/>
+<circle class="pt" cx="511.0" cy="260.0" r="3"/>
+</svg><!-- /svg:ver-strength-reduction --></div>
+        <figcaption><span class="fignum">Figura 4.4.1</span> Cada comparación de los casos de reducción de resistencia como cociente entre su error y su tolerancia (escala logarítmica). El anillo es la variante (a) del caso 054, aceptada por encima de su tolerancia del 5 %. Los valores son los de la pasada del banco con la versión 0.0.179.</figcaption>
+      </figure>
+
+      <h2 id="what-is-checked"><span class="secnum">4.4.2</span><span class="ht">Qué comprueban estos casos</span><a class="anchor" href="#what-is-checked" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Los casos 016 y 017 cargan una faja con una presión q menor que la de hundimiento, q<sub>c</sub>, y buscan el factor que rebaja la resistencia hasta ella. Con un material de Tresca, la respuesta es q<sub>c</sub>/q (1 y 0.8 en las dos variantes); con rozamiento, es el F para el que N<sub>c</sub>(φ/F) c/F es igual a q. La identidad F<sub>a</sub>q<sub>a</sub> = F<sub>b</sub>q<sub>b</sub> del caso 016 se cumple exactamente en la salida del banco, porque las dos variantes encuentran la misma resistencia reducida.</p>
+      <p>Del caso 018 al 023 están los taludes clásicos: el talud de arcilla sin drenaje sobre una capa de cimiento y el talud con cohesión y rozamiento de <a class="cite" href="../reference/bibliography.html#griffiths1999">Griffiths y Lane (1999)</a>, ACADS 1(a), los ejemplos primero y tercero de Arai y Tagyo (1985), el último con nivel freático, y un talud bajo 30 y 60 ft de agua en reposo, donde las dos alturas tienen que dar el mismo factor. Los casos 053 a 056 añaden lo que el programa ofrece además: un coeficiente sísmico pseudoestático (053), una resistencia sin drenaje que crece con la profundidad (054), una envolvente de resistencia potencial comparada con su tangente de Mohr–Coulomb (055) y una banda de grietas de tracción llenas de agua (056).</p>
+      <p>Cuatro de los casos son comparaciones y no validaciones: ACADS 1(a) y Arai y Tagyo dan factores de equilibrio límite de otros programas o de búsquedas de 1985, y el caso 056 se compara con el factor de equilibrio límite del mismo modelo calculado por OGR Slip2D. En los casos 021 y 023, la reducción de resistencia queda a un 0.4 % y un 0.08 % de OGR Slip2D, que encuentra una superficie más crítica que el artículo de 1985.</p>
+
+      <figure class="fig shot-fig" id="fig-slope-shear">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-portada-talud-ssr-gamma-max.webp" alt="Isolíneas de la deformación de corte máxima en un talud en la prueba crítica de la reducción de resistencia en OGR FEM2D, con una banda que va del pie a la coronación" width="1400" height="840" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 4.4.2</span> El caso 019 abierto en OGR FEM2D 0.0.179: la deformación de corte máxima en la prueba crítica de la reducción de resistencia, F = 1.391, con la banda del mecanismo desde el pie hasta la coronación.</figcaption>
+      </figure>
+
+      <h2 id="findings"><span class="secnum">4.4.3</span><span class="ht">Hallazgos</span><a class="anchor" href="#findings" aria-label="Enlace a esta sección">#</a></h2>
+      <div class="note"><span class="label">Versión 0.0.179</span><p>Los doce casos se volvieron a ejecutar en el banco para este manual con la versión 0.0.179 (commit <code>5a0ac34</code>), de uno en uno. Los doce cumplen sus tolerancias y se detienen por <code>found</code>. Cada intervalo final coincide, hasta la última cifra que imprime el banco, con el de las pasadas anteriores de las versiones 0.0.37 (016 a 023), 0.0.81 (053 y 055) y 0.0.82 (054 y 056).</p></div>
+      <div class="note warn"><span class="label">Aceptado por encima de la tolerancia</span><p>Caso 054, variante (a) (sin aumento de la resistencia con la profundidad): el intervalo de la búsqueda queda entre un +5.21 % y un +5.47 % de 0.75, por encima del 5 % escrito antes de medir. La propietaria lo aceptó el 2026-12-12 hasta el 5.5 %, sin cambiar la tolerancia, porque el factor de equilibrio límite del mismo modelo en OGR Slip2D reproduce la referencia (0.755) y la malla está convergida (0.787 con H/20). El banco informa de la aceptación junto con el resultado.</p></div>
+      <div class="note warn"><span class="label">Decidido después de medir</span><p>En el caso 056, frente al árbitro del ejercicio (1.65), la reducción de resistencia daba −5.3 %, fuera del 5 %. El factor de equilibrio límite del mismo modelo es 1.584 con las grietas llenas de agua y de 1.650 a 1.669 con ellas secas, así que el 1.65 del árbitro corresponde a las grietas secas; el 2026-12-11 la comparación pasó a 1.584, con la misma tolerancia. En seco, la reducción de resistencia da 1.645. En los casos 018 a 021, el criterio escrito antes de medir tomaba la malla más gruesa que cumplía la tolerancia; F seguía bajando al refinar (1.461, 1.455 y 1.451 con H/5, H/10 y H/20 en el caso 018), y el 2026-12-06 la propietaria tomó la más fina, H/20. Las tolerancias no cambiaron.</p></div>
+      <div class="note warn"><span class="label">Limitación conocida</span><p>Con c = 0 en una superficie libre, el motor de cálculo falla de una manera que todavía no está corregida: en el caso 054, la búsqueda lineal producía falsos colapsos (1.014 en las variantes c y d) con un terraplén sin cohesión, así que el caso usa c = 0.1 kPa (2 psf) y lo dice. El caso 019 con ψ = 0, como en el artículo, solo da un factor por la vía regularizada del motor de cálculo ([1.359, 1.361] con H/20); el caso en sí es asociado. El caso 055 cumple su cociente por poco: −2.98 % frente al 3 % en el ejemplo 1.</p></div>
+
+      <h2 id="cases"><span class="secnum">4.4.4</span><span class="ht">Caso a caso</span><a class="anchor" href="#cases" aria-label="Enlace a esta sección">#</a></h2>
+      <p>El valor de la columna OGR FEM2D es el extremo inferior del intervalo final de la búsqueda; el error es el mayor de los errores de los dos extremos, tal como lo juzga el banco. La referencia de un caso de comparación es el factor con el que se compara, que no tiene por qué ser el valor verdadero.</p>
+      <!-- casos:strength-reduction -->
+      <h3 id="case-016"><span class="ht">Caso 016: Reducción de resistencia bajo la presión de Prandtl, material sin rozamiento (Tresca)</span><a class="anchor" href="#case-016" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Una presión vertical uniforme q sobre una faja de 3 m de semiancho (medio modelo, 30 m × 30 m) en un material de Tresca sin peso (E = 250 MPa, ν = 0.2, c = 0.1 MPa, φ = ψ = 0). Con φ = 0, la carga límite es lineal en c, así que el factor de reducción de resistencia es exactamente F = (2 + π)c/q: variante a, q = (2 + π)c = 0.51416 MPa y F = 1; variante b, q = 1.25(2 + π)c y F = 0.8. El intervalo final de búsqueda de F se compara con el valor exacto, junto con la identidad F_a q_a = F_b q_b.</p>
+      <p class="case-meta">Referencia (analítica): la presión de hundimiento del caso 013 (<a class="cite" href="../reference/bibliography.html#desouzaneto2008">de Souza Neto, Perić y Owen (2008)</a>, ec. 7.178); la reducción c/F y arctan(tan φ/F) de <a class="cite" href="../reference/bibliography.html#griffiths1999">Griffiths y Lane (1999)</a>. Análisis: deformación plana, Mohr–Coulomb con φ = ψ = 0 (Tresca), una fase de carga, búsqueda por reducción de resistencia (tolerancia 0.002). Malla: triángulos de seis nudos graduados, familia A, h = 0.5 m bajo la carga (811 T6). Medido en el banco (<code>validacion/banco.py</code>).</p>
+      <figure class="tbl" id="tbl-case-016">
+        <figcaption><span class="fignum">Tabla 4.4.2</span> Caso 016: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>factor de reducción de resistencia F, variante a (q = q_c)</td><td class="n">1</td><td></td><td class="n">1.0059</td><td class="n">+0.781 %</td><td class="n">2 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>factor de reducción de resistencia F, variante b (q = 1.25 q_c)</td><td class="n">0.8</td><td></td><td class="n">0.80469</td><td class="n">+0.83 %</td><td class="n">2 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>identidad F_a q_a = F_b q_b (producto del factor crítico por la presión)</td><td class="n">0.51717</td><td>MPa</td><td class="n">0.51717</td><td class="n">0</td><td class="n">0.5 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-017"><span class="ht">Caso 017: Reducción de resistencia bajo la presión de Prandtl, con cohesión y rozamiento</span><a class="anchor" href="#case-017" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Una presión uniforme sobre una faja de 3 m de semiancho (medio modelo, 30 m × 30 m) en un material Mohr–Coulomb asociado sin peso (E = 10 000 MPa, ν = 0.48, c = 0.49 MPa, φ = ψ = 20°). F resuelve (c/F)·N_c(φ_F) = q con tan φ_F = tan φ/F (el N_c de Prandtl con la reducción de Griffiths y Lane): variante a, q = q_lim/1.5 = 4.846 MPa, F = 1.2195; variante b, q = q_lim/1.25 = 5.815 MPa, F = 1.1122. Si se redujera solo c, saldrían 1.5 y 1.25, así que el caso comprueba que c y tan φ se reducen a la vez.</p>
+      <p class="case-meta">Referencia (analítica): el N<sub>c</sub> del caso 014 (<a class="cite" href="../reference/bibliography.html#davis2002">Davis y Selvadurai 2002</a>, ecs. 5.32–5.35); la reducción de <a class="cite" href="../reference/bibliography.html#griffiths1999">Griffiths y Lane (1999)</a>. Análisis: deformación plana, Mohr–Coulomb asociado (φ = ψ = 20°), una fase de carga, búsqueda por reducción de resistencia (tolerancia 0.002). Malla: triángulos de seis nudos graduados, familia A, h = 0.5 m bajo la carga (811 T6). Medido en el banco (<code>validacion/banco.py</code>).</p>
+      <figure class="tbl" id="tbl-case-017">
+        <figcaption><span class="fignum">Tabla 4.4.3</span> Caso 017: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>factor de reducción de resistencia F, variante a (q = q_lim/1.5)</td><td class="n">1.2195</td><td></td><td class="n">1.2266</td><td class="n">+0.736 %</td><td class="n">2 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>factor de reducción de resistencia F, variante b (q = q_lim/1.25)</td><td class="n">1.1122</td><td></td><td class="n">1.1172</td><td class="n">+0.62 %</td><td class="n">2 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-018"><span class="ht">Caso 018: Talud de arcilla sin drenaje sobre una capa de cimiento (Griffiths y Lane, ejemplo 3)</span><a class="anchor" href="#case-018" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Un talud 2:1, H = 10 m, sobre un cimiento de profundidad H (factor de profundidad D = 2) en arcilla sin drenaje, c_u = 50 kPa (c_u/γH = 0.25), φ = ψ = 0, γ = 20 kN/m³, E = 10⁵ kPa, ν = 0.3, con el peso propio aplicado desde cero en la fase de reducción de resistencia. El factor de seguridad se compara con el valor de los ábacos de Taylor, F = 1.47, tal como lo dan Griffiths y Lane (1999).</p>
+      <p class="case-meta">Referencia (publicada): Taylor (1937), a través de <a class="cite" href="../reference/bibliography.html#griffiths1999">Griffiths y Lane (1999)</a>, ejemplo 3. Análisis: deformación plana, Mohr–Coulomb con φ = ψ = 0 (Tresca), peso propio desde cero, búsqueda por reducción de resistencia (tolerancia 0.002). Malla: triángulos de seis nudos uniformes, h = 0.5 m = H/20 (18 426 T6). Medido en el banco (<code>validacion/banco.py</code>).</p>
+      <figure class="tbl" id="tbl-case-018">
+        <figcaption><span class="fignum">Tabla 4.4.4</span> Caso 018: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>factor de seguridad F</td><td class="n">1.47</td><td></td><td class="n">1.4512</td><td class="n">−1.28 %</td><td class="n">3 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-019"><span class="ht">Caso 019: Talud con cohesión y rozamiento sin capa de cimiento (Griffiths y Lane, ejemplo 1)</span><a class="anchor" href="#case-019" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Un talud 2:1, H = 10 m, con el pie sobre la base rígida (D = 1): c = 10 kPa (c/γH = 0.05), φ = ψ = 20° (asociado), γ = 20 kN/m³, E = 10⁵ kPa, ν = 0.3, peso propio desde cero. El factor de seguridad se compara con el valor de los ábacos de Bishop y Morgenstern, 1.380, tal como lo dan Griffiths y Lane (1999).</p>
+      <p class="case-meta">Referencia (publicada): Bishop y Morgenstern (1960), a través de <a class="cite" href="../reference/bibliography.html#griffiths1999">Griffiths y Lane (1999)</a>, ejemplo 1. Análisis: deformación plana, Mohr–Coulomb asociado (φ = ψ = 20°), peso propio desde cero, búsqueda por reducción de resistencia (tolerancia 0.002). Malla: triángulos de seis nudos uniformes, h = 0.5 m = H/20 (4500 T6). Medido en el banco (<code>validacion/banco.py</code>).</p>
+      <figure class="tbl" id="tbl-case-019">
+        <figcaption><span class="fignum">Tabla 4.4.5</span> Caso 019: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>factor de seguridad F</td><td class="n">1.38</td><td></td><td class="n">1.3906</td><td class="n">+0.912 %</td><td class="n">3 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-020"><span class="ht">Caso 020: Problema ACADS 1(a) por reducción de resistencia</span><a class="anchor" href="#case-020" aria-label="Enlace a esta sección">#</a></h3>
+      <p>El talud homogéneo de 10 m de altura y 1V:2H del problema de prueba 1(a) de Giam y Donald (1989): c = 3 kPa, φ = 19.6°, γ = 20 kN/m³, flujo asociado, base firme 5 m por debajo del pie, E = 10⁵ kPa y ν = 0.3 (el problema no los da). El factor de seguridad se compara con 0.991, la media de los 33 programas de equilibrio límite del ejercicio (el valor del árbitro es 1.00); se anota el factor de OGR Slip2D en la misma geometría.</p>
+      <p class="case-meta">Referencia (comparación): Giam y Donald (1989), problema ACADS 1(a): la media de 33 programas, 0.991 (el árbitro dio 1.00). Análisis: deformación plana, Mohr–Coulomb asociado (φ = ψ = 19.6°), peso propio desde cero, búsqueda por reducción de resistencia (tolerancia 0.002). Malla: triángulos de seis nudos uniformes, h = 0.5 m = H/20 (11 223 T6). Medido en el banco (<code>validacion/banco.py</code>).</p>
+      <figure class="tbl" id="tbl-case-020">
+        <figcaption><span class="fignum">Tabla 4.4.6</span> Caso 020: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>factor de seguridad F</td><td class="n">0.991</td><td></td><td class="n">0.98633</td><td class="n">−0.471 %</td><td class="n">5 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-021"><span class="ht">Caso 021: Arai y Tagyo (1985), ejemplo 1, por reducción de resistencia</span><a class="anchor" href="#case-021" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Un talud de 20 m de altura y 1V:1.5H sobre 15 m de suelo: c = 41.65 kPa, φ = 15°, γ = 18.82 kN/m³, flujo asociado, en seco, E = 10⁵ kPa, ν = 0.3. El factor de seguridad se compara con el valor publicado por Bishop simplificado, 1.451; se anota el factor de OGR Slip2D en la misma geometría.</p>
+      <p class="case-meta">Referencia (comparación): Arai y Tagyo (1985), <em>Soils and Foundations</em> 25(1), 43–51, ejemplo 1: Bishop simplificado, 1.451. Análisis: deformación plana, Mohr–Coulomb asociado (φ = ψ = 15°), peso propio desde cero, búsqueda por reducción de resistencia (tolerancia 0.002). Malla: triángulos de seis nudos uniformes, h = 1 m = H/20 (8417 T6). Medido en el banco (<code>validacion/banco.py</code>).</p>
+      <figure class="tbl" id="tbl-case-021">
+        <figcaption><span class="fignum">Tabla 4.4.7</span> Caso 021: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>factor de seguridad F</td><td class="n">1.451</td><td></td><td class="n">1.4062</td><td class="n">−3.08 %</td><td class="n">6.5 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-022"><span class="ht">Caso 022: Talud sumergido (Duncan, Wright y Brandon 2014) por reducción de resistencia</span><a class="anchor" href="#case-022" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Un talud 2.5:1, H = 30 ft (9.144 m), sobre 15 ft de cimiento: c′ = 100 psf, φ′ = ψ = 20°, γ = 128 pcf, sumergido por completo con 30 ft (variante a) o 60 ft (variante b) de agua por encima de la coronación, γw = 62.4 pcf, con presión intersticial hidrostática y la carga del agua embalsada. El factor se compara con el valor publicado por Spencer, 1.60, para los dos niveles de agua, y las dos variantes tienen que dar el mismo intervalo.</p>
+      <p class="case-meta">Referencia (publicada): Duncan, Wright y Brandon (2014), <em>Soil Strength and Slope Stability</em>, 2.ª ed., fig. 6.28 y tabla 6.4, pp. 109–110: Spencer, F = 1.60 con 30 y con 60 ft de agua por encima de la coronación. Análisis: deformación plana, Mohr–Coulomb asociado, tensiones efectivas con presión intersticial hidrostática y agua embalsada, peso propio desde cero, búsqueda por reducción de resistencia (tolerancia 0.002). Malla: triángulos de seis nudos uniformes, h = 0.4572 m = H/20 (9700 T6). Medido en el banco (<code>validacion/banco.py</code>).</p>
+      <figure class="tbl" id="tbl-case-022">
+        <figcaption><span class="fignum">Tabla 4.4.8</span> Caso 022: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>factor de seguridad F, variante a (30 ft de agua por encima de la coronación)</td><td class="n">1.6</td><td></td><td class="n">1.5938</td><td class="n">−0.391 %</td><td class="n">3 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>factor de seguridad F, variante b (60 ft de agua por encima de la coronación)</td><td class="n">1.6</td><td></td><td class="n">1.5938</td><td class="n">−0.391 %</td><td class="n">3 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-023"><span class="ht">Caso 023: Arai y Tagyo (1985), ejemplo 3, con nivel freático, por reducción de resistencia</span><a class="anchor" href="#case-023" aria-label="Enlace a esta sección">#</a></h3>
+      <p>El talud del caso 021 (H = 20 m, 1V:1.5H, c′ = 41.65 kPa, φ′ = 15°, γ = 18.82 kN/m³, asociado) con el nivel freático de la fuente, presión intersticial hidrostática por debajo de él (γw = 9.81 kN/m³) y sin agua embalsada. El factor se compara con el valor publicado por Bishop simplificado, 1.138; se anotan el cociente respecto al caso 021 y el factor de OGR Slip2D.</p>
+      <p class="case-meta">Referencia (comparación): Arai y Tagyo (1985), ejemplo 3: Bishop simplificado, 1.138. Análisis: deformación plana, Mohr–Coulomb asociado, tensiones efectivas con nivel freático, peso propio desde cero, búsqueda por reducción de resistencia (tolerancia 0.002). Malla: triángulos de seis nudos uniformes, h = 1 m = H/20 (8417 T6). Medido en el banco (<code>validacion/banco.py</code>).</p>
+      <figure class="tbl" id="tbl-case-023">
+        <figcaption><span class="fignum">Tabla 4.4.9</span> Caso 023: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>factor de seguridad F</td><td class="n">1.138</td><td></td><td class="n">1.1191</td><td class="n">−1.66 %</td><td class="n">5.5 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-053"><span class="ht">Caso 053: Talud con carga sísmica pseudoestática (Loukidis et al. 2003, ejemplo 1)</span><a class="anchor" href="#case-053" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Un talud de 25 m de altura y 3H:1V (c′ = 25 kPa, φ′ = ψ = 30°, γ = 20 kN/m³, E = 10⁵ kPa, ν = 0.3) con un coeficiente sísmico horizontal, dirigido hacia fuera del talud, igual al valor crítico publicado: variante a, en seco, kh = 0.432; variante b, ru = 0.5, kh = 0.132. Con el coeficiente crítico, el factor de seguridad es 1.000, y la reducción de resistencia lo tiene que reproducir.</p>
+      <p class="case-meta">Referencia (publicada): Loukidis, Bandini y Salgado (2003), <em>Géotechnique</em> 53(5), 463–479, ejemplo 1: k<sub>c</sub> = 0.432 en seco y 0.132 con r<sub>u</sub> = 0.5 para F = 1. Análisis: deformación plana, Mohr–Coulomb asociado, fuerza másica pseudoestática con peso propio desde cero (y coeficiente de presión intersticial ru en la variante b), búsqueda por reducción de resistencia (tolerancia 0.002). Malla: triángulos de seis nudos uniformes, h = 2.5 m = H/10 (6503 T6). Medido en el banco (<code>validacion/banco.py</code>).</p>
+      <figure class="tbl" id="tbl-case-053">
+        <figcaption><span class="fignum">Tabla 4.4.10</span> Caso 053: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>factor de seguridad F con el coeficiente crítico, variante a (en seco, kh = 0.432)</td><td class="n">1</td><td></td><td class="n">1.0039</td><td class="n">+0.586 %</td><td class="n">3 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>factor de seguridad F con el coeficiente crítico, variante b (ru = 0.5, kh = 0.132)</td><td class="n">1</td><td></td><td class="n">1.0039</td><td class="n">+0.586 %</td><td class="n">3 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-054"><span class="ht">Caso 054: Terraplén sobre arcilla con resistencia sin drenaje creciente con la profundidad (Duncan y Wright 2005)</span><a class="anchor" href="#case-054" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Un terraplén de 20 ft de altura con taludes 2.5H:1V (φ = 35°, γ = 125 pcf; c = 0 en la fuente, modelado con 2 psf) sobre 20 ft de arcilla con c_u = 300 + c_z·z psf (φ = 0, γ = 100 pcf), con z medida hacia abajo desde el techo de la arcilla; variantes con c_z = 0, 5, 10 y 15 psf/ft. Los factores se comparan con los valores de equilibrio límite publicados, 0.75, 0.90, 1.03 y 1.13, y F tiene que crecer con c_z.</p>
+      <p class="case-meta">Referencia (publicada): Duncan y Wright (2005), fig. 15.9. Análisis: deformación plana, Mohr–Coulomb (terraplén) y Tresca con resistencia variable con la profundidad (arcilla), peso propio desde cero, búsqueda por reducción de resistencia (tolerancia 0.002). Malla: triángulos de seis nudos uniformes, h = 0.6096 m (2 ft) = H/10 (5541 T6). Medido en el banco (<code>validacion/banco.py</code>).</p>
+      <figure class="tbl" id="tbl-case-054">
+        <figcaption><span class="fignum">Tabla 4.4.11</span> Caso 054: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>factor de seguridad F, variante a (c_z = 0)</td><td class="n">0.75</td><td></td><td class="n">0.78906</td><td class="n">+5.47 %</td><td class="n">5 %</td><td>aceptado</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>factor de seguridad F, variante b (c_z = 5 psf/ft)</td><td class="n">0.9</td><td></td><td class="n">0.93359</td><td class="n">+3.95 %</td><td class="n">5 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>factor de seguridad F, variante c (c_z = 10 psf/ft)</td><td class="n">1.03</td><td></td><td class="n">1.0586</td><td class="n">+2.97 %</td><td class="n">5 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>factor de seguridad F, variante d (c_z = 15 psf/ft)</td><td class="n">1.13</td><td></td><td class="n">1.1523</td><td class="n">+2.15 %</td><td class="n">5 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>F crece con c_z (identidad, sin tolerancia)</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">—</td><td class="n">ninguna</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-055"><span class="ht">Caso 055: Talud con una envolvente de resistencia potencial frente a Mohr–Coulomb (Baker 2003, ejemplos 1 y 3)</span><a class="anchor" href="#case-055" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Un talud de 6 m de altura a 43° (γ = 18 kN/m³, E = 10⁵ kPa, ν = 0.3) con la envolvente potencial de Baker (ejemplo 3: A = 0.535, n = 0.6, T = 0.0015; ejemplo 1: A = 0.58, n = 0.86, T = 0) y con el ajuste de Mohr–Coulomb de cada ejemplo (c′ = 6 kPa, φ′ = 32°; c′ = 11.64 kPa, φ′ = 24.7°), todos asociados. Los factores se comparan con los publicados, 1.48, 1.35, 0.97 y 1.50, y los cocientes curva potencial/Mohr–Coulomb con 1.096 y 0.647.</p>
+      <p class="case-meta">Referencia (publicada): Baker (2003), ejemplos 1 y 3. Análisis: deformación plana, envolvente de resistencia potencial no lineal y Mohr–Coulomb, peso propio desde cero, búsqueda por reducción de resistencia (tolerancia 0.002). Malla: triángulos de seis nudos uniformes, h = 0.3 m = H/20 (5675 T6). Medido en el banco (<code>validacion/banco.py</code>).</p>
+      <figure class="tbl" id="tbl-case-055">
+        <figcaption><span class="fignum">Tabla 4.4.12</span> Caso 055: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>factor de seguridad F, variante a (ejemplo 3, curva potencial)</td><td class="n">1.48</td><td></td><td class="n">1.4883</td><td class="n">+0.692 %</td><td class="n">5 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>factor de seguridad F, variante b (ejemplo 3, Mohr–Coulomb)</td><td class="n">1.35</td><td></td><td class="n">1.3828</td><td class="n">+2.58 %</td><td class="n">5 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>factor de seguridad F, variante c (ejemplo 1, curva potencial)</td><td class="n">0.97</td><td></td><td class="n">0.9668</td><td class="n">−0.33 %</td><td class="n">5 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>factor de seguridad F, variante d (ejemplo 1, Mohr–Coulomb)</td><td class="n">1.5</td><td></td><td class="n">1.541</td><td class="n">+2.86 %</td><td class="n">5 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>cociente F(curva potencial)/F(Mohr–Coulomb), ejemplo 3</td><td class="n">1.0963</td><td></td><td class="n">1.0763</td><td class="n">−1.82 %</td><td class="n">3 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>cociente F(curva potencial)/F(Mohr–Coulomb), ejemplo 1</td><td class="n">0.64667</td><td></td><td class="n">0.62738</td><td class="n">−2.98 %</td><td class="n">3 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-056"><span class="ht">Caso 056: Problema ACADS 1(b): talud con una banda de grietas de tracción llenas de agua</span><a class="anchor" href="#case-056" aria-label="Enlace a esta sección">#</a></h3>
+      <p>El talud del caso 020 con c′ = 32 kPa, φ′ = ψ = 10°, γ = 20 kN/m³ y una banda de grietas de tracción de 4 m de profundidad bajo toda la superficie, sin resistencia a tracción y llena de agua (γw = 9.81 kN/m³). El factor se compara con el factor de equilibrio límite del mismo modelo en OGR Slip2D (Spencer, circular), 1.584; el 1.65 del árbitro corresponde a la grieta seca.</p>
+      <p class="case-meta">Referencia (comparación): el factor de equilibrio límite del mismo modelo con OGR Slip2D 0.1.549 (Spencer, grietas llenas de agua), 1.584; el árbitro de Giam y Donald (1989), 1.65, corresponde a las grietas secas. Es una comparación y no una validación. Análisis: deformación plana, Mohr–Coulomb asociado, banda de grietas de tracción (resistencia a tracción nula) con presión de agua, peso propio desde cero, búsqueda por reducción de resistencia (tolerancia 0.002). Malla: triángulos de seis nudos uniformes, h = 0.5 m (11 285 T6). Medido en el banco (<code>validacion/banco.py</code>).</p>
+      <figure class="tbl" id="tbl-case-056">
+        <figcaption><span class="fignum">Tabla 4.4.13</span> Caso 056: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>factor de seguridad F (grietas llenas de agua)</td><td class="n">1.584</td><td></td><td class="n">1.5625</td><td class="n">−1.36 %</td><td class="n">5 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <!-- /casos -->
+
+      <h2 id="references"><span class="secnum">4.4.5</span><span class="ht">Referencias</span><a class="anchor" href="#references" aria-label="Enlace a esta sección">#</a></h2>
+      <ul class="refs">
+      <!-- refs:strength-reduction -->
+        <li><a href="../reference/bibliography.html#davis2002">Davis, R. O. and Selvadurai, A. P. S. (2002)</a>. <i>Plasticity and geomechanics</i>. Cambridge University Press.</li>
+        <li><a href="../reference/bibliography.html#desouzaneto2008">de Souza Neto, E. A., Perić, D. and Owen, D. R. J. (2008)</a>. <i>Computational methods for plasticity: theory and applications</i>. Wiley.</li>
+        <li><a href="../reference/bibliography.html#griffiths1999">Griffiths, D. V. and Lane, P. A. (1999)</a>. Slope stability analysis by finite elements. <i>Géotechnique</i> 49(3), 387–403. <a href="https://doi.org/10.1680/geot.1999.49.3.387" target="_blank" rel="noopener">doi:10.1680/geot.1999.49.3.387</a></li>
+      <!-- /refs -->
+      </ul>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Páginas">
+<a class="prev" href="../../../../es/docs/fem2d/verification/plasticity.html"><span class="label">← Anterior · 4.3</span><b>Casos plásticos: cavidades y zapatas</b></a>
+<a class="next" href="../../../../es/docs/fem2d/verification/structures-and-joints.html"><span class="label">4.5 · Siguiente →</span><b>Estructuras, juntas e interfaces</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/es/docs/fem2d/verification/strength-reduction.html" target="_blank" rel="noopener">Editar esta página ↗</a><a href="https://github.com/samuelsl27/OGR-FEM2D/issues" target="_blank" rel="noopener">Informar de un problema ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="En esta página">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">En esta página</span><ul><li class="h2"><a href="#summary">4.4.1 Los casos de un vistazo</a></li><li class="h2"><a href="#what-is-checked">4.4.2 Qué comprueban estos casos</a></li><li class="h2"><a href="#findings">4.4.3 Hallazgos</a></li><li class="h2"><a href="#cases">4.4.4 Caso a caso</a></li><li class="h3"><a href="#case-016">Caso 016: Reducción de resistencia bajo la presión de Prandtl, material sin rozamiento (Tresca)</a></li><li class="h3"><a href="#case-017">Caso 017: Reducción de resistencia bajo la presión de Prandtl, con cohesión y rozamiento</a></li><li class="h3"><a href="#case-018">Caso 018: Talud de arcilla sin drenaje sobre una capa de cimiento (Griffiths y Lane, ejemplo 3)</a></li><li class="h3"><a href="#case-019">Caso 019: Talud con cohesión y rozamiento sin capa de cimiento (Griffiths y Lane, ejemplo 1)</a></li><li class="h3"><a href="#case-020">Caso 020: Problema ACADS 1(a) por reducción de resistencia</a></li><li class="h3"><a href="#case-021">Caso 021: Arai y Tagyo (1985), ejemplo 1, por reducción de resistencia</a></li><li class="h3"><a href="#case-022">Caso 022: Talud sumergido (Duncan, Wright y Brandon 2014) por reducción de resistencia</a></li><li class="h3"><a href="#case-023">Caso 023: Arai y Tagyo (1985), ejemplo 3, con nivel freático, por reducción de resistencia</a></li><li class="h3"><a href="#case-053">Caso 053: Talud con carga sísmica pseudoestática (Loukidis et al. 2003, ejemplo 1)</a></li><li class="h3"><a href="#case-054">Caso 054: Terraplén sobre arcilla con resistencia sin drenaje creciente con la profundidad (Duncan y Wright 2005)</a></li><li class="h3"><a href="#case-055">Caso 055: Talud con una envolvente de resistencia potencial frente a Mohr–Coulomb (Baker 2003, ejemplos 1 y 3)</a></li><li class="h3"><a href="#case-056">Caso 056: Problema ACADS 1(b): talud con una banda de grietas de tracción llenas de agua</a></li><li class="h2"><a href="#references">4.4.5 Referencias</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Imprimir esta página</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Proyecto</div><div class="v">OpenGeoRock · software geotécnico de código abierto</div></div>
+      <div><div class="k">Institución</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Disponibles</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span> · SupraBlock <span data-v="suprablock">0.1.0</span></div></div>
+      <div><div class="k">Revisión</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio"><img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Programas de geotecnia de código abierto, desarrollados en la Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/fem2d/verification/strength-reduction.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/fem2d/verification/strength-reduction.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      </div>
+      <div>
+        <h5 class="fam-key fam-materials"><a href="../../../../es/products/materials.html">Materiales</a></h5>
+        <ul><li><a href="../../../../es/products/data.html">OGR Data</a></li></ul>
+        <h5 class="fam-key fam-limit-equilibrium mt-m"><a href="../../../../es/products/limit-equilibrium.html">Equilibrio límite</a></h5>
+        <ul><li><a href="../../../../es/products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5 class="fam-key fam-finite-elements"><a href="../../../../es/products/finite-elements.html">Elementos finitos</a></h5>
+        <ul><li><a href="../../../../es/products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="fam-key fam-blocks mt-m"><a href="../../../../es/products/blocks.html">Cuñas y bloques</a></h5>
+        <ul><li><a href="../../../../es/products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../../es/products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Recursos</h5>
+        <ul><li><a href="../../../../es/docs/index.html">Documentación</a></li><li><a href="../../../../es/download/index.html">Descargas</a></li><li><a href="../../../../es/ai/index.html">IA y MCP</a></li><li><a href="../../../../es/examples/index.html">Ejemplos</a></li><li><a href="../../../../es/verification/index.html">Verificación</a></li></ul>
+      </div>
+      <div>
+        <h5>Proyecto</h5>
+        <ul><li><a href="../../../../es/about/index.html">El proyecto</a></li><li><a href="../../../../es/about/index.html#cite">Cómo citar</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Correo</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · Los programas de OpenGeoRock son software libre (licencia AGPL-3.0 o posterior) y se distribuyen sin ninguna garantía.</span>
+      <span>Versiones preliminares · revisión del 2026-12-08</span>
+    </div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>

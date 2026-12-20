@@ -1,0 +1,738 @@
+<!doctype html>
+<html class="no-js" lang="es" data-root="../../../../">
+<head>
+<meta charset="utf-8">
+<title>Estructuras, juntas e interfaces — documentación de OGR FEM2D</title>
+<meta name="description" content="Dieciséis casos de validación de OGR FEM2D para revestimientos, vigas, bulones, pilotes y juntas: Einstein y Schwartz, vigas clásicas, arrancamiento de bulones, Kirsch sobre una junta, el plano de debilidad de Jaeger, corte directo y juntas en serie, con juntas de espesor nulo y XFEM.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/es/docs/fem2d/verification/structures-and-joints.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/fem2d/verification/structures-and-joints.html">
+<link rel="alternate" hreflang="es" href="https://opengeorock.org/es/docs/fem2d/verification/structures-and-joints.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/fem2d/verification/structures-and-joints.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="Estructuras, juntas e interfaces — documentación de OGR FEM2D">
+<meta property="og:description" content="Dieciséis casos de validación de OGR FEM2D para revestimientos, vigas, bulones, pilotes y juntas: Einstein y Schwartz, vigas clásicas, arrancamiento de bulones, Kirsch sobre una junta, el plano de debilidad de Jaeger, corte directo y juntas en serie, con juntas de espesor nulo y XFEM.">
+<meta property="og:url" content="https://opengeorock.org/es/docs/fem2d/verification/structures-and-joints.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../../assets/css/docs.css">
+<script src="../../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio">
+      <img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Productos <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Productos · siete programas en cuatro familias</span><a class="label" href="../../../../es/products/index.html">Todos los productos →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col fam-materials">
+              <a class="fam-label fam-key" href="../../../../es/products/materials.html"><b>Materiales</b></a>
+              <a class="mega-item" href="../../../../es/products/data.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Disponible · 0.1.3</span></b><span class="d">Propiedades resistentes de rocas y suelos</span></span></a>
+              <a class="mega-shot" href="../../../../es/products/data.html" tabindex="-1"><img src="../../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, ajustes de laboratorio</p>
+            </div>
+            <div class="mega-col fam-limit-equilibrium">
+              <a class="fam-label fam-key" href="../../../../es/products/limit-equilibrium.html"><b>Equilibrio límite</b></a>
+              <a class="mega-item" href="../../../../es/products/slip2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Disponible · 0.1.549</span></b><span class="d">Estabilidad de taludes en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planificado</span></b><span class="d">Superficies de rotura en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-finite-elements">
+              <a class="fam-label fam-key" href="../../../../es/products/finite-elements.html"><b>Elementos finitos</b></a>
+              <a class="mega-item" href="../../../../es/products/fem2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">En desarrollo · 0.0.179</span></b><span class="d">Tensión, deformación y túneles en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planificado</span></b><span class="d">Elementos finitos en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-blocks">
+              <a class="fam-label fam-key" href="../../../../es/products/blocks.html"><b>Cuñas y bloques</b></a>
+              <a class="mega-item" href="../../../../es/products/suprablock.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="34" height="34"><span><b>OGR SupraBlock <span class="st live">Disponible · 0.1.0</span></b><span class="d">Rotura plana, en cuña y por vuelco en taludes de roca</span></span></a>
+              <a class="mega-item" href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">En desarrollo</span></b><span class="d">Cuñas alrededor de excavaciones subterráneas</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Últimas versiones</span>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Slip2D/releases/latest" target="_blank" rel="noopener"><span><b>OGR Slip2D</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Data/releases/latest" target="_blank" rel="noopener"><span><b>OGR Data</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-SupraBlock/releases/latest" target="_blank" rel="noopener"><span><b>OGR SupraBlock</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../../es/download/index.html">Todas las descargas <span>→</span></a></li>
+                <li><a href="../../../../es/ai/index.html">IA y servidor MCP <span>→</span></a></li>
+                <li><a href="../../../../es/docs/index.html">Documentación por programa <span>→</span></a></li>
+                <li><a href="../../../../es/verification/index.html">Verificación <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+      <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+      <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+      <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+      <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+      <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/fem2d/verification/structures-and-joints.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/fem2d/verification/structures-and-joints.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock en GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Principal (móvil)">
+    <span class="label fam-key fam-materials">Materiales</span>
+    <a href="../../../../es/products/data.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label fam-key fam-limit-equilibrium">Equilibrio límite</span>
+    <a href="../../../../es/products/slip2d.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label fam-key fam-finite-elements">Elementos finitos</span>
+    <a href="../../../../es/products/fem2d.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.179</small></a>
+    <span class="label fam-key fam-blocks">Cuñas y bloques</span>
+    <a href="../../../../es/products/suprablock.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="28" height="28">OGR SupraBlock<small>0.1.0</small></a>
+    <a href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>En desarrollo</small></a>
+    <span class="label">Recursos</span>
+    <a href="../../../../es/products/index.html" data-nav="products">Todos los productos</a>
+    <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+    <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+    <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+    <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+    <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+    <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/fem2d/verification/structures-and-joints.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/fem2d/verification/structures-and-joints.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Buscar en la documentación  /" aria-label="Buscar en la documentación" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programas"><a href="../../../../es/docs/data/index.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../../es/docs/slip2d/index.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><a href="../../../../es/docs/fem2d/index.html" aria-current="true"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>0.0.179</small></a><a href="../../../../es/docs/suprablock/index.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>0.1.0</small></a><a href="../../../../es/docs/infrablock/index.html"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
+<nav class="doc-nav" aria-label="Documentación">
+<a class="home" href="../../../../es/docs/fem2d/index.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"> OGR FEM2D</a>
+<span class="prog-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span>
+<details open><summary>1 · Primeros pasos</summary><ul>
+<li><a href="../../../../es/docs/fem2d/getting-started/installation.html"><span class="n">1.1</span><span>Instalación</span></a></li>
+<li><a href="../../../../es/docs/fem2d/getting-started/quick-start.html"><span class="n">1.2</span><span>Inicio rápido</span></a></li>
+<li><a href="../../../../es/docs/fem2d/getting-started/interface.html"><span class="n">1.3</span><span>La interfaz</span></a></li>
+</ul></details>
+<details open><summary>2 · Guía de usuario</summary><ul>
+<li><a href="../../../../es/docs/fem2d/user-guide/files-and-project.html"><span class="n">2.1</span><span>Archivos y ajustes del proyecto</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/boundaries.html"><span class="n">2.2</span><span>Contornos</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/mesh.html"><span class="n">2.3</span><span>Malla</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/materials.html"><span class="n">2.4</span><span>Materiales</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/loading-and-restraints.html"><span class="n">2.5</span><span>Cargas y restricciones</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/stages.html"><span class="n">2.6</span><span>Fases</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/groundwater.html"><span class="n">2.7</span><span>Agua subterránea</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/support.html"><span class="n">2.8</span><span>Sostenimiento</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/joints-and-interfaces.html"><span class="n">2.9</span><span>Juntas, interfaces y pilotes</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/analysis.html"><span class="n">2.10</span><span>Cálculo</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/dynamic.html"><span class="n">2.11</span><span>Análisis dinámico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/thermal.html"><span class="n">2.12</span><span>Análisis térmico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/statistics.html"><span class="n">2.13</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/results.html"><span class="n">2.14</span><span>Resultados</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/view-edit-tools.html"><span class="n">2.15</span><span>View, Edit, Tools, Window y Help</span></a></li>
+</ul></details>
+<details open><summary>3 · Manual de teoría</summary><ul>
+<li><a href="../../../../es/docs/fem2d/theory/formulation.html"><span class="n">3.1</span><span>Formulación</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/elements.html"><span class="n">3.2</span><span>Elementos</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/solution.html"><span class="n">3.3</span><span>Solución de las ecuaciones no lineales</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/plasticity.html"><span class="n">3.4</span><span>Plasticidad y actualización de tensiones</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/hoek-brown.html"><span class="n">3.5</span><span>Hoek–Brown y la curva potencial</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/advanced-models.html"><span class="n">3.6</span><span>Modelos constitutivos avanzados</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/strength-reduction.html"><span class="n">3.7</span><span>Reducción de la resistencia al corte</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/stages.html"><span class="n">3.8</span><span>Tensión inicial y fases constructivas</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/groundwater.html"><span class="n">3.9</span><span>Agua subterránea y tensión efectiva</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/consolidation.html"><span class="n">3.10</span><span>Consolidación y análisis no drenado</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/structural-elements.html"><span class="n">3.11</span><span>Elementos estructurales: revestimientos, bulones y pilotes</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/joints-and-interfaces.html"><span class="n">3.12</span><span>Juntas, interfaces y elementos infinitos</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/dynamics.html"><span class="n">3.13</span><span>Análisis dinámico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/thermal.html"><span class="n">3.14</span><span>Análisis térmico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/probabilistic.html"><span class="n">3.15</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/meshing.html"><span class="n">3.16</span><span>Mallado</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/rust-engine.html"><span class="n">3.17</span><span>El motor en Rust</span></a></li>
+</ul></details>
+<details open><summary>4 · Verificación</summary><ul>
+<li><a href="../../../../es/docs/fem2d/verification/methodology.html"><span class="n">4.1</span><span>Cómo se valida OGR FEM2D</span></a></li>
+<li><a href="../../../../es/docs/fem2d/verification/elasticity.html"><span class="n">4.2</span><span>Casos elásticos</span></a></li>
+<li><a href="../../../../es/docs/fem2d/verification/plasticity.html"><span class="n">4.3</span><span>Casos plásticos: cavidades y zapatas</span></a></li>
+<li><a href="../../../../es/docs/fem2d/verification/strength-reduction.html"><span class="n">4.4</span><span>Casos de reducción de resistencia</span></a></li>
+<li><a href="../../../../es/docs/fem2d/verification/structures-and-joints.html" aria-current="page"><span class="n">4.5</span><span>Estructuras, juntas e interfaces</span></a><ol class="subs"><li><a href="#summary"><span class="n">4.5.1</span><span>Los casos de un vistazo</span></a></li><li><a href="#what-is-checked"><span class="n">4.5.2</span><span>Qué comprueban estos casos</span></a></li><li><a href="#findings"><span class="n">4.5.3</span><span>Hallazgos</span></a></li><li><a href="#cases"><span class="n">4.5.4</span><span>Caso a caso</span></a></li><li><a href="#references"><span class="n">4.5.5</span><span>Referencias</span></a></li></ol></li>
+<li><a href="../../../../es/docs/fem2d/verification/water-and-consolidation.html"><span class="n">4.6</span><span>Casos de agua subterránea y consolidación</span></a></li>
+<li><a href="../../../../es/docs/fem2d/verification/constitutive-models.html"><span class="n">4.7</span><span>Casos de modelos constitutivos</span></a></li>
+<li><a href="../../../../es/docs/fem2d/verification/dynamics-and-thermal.html"><span class="n">4.8</span><span>Casos dinámicos y térmicos</span></a></li>
+</ul></details>
+<details open><summary>5 · Referencia</summary><ul>
+<li><a href="../../../../es/docs/fem2d/reference/file-format.html"><span class="n">5.1</span><span>Formatos de archivo</span></a></li>
+<li><a href="../../../../es/docs/fem2d/reference/python-api.html"><span class="n">5.2</span><span>API de Python</span></a></li>
+<li><a href="../../../../es/docs/fem2d/reference/cli.html"><span class="n">5.3</span><span>Línea de órdenes</span></a></li>
+<li><a href="../../../../es/docs/fem2d/reference/mcp.html"><span class="n">5.4</span><span>Servidor MCP</span></a></li>
+<li><a href="../../../../es/docs/fem2d/reference/notation.html"><span class="n">5.5</span><span>Notación, unidades y signos</span></a></li>
+<li><a href="../../../../es/docs/fem2d/reference/bibliography.html"><span class="n">5.6</span><span>Bibliografía</span></a></li>
+</ul></details>
+<details open><summary>Tutoriales</summary><ul>
+<li><a class="nonum" href="../../../../es/docs/fem2d/tutorials/01-circular-tunnel.html"><span>Un túnel circular en roca elástica</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/fem2d/tutorials/02-slope-strength-reduction.html"><span>El factor de seguridad de un talud</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/fem2d/tutorials/03-confined-well.html"><span>Filtración hacia un pozo en un acuífero confinado</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contenido</button>
+<nav class="crumbs label" aria-label="Ruta de navegación"><a href="../../../../es/docs/index.html">Documentación</a><span aria-hidden="true">/</span><a href="../../../../es/docs/fem2d/index.html">OGR FEM2D</a><span aria-hidden="true">/</span><span>4 · Verificación</span></nav>
+<div class="chapter label">4.5</div>
+<h1>Estructuras, juntas e interfaces</h1>
+<div class="meta label"><span>Válido para OGR FEM2D <span data-v="fem2d">0.0.179</span></span><span class="meta-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <p class="lede">Dieciséis casos comprueban lo que el programa añade al terreno: revestimientos y vigas, bulones, pilotes, interfaces estructurales y juntas, tanto como elementos de espesor nulo que siguen la malla como en forma de juntas XFEM que la cortan. La mayoría se comparan con soluciones analíticas; uno compara bulones con una solución de refuerzo distribuido, y otro, el terraplén reforzado del caso 037, queda retenido.</p>
+
+      <h2 id="summary"><span class="secnum">4.5.1</span><span class="ht">Los casos de un vistazo</span><a class="anchor" href="#summary" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Trece casos cumplen sus tolerancias tal como se escribieron. Los casos 025 y 030 las cumplen después de que la propietaria cambiara una comparación de cada uno, una vez medida; el caso 029 es una comparación sin tolerancia, y el caso 037 no lo mide OGR FEM2D (<a class="xref" href="#tbl-summary-structures-and-joints">Tabla 4.5.1</a>).</p>
+      <!-- resumen:structures-and-joints -->
+      <figure class="tbl" id="tbl-summary-structures-and-joints">
+        <figcaption><span class="fignum">Tabla 4.5.1</span> Los casos de esta página. El peor cociente es el mayor |error|/tolerancia entre las comparaciones del caso que tienen tolerancia; por debajo de 1, la comparación se cumple.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Caso</th><th>Título</th><th>Referencia</th><th>Elemento</th><th>Peor cociente</th><th>Veredicto</th><th>Medido con</th></tr></thead>
+            <tbody>
+              <tr><td><a href="#case-025">025</a></td><td>Túnel circular revestido en un medio elástico (Einstein y Schwartz, sin deslizamiento)</td><td>analítica</td><td>T6</td><td class="n">0.47</td><td>aceptado</td><td>0.0.179</td></tr>
+              <tr><td><a href="#case-026">026</a></td><td>Cinco vigas clásicas (estática)</td><td>analítica</td><td>vigas (Euler–Bernoulli de 2 nudos, Timoshenko de 3 nudos)</td><td class="n">0.83</td><td>cumple</td><td>0.0.48</td></tr>
+              <tr><td><a href="#case-027">027</a></td><td>Arrancamiento de un bulón de fricción (barra con interfaz)</td><td>analítica</td><td>T6</td><td class="n">0.023</td><td>cumple</td><td>0.0.174, 0.0.52</td></tr>
+              <tr><td><a href="#case-028">028</a></td><td>Arrancamiento de un bulón adherido en toda su longitud: la tensión de adherencia (Farmer)</td><td>analítica</td><td>T6</td><td class="n">0.074</td><td>cumple</td><td>0.0.174, 0.0.52</td></tr>
+              <tr><td><a href="#case-029">029</a></td><td>Túnel circular con bulones radiales de anclaje puntual y adheridos en toda su longitud (comparación)</td><td>comparación</td><td>T6</td><td class="n">—</td><td>cumple</td><td>0.0.52</td></tr>
+              <tr><td><a href="#case-030">030</a></td><td>Junta radial desde la pared de un túnel en un medio elástico (Kirsch)</td><td>analítica</td><td>T6 + junta de espesor nulo</td><td class="n">0.86</td><td>aceptado</td><td>0.0.179</td></tr>
+              <tr><td><a href="#case-031">031</a></td><td>Columna de roca con una junta: el plano de debilidad (Jaeger)</td><td>analítica</td><td>T6 + junta de espesor nulo</td><td class="n">1 × 10⁻¹¹</td><td>cumple</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-032">032</a></td><td>Corte directo de una junta con tensiones uniformes</td><td>identidad</td><td>T6 + junta de espesor nulo</td><td class="n">6 × 10⁻¹¹</td><td>cumple</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-033">033</a></td><td>Columnas de roca con juntas horizontales: roca y juntas en serie</td><td>analítica</td><td>T6 + junta de espesor nulo</td><td class="n">3 × 10⁻⁶</td><td>cumple</td><td>0.0.57</td></tr>
+              <tr><td><a href="#case-035">035</a></td><td>Túnel revestido con contorno exterior infinito, adherido y con deslizamiento completo</td><td>analítica</td><td>T6</td><td class="n">0.17</td><td>cumple</td><td>0.0.62</td></tr>
+              <tr><td><a href="#case-036">036</a></td><td>Pilote cargado en cabeza en un suelo sin cohesión: fuste y punta</td><td>analítica</td><td>T6</td><td class="n">0.5</td><td>cumple</td><td>0.0.62</td></tr>
+              <tr><td><a href="#case-037">037</a></td><td>(retenido: su ficha nombra un programa comercial)</td><td>comparación</td><td>—</td><td class="n">—</td><td>no medido en esta versión</td><td>—</td></tr>
+              <tr><td><a href="#case-081">081</a></td><td>Junta radial desde la pared de un túnel con XFEM (Kirsch)</td><td>analítica</td><td>T6 + junta XFEM</td><td class="n">0.78</td><td>cumple</td><td>0.0.143</td></tr>
+              <tr><td><a href="#case-082">082</a></td><td>Columna de roca con una junta XFEM: el plano de debilidad (Jaeger)</td><td>analítica</td><td>T6 + junta XFEM</td><td class="n">5 × 10⁻⁷</td><td>cumple</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-083">083</a></td><td>Corte directo de una junta XFEM con tensiones uniformes</td><td>identidad</td><td>T3 y T6 + junta XFEM</td><td class="n">2 × 10⁻⁴</td><td>cumple</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-092">092</a></td><td>Columna de roca con una junta y presión intersticial: el plano de debilidad en tensiones efectivas</td><td>analítica</td><td>T6 + juntas de espesor nulo y XFEM</td><td class="n">4 × 10⁻⁷</td><td>cumple</td><td>0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <!-- /resumen -->
+
+      <figure class="fig" id="fig-ver-structures-and-joints">
+        <div class="art"><!-- svg:ver-structures-and-joints --><svg class="dg" id="fig-ver-structures-and-joints-svg" viewBox="0 0 640 380" role="img" aria-labelledby="fig-ver-structures-and-joints-t"><title id="fig-ver-structures-and-joints-t">Estructuras, juntas e interfaces: cociente entre el error y la tolerancia de cada comparación de cada caso, en escala logarítmica; un anillo marca una comparación fuera de su tolerancia</title>
+<rect class="s0" x="532.9" y="24" width="77.1" height="310"/>
+<path class="thin" d="M70 334H610"/>
+<path class="thin" d="M70.0 334v5"/>
+<text class="mute" x="70.0" y="352" text-anchor="middle">10<tspan dy="-6" font-size="9">−12</tspan></text>
+<path class="thin" d="M147.1 334v5"/>
+<text class="mute" x="147.1" y="352" text-anchor="middle">10<tspan dy="-6" font-size="9">−10</tspan></text>
+<path class="thin" d="M224.3 334v5"/>
+<text class="mute" x="224.3" y="352" text-anchor="middle">10<tspan dy="-6" font-size="9">−8</tspan></text>
+<path class="thin" d="M301.4 334v5"/>
+<text class="mute" x="301.4" y="352" text-anchor="middle">10<tspan dy="-6" font-size="9">−6</tspan></text>
+<path class="thin" d="M378.6 334v5"/>
+<text class="mute" x="378.6" y="352" text-anchor="middle">10<tspan dy="-6" font-size="9">−4</tspan></text>
+<path class="thin" d="M455.7 334v5"/>
+<text class="mute" x="455.7" y="352" text-anchor="middle">10<tspan dy="-6" font-size="9">−2</tspan></text>
+<path class="thin" d="M532.9 334v5"/>
+<text class="mute" x="532.9" y="352" text-anchor="middle">1</text>
+<path class="thin" d="M610.0 334v5"/>
+<text class="mute" x="610.0" y="352" text-anchor="middle">10<tspan dy="-6" font-size="9">2</tspan></text>
+<path class="dash" d="M532.9 24V334"/>
+<text class="mute" x="610.0" y="18" text-anchor="end">fuera de tolerancia</text>
+<text x="340" y="372" text-anchor="middle">|error| / tolerancia (valores ≤ 10<tspan dy="-6" font-size="9">−12</tspan><tspan dy="6"> se dibujan en el borde izquierdo)</tspan></text>
+<text class="mute" x="60" y="44.0" text-anchor="end">025</text>
+<path class="thin dash" d="M70 40.0H610"/>
+<circle class="pt" cx="520.3" cy="40.0" r="3"/>
+<text class="mute" x="60" y="64.0" text-anchor="end">026</text>
+<path class="thin dash" d="M70 60.0H610"/>
+<circle class="pt" cx="417.0" cy="60.0" r="3"/>
+<circle class="pt" cx="447.2" cy="60.0" r="3"/>
+<circle class="pt" cx="499.9" cy="60.0" r="3"/>
+<circle class="pt" cx="529.7" cy="60.0" r="3"/>
+<circle class="pt" cx="512.1" cy="60.0" r="3"/>
+<circle class="pt" cx="527.4" cy="60.0" r="3"/>
+<text class="mute" x="60" y="84.0" text-anchor="end">027</text>
+<path class="thin dash" d="M70 80.0H610"/>
+<circle class="pt" cx="447.1" cy="80.0" r="3"/>
+<circle class="pt" cx="442.7" cy="80.0" r="3"/>
+<circle class="pt" cx="399.1" cy="80.0" r="3"/>
+<circle class="pt" cx="464.6" cy="80.0" r="3"/>
+<circle class="pt" cx="465.6" cy="80.0" r="3"/>
+<circle class="pt" cx="469.7" cy="80.0" r="3"/>
+<text class="mute" x="60" y="104.0" text-anchor="end">028</text>
+<path class="thin dash" d="M70 100.0H610"/>
+<circle class="pt" cx="489.2" cy="100.0" r="3"/>
+<circle class="pt" cx="489.2" cy="100.0" r="3"/>
+<text class="mute" x="60" y="124.0" text-anchor="end">029</text>
+<path class="thin dash" d="M70 120.0H610"/>
+<text class="mute" x="60" y="144.0" text-anchor="end">030</text>
+<path class="thin dash" d="M70 140.0H610"/>
+<circle class="pt" cx="506.9" cy="140.0" r="3"/>
+<circle class="pt" cx="508.1" cy="140.0" r="3"/>
+<circle class="pt" cx="530.3" cy="140.0" r="3"/>
+<circle class="pt" cx="503.7" cy="140.0" r="3"/>
+<circle class="pt" cx="496.8" cy="140.0" r="3"/>
+<circle class="pt" cx="515.1" cy="140.0" r="3"/>
+<text class="mute" x="60" y="164.0" text-anchor="end">031</text>
+<path class="thin dash" d="M70 160.0H610"/>
+<circle class="pt" cx="109.4" cy="160.0" r="3"/>
+<circle class="pt" cx="70.0" cy="160.0" r="3"/>
+<circle class="pt" cx="108.8" cy="160.0" r="3"/>
+<circle class="pt" cx="70.0" cy="160.0" r="3"/>
+<text class="mute" x="60" y="184.0" text-anchor="end">032</text>
+<path class="thin dash" d="M70 180.0H610"/>
+<circle class="pt" cx="138.4" cy="180.0" r="3"/>
+<text class="mute" x="60" y="204.0" text-anchor="end">033</text>
+<path class="thin dash" d="M70 200.0H610"/>
+<circle class="pt" cx="319.8" cy="200.0" r="3"/>
+<circle class="pt" cx="319.8" cy="200.0" r="3"/>
+<text class="mute" x="60" y="224.0" text-anchor="end">035</text>
+<path class="thin dash" d="M70 220.0H610"/>
+<circle class="pt" cx="503.2" cy="220.0" r="3"/>
+<circle class="pt" cx="490.7" cy="220.0" r="3"/>
+<text class="mute" x="60" y="244.0" text-anchor="end">036</text>
+<path class="thin dash" d="M70 240.0H610"/>
+<circle class="pt" cx="514.5" cy="240.0" r="3"/>
+<circle class="pt" cx="521.2" cy="240.0" r="3"/>
+<text class="mute" x="60" y="264.0" text-anchor="end">081</text>
+<path class="thin dash" d="M70 260.0H610"/>
+<circle class="pt" cx="511.1" cy="260.0" r="3"/>
+<circle class="pt" cx="527.9" cy="260.0" r="3"/>
+<circle class="pt" cx="526.1" cy="260.0" r="3"/>
+<circle class="pt" cx="492.5" cy="260.0" r="3"/>
+<circle class="pt" cx="528.7" cy="260.0" r="3"/>
+<circle class="pt" cx="455.7" cy="260.0" r="3"/>
+<text class="mute" x="60" y="284.0" text-anchor="end">082</text>
+<path class="thin dash" d="M70 280.0H610"/>
+<circle class="pt" cx="289.5" cy="280.0" r="3"/>
+<circle class="pt" cx="282.8" cy="280.0" r="3"/>
+<circle class="pt" cx="285.0" cy="280.0" r="3"/>
+<circle class="pt" cx="277.4" cy="280.0" r="3"/>
+<text class="mute" x="60" y="304.0" text-anchor="end">083</text>
+<path class="thin dash" d="M70 300.0H610"/>
+<circle class="pt" cx="386.4" cy="300.0" r="3"/>
+<text class="mute" x="60" y="324.0" text-anchor="end">092</text>
+<path class="thin dash" d="M70 320.0H610"/>
+<circle class="pt" cx="115.8" cy="320.0" r="3"/>
+<circle class="pt" cx="285.2" cy="320.0" r="3"/>
+<circle class="pt" cx="71.0" cy="320.0" r="3"/>
+<circle class="pt" cx="277.5" cy="320.0" r="3"/>
+<circle class="pt" cx="116.0" cy="320.0" r="3"/>
+<circle class="pt" cx="268.3" cy="320.0" r="3"/>
+<circle class="pt" cx="79.3" cy="320.0" r="3"/>
+<circle class="pt" cx="257.4" cy="320.0" r="3"/>
+</svg><!-- /svg:ver-structures-and-joints --></div>
+        <figcaption><span class="fignum">Figura 4.5.1</span> Cada comparación de los casos de estructuras y juntas como cociente entre su error y su tolerancia (escala logarítmica). Los puntos muy a la izquierda son identidades y mesetas que el programa reproduce hasta el redondeo; el anillo es la tensión tangencial en la pared del caso 030, por encima del 3 % escrito al principio y dentro del 4 % fijado después.</figcaption>
+      </figure>
+
+      <h2 id="what-is-checked"><span class="secnum">4.5.2</span><span class="ht">Qué comprueban estos casos</span><a class="anchor" href="#what-is-checked" aria-label="Enlace a esta sección">#</a></h2>
+      <h3 id="liners-bolts-piles"><span class="ht">Revestimientos, bulones y pilotes</span><a class="anchor" href="#liners-bolts-piles" aria-label="Enlace a esta sección">#</a></h3>
+      <p>El caso 025 es un túnel circular revestido con vigas de dos nudos en un terreno elástico, con el revestimiento adherido a la roca, comparado con <a class="cite" href="../reference/bibliography.html#schwartz1980">Schwartz y Einstein (1980)</a>; el caso 035 es el mismo túnel con un contorno exterior infinito y con el revestimiento adherido y con deslizamiento completo. El caso 026 comprueba cinco vigas clásicas sin terreno. Los casos 027 y 028 arrancan un bulón de una roca rígida a través de una interfaz con deslizamiento y de una elástica, y el caso 029 compara bulones de anclaje puntual y adheridos en toda su longitud alrededor de un túnel con una solución en la que los bulones se reparten por la roca. El caso 036 carga un pilote hasta que su fuste y su punta llegan a su resistencia.</p>
+      <h3 id="joints"><span class="ht">Juntas</span><a class="anchor" href="#joints" aria-label="Enlace a esta sección">#</a></h3>
+      <p>El caso 030 lleva una junta en dirección radial desde la pared de un túnel y compara sus tensiones con las de Kirsch proyectadas sobre ella; una junta casi rígida tiene que devolver el medio continuo. El caso 031 es una columna de roca con una junta, cargada hasta que desliza con la tensión del plano de debilidad de Jaeger; el 032, un ensayo de corte directo en el que cada pareja de nudos de la junta tiene que seguir la ley exactamente, y el 033, columnas con juntas horizontales cuyo acortamiento es el de la roca y las juntas en serie. Los casos 081 a 083 repiten el 030 al 032 con juntas XFEM, y el caso 092 repite el plano de debilidad con presión intersticial, en tensiones efectivas, con los dos tipos de junta.</p>
+      <p>Una junta conforme con la malla y una junta XFEM dan la misma meseta en los casos 031/082 y 092, con una diferencia inferior a 2.5 × 10⁻⁹. La versión XFEM de la junta radial (081) necesita una malla más fina en ángulo que la conforme (100 × 352 en lugar de 60 × 90).</p>
+
+      <h3 id="case-037-summary"><span class="ht">El terraplén reforzado (caso 037)</span><a class="anchor" href="#case-037-summary" aria-label="Enlace a esta sección">#</a></h3>
+      <p>La ficha del caso 037 nombra un programa comercial, así que su página generada queda retenida y este manual no da tabla para él. El caso es un terraplén de 7 m de relleno sin cohesión sobre arcilla blanda, reforzado con un geosintético. Lo que se mide es el factor de equilibrio límite de OGR Slip2D en los dos círculos dados, que coincide con los valores publicados con diferencias de entre el 0.1 y el 2.7 %. La reducción de resistencia de OGR FEM2D no se mide, por decisión de la propietaria del 2026-12-08: el paramento del relleno superior (c′ = 0, φ′ = 35°) está a 39°, así que no se sostiene por sí mismo (tan 35°/tan 39° = 0.86); la fase que aplica el peso no converge, porque un relleno sin cohesión en una superficie libre no tiene rigidez en el vértice del cono de Mohr–Coulomb; y con el geosintético la tangente es singular, con sus juntas de cohesión nula y sin tracción.</p>
+
+      <h2 id="findings"><span class="secnum">4.5.3</span><span class="ht">Hallazgos</span><a class="anchor" href="#findings" aria-label="Enlace a esta sección">#</a></h2>
+      <div class="note warn"><span class="label">Decidido después de medir</span><p>En el caso 025, el axil N cumple el 1 % (+0.47 % en el peor nudo), y también la cara traccionada en la clave. El momento flector no se acerca a la fuente: al refinar, converge a un −12.6 % del mayor momento de la fuente, lejos del 2 % escrito antes de medir. El momento es una pequeña diferencia de términos de orden uno (1 − 2a<sub>2</sub>* + 2b<sub>2</sub>* = 0.030), y la relación del anillo de la fuente (su ec. A.24b) usa la curvatura sin el alargamiento; esa hipótesis no se ha comprobado. El 2026-12-07 la propietaria dejó el momento como informativo. En el caso 030, con la junta de la ficha, la tensión tangencial en la pareja de la pared es el 3.44 % de la mayor |τ| (Kirsch da 0 en ese punto; el modelo, −0.083 MPa), por encima del 3 % escrito al principio. No es la malla (3.47 % con 100 × 90), sino la junta flexible junto a una pared libre: baja con la rigidez (0.38 % con k<sub>n</sub> = 10⁷ MPa/m). El 2026-12-08 la propietaria fijó el 4 % solo para esa pareja.</p></div>
+      <div class="note warn"><span class="label">Limitación conocida</span><p>En el caso 031, con la columna cargada mediante un desplazamiento impuesto, como se escribió el caso al principio, la primera serie de ángulos de junta no converge para varios ángulos (45°, 50°, 60° y 90° con h = 0.5 m): el retorno al vértice con ψ = 0 falla en la primera iteración de un paso. Donde converge, la meseta es exacta. El caso carga esa serie con presión, como hace su ficha. En el caso 029, la fuerza en cabeza de un bulón adherido en toda su longitud baja al refinar la malla (−22 %, −25 % y −41 % con las tres mallas): es una fuerza puntual en un modelo bidimensional. Dentro del bulón, la fuerza tiende a la solución distribuida.</p></div>
+      <div class="note"><span class="label">Comparación</span><p>En el caso 029, los bulones de anclaje puntual se apartan de la solución distribuida con el signo y la causa que se esperaban antes de medir (una fuerza menor y un desplazamiento de la pared mayor, que crecen al refinar), pero menos de lo que preveía la banda escrita entonces (−1.4 % y −5.3 % en la fuerza, frente a una banda de −10 % a −30 %). Se informó a la propietaria y la banda no se cambió. La ley del caso 028, la exponencial de Farmer, es la misma ecuación que la referencia con números redondeados y queda un 5.5 % por debajo en la cabeza; el test comprueba que difiere en más de un 3 %.</p></div>
+      <div class="note"><span class="label">Encontrado al medir</span><p>El caso 032 destapó un fallo del motor de cálculo anterior a las juntas: después de la parte impuesta de un paso, el residuo se quedaba en el nivel del redondeo (7 × 10⁻¹⁹) y la búsqueda lineal trabajaba sobre ese ruido. Se corrigió en la versión 0.0.57. El caso 036 cambió cómo se escala la junta del fuste de un pilote: escalar toda la junta por perímetro/(2 × separación) multiplicaba su tensión normal por nueve, más o menos; desde el 2026-12-08 solo se escalan la rigidez y la resistencia a cortante.</p></div>
+
+      <h2 id="cases"><span class="secnum">4.5.4</span><span class="ht">Caso a caso</span><a class="anchor" href="#cases" aria-label="Enlace a esta sección">#</a></h2>
+      <p>En las tablas, <sup>c</sup> marca un valor calculado para este manual con la versión 0.0.179 (commit 5a0ac34); <sup>n</sup> marca un error normalizado por una escala del caso (en las juntas, la mayor |τ| de Kirsch a lo largo de la junta; en los bulones, la carga en cabeza). Una tensión de rotura «acotada por fases de carga» no tiene un único valor medido: la columna converge con (1 − tolerancia) veces la tensión de referencia y rompe antes de llegar a (1 + tolerancia) veces esa tensión.</p>
+      <!-- casos:structures-and-joints -->
+      <h3 id="case-025"><span class="ht">Caso 025: Túnel circular revestido en un medio elástico (Einstein y Schwartz, sin deslizamiento)</span><a class="anchor" href="#case-025" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Un túnel de 2.5 m de radio en un terreno elástico (E = 6000 MPa, ν = 0.2) bajo σxx = 30 MPa y σyy = 15 MPa (K = 2), con un revestimiento continuo elástico de Euler–Bernoulli de 0.5 m (E = 20 000 MPa, ν = 0.2) colocado a la vez que se excava el túnel; cuarto de modelo con el contorno exterior fijo a 100a. El axil en cada nudo del revestimiento se compara con la solución analítica de Schwartz y Einstein (de 14.61 MN/m en el hastial a 36.62 MN/m en la clave), se comprueba la cara traccionada en la clave y el momento flector se da como información.</p>
+      <p class="case-meta">Referencia (analítica): <a class="cite" href="../reference/bibliography.html#schwartz1980">Schwartz y Einstein (1980)</a>, §2.2, ecs. (2.1)–(2.2), y §2.4 (sin deslizamiento), ecs. (2.4a)–(2.4h), pp. 12 y 24–25. Análisis: deformación plana, terreno y revestimiento elásticos lineales, una fase de excavación con el revestimiento colocado. Malla: cuarto de corona de triángulos de seis nudos, 32 divisiones radiales × 16 circunferenciales, crecimiento radial 1.3^½, contorno exterior a 100a; vigas de Euler–Bernoulli de 2 nudos en los 33 nudos de la pared. Medido en la batería de tests (<code>tests/test_case_025_v0048.py</code>).</p>
+      <figure class="tbl" id="tbl-case-025">
+        <figcaption><span class="fignum">Tabla 4.5.2</span> Caso 025: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>axil N, peor de los 33 nudos del revestimiento (θ = 2.81°)</td><td class="n">14.664</td><td>MN/m</td><td class="n">14.734</td><td class="n">+0.473 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>cara traccionada en la clave (θ = 90°)</td><td class="n">exterior</td><td></td><td class="n">exterior</td><td class="n">—</td><td class="n">ninguna</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>momento flector M, peor nudo, respecto al máx|M| de la fuente (como información)</td><td class="n">0.7031</td><td>MN·m/m</td><td class="n">—</td><td class="n">−15 %<sup>n</sup></td><td class="n">ninguna</td><td>aceptado</td><td class="n">0.0.179<sup>c</sup></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-026"><span class="ht">Caso 026: Cinco vigas clásicas (estática)</span><a class="anchor" href="#case-026" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Vigas solas, con w = 10 kN/m y L = 10 m: biapoyada; en voladizo; empotrada y apoyada; empotrada y apoyada con una rótula a 8 m; y un arco semicircular triarticulado de 5 m de radio cargado por unidad de longitud de arco. El cortante y el momento flector cada metro (y el axil cada 15° en el arco) se comparan con la estática, con las formulaciones de Euler–Bernoulli y de Timoshenko.</p>
+      <p class="case-meta">Referencia (analítica): la estática de las vigas (equilibrio, y compatibilidad para la viga empotrada y apoyada), resuelta en el proyecto; la ficha no da autor. Análisis: vigas elásticas lineales en el plano, sin terreno, una fase. Malla: 10 elementos de viga por viga recta (de tres nudos con Timoshenko) y 12 por arco (cuerdas con Euler–Bernoulli, curvos de tres nudos con Timoshenko). Medido en la batería de tests (<code>tests/test_case_026_v0048.py</code>).</p>
+      <figure class="tbl" id="tbl-case-026">
+        <figcaption><span class="fignum">Tabla 4.5.3</span> Caso 026: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>V y M, vigas rectas 1–4, Euler–Bernoulli (10 elementos)</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+9.9 × 10⁻¹³</td><td class="n">1.0 × 10⁻⁹</td><td>cumple</td><td class="n">0.0.48</td></tr>
+              <tr><td>V y M, vigas rectas 1–4, Timoshenko (10 elementos)</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+0.006 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.48</td></tr>
+              <tr><td>N, V y M, arco, elementos curvos de Timoshenko (12)</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+0.14 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.48</td></tr>
+              <tr><td>N y V en los vértices, arco, cuerdas de Euler–Bernoulli (12), leídos en los ejes de la bisectriz</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+0.83 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.48</td></tr>
+              <tr><td>M, arco, cuerdas de Euler–Bernoulli (12)</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+0.29 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.48</td></tr>
+              <tr><td>reacciones de apoyo del arco, cuerdas de Euler–Bernoulli (12)</td><td class="n">28.54</td><td>kN</td><td class="n">—</td><td class="n">+0.72 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.48</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-027"><span class="ht">Caso 027: Arrancamiento de un bulón de fricción (barra con interfaz)</span><a class="anchor" href="#case-027" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Un bulón de 0.5 m sin placa (EA = 98 600 MPa × 181 mm², rigidez de la interfaz 11.2 MN/m/m, perfectamente plástica a 0.175 MN/m) en un bloque de roca elástica de 0.4 m × 0.6 m (E = 7500 MPa, ν = 0.25) con el borde superior fijo, del que se tira en cabeza con 53, 84 y 87 kN (elástico, 3.5 cm deslizando y 26 cm deslizando). La fuerza axil en once puntos y el desplazamiento en cabeza (9.954, 15.782 y 16.561 mm) se comparan con la solución analítica de la barra con interfaz en roca rígida.</p>
+      <p class="case-meta">Referencia (analítica): la barra sobre una interfaz lineal, EA u″ + k (u<sub>r</sub> − u) = 0, con una interfaz perfectamente plástica a q<sub>max</sub> y roca rígida, resuelta analíticamente en el proyecto. Análisis: deformación plana, roca elástica, bulón con interfaz con deslizamiento (perfectamente plástica), tres fases de carga. Malla: rejilla estructurada de triángulos de seis nudos, 8 × 24, con diagonales alternas y las líneas verticales desplazadas 13 mm respecto al bulón. Medido en la batería de tests (<code>tests/test_cases_027_029_v0052.py</code>).</p>
+      <figure class="tbl" id="tbl-case-027">
+        <figcaption><span class="fignum">Tabla 4.5.4</span> Caso 027: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>fuerza axil N en los once puntos, F = 53 kN (peor punto)</td><td class="n">0.053</td><td>MN</td><td class="n">—</td><td class="n">+0.00599 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>fuerza axil N en los once puntos, F = 84 kN (peor punto)</td><td class="n">0.084</td><td>MN</td><td class="n">—</td><td class="n">+0.0046 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>fuerza axil N en los once puntos, F = 87 kN (peor punto)</td><td class="n">0.087</td><td>MN</td><td class="n">—</td><td class="n">+3.4 × 10⁻⁶</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>desplazamiento en cabeza, F = 53 kN</td><td class="n">9.9541</td><td>mm</td><td class="n">9.9575</td><td class="n">+0.034 %</td><td class="n">2 %</td><td>cumple</td><td class="n">0.0.52</td></tr>
+              <tr><td>desplazamiento en cabeza, F = 84 kN</td><td class="n">15.782</td><td>mm</td><td class="n">15.788</td><td class="n">+0.036 %</td><td class="n">2 %</td><td>cumple</td><td class="n">0.0.52</td></tr>
+              <tr><td>desplazamiento en cabeza, F = 87 kN</td><td class="n">16.561</td><td>mm</td><td class="n">16.568</td><td class="n">+0.046 %</td><td class="n">2 %</td><td>cumple</td><td class="n">0.0.52</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-028"><span class="ht">Caso 028: Arrancamiento de un bulón adherido en toda su longitud: la tensión de adherencia (Farmer)</span><a class="anchor" href="#case-028" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Un bulón adherido de 0.5 m sin placa (EA = 98 600 MPa × 232.5 mm², interfaz de lechada elástica de 13 882 MN/m/m) en un bloque elástico (E = 75 000 MPa, ν = 0.25), del que se tira en cabeza con 0.1 MN. La fuerza de la interfaz por unidad de longitud q(s) y el desplazamiento en cabeza se comparan con la solución analítica de la barra (q(0) = 2.461 MN/m, longitud de decaimiento 1/ω = 4 cm, cabeza 0.177 mm); la ley exponencial de Farmer se compara sin tolerancia.</p>
+      <p class="case-meta">Referencia (analítica): la barra sobre una interfaz lineal con roca rígida, en forma analítica; la ley exponencial de Farmer (1975) es la misma ecuación con números redondeados. Análisis: deformación plana, roca elástica, bulón con interfaz elástica, una fase de carga. Malla: rejilla de triángulos de seis nudos, 16 × 48, con las filas refinadas hacia la superficie (crecimiento 1.08). Medido en la batería de tests (<code>tests/test_cases_027_029_v0052.py</code>).</p>
+      <figure class="tbl" id="tbl-case-028">
+        <figcaption><span class="fignum">Tabla 4.5.5</span> Caso 028: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>fuerza de la interfaz por unidad de longitud q(s), peor de los nueve puntos (en s = 0)</td><td class="n">2.4608</td><td>MN/m</td><td class="n">—</td><td class="n">+0.148 %</td><td class="n">2 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>desplazamiento en cabeza</td><td class="n">0.1773</td><td>mm</td><td class="n">—</td><td class="n">+0.148 %</td><td class="n">2 %</td><td>cumple</td><td class="n">0.0.52</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-029"><span class="ht">Caso 029: Túnel circular con bulones radiales de anclaje puntual y adheridos en toda su longitud (comparación)</span><a class="anchor" href="#case-029" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Un túnel de 1 m de radio en roca elástica (E = 250 MPa, ν = 0.3) bajo una tensión hidrostática de 10 MPa, reforzado con 72 bulones radiales de 1 m de longitud (Ø 25 mm, Eb = 116 667 MPa, separación de 1 m), de anclaje puntual o adheridos en toda su longitud, colocados con la excavación. Las fuerzas en los bulones y el desplazamiento de la pared se comparan con la solución analítica de refuerzo distribuido (anclaje puntual: T = 0.576 MN, u_r(a) = 34.8 mm; adheridos en toda su longitud: T(a) = 0.858 MN, u_r(a) = 33.8 mm). En 2D, un bulón discreto es una carga puntual que no converge a la solución distribuida, así que el caso es una comparación.</p>
+      <p class="case-meta">Referencia (comparación): el refuerzo distribuido alrededor de un túnel (los bulones radiales repartidos en torno a él), deducido en el proyecto a partir del equilibrio del anillo de roca y bulones. Es una comparación y no una validación. Análisis: deformación plana, roca y bulones elásticos lineales, una fase (excavación y bulones a la vez). Malla: cuarto de corona de triángulos de seis nudos de 1 a 50 m, 24 × 36 (crecimiento 1.12) y 48 × 72 (crecimiento 1.06); los bulones siguen aristas radiales de la malla. Medido en la batería de tests (<code>tests/test_cases_027_029_v0052.py</code>).</p>
+      <figure class="tbl" id="tbl-case-029">
+        <figcaption><span class="fignum">Tabla 4.5.6</span> Caso 029: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>bulones de anclaje puntual: fuerza en cabeza, malla 24 × 36</td><td class="n">0.57615</td><td>MN</td><td class="n">0.568</td><td class="n">−1.4 %</td><td class="n">ninguna</td><td>cumple</td><td class="n">0.0.52</td></tr>
+              <tr><td>bulones de anclaje puntual: fuerza en cabeza, malla 48 × 72</td><td class="n">0.57615</td><td>MN</td><td class="n">0.5458</td><td class="n">−5.3 %</td><td class="n">ninguna</td><td>cumple</td><td class="n">0.0.52</td></tr>
+              <tr><td>bulones de anclaje puntual: desplazamiento medio de la pared u_r(a), malla 24 × 36</td><td class="n">0.034834</td><td>m</td><td class="n">0.03497</td><td class="n">+0.4 %</td><td class="n">ninguna</td><td>cumple</td><td class="n">0.0.52</td></tr>
+              <tr><td>bulones de anclaje puntual: desplazamiento medio de la pared u_r(a), malla 48 × 72</td><td class="n">0.034834</td><td>m</td><td class="n">0.03566</td><td class="n">+2.4 %</td><td class="n">ninguna</td><td>cumple</td><td class="n">0.0.52</td></tr>
+              <tr><td>bulones adheridos en toda su longitud: fuerza en cabeza, malla 24 × 36</td><td class="n">0.85838</td><td>MN</td><td class="n">0.6658</td><td class="n">−22.4 %</td><td class="n">ninguna</td><td>cumple</td><td class="n">0.0.52</td></tr>
+              <tr><td>bulones adheridos en toda su longitud: fuerza en cabeza, malla 48 × 72</td><td class="n">0.85838</td><td>MN</td><td class="n">0.6412</td><td class="n">−25.3 %</td><td class="n">ninguna</td><td>cumple</td><td class="n">0.0.52</td></tr>
+              <tr><td>bulones adheridos en toda su longitud: fuerza en cabeza, malla 96 × 144</td><td class="n">0.85838</td><td>MN</td><td class="n">0.5084</td><td class="n">−40.8 %</td><td class="n">ninguna</td><td>cumple</td><td class="n">0.0.52</td></tr>
+              <tr><td>bulones adheridos en toda su longitud: fuerza a media longitud (r = 1.5 m), malla 24 × 36</td><td class="n">0.5263</td><td>MN</td><td class="n">0.5368</td><td class="n">+2 %</td><td class="n">ninguna</td><td>cumple</td><td class="n">0.0.52</td></tr>
+              <tr><td>bulones adheridos en toda su longitud: fuerza a media longitud (r = 1.5 m), malla 48 × 72</td><td class="n">0.5263</td><td>MN</td><td class="n">0.5351</td><td class="n">+1.67 %</td><td class="n">ninguna</td><td>cumple</td><td class="n">0.0.52</td></tr>
+              <tr><td>bulones adheridos en toda su longitud: fuerza a media longitud (r = 1.5 m), malla 96 × 144</td><td class="n">0.5263</td><td>MN</td><td class="n">0.5363</td><td class="n">+1.9 %</td><td class="n">ninguna</td><td>cumple</td><td class="n">0.0.52</td></tr>
+              <tr><td>bulones adheridos en toda su longitud: desplazamiento de la pared u_r(a), malla 24 × 36</td><td class="n">0.033839</td><td>m</td><td class="n">—</td><td class="n">+1.9 %</td><td class="n">ninguna</td><td>cumple</td><td class="n">0.0.52</td></tr>
+              <tr><td>bulones adheridos en toda su longitud: desplazamiento de la pared u_r(a), malla 48 × 72</td><td class="n">0.033839</td><td>m</td><td class="n">—</td><td class="n">+3.7 %</td><td class="n">ninguna</td><td>cumple</td><td class="n">0.0.52</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-030"><span class="ht">Caso 030: Junta radial desde la pared de un túnel en un medio elástico (Kirsch)</span><a class="anchor" href="#case-030" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Un hueco de 4 m de radio en roca elástica (E = 5000 MPa, ν = 0.3) bajo σh = 4 MPa y σv = 8 MPa, excavado en una fase y atravesado por una junta radial elástica a 32° que va de la pared al contorno exterior (fijo a 100a). Las tensiones normal y tangencial en cada pareja de nudos de la junta hasta 10a se comparan con la solución de Kirsch proyectada sobre la junta (σn = −15.51 MPa en la pared, máx |τ| = 2.40 MPa), para la junta especificada (kn = ks = 10⁵ MPa/m) y para una casi rígida (10⁸ MPa/m).</p>
+      <p class="case-meta">Referencia (analítica): Kirsch (1898), en <a class="cite" href="../reference/bibliography.html#jaeger2007">Jaeger, Cook y Zimmerman (2007)</a>, §8.5, ecs. (8.103)–(8.106), proyectada sobre una junta radial. Análisis: deformación plana, roca elástica lineal, junta elástica de espesor nulo, una fase de excavación. Malla: cuarto de corona de triángulos de seis nudos, 60 × 90, crecimiento 1.08, dividido por la línea de la junta a 32°. Medido en la batería de tests (<code>tests/test_cases_030_033_v0057.py</code>).</p>
+      <figure class="tbl" id="tbl-case-030">
+        <figcaption><span class="fignum">Tabla 4.5.7</span> Caso 030: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>σn, junta especificada (kn = 10⁵ MPa/m), peor pareja hasta 10a</td><td class="n">—</td><td>MPa</td><td class="n">—</td><td class="n">+0.637 %</td><td class="n">3 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>τ, junta especificada, peor pareja hasta 10a salvo la de la pared</td><td class="n">—</td><td>MPa</td><td class="n">—</td><td class="n">+0.685 %</td><td class="n">3 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>τ, junta especificada, pareja de la pared</td><td class="n">0</td><td>MPa</td><td class="n">−0.0825</td><td class="n">−3.44 %</td><td class="n">4 %</td><td>aceptado</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>σn, junta casi rígida (kn = 10⁸ MPa/m), peor pareja hasta 10a</td><td class="n">—</td><td>MPa</td><td class="n">—</td><td class="n">+0.175 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>τ, junta casi rígida, peor pareja hasta 10a salvo la de la pared</td><td class="n">—</td><td>MPa</td><td class="n">—</td><td class="n">+0.116 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>τ, junta casi rígida, pareja de la pared</td><td class="n">0</td><td>MPa</td><td class="n">−0.0083</td><td class="n">−0.347 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-031"><span class="ht">Caso 031: Columna de roca con una junta: el plano de debilidad (Jaeger)</span><a class="anchor" href="#case-031" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Una columna de 5 m × 10 m atravesada por el centro por una junta Mohr–Coulomb (φ = 30°, ψ = 0, sin tracción) con varias inclinaciones. Primera serie: roca Mohr–Coulomb (c = 2 kPa, φ = 40°, ψ = 0), junta con c = 1 kPa, σ3 = 0, cargada con fases de presión que acotan σ1. Segunda serie: roca elástica (E = 100 GPa), cohesión de la junta de 11.135 MPa (σ3 = 35 MPa) o 0.2749 MPa (σ3 = 70 MPa), cargada con un desplazamiento impuesto en la parte superior. La tensión de rotura σ1 se compara con la fórmula del plano de debilidad único de Jaeger, o con la resistencia a compresión simple de la roca cuando la junta no desliza.</p>
+      <p class="case-meta">Referencia (analítica): Jaeger (1960), en <a class="cite" href="../reference/bibliography.html#jaeger2007">Jaeger, Cook y Zimmerman (2007)</a>, §3.5, ec. (3.28); comprobada con <a class="cite" href="../reference/bibliography.html#hoek1980">Hoek y Brown (1980)</a>, ec. (57). Análisis: deformación plana, roca Mohr–Coulomb o elástica, junta Mohr–Coulomb de espesor nulo, fases de carga (primera serie) o desplazamiento impuesto (segunda serie). Malla: mallador general, triángulos de seis nudos uniformes, h = 0.5 m, conforme con la junta. Medido en la batería de tests (<code>tests/test_cases_030_033_v0057.py</code>).</p>
+      <figure class="tbl" id="tbl-case-031">
+        <figcaption><span class="fignum">Tabla 4.5.8</span> Caso 031: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>tensión de rotura σ1, primera serie (σ3 = 0), junta a 30° de la vertical (manda la junta)</td><td class="n">3.4641</td><td>kPa</td><td class="n">—</td><td class="n">—</td><td class="n">0.5 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>tensión de rotura σ1, primera serie (σ3 = 0), junta a 40° de la vertical (manda la junta)</td><td class="n">3.9392</td><td>kPa</td><td class="n">—</td><td class="n">—</td><td class="n">0.5 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>tensión de rotura σ1, primera serie (σ3 = 0), junta a 45° de la vertical (manda la junta)</td><td class="n">4.7321</td><td>kPa</td><td class="n">—</td><td class="n">—</td><td class="n">0.5 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>tensión de rotura σ1, primera serie (σ3 = 0), junta a 50° de la vertical (manda la junta)</td><td class="n">6.5104</td><td>kPa</td><td class="n">—</td><td class="n">—</td><td class="n">0.5 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>tensión de rotura σ1, primera serie (σ3 = 0), junta a 60° de la vertical (manda la roca)</td><td class="n">8.578</td><td>kPa</td><td class="n">—</td><td class="n">—</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>tensión de rotura σ1, primera serie (σ3 = 0), junta a 90° de la vertical (manda la roca)</td><td class="n">8.578</td><td>kPa</td><td class="n">—</td><td class="n">—</td><td class="n">0.5 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>meseta de σ1, segunda serie (σ3 = 35 MPa), buzamiento de la junta 45°</td><td class="n">183.31</td><td>MPa</td><td class="n">183.31</td><td class="n">+5.3 × 10⁻¹⁴</td><td class="n">0.5 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>meseta de σ1, segunda serie (σ3 = 35 MPa), buzamiento de la junta 60°</td><td class="n">143.57</td><td>MPa</td><td class="n">143.57</td><td class="n">−4.1 × 10⁻¹⁵</td><td class="n">0.5 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>meseta de σ1, segunda serie (σ3 = 70 MPa), buzamiento de la junta 45°</td><td class="n">262.54</td><td>MPa</td><td class="n">262.54</td><td class="n">+5.1 × 10⁻¹⁴</td><td class="n">0.5 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>meseta de σ1, segunda serie (σ3 = 70 MPa), buzamiento de la junta 60°</td><td class="n">210.95</td><td>MPa</td><td class="n">210.95</td><td class="n">−1.4 × 10⁻¹⁵</td><td class="n">0.5 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-032"><span class="ht">Caso 032: Corte directo de una junta con tensiones uniformes</span><a class="anchor" href="#case-032" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Dos bloques elásticos de 1 m × 1 m con una junta horizontal (kn = ks = 10 GPa/m) cargados en cuatro fases: presión normal de 3 MPa, deslizamiento de 1 mm, presión de 9 MPa, deslizamiento de 2 mm. Juntas Mohr–Coulomb (c = 10 kPa, φ = 30°, ψ = 0, 10, 20 y 30°, y con una resistencia residual c_r = 0, φ_r = 20°) y una junta Barton–Bandis (JRC = 10, JCS = 100 MPa, φr = 30°). Las tensiones normal y tangencial y los desplazamientos relativos en cada pareja de nudos de la junta se comparan con la ley de la junta en forma analítica (por ejemplo, deslizamiento a partir de 0.1742 mm con τ = 1.742 MPa).</p>
+      <p class="case-meta">Referencia (identidad): la ley de la junta en forma analítica: <a class="cite" href="../reference/bibliography.html#lourenco1996">Lourenço (1996)</a>, §4.2, ecs. (4.10), (4.13) y (4.15), sin reblandecimiento; <a class="cite" href="../reference/bibliography.html#barton1977">Barton y Choubey (1977)</a>, ec. (2). Análisis: deformación plana, bloques elásticos, junta Mohr–Coulomb o Barton–Bandis de espesor nulo, cuatro fases con deslizamiento impuesto. Malla: triángulos de seis nudos, 2 × 2 por bloque. Medido en la batería de tests (<code>tests/test_cases_030_033_v0057.py</code>).</p>
+      <figure class="tbl" id="tbl-case-032">
+        <figcaption><span class="fignum">Tabla 4.5.9</span> Caso 032: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>σn, τ, δn, δs y δs plástico en cada pareja de nudos, en cada fase y con cada ley de junta</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+5.9 × 10⁻¹⁶</td><td class="n">0.001 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-033"><span class="ht">Caso 033: Columnas de roca con juntas horizontales: roca y juntas en serie</span><a class="anchor" href="#case-033" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Columnas elásticas (E = 5000 MPa, ν = 0.01) con una junta (0.1 m × 1 m, junta a 0.4 m, kn = 100 GPa/m, P = 1 MPa) o con dos juntas (0.05 m × 0.1 m, juntas a 42 y 72 mm, kn = 30 y 9 GPa/m, P = 10 MPa). El acortamiento a cada lado de cada junta y en la parte superior se compara con la roca y las juntas en serie, u(y) = P y (1 − ν²)/E + Σ P/kn (parte superior: 2.0998e-4 m y 1.64442e-3 m).</p>
+      <p class="case-meta">Referencia (analítica): <a class="cite" href="../reference/bibliography.html#jaeger2007">Jaeger, Cook y Zimmerman (2007)</a>, §12.3, ec. (12.15), en deformación plana: roca y juntas en serie. Análisis: deformación plana, roca elástica lineal y juntas elásticas de espesor nulo, una fase. Malla: mallador general, triángulos de seis nudos uniformes, h = 0.2 × anchura, conforme con las juntas. Medido en la batería de tests (<code>tests/test_cases_030_033_v0057.py</code>).</p>
+      <figure class="tbl" id="tbl-case-033">
+        <figcaption><span class="fignum">Tabla 4.5.10</span> Caso 033: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>acortamiento u(y) en las juntas y en la parte superior, una junta</td><td class="n">2.10 × 10⁻⁴</td><td>m</td><td class="n">—</td><td class="n">+3.0 × 10⁻¹²</td><td class="n">1.0 × 10⁻⁶</td><td>cumple</td><td class="n">0.0.57</td></tr>
+              <tr><td>acortamiento u(y) en las juntas y en la parte superior, dos juntas</td><td class="n">0.0016444</td><td>m</td><td class="n">—</td><td class="n">+3.0 × 10⁻¹²</td><td class="n">1.0 × 10⁻⁶</td><td>cumple</td><td class="n">0.0.57</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-035"><span class="ht">Caso 035: Túnel revestido con contorno exterior infinito, adherido y con deslizamiento completo</span><a class="anchor" href="#case-035" aria-label="Enlace a esta sección">#</a></h3>
+      <p>El túnel del caso 025 (a = 2.5 m, K = 2, terreno elástico y revestimiento de Euler–Bernoulli de 0.5 m) con el contorno exterior a 5a = 12.5 m modelado con elementos infinitos, excavado en una segunda fase. El revestimiento comparte los nudos del terreno (sin deslizamiento) o se une a él mediante una interfaz estructural lisa (kn = 10⁸ MPa/m, ks = 0: deslizamiento completo). El axil en cada nudo se compara con las soluciones de Schwartz y Einstein sin deslizamiento (de 14.6 a 36.6 MN/m) y con deslizamiento completo (de 25.28 a 25.95 MN/m).</p>
+      <p class="case-meta">Referencia (analítica): <a class="cite" href="../reference/bibliography.html#schwartz1980">Schwartz y Einstein (1980)</a>, §2.4, ecs. (2.3a)–(2.3f) (deslizamiento completo) y (2.4a)–(2.4h) (sin deslizamiento). Análisis: deformación plana, terreno y revestimiento elásticos lineales, dos fases, contorno exterior infinito, interfaz estructural. Malla: cuarto de corona de triángulos de seis nudos, 16 × 16, crecimiento 1.07, elementos infinitos en el arco exterior; revestimiento de Euler–Bernoulli de 2 nudos. Medido en la batería de tests (<code>tests/test_cases_034_037_v0062.py</code>).</p>
+      <figure class="tbl" id="tbl-case-035">
+        <figcaption><span class="fignum">Tabla 4.5.11</span> Caso 035: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>axil N, sin deslizamiento, peor nudo</td><td class="n">—</td><td>MN/m</td><td class="n">—</td><td class="n">+0.382 %</td><td class="n">2.25 %</td><td>cumple</td><td class="n">0.0.62</td></tr>
+              <tr><td>axil N, deslizamiento completo, peor nudo</td><td class="n">—</td><td>MN/m</td><td class="n">—</td><td class="n">+0.182 %</td><td class="n">2.25 %</td><td>cumple</td><td class="n">0.0.62</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-036"><span class="ht">Caso 036: Pilote cargado en cabeza en un suelo sin cohesión: fuste y punta</span><a class="anchor" href="#case-036" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Un pilote de 7 m de longitud y 1 m de diámetro (E = 80 000 MPa) con una separación de 15 m fuera del plano, en un suelo elástico con peso propio (E = 2812.5 MPa, ν = 0.40625, γ = 0.02 MN/m³, K0 = 1); interfaz del fuste con φ = 10° y c = 0, y capacidad de la punta de 0.222 MN. La carga última en cabeza, acotada por fases de carga, se compara con la resistencia por fuste de Coulomb, Q_s = πD tan φ K γ L²/2 = 0.2714 MN (solo fuste), y con Q_s + Q_b = 0.4934 MN (fuste y punta).</p>
+      <p class="case-meta">Referencia (analítica): la ley de Coulomb en el fuste con la tensión en reposo σ<sub>n</sub> = Kγz, Q<sub>s</sub> = πD tan φ<sub>s</sub> Kγ L²/2, integrada en el proyecto; la resistencia por punta dada, Q<sub>b</sub> = 0.222 MN. Análisis: deformación plana, suelo elástico con peso propio, pilote como interfaz estructural con fuste y punta, fases de carga. Malla: triángulos de seis nudos graduados con una ventana de h = 0.5 m alrededor del pilote (1981 nudos). Medido en la batería de tests (<code>tests/test_cases_034_037_v0062.py</code>).</p>
+      <figure class="tbl" id="tbl-case-036">
+        <figcaption><span class="fignum">Tabla 4.5.12</span> Caso 036: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>carga última en cabeza por pilote, solo fuste</td><td class="n">0.27143</td><td>MN</td><td class="n">—</td><td class="n">+1 %</td><td class="n">3 %</td><td>cumple</td><td class="n">0.0.62</td></tr>
+              <tr><td>carga última en cabeza por pilote, fuste y punta</td><td class="n">0.49343</td><td>MN</td><td class="n">—</td><td class="n">+1 %</td><td class="n">2 %</td><td>cumple</td><td class="n">0.0.62</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-037"><span class="ht">Caso 037: Terraplén reforzado con geosintético sobre arcilla blanda: círculos A y B</span><a class="anchor" href="#case-037" aria-label="Enlace a esta sección">#</a></h3>
+      <p>La ficha de este caso nombra un programa comercial, así que el generador de las páginas de los casos (<code>validacion/paginas.py</code>) retiene su página y aquí no se da tabla. Qué compara y por qué no se mide su reducción de resistencia se explica en el texto de más arriba.</p>
+
+      <h3 id="case-081"><span class="ht">Caso 081: Junta radial desde la pared de un túnel con XFEM (Kirsch)</span><a class="anchor" href="#case-081" aria-label="Enlace a esta sección">#</a></h3>
+      <p>El caso 030 (a = 4 m, E = 5000 MPa, ν = 0.3, σh = 4 MPa, σv = 8 MPa, junta a 32°) con la junta modelada por XFEM en una malla radial sin ninguna línea de nudos a 32°, de modo que la junta corta los triángulos de seis nudos. Las tensiones normal y tangencial en los puntos de la junta hasta 10a se comparan con la solución de Kirsch, para la junta especificada (10⁵ MPa/m) y para una casi rígida (10⁸ MPa/m).</p>
+      <p class="case-meta">Referencia (analítica): Kirsch (1898), en <a class="cite" href="../reference/bibliography.html#jaeger2007">Jaeger, Cook y Zimmerman (2007)</a>, §8.5, ecs. (8.103)–(8.106), proyectada sobre una junta radial (la referencia del caso 030). Análisis: deformación plana, roca elástica lineal, junta XFEM elástica, una fase de excavación. Malla: cuarto de corona de triángulos de seis nudos, 100 × 352, crecimiento 1.08, sin seguir la junta (XFEM). Medido en la batería de tests (<code>tests/test_cases_081_083_v0142.py</code>).</p>
+      <figure class="tbl" id="tbl-case-081">
+        <figcaption><span class="fignum">Tabla 4.5.13</span> Caso 081: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>σn, junta especificada, peor punto hasta 10a</td><td class="n">—</td><td>MPa</td><td class="n">—</td><td class="n">+0.82 %</td><td class="n">3 %</td><td>cumple</td><td class="n">0.0.143</td></tr>
+              <tr><td>τ, junta especificada, peor punto hasta 10a salvo el de la pared</td><td class="n">—</td><td>MPa</td><td class="n">—</td><td class="n">+2.23 %</td><td class="n">3 %</td><td>cumple</td><td class="n">0.0.143</td></tr>
+              <tr><td>τ, junta especificada, punto de la pared</td><td class="n">0</td><td>MPa</td><td class="n">—</td><td class="n">+2.67 %</td><td class="n">4 %</td><td>cumple</td><td class="n">0.0.143</td></tr>
+              <tr><td>σn, junta casi rígida, peor punto hasta 10a</td><td class="n">—</td><td>MPa</td><td class="n">—</td><td class="n">+0.09 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.143</td></tr>
+              <tr><td>τ, junta casi rígida, peor punto hasta 10a salvo el de la pared</td><td class="n">—</td><td>MPa</td><td class="n">—</td><td class="n">+0.78 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.143</td></tr>
+              <tr><td>τ, junta casi rígida, punto de la pared</td><td class="n">0</td><td>MPa</td><td class="n">—</td><td class="n">+0.01 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.143</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-082"><span class="ht">Caso 082: Columna de roca con una junta XFEM: el plano de debilidad (Jaeger)</span><a class="anchor" href="#case-082" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Las diez variantes del caso 031 (una columna de 5 m × 10 m atravesada por una junta Mohr–Coulomb con varias inclinaciones; roca Mohr–Coulomb con σ3 = 0 cargada con fases de presión, o roca elástica con σ3 = 35 o 70 MPa cargada con desplazamiento) con la junta modelada por XFEM, cortando una malla general que no la sigue. La tensión de rotura σ1 se compara con la fórmula del plano de debilidad único de Jaeger.</p>
+      <p class="case-meta">Referencia (analítica): Jaeger (1960), en <a class="cite" href="../reference/bibliography.html#jaeger2007">Jaeger, Cook y Zimmerman (2007)</a>, §3.5, ec. (3.28) (la referencia del caso 031). Análisis: deformación plana, roca Mohr–Coulomb o elástica, junta XFEM Mohr–Coulomb, fases de carga o desplazamiento impuesto. Malla: mallador general, triángulos de seis nudos uniformes, h = 0.5 m, sin seguir la junta (XFEM). Medido en la batería de tests (<code>tests/test_cases_081_083_v0142.py</code>).</p>
+      <figure class="tbl" id="tbl-case-082">
+        <figcaption><span class="fignum">Tabla 4.5.14</span> Caso 082: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>tensión de rotura σ1, primera serie (σ3 = 0), junta a 30° de la vertical (manda la junta)</td><td class="n">3.4641</td><td>kPa</td><td class="n">—</td><td class="n">—</td><td class="n">0.5 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>tensión de rotura σ1, primera serie (σ3 = 0), junta a 40° de la vertical (manda la junta)</td><td class="n">3.9392</td><td>kPa</td><td class="n">—</td><td class="n">—</td><td class="n">0.5 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>tensión de rotura σ1, primera serie (σ3 = 0), junta a 45° de la vertical (manda la junta)</td><td class="n">4.7321</td><td>kPa</td><td class="n">—</td><td class="n">—</td><td class="n">0.5 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>tensión de rotura σ1, primera serie (σ3 = 0), junta a 50° de la vertical (manda la junta)</td><td class="n">6.5104</td><td>kPa</td><td class="n">—</td><td class="n">—</td><td class="n">0.5 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>tensión de rotura σ1, primera serie (σ3 = 0), junta a 60° de la vertical (manda la roca)</td><td class="n">8.578</td><td>kPa</td><td class="n">—</td><td class="n">—</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>tensión de rotura σ1, primera serie (σ3 = 0), junta a 90° de la vertical (manda la roca)</td><td class="n">8.578</td><td>kPa</td><td class="n">—</td><td class="n">—</td><td class="n">0.5 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>meseta de σ1, segunda serie (σ3 = 35 MPa), buzamiento de la junta 45°</td><td class="n">183.31</td><td>MPa</td><td class="n">183.31</td><td class="n">+2.4 × 10⁻⁹</td><td class="n">0.5 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>meseta de σ1, segunda serie (σ3 = 35 MPa), buzamiento de la junta 60°</td><td class="n">143.57</td><td>MPa</td><td class="n">143.57</td><td class="n">+1.6 × 10⁻⁹</td><td class="n">0.5 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>meseta de σ1, segunda serie (σ3 = 70 MPa), buzamiento de la junta 45°</td><td class="n">262.54</td><td>MPa</td><td class="n">262.54</td><td class="n">+1.9 × 10⁻⁹</td><td class="n">0.5 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>meseta de σ1, segunda serie (σ3 = 70 MPa), buzamiento de la junta 60°</td><td class="n">210.95</td><td>MPa</td><td class="n">210.95</td><td class="n">+1.2 × 10⁻⁹</td><td class="n">0.5 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-083"><span class="ht">Caso 083: Corte directo de una junta XFEM con tensiones uniformes</span><a class="anchor" href="#case-083" aria-label="Enlace a esta sección">#</a></h3>
+      <p>El ensayo de corte directo en cuatro fases del caso 032 (dos bloques elásticos de 1 m, kn = ks = 10 GPa/m; presión de 3 y 9 MPa, deslizamiento de 1 y 2 mm; seis leyes de junta Mohr–Coulomb y Barton–Bandis) con la junta a media altura de una fila de elementos, cortada por XFEM, con mallas de T3 y de T6. Las tensiones y los desplazamientos relativos en cada punto de la junta se comparan con la ley de la junta en forma analítica.</p>
+      <p class="case-meta">Referencia (identidad): la ley de la junta en forma analítica, como en el caso 032: <a class="cite" href="../reference/bibliography.html#lourenco1996">Lourenço (1996)</a> y <a class="cite" href="../reference/bibliography.html#barton1977">Barton y Choubey (1977)</a>. Análisis: deformación plana, bloques elásticos, junta XFEM Mohr–Coulomb o Barton–Bandis, cuatro fases con deslizamiento impuesto. Malla: malla estructurada de 2 × 5 triángulos de tres y de seis nudos (filas de 0.4 m), con la junta a media altura de la tercera fila. Medido en la batería de tests (<code>tests/test_cases_081_083_v0142.py</code>).</p>
+      <figure class="tbl" id="tbl-case-083">
+        <figcaption><span class="fignum">Tabla 4.5.15</span> Caso 083: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>σn, τ, δn, δs y δs plástico en cada punto de la junta, en cada fase y con cada ley de junta</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+1.6 × 10⁻⁹</td><td class="n">0.001 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-092"><span class="ht">Caso 092: Columna de roca con una junta y presión intersticial: el plano de debilidad en tensiones efectivas</span><a class="anchor" href="#case-092" aria-label="Enlace a esta sección">#</a></h3>
+      <p>La columna de roca elástica del caso 031 (5 m × 10 m, E = 100 GPa, junta con kn = ks = 100 GPa/m, φ = 30°, σ3 = 35 o 70 MPa, buzamientos de la junta de 45° y 60°) con una presión intersticial constante p = σ3/2 en todas las fases, con la junta conforme con la malla y por XFEM. La meseta de σ1 total se compara con la fórmula de Jaeger en tensiones efectivas (con σ3 − p): 135.50, 108.57, 166.92 y 140.95 MPa.</p>
+      <p class="case-meta">Referencia (analítica): Jaeger (1960), en <a class="cite" href="../reference/bibliography.html#jaeger2007">Jaeger, Cook y Zimmerman (2007)</a>, §3.5, ec. (3.28), en tensiones efectivas; la junta con la presión intersticial, <a class="cite" href="../reference/bibliography.html#deborst2017">de Borst (2017)</a>, §3.1, ec. (48). Análisis: deformación plana, roca elástica con presión intersticial constante, junta Mohr–Coulomb (conforme y XFEM), desplazamiento impuesto en seis fases. Malla: mallador general, triángulos de seis nudos uniformes, h = 0.5 m (conforme con la junta, y sin seguirla para XFEM). Medido en la batería de tests (<code>tests/test_cases_092_094_v0172.py</code>).</p>
+      <figure class="tbl" id="tbl-case-092">
+        <figcaption><span class="fignum">Tabla 4.5.16</span> Caso 092: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>meseta de σ1 total, σ3 = 35 MPa, p = 17.5 MPa, buzamiento de la junta 45°, junta conforme</td><td class="n">135.5</td><td>MPa</td><td class="n">135.5</td><td class="n">+7.7 × 10⁻¹⁴</td><td class="n">0.5 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>meseta de σ1 total, σ3 = 35 MPa, p = 17.5 MPa, buzamiento de la junta 45°, junta XFEM</td><td class="n">135.5</td><td>MPa</td><td class="n">135.5</td><td class="n">+1.9 × 10⁻⁹</td><td class="n">0.5 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>meseta de σ1 total, σ3 = 35 MPa, p = 17.5 MPa, buzamiento de la junta 60°, junta conforme</td><td class="n">108.57</td><td>MPa</td><td class="n">108.57</td><td class="n">−5.3 × 10⁻¹⁵</td><td class="n">0.5 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>meseta de σ1 total, σ3 = 35 MPa, p = 17.5 MPa, buzamiento de la junta 60°, junta XFEM</td><td class="n">108.57</td><td>MPa</td><td class="n">108.57</td><td class="n">+1.2 × 10⁻⁹</td><td class="n">0.5 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>meseta de σ1 total, σ3 = 70 MPa, p = 35 MPa, buzamiento de la junta 45°, junta conforme</td><td class="n">166.92</td><td>MPa</td><td class="n">166.92</td><td class="n">+7.8 × 10⁻¹⁴</td><td class="n">0.5 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>meseta de σ1 total, σ3 = 70 MPa, p = 35 MPa, buzamiento de la junta 45°, junta XFEM</td><td class="n">166.92</td><td>MPa</td><td class="n">166.92</td><td class="n">+6.9 × 10⁻¹⁰</td><td class="n">0.5 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>meseta de σ1 total, σ3 = 70 MPa, p = 35 MPa, buzamiento de la junta 60°, junta conforme</td><td class="n">140.95</td><td>MPa</td><td class="n">140.95</td><td class="n">−8.7 × 10⁻¹⁵</td><td class="n">0.5 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>meseta de σ1 total, σ3 = 70 MPa, p = 35 MPa, buzamiento de la junta 60°, junta XFEM</td><td class="n">140.95</td><td>MPa</td><td class="n">140.95</td><td class="n">+3.6 × 10⁻¹⁰</td><td class="n">0.5 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <!-- /casos -->
+
+      <h2 id="references"><span class="secnum">4.5.5</span><span class="ht">Referencias</span><a class="anchor" href="#references" aria-label="Enlace a esta sección">#</a></h2>
+      <ul class="refs">
+      <!-- refs:structures-and-joints -->
+        <li><a href="../reference/bibliography.html#barton1977">Barton, N. and Choubey, V. (1977)</a>. The shear strength of rock joints in theory and practice. <i>Rock Mechanics</i> 10(1–2), 1–54.</li>
+        <li><a href="../reference/bibliography.html#deborst2017">de Borst, R. (2017)</a>. A classification of poromechanical interface elements. <i>Journal of Modeling in Mechanics and Materials</i> 1(1), 20160160.</li>
+        <li><a href="../reference/bibliography.html#hoek1980">Hoek, E. and Brown, E. T. (1980)</a>. <i>Underground excavations in rock</i>. Institution of Mining and Metallurgy, London.</li>
+        <li><a href="../reference/bibliography.html#jaeger2007">Jaeger, J. C., Cook, N. G. W. and Zimmerman, R. W. (2007)</a>. <i>Fundamentals of rock mechanics</i>, 4th edn. Blackwell.</li>
+        <li><a href="../reference/bibliography.html#lourenco1996">Lourenço, P. B. (1996)</a>. <i>Computational strategies for masonry structures</i>. PhD thesis, TU Delft.</li>
+        <li><a href="../reference/bibliography.html#schwartz1980">Schwartz, C. W. and Einstein, H. H. (1980)</a>. <i>Improved design of tunnel supports</i>, vol. 1: <i>Simplified analysis for ground–structure interaction in tunneling</i>. Report UMTA-MA-06-0100-80-4, MIT, for the U.S. Department of Transportation.</li>
+      <!-- /refs -->
+      </ul>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Páginas">
+<a class="prev" href="../../../../es/docs/fem2d/verification/strength-reduction.html"><span class="label">← Anterior · 4.4</span><b>Casos de reducción de resistencia</b></a>
+<a class="next" href="../../../../es/docs/fem2d/verification/water-and-consolidation.html"><span class="label">4.6 · Siguiente →</span><b>Casos de agua subterránea y consolidación</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/es/docs/fem2d/verification/structures-and-joints.html" target="_blank" rel="noopener">Editar esta página ↗</a><a href="https://github.com/samuelsl27/OGR-FEM2D/issues" target="_blank" rel="noopener">Informar de un problema ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="En esta página">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">En esta página</span><ul><li class="h2"><a href="#summary">4.5.1 Los casos de un vistazo</a></li><li class="h2"><a href="#what-is-checked">4.5.2 Qué comprueban estos casos</a></li><li class="h3"><a href="#liners-bolts-piles">Revestimientos, bulones y pilotes</a></li><li class="h3"><a href="#joints">Juntas</a></li><li class="h3"><a href="#case-037-summary">El terraplén reforzado (caso 037)</a></li><li class="h2"><a href="#findings">4.5.3 Hallazgos</a></li><li class="h2"><a href="#cases">4.5.4 Caso a caso</a></li><li class="h3"><a href="#case-025">Caso 025: Túnel circular revestido en un medio elástico (Einstein y Schwartz, sin deslizamiento)</a></li><li class="h3"><a href="#case-026">Caso 026: Cinco vigas clásicas (estática)</a></li><li class="h3"><a href="#case-027">Caso 027: Arrancamiento de un bulón de fricción (barra con interfaz)</a></li><li class="h3"><a href="#case-028">Caso 028: Arrancamiento de un bulón adherido en toda su longitud: la tensión de adherencia (Farmer)</a></li><li class="h3"><a href="#case-029">Caso 029: Túnel circular con bulones radiales de anclaje puntual y adheridos en toda su longitud (comparación)</a></li><li class="h3"><a href="#case-030">Caso 030: Junta radial desde la pared de un túnel en un medio elástico (Kirsch)</a></li><li class="h3"><a href="#case-031">Caso 031: Columna de roca con una junta: el plano de debilidad (Jaeger)</a></li><li class="h3"><a href="#case-032">Caso 032: Corte directo de una junta con tensiones uniformes</a></li><li class="h3"><a href="#case-033">Caso 033: Columnas de roca con juntas horizontales: roca y juntas en serie</a></li><li class="h3"><a href="#case-035">Caso 035: Túnel revestido con contorno exterior infinito, adherido y con deslizamiento completo</a></li><li class="h3"><a href="#case-036">Caso 036: Pilote cargado en cabeza en un suelo sin cohesión: fuste y punta</a></li><li class="h3"><a href="#case-037">Caso 037: Terraplén reforzado con geosintético sobre arcilla blanda: círculos A y B</a></li><li class="h3"><a href="#case-081">Caso 081: Junta radial desde la pared de un túnel con XFEM (Kirsch)</a></li><li class="h3"><a href="#case-082">Caso 082: Columna de roca con una junta XFEM: el plano de debilidad (Jaeger)</a></li><li class="h3"><a href="#case-083">Caso 083: Corte directo de una junta XFEM con tensiones uniformes</a></li><li class="h3"><a href="#case-092">Caso 092: Columna de roca con una junta y presión intersticial: el plano de debilidad en tensiones efectivas</a></li><li class="h2"><a href="#references">4.5.5 Referencias</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Imprimir esta página</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Proyecto</div><div class="v">OpenGeoRock · software geotécnico de código abierto</div></div>
+      <div><div class="k">Institución</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Disponibles</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span> · SupraBlock <span data-v="suprablock">0.1.0</span></div></div>
+      <div><div class="k">Revisión</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio"><img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Programas de geotecnia de código abierto, desarrollados en la Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/fem2d/verification/structures-and-joints.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/fem2d/verification/structures-and-joints.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      </div>
+      <div>
+        <h5 class="fam-key fam-materials"><a href="../../../../es/products/materials.html">Materiales</a></h5>
+        <ul><li><a href="../../../../es/products/data.html">OGR Data</a></li></ul>
+        <h5 class="fam-key fam-limit-equilibrium mt-m"><a href="../../../../es/products/limit-equilibrium.html">Equilibrio límite</a></h5>
+        <ul><li><a href="../../../../es/products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5 class="fam-key fam-finite-elements"><a href="../../../../es/products/finite-elements.html">Elementos finitos</a></h5>
+        <ul><li><a href="../../../../es/products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="fam-key fam-blocks mt-m"><a href="../../../../es/products/blocks.html">Cuñas y bloques</a></h5>
+        <ul><li><a href="../../../../es/products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../../es/products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Recursos</h5>
+        <ul><li><a href="../../../../es/docs/index.html">Documentación</a></li><li><a href="../../../../es/download/index.html">Descargas</a></li><li><a href="../../../../es/ai/index.html">IA y MCP</a></li><li><a href="../../../../es/examples/index.html">Ejemplos</a></li><li><a href="../../../../es/verification/index.html">Verificación</a></li></ul>
+      </div>
+      <div>
+        <h5>Proyecto</h5>
+        <ul><li><a href="../../../../es/about/index.html">El proyecto</a></li><li><a href="../../../../es/about/index.html#cite">Cómo citar</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Correo</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · Los programas de OpenGeoRock son software libre (licencia AGPL-3.0 o posterior) y se distribuyen sin ninguna garantía.</span>
+      <span>Versiones preliminares · revisión del 2026-12-08</span>
+    </div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>

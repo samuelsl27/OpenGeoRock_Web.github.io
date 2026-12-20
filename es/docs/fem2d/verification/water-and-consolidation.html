@@ -1,0 +1,688 @@
+<!doctype html>
+<html class="no-js" lang="es" data-root="../../../../">
+<head>
+<meta charset="utf-8">
+<title>Casos de agua subterránea y consolidación — documentación de OGR FEM2D</title>
+<meta name="description" content="Quince casos de validación de OGR FEM2D para el agua subterránea y la consolidación: flujo estacionario confinado y no confinado, flujo no saturado y transitorio, la tensión efectiva de Bishop, la consolidación de Terzaghi y de Mandel, el hundimiento sin drenaje y taludes con filtración y desembalse.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/es/docs/fem2d/verification/water-and-consolidation.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/fem2d/verification/water-and-consolidation.html">
+<link rel="alternate" hreflang="es" href="https://opengeorock.org/es/docs/fem2d/verification/water-and-consolidation.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/fem2d/verification/water-and-consolidation.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="Casos de agua subterránea y consolidación — documentación de OGR FEM2D">
+<meta property="og:description" content="Quince casos de validación de OGR FEM2D para el agua subterránea y la consolidación: flujo estacionario confinado y no confinado, flujo no saturado y transitorio, la tensión efectiva de Bishop, la consolidación de Terzaghi y de Mandel, el hundimiento sin drenaje y taludes con filtración y desembalse.">
+<meta property="og:url" content="https://opengeorock.org/es/docs/fem2d/verification/water-and-consolidation.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../../assets/css/docs.css">
+<script src="../../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio">
+      <img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Productos <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Productos · siete programas en cuatro familias</span><a class="label" href="../../../../es/products/index.html">Todos los productos →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col fam-materials">
+              <a class="fam-label fam-key" href="../../../../es/products/materials.html"><b>Materiales</b></a>
+              <a class="mega-item" href="../../../../es/products/data.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Disponible · 0.1.3</span></b><span class="d">Propiedades resistentes de rocas y suelos</span></span></a>
+              <a class="mega-shot" href="../../../../es/products/data.html" tabindex="-1"><img src="../../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, ajustes de laboratorio</p>
+            </div>
+            <div class="mega-col fam-limit-equilibrium">
+              <a class="fam-label fam-key" href="../../../../es/products/limit-equilibrium.html"><b>Equilibrio límite</b></a>
+              <a class="mega-item" href="../../../../es/products/slip2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Disponible · 0.1.549</span></b><span class="d">Estabilidad de taludes en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planificado</span></b><span class="d">Superficies de rotura en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-finite-elements">
+              <a class="fam-label fam-key" href="../../../../es/products/finite-elements.html"><b>Elementos finitos</b></a>
+              <a class="mega-item" href="../../../../es/products/fem2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">En desarrollo · 0.0.179</span></b><span class="d">Tensión, deformación y túneles en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planificado</span></b><span class="d">Elementos finitos en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-blocks">
+              <a class="fam-label fam-key" href="../../../../es/products/blocks.html"><b>Cuñas y bloques</b></a>
+              <a class="mega-item" href="../../../../es/products/suprablock.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="34" height="34"><span><b>OGR SupraBlock <span class="st live">Disponible · 0.1.0</span></b><span class="d">Rotura plana, en cuña y por vuelco en taludes de roca</span></span></a>
+              <a class="mega-item" href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">En desarrollo</span></b><span class="d">Cuñas alrededor de excavaciones subterráneas</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Últimas versiones</span>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Slip2D/releases/latest" target="_blank" rel="noopener"><span><b>OGR Slip2D</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Data/releases/latest" target="_blank" rel="noopener"><span><b>OGR Data</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-SupraBlock/releases/latest" target="_blank" rel="noopener"><span><b>OGR SupraBlock</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../../es/download/index.html">Todas las descargas <span>→</span></a></li>
+                <li><a href="../../../../es/ai/index.html">IA y servidor MCP <span>→</span></a></li>
+                <li><a href="../../../../es/docs/index.html">Documentación por programa <span>→</span></a></li>
+                <li><a href="../../../../es/verification/index.html">Verificación <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+      <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+      <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+      <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+      <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+      <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/fem2d/verification/water-and-consolidation.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/fem2d/verification/water-and-consolidation.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock en GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Principal (móvil)">
+    <span class="label fam-key fam-materials">Materiales</span>
+    <a href="../../../../es/products/data.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label fam-key fam-limit-equilibrium">Equilibrio límite</span>
+    <a href="../../../../es/products/slip2d.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label fam-key fam-finite-elements">Elementos finitos</span>
+    <a href="../../../../es/products/fem2d.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.179</small></a>
+    <span class="label fam-key fam-blocks">Cuñas y bloques</span>
+    <a href="../../../../es/products/suprablock.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="28" height="28">OGR SupraBlock<small>0.1.0</small></a>
+    <a href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>En desarrollo</small></a>
+    <span class="label">Recursos</span>
+    <a href="../../../../es/products/index.html" data-nav="products">Todos los productos</a>
+    <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+    <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+    <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+    <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+    <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+    <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/fem2d/verification/water-and-consolidation.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/fem2d/verification/water-and-consolidation.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Buscar en la documentación  /" aria-label="Buscar en la documentación" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programas"><a href="../../../../es/docs/data/index.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../../es/docs/slip2d/index.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><a href="../../../../es/docs/fem2d/index.html" aria-current="true"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>0.0.179</small></a><a href="../../../../es/docs/suprablock/index.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>0.1.0</small></a><a href="../../../../es/docs/infrablock/index.html"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
+<nav class="doc-nav" aria-label="Documentación">
+<a class="home" href="../../../../es/docs/fem2d/index.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"> OGR FEM2D</a>
+<span class="prog-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span>
+<details open><summary>1 · Primeros pasos</summary><ul>
+<li><a href="../../../../es/docs/fem2d/getting-started/installation.html"><span class="n">1.1</span><span>Instalación</span></a></li>
+<li><a href="../../../../es/docs/fem2d/getting-started/quick-start.html"><span class="n">1.2</span><span>Inicio rápido</span></a></li>
+<li><a href="../../../../es/docs/fem2d/getting-started/interface.html"><span class="n">1.3</span><span>La interfaz</span></a></li>
+</ul></details>
+<details open><summary>2 · Guía de usuario</summary><ul>
+<li><a href="../../../../es/docs/fem2d/user-guide/files-and-project.html"><span class="n">2.1</span><span>Archivos y ajustes del proyecto</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/boundaries.html"><span class="n">2.2</span><span>Contornos</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/mesh.html"><span class="n">2.3</span><span>Malla</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/materials.html"><span class="n">2.4</span><span>Materiales</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/loading-and-restraints.html"><span class="n">2.5</span><span>Cargas y restricciones</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/stages.html"><span class="n">2.6</span><span>Fases</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/groundwater.html"><span class="n">2.7</span><span>Agua subterránea</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/support.html"><span class="n">2.8</span><span>Sostenimiento</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/joints-and-interfaces.html"><span class="n">2.9</span><span>Juntas, interfaces y pilotes</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/analysis.html"><span class="n">2.10</span><span>Cálculo</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/dynamic.html"><span class="n">2.11</span><span>Análisis dinámico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/thermal.html"><span class="n">2.12</span><span>Análisis térmico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/statistics.html"><span class="n">2.13</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/results.html"><span class="n">2.14</span><span>Resultados</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/view-edit-tools.html"><span class="n">2.15</span><span>View, Edit, Tools, Window y Help</span></a></li>
+</ul></details>
+<details open><summary>3 · Manual de teoría</summary><ul>
+<li><a href="../../../../es/docs/fem2d/theory/formulation.html"><span class="n">3.1</span><span>Formulación</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/elements.html"><span class="n">3.2</span><span>Elementos</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/solution.html"><span class="n">3.3</span><span>Solución de las ecuaciones no lineales</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/plasticity.html"><span class="n">3.4</span><span>Plasticidad y actualización de tensiones</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/hoek-brown.html"><span class="n">3.5</span><span>Hoek–Brown y la curva potencial</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/advanced-models.html"><span class="n">3.6</span><span>Modelos constitutivos avanzados</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/strength-reduction.html"><span class="n">3.7</span><span>Reducción de la resistencia al corte</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/stages.html"><span class="n">3.8</span><span>Tensión inicial y fases constructivas</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/groundwater.html"><span class="n">3.9</span><span>Agua subterránea y tensión efectiva</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/consolidation.html"><span class="n">3.10</span><span>Consolidación y análisis no drenado</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/structural-elements.html"><span class="n">3.11</span><span>Elementos estructurales: revestimientos, bulones y pilotes</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/joints-and-interfaces.html"><span class="n">3.12</span><span>Juntas, interfaces y elementos infinitos</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/dynamics.html"><span class="n">3.13</span><span>Análisis dinámico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/thermal.html"><span class="n">3.14</span><span>Análisis térmico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/probabilistic.html"><span class="n">3.15</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/meshing.html"><span class="n">3.16</span><span>Mallado</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/rust-engine.html"><span class="n">3.17</span><span>El motor en Rust</span></a></li>
+</ul></details>
+<details open><summary>4 · Verificación</summary><ul>
+<li><a href="../../../../es/docs/fem2d/verification/methodology.html"><span class="n">4.1</span><span>Cómo se valida OGR FEM2D</span></a></li>
+<li><a href="../../../../es/docs/fem2d/verification/elasticity.html"><span class="n">4.2</span><span>Casos elásticos</span></a></li>
+<li><a href="../../../../es/docs/fem2d/verification/plasticity.html"><span class="n">4.3</span><span>Casos plásticos: cavidades y zapatas</span></a></li>
+<li><a href="../../../../es/docs/fem2d/verification/strength-reduction.html"><span class="n">4.4</span><span>Casos de reducción de resistencia</span></a></li>
+<li><a href="../../../../es/docs/fem2d/verification/structures-and-joints.html"><span class="n">4.5</span><span>Estructuras, juntas e interfaces</span></a></li>
+<li><a href="../../../../es/docs/fem2d/verification/water-and-consolidation.html" aria-current="page"><span class="n">4.6</span><span>Casos de agua subterránea y consolidación</span></a><ol class="subs"><li><a href="#summary"><span class="n">4.6.1</span><span>Los casos de un vistazo</span></a></li><li><a href="#what-is-checked"><span class="n">4.6.2</span><span>Qué comprueban estos casos</span></a></li><li><a href="#findings"><span class="n">4.6.3</span><span>Hallazgos</span></a></li><li><a href="#cases"><span class="n">4.6.4</span><span>Caso a caso</span></a></li><li><a href="#references"><span class="n">4.6.5</span><span>Referencias</span></a></li></ol></li>
+<li><a href="../../../../es/docs/fem2d/verification/constitutive-models.html"><span class="n">4.7</span><span>Casos de modelos constitutivos</span></a></li>
+<li><a href="../../../../es/docs/fem2d/verification/dynamics-and-thermal.html"><span class="n">4.8</span><span>Casos dinámicos y térmicos</span></a></li>
+</ul></details>
+<details open><summary>5 · Referencia</summary><ul>
+<li><a href="../../../../es/docs/fem2d/reference/file-format.html"><span class="n">5.1</span><span>Formatos de archivo</span></a></li>
+<li><a href="../../../../es/docs/fem2d/reference/python-api.html"><span class="n">5.2</span><span>API de Python</span></a></li>
+<li><a href="../../../../es/docs/fem2d/reference/cli.html"><span class="n">5.3</span><span>Línea de órdenes</span></a></li>
+<li><a href="../../../../es/docs/fem2d/reference/mcp.html"><span class="n">5.4</span><span>Servidor MCP</span></a></li>
+<li><a href="../../../../es/docs/fem2d/reference/notation.html"><span class="n">5.5</span><span>Notación, unidades y signos</span></a></li>
+<li><a href="../../../../es/docs/fem2d/reference/bibliography.html"><span class="n">5.6</span><span>Bibliografía</span></a></li>
+</ul></details>
+<details open><summary>Tutoriales</summary><ul>
+<li><a class="nonum" href="../../../../es/docs/fem2d/tutorials/01-circular-tunnel.html"><span>Un túnel circular en roca elástica</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/fem2d/tutorials/02-slope-strength-reduction.html"><span>El factor de seguridad de un talud</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/fem2d/tutorials/03-confined-well.html"><span>Filtración hacia un pozo en un acuífero confinado</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contenido</button>
+<nav class="crumbs label" aria-label="Ruta de navegación"><a href="../../../../es/docs/index.html">Documentación</a><span aria-hidden="true">/</span><a href="../../../../es/docs/fem2d/index.html">OGR FEM2D</a><span aria-hidden="true">/</span><span>4 · Verificación</span></nav>
+<div class="chapter label">4.6</div>
+<h1>Casos de agua subterránea y consolidación</h1>
+<div class="meta label"><span>Válido para OGR FEM2D <span data-v="fem2d">0.0.179</span></span><span class="meta-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <p class="lede">Quince casos comprueban el agua en OGR FEM2D: el flujo por elementos finitos (confinado, no confinado con superficie libre, no saturado y transitorio), la tensión efectiva que produce, la consolidación acoplada de Biot y la respuesta no drenada. Cierran el grupo dos taludes con filtración y desembalse; son comparaciones, porque sus fuentes no dan los datos hidráulicos.</p>
+
+      <h2 id="summary"><span class="secnum">4.6.1</span><span class="ht">Los casos de un vistazo</span><a class="anchor" href="#summary" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Los trece casos con solución analítica cumplen sus tolerancias, la mayoría con mucho margen. Los casos 041 y 047 no tienen tolerancia: comparan factores de seguridad con valores publicados e indican a qué distancia quedan (<a class="xref" href="#tbl-summary-water-and-consolidation">Tabla 4.6.1</a>).</p>
+      <!-- resumen:water-and-consolidation -->
+      <figure class="tbl" id="tbl-summary-water-and-consolidation">
+        <figcaption><span class="fignum">Tabla 4.6.1</span> Los casos de esta página. El peor cociente es el mayor |error|/tolerancia entre las comparaciones del caso que tienen tolerancia; por debajo de 1, la comparación se cumple.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Caso</th><th>Título</th><th>Referencia</th><th>Elemento</th><th>Peor cociente</th><th>Veredicto</th><th>Medido con</th></tr></thead>
+            <tbody>
+              <tr><td><a href="#case-038">038</a></td><td>Flujo confinado bajo la base de una presa</td><td>analítica</td><td>T6</td><td class="n">0.56</td><td>cumple</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-039">039</a></td><td>Flujo radial hacia un pozo en un acuífero confinado</td><td>analítica</td><td>T6</td><td class="n">0.64</td><td>cumple</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-040">040</a></td><td>La presa rectangular de Charnyi: la superficie libre</td><td>identidad</td><td>T6</td><td class="n">0.53</td><td>cumple</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-041">041</a></td><td>Talud homogéneo con filtración: reducción de resistencia con las presiones intersticiales del flujo</td><td>comparación</td><td>T6</td><td class="n">—</td><td>aceptado</td><td>0.0.174, 0.0.66</td></tr>
+              <tr><td><a href="#case-042">042</a></td><td>Columna no saturada de Gardner: flujo no saturado estacionario</td><td>analítica</td><td>T3</td><td class="n">9 × 10⁻⁴</td><td>cumple</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-043">043</a></td><td>Disipación de un exceso uniforme: Terzaghi</td><td>analítica</td><td>T3</td><td class="n">0.28</td><td>cumple</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-044">044</a></td><td>Disipación en un suelo de dos capas</td><td>analítica</td><td>T3</td><td class="n">0.34</td><td>cumple</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-045">045</a></td><td>Acuífero confinado en régimen transitorio: Ferris</td><td>analítica</td><td>T3</td><td class="n">0.3</td><td>cumple</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-046">046</a></td><td>Tensión efectiva no saturada de Bishop</td><td>analítica</td><td>T6</td><td class="n">0.098</td><td>cumple</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-047">047</a></td><td>Presa de tierra en régimen estacionario y después de un desembalse rápido: reducción de resistencia</td><td>comparación</td><td>T6</td><td class="n">—</td><td>aceptado</td><td>0.0.174, 0.0.72</td></tr>
+              <tr><td><a href="#case-048">048</a></td><td>Consolidación unidimensional de una capa: Terzaghi</td><td>analítica</td><td>T6</td><td class="n">0.66</td><td>cumple</td><td>0.0.77</td></tr>
+              <tr><td><a href="#case-049">049</a></td><td>Capa entre placas rígidas: Mandel</td><td>analítica</td><td>T6</td><td class="n">0.43</td><td>cumple</td><td>0.0.77</td></tr>
+              <tr><td><a href="#case-050">050</a></td><td>Cilindro de pared gruesa, sin drenaje y con drenaje</td><td>analítica</td><td>T6</td><td class="n">0.44</td><td>cumple</td><td>0.0.77</td></tr>
+              <tr><td><a href="#case-051">051</a></td><td>Zapata corrida sin drenaje: Prandtl con cu = c' cos phi'</td><td>analítica</td><td>T6</td><td class="n">0.34</td><td>cumple</td><td>0.0.77</td></tr>
+              <tr><td><a href="#case-094">094</a></td><td>Consolidación de una columna dividida por una junta XFEM impermeable: Terzaghi en dos capas</td><td>analítica</td><td>T6</td><td class="n">0.19</td><td>cumple</td><td>0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <!-- /resumen -->
+
+      <figure class="fig" id="fig-ver-water-and-consolidation">
+        <div class="art"><!-- svg:ver-water-and-consolidation --><svg class="dg" id="fig-ver-water-and-consolidation-svg" viewBox="0 0 640 380" role="img" aria-labelledby="fig-ver-water-and-consolidation-t"><title id="fig-ver-water-and-consolidation-t">Casos de agua subterránea y consolidación: cociente entre el error y la tolerancia de cada comparación de cada caso, en escala logarítmica; un anillo marca una comparación fuera de su tolerancia</title>
+<rect class="s0" x="532.9" y="24" width="77.1" height="310"/>
+<path class="thin" d="M70 334H610"/>
+<path class="thin" d="M70.0 334v5"/>
+<text class="mute" x="70.0" y="352" text-anchor="middle">10<tspan dy="-6" font-size="9">−12</tspan></text>
+<path class="thin" d="M147.1 334v5"/>
+<text class="mute" x="147.1" y="352" text-anchor="middle">10<tspan dy="-6" font-size="9">−10</tspan></text>
+<path class="thin" d="M224.3 334v5"/>
+<text class="mute" x="224.3" y="352" text-anchor="middle">10<tspan dy="-6" font-size="9">−8</tspan></text>
+<path class="thin" d="M301.4 334v5"/>
+<text class="mute" x="301.4" y="352" text-anchor="middle">10<tspan dy="-6" font-size="9">−6</tspan></text>
+<path class="thin" d="M378.6 334v5"/>
+<text class="mute" x="378.6" y="352" text-anchor="middle">10<tspan dy="-6" font-size="9">−4</tspan></text>
+<path class="thin" d="M455.7 334v5"/>
+<text class="mute" x="455.7" y="352" text-anchor="middle">10<tspan dy="-6" font-size="9">−2</tspan></text>
+<path class="thin" d="M532.9 334v5"/>
+<text class="mute" x="532.9" y="352" text-anchor="middle">1</text>
+<path class="thin" d="M610.0 334v5"/>
+<text class="mute" x="610.0" y="352" text-anchor="middle">10<tspan dy="-6" font-size="9">2</tspan></text>
+<path class="dash" d="M532.9 24V334"/>
+<text class="mute" x="610.0" y="18" text-anchor="end">fuera de tolerancia</text>
+<text x="340" y="372" text-anchor="middle">|error| / tolerancia (valores ≤ 10<tspan dy="-6" font-size="9">−12</tspan><tspan dy="6"> se dibujan en el borde izquierdo)</tspan></text>
+<text class="mute" x="60" y="44.0" text-anchor="end">038</text>
+<path class="thin dash" d="M70 40.0H610"/>
+<circle class="pt" cx="510.8" cy="40.0" r="3"/>
+<circle class="pt" cx="520.9" cy="40.0" r="3"/>
+<circle class="pt" cx="523.1" cy="40.0" r="3"/>
+<text class="mute" x="60" y="64.0" text-anchor="end">039</text>
+<path class="thin dash" d="M70 60.0H610"/>
+<circle class="pt" cx="512.6" cy="60.0" r="3"/>
+<circle class="pt" cx="489.4" cy="60.0" r="3"/>
+<circle class="pt" cx="525.5" cy="60.0" r="3"/>
+<text class="mute" x="60" y="84.0" text-anchor="end">040</text>
+<path class="thin dash" d="M70 80.0H610"/>
+<circle class="pt" cx="522.3" cy="80.0" r="3"/>
+<text class="mute" x="60" y="104.0" text-anchor="end">041</text>
+<path class="thin dash" d="M70 100.0H610"/>
+<text class="mute" x="60" y="124.0" text-anchor="end">042</text>
+<path class="thin dash" d="M70 120.0H610"/>
+<circle class="pt" cx="406.0" cy="120.0" r="3"/>
+<circle class="pt" cx="416.2" cy="120.0" r="3"/>
+<text class="mute" x="60" y="144.0" text-anchor="end">043</text>
+<path class="thin dash" d="M70 140.0H610"/>
+<circle class="pt" cx="511.3" cy="140.0" r="3"/>
+<circle class="pt" cx="509.7" cy="140.0" r="3"/>
+<text class="mute" x="60" y="164.0" text-anchor="end">044</text>
+<path class="thin dash" d="M70 160.0H610"/>
+<circle class="pt" cx="507.6" cy="160.0" r="3"/>
+<circle class="pt" cx="506.1" cy="160.0" r="3"/>
+<circle class="pt" cx="515.0" cy="160.0" r="3"/>
+<text class="mute" x="60" y="184.0" text-anchor="end">045</text>
+<path class="thin dash" d="M70 180.0H610"/>
+<circle class="pt" cx="512.7" cy="180.0" r="3"/>
+<circle class="pt" cx="512.7" cy="180.0" r="3"/>
+<text class="mute" x="60" y="204.0" text-anchor="end">046</text>
+<path class="thin dash" d="M70 200.0H610"/>
+<circle class="pt" cx="104.6" cy="200.0" r="3"/>
+<circle class="pt" cx="478.7" cy="200.0" r="3"/>
+<circle class="pt" cx="478.7" cy="200.0" r="3"/>
+<circle class="pt" cx="473.5" cy="200.0" r="3"/>
+<circle class="pt" cx="494.0" cy="200.0" r="3"/>
+<text class="mute" x="60" y="224.0" text-anchor="end">047</text>
+<path class="thin dash" d="M70 220.0H610"/>
+<text class="mute" x="60" y="244.0" text-anchor="end">048</text>
+<path class="thin dash" d="M70 240.0H610"/>
+<circle class="pt" cx="526.0" cy="240.0" r="3"/>
+<circle class="pt" cx="518.3" cy="240.0" r="3"/>
+<circle class="pt" cx="485.7" cy="240.0" r="3"/>
+<text class="mute" x="60" y="264.0" text-anchor="end">049</text>
+<path class="thin dash" d="M70 260.0H610"/>
+<circle class="pt" cx="518.9" cy="260.0" r="3"/>
+<circle class="pt" cx="509.7" cy="260.0" r="3"/>
+<text class="mute" x="60" y="284.0" text-anchor="end">050</text>
+<path class="thin dash" d="M70 280.0H610"/>
+<circle class="pt" cx="392.2" cy="280.0" r="3"/>
+<circle class="pt" cx="512.3" cy="280.0" r="3"/>
+<circle class="pt" cx="315.4" cy="280.0" r="3"/>
+<circle class="pt" cx="519.3" cy="280.0" r="3"/>
+<text class="mute" x="60" y="304.0" text-anchor="end">051</text>
+<path class="thin dash" d="M70 300.0H610"/>
+<circle class="pt" cx="514.7" cy="300.0" r="3"/>
+<circle class="pt" cx="511.7" cy="300.0" r="3"/>
+<text class="mute" x="60" y="324.0" text-anchor="end">094</text>
+<path class="thin dash" d="M70 320.0H610"/>
+<circle class="pt" cx="505.1" cy="320.0" r="3"/>
+<circle class="pt" cx="487.1" cy="320.0" r="3"/>
+<circle class="pt" cx="223.6" cy="320.0" r="3"/>
+<circle class="pt" cx="310.6" cy="320.0" r="3"/>
+</svg><!-- /svg:ver-water-and-consolidation --></div>
+        <figcaption><span class="fignum">Figura 4.6.1</span> Cada comparación con tolerancia de los casos de agua subterránea y consolidación, como cociente entre su error y esa tolerancia (escala logarítmica). Los casos 041 y 047 no tienen tolerancia y no aparecen.</figcaption>
+      </figure>
+
+      <h2 id="what-is-checked"><span class="secnum">4.6.2</span><span class="ht">Qué comprueban estos casos</span><a class="anchor" href="#what-is-checked" aria-label="Enlace a esta sección">#</a></h2>
+      <h3 id="flow"><span class="ht">Flujo</span><a class="anchor" href="#flow" aria-label="Enlace a esta sección">#</a></h3>
+      <p>El caso 038 es el flujo confinado bajo la base de una presa, con una solución exacta por transformación conforme: la altura piezométrica total a lo largo de dos líneas y el caudal. El caso 039 es el flujo radial hacia un pozo en un acuífero confinado (Thiem), calculado en axisimetría. El caso 040 es la presa rectangular de Charnyi, cuyo caudal es exacto aunque la superficie libre no se conozca en forma analítica; el programa tiene que encontrar la superficie libre y la superficie de rezume. El caso 042 es una columna con flujo no saturado estacionario y la conductividad exponencial de Gardner; el 043, la disipación de un exceso uniforme de altura (la serie de Terzaghi); el 044, lo mismo en dos capas, y el 045, un acuífero confinado después de un escalón de altura (Ferris). El caso 046 toma una columna hidrostática con succión por encima del nivel freático y comprueba la tensión efectiva vertical con cuatro formas del χ de Bishop.</p>
+      <h3 id="consolidation"><span class="ht">Consolidación y respuesta no drenada</span><a class="anchor" href="#consolidation" aria-label="Enlace a esta sección">#</a></h3>
+      <p>El caso 048 es la consolidación unidimensional bajo una carga (Terzaghi) resuelta con las ecuaciones acopladas de Biot, y el caso 094, la misma columna dividida por una junta XFEM impermeable, que la convierte en dos capas que drenan por separado. El caso 049 es la capa de Mandel comprimida entre placas rígidas y lisas, con la presión intersticial comparada en el centro y a lo largo de la línea media. El caso 050 expande un cilindro de pared gruesa de suelo Mohr–Coulomb sin drenaje (solución de Hill, con c<sub>u</sub> = c′ cos φ′) y con drenaje; el caso 051 carga una zapata corrida sin drenaje hasta el hundimiento de Prandtl.</p>
+      <h3 id="slopes-with-water"><span class="ht">Taludes con agua</span><a class="anchor" href="#slopes-with-water" aria-label="Enlace a esta sección">#</a></h3>
+      <p>El caso 041 calcula la filtración a través de un talud homogéneo y su factor de reducción de resistencia con esas presiones intersticiales. El caso 047 hace lo mismo con una presa de tierra llena y 90 h y 1500 h después de un desembalse rápido, aguas arriba y aguas abajo. Sus fuentes no dan la permeabilidad, la curva de retención, el almacenamiento ni las condiciones de contorno del flujo; los casos los eligen y dicen cuáles.</p>
+
+      <h2 id="findings"><span class="secnum">4.6.3</span><span class="ht">Hallazgos</span><a class="anchor" href="#findings" aria-label="Enlace a esta sección">#</a></h2>
+      <div class="note warn"><span class="label">Versión 0.0.179</span><p>El registro de la versión 0.0.174 da el veredicto de los casos 041, 047 y 048 a 051 sin números. Los valores de sus tablas son los de las versiones en las que se fijaron los casos: 0.0.66 (041), 0.0.72 (047) y 0.0.77 (048 a 051). Las reducciones de resistencia del 041 y el 047 no las ejecuta la batería de tests, que solo comprueba su flujo y sus estados, y no se han repetido desde entonces (unos 15 y 10 minutos cada una).</p></div>
+      <div class="note warn"><span class="label">Comparación</span><p>En el caso 047, los estados en seco y estacionario quedan dentro del intervalo de los factores publicados (2.48 y 1.73); los estados transitorios quedan por debajo, entre un 1 % y un 7 % bajo el factor publicado menor y hasta un 14 % bajo el mayor, con la misma tendencia (el factor sube del régimen estacionario a las 90 h y a las 1500 h, y aguas arriba se mantiene por encima de aguas abajo). Los datos hidráulicos los elige el caso (k<sub>s</sub> = 10⁻⁵ m/s, van Genuchten α = 1, n = 2, m<sub>v</sub> = 10⁻⁴ kPa⁻¹, un desembalse instantáneo), y no se hizo estudio de malla. En el caso 041, la reducción de resistencia da 1.145, un +0.6 % respecto al factor de equilibrio límite publicado y un +2.2 % respecto a la reducción de resistencia de otro programa. El factor de equilibrio límite de OGR Slip2D con el mismo flujo no se ha medido.</p></div>
+      <div class="note warn"><span class="label">Encontrado al medir</span><p>El caso 040 se escribió para medir el caudal a través de la vertical x = L/2, pero una sección que corta los triángulos no conserva la masa donde la superficie libre atraviesa un triángulo (hasta un 10 % entre tres verticales con T3). Por eso se mide a partir de las reacciones nodales en el paramento de aguas arriba. El balance de flujo tampoco incluía la salida por la superficie de rezume, y se corrigió. El +2.7 % que queda es lo que conduce la zona por encima de la superficie libre con esta k(ψ). El caso 044 encontró un fallo en el núcleo compartido: un nudo en la interfaz entre dos materiales tomaba el almacenamiento de solo uno de ellos. Se corrigió en OGR Core 0.2.26 y el caso pasó del 0.40 % al 0.34 %. En el caso 041, con una malla más fina (h = 8 ft), uno de los procesos de trabajo murió al cabo de unos diez minutos (un grupo de procesos roto), así que el caso usa h = 12 ft en un solo proceso.</p></div>
+      <div class="note"><span class="label">Fuente corregida</span><p>En el caso 050, <a class="cite" href="../reference/bibliography.html#desouzaneto2008">de Souza Neto, Perić y Owen (2008)</a> imprimen Y = σ<sub>y</sub>/√3 en la ec. (7.155) de Hill, p. 245; su propia ec. (7.159) y <a class="cite" href="../reference/bibliography.html#yu2006">Yu (2006)</a>, p. 478, exigen 2k, y el caso cumple su tolerancia con Y = 2k. En el caso 049, la placa rígida es una viga con E = 10⁸ kPa sobre una junta con k<sub>n</sub> = 10⁶ kPa/m (su flecha es de 2.4 × 10⁻⁶ m frente a un asiento de 3.7 × 10⁻³ m); con E = 10¹⁰ kPa, el residuo relativo no bajaba de 4 × 10⁻⁷. En el caso 046, «sin χ» significa aquí que la succión se corta, como hace el programa, y no que cuente la succión entera.</p></div>
+
+      <h2 id="cases"><span class="secnum">4.6.4</span><span class="ht">Caso a caso</span><a class="anchor" href="#cases" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Los errores a lo largo de una línea, un perfil o una historia son los peores entre sus puntos o instantes; las tablas indican el peor instante cuando importa. Los errores marcados con <sup>n</sup> están normalizados por una escala del caso (el exceso inicial, la carga, el mayor valor del perfil).</p>
+      <!-- casos:water-and-consolidation -->
+      <h3 id="case-038"><span class="ht">Caso 038: Flujo confinado bajo la base de una presa</span><a class="anchor" href="#case-038" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Filtración confinada estacionaria a través de un estrato de 40 m x 10 m bajo la base impermeable de una presa, con altura total de 5 m aguas arriba (0 &lt;= x &lt;= 8 m) y de 0 m aguas abajo (x &gt;= 20 m). La altura total a lo largo de la línea horizontal y = -4 m y de la vertical x = 20 m, y el caudal Q/k = 2.3439 m a través de x = 14 m, se comparan con la solución exacta por transformación conforme.</p>
+      <p class="case-meta">Referencia (analítica): la solución exacta por transformación conforme (la sn de Jacobi y la integral elíptica de primera especie), deducida en el proyecto. Análisis: flujo de agua subterránea confinado, saturado y estacionario, deformación plana. Malla: T6, graduada: tamaño de 2 m con una ventana de 0.5 m sobre la base de la presa (x 4-24 m, y -6-0 m); 6434 nudos. Medido en la batería de tests (<code>tests/test_cases_038_041_v0066.py</code>).</p>
+      <figure class="tbl" id="tbl-case-038">
+        <figcaption><span class="fignum">Tabla 4.6.2</span> Caso 038: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>altura total a lo largo de la línea 1-1 (y = -4 m), 21 puntos, mayor error</td><td class="n">—</td><td>m</td><td class="n">—</td><td class="n">+0.134 %</td><td class="n">0.5 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>altura total a lo largo de la línea 2-2 (x = 20 m), 11 puntos, mayor error</td><td class="n">1.3049</td><td>m</td><td class="n">—</td><td class="n">+0.246 %</td><td class="n">0.5 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>caudal por metro a través de x = 14 m</td><td class="n">2.34 × 10⁻⁵</td><td>m³/s por m</td><td class="n">2.36 × 10⁻⁵</td><td class="n">+0.56 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-039"><span class="ht">Caso 039: Flujo radial hacia un pozo en un acuífero confinado</span><a class="anchor" href="#case-039" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Flujo axisimétrico estacionario hacia un pozo (rw = 0.15 m) en un acuífero confinado de 5 m de espesor con altura de 16 m en re = 40 m y un caudal de bombeo Q = 0.125 m3/s impuesto como salida en la pared del pozo. La altura a lo largo de r (Thiem: 4.887 m en la pared, 8.661 m a 1 m, 13.242 m a 10 m) y el caudal a través de r = 10 m se comparan con la solución de Thiem.</p>
+      <p class="case-meta">Referencia (analítica): Thiem (1906): ley de Darcy y continuidad en un cilindro. Análisis: flujo de agua subterránea confinado, saturado y estacionario, axisimétrico. Malla: T6, graduada: tamaño de 2 m con una ventana de 0.1 m hasta r = 2 m; 10 570 nudos. Medido en la batería de tests (<code>tests/test_cases_038_041_v0066.py</code>).</p>
+      <figure class="tbl" id="tbl-case-039">
+        <figcaption><span class="fignum">Tabla 4.6.3</span> Caso 039: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>altura total media en la pared del pozo</td><td class="n">4.887</td><td>m</td><td class="n">4.8943</td><td class="n">+0.149 %</td><td class="n">0.5 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>altura total a media altura, r = 0.5, 1, 2, 5, 10 y 20 m, mayor error</td><td class="n">13.242</td><td>m</td><td class="n">—</td><td class="n">+0.0374 %</td><td class="n">0.5 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>caudal a través de r = 10 m (anillo completo)</td><td class="n">0.125</td><td>m³/s</td><td class="n">0.1258</td><td class="n">+0.643 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-040"><span class="ht">Caso 040: La presa rectangular de Charnyi: la superficie libre</span><a class="anchor" href="#case-040" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Filtración no confinada estacionaria a través de una presa rectangular (L = 20 m, 12 m de altura) sobre una base impermeable, con alturas H1 = 10 m y H2 = 2 m, una superficie de rezume por encima del agua y una k(psi) de Gardner abrupta. El caudal que entra por el paramento de aguas arriba se compara con el exacto de Charnyi, Q = k(H1^2 - H2^2)/(2L) = 2.4e-5 m3/s por metro, y tiene que acercarse a él a medida que k(psi) se hace más abrupta.</p>
+      <p class="case-meta">Referencia (identidad): Charnyi (1951): Q = k (H<sub>1</sub>² − H<sub>2</sub>²)/(2L) para una presa rectangular sobre una base impermeable. Análisis: flujo de agua subterránea no confinado y estacionario con superficie libre (k(psi) de Gardner) y superficie de rezume, deformación plana. Malla: T6, malla graduada por defecto con 256 nudos en el contorno; 1657 nudos. Medido en la batería de tests (<code>tests/test_cases_038_041_v0066.py</code>).</p>
+      <figure class="tbl" id="tbl-case-040">
+        <figcaption><span class="fignum">Tabla 4.6.4</span> Caso 040: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>caudal por metro que entra por el paramento de aguas arriba (Gardner a = 1e4, n = 5)</td><td class="n">2.40 × 10⁻⁵</td><td>m³/s por m</td><td class="n">2.46 × 10⁻⁵</td><td class="n">+2.66 %</td><td class="n">5 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>error del caudal en la familia de k(psi) (a, n) = (0.05, 2), (1, 3), (50, 4), (1e4, 5)</td><td class="n">—</td><td></td><td class="n">0.3448, 0.1533, 0.06231, 0.02659</td><td class="n">—</td><td class="n">ninguna</td><td>cumple</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-041"><span class="ht">Caso 041: Talud homogéneo con filtración: reducción de resistencia con las presiones intersticiales del flujo</span><a class="anchor" href="#case-041" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Un talud homogéneo c-phi (c = 200 psf, phi = 20 deg, gamma = 125 pcf) con filtración no confinada estacionaria desde una altura de 75 ft en el lado derecho. El flujo se resuelve una vez y sus presiones intersticiales se mantienen fijas durante la reducción de la resistencia al corte; el factor de seguridad se compara con el valor de equilibrio límite publicado, 1.138, y con el factor por reducción de resistencia de otro programa, 1.12. Es una comparación: la fuente no da k, k(psi), las condiciones de contorno del flujo ni E y nu.</p>
+      <p class="case-meta">Referencia (comparación): Duncan y Wright (2005), fig. 6.37 (equilibrio límite, 1.138), y el factor por reducción de resistencia de otro programa (1.12). Es una comparación y no una validación. Análisis: flujo de agua subterránea no confinado y estacionario + reducción de la resistencia al corte Mohr-Coulomb, deformación plana. Malla: T6, uniforme, h = 12 ft (3.6576 m); 2209 nudos. Medido en la batería de tests (<code>tests/test_cases_038_041_v0066.py</code>).</p>
+      <figure class="tbl" id="tbl-case-041">
+        <figcaption><span class="fignum">Tabla 4.6.5</span> Caso 041: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>flujo del modelo del caso en su malla: convergido, superficie de rezume en el talud, balance de masa &lt; 1e-10 del caudal de entrada</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">—</td><td class="n">ninguna</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>factor de seguridad por reducción de resistencia frente al equilibrio límite publicado (círculo)</td><td class="n">1.138</td><td></td><td class="n">1.1445</td><td class="n">+0.574 %</td><td class="n">ninguna</td><td>aceptado</td><td class="n">0.0.66</td></tr>
+              <tr><td>factor de seguridad por reducción de resistencia frente a la reducción de resistencia de otro programa</td><td class="n">1.12</td><td></td><td class="n">1.1445</td><td class="n">+2.19 %</td><td class="n">ninguna</td><td>aceptado</td><td class="n">0.0.66</td></tr>
+              <tr><td>factor de seguridad frente a OGR Slip2D con el mismo flujo</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">—</td><td class="n">ninguna</td><td>no medido en esta versión</td><td class="n">0.0.66</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-042"><span class="ht">Caso 042: Columna no saturada de Gardner: flujo no saturado estacionario</span><a class="anchor" href="#case-042" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Una columna de 1 m por encima del nivel freático con un flujo constante en la parte superior (infiltración +1e-8 m/s o exfiltración -1e-8 m/s), Ks = 1e-7 m/s y la conductividad exponencial de Gardner (alpha = 1 1/m) introducida como tabla de usuario de dos puntos. La altura de presión a lo largo del eje se compara con la solución analítica de Gardner: -0.8414 m (infiltración) y -1.1885 m (exfiltración) en la parte superior.</p>
+      <p class="case-meta">Referencia (analítica): Gardner (1958): ψ(y) = −(1/α) ln[q/K<sub>s</sub> + (1 − q/K<sub>s</sub>) e<sup>−αy</sup>], a partir de la ley de Darcy con k = K<sub>s</sub> e<sup>−αψ</sup>. Análisis: flujo de agua subterránea no saturado y estacionario con k(psi), deformación plana (columna unidimensional). Malla: T3, uniforme, h = 0.025 m; 321 nudos. Medido en la batería de tests (<code>tests/test_cases_042_046_v0072.py</code>).</p>
+      <figure class="tbl" id="tbl-case-042">
+        <figcaption><span class="fignum">Tabla 4.6.6</span> Caso 042: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>altura de presión a lo largo del eje, infiltración, q = +1e-8 m/s, mayor error</td><td class="n">−0.84144</td><td>m</td><td class="n">−0.84144</td><td class="n">+5.1 × 10⁻⁶</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>altura de presión a lo largo del eje, exfiltración, q = -1e-8 m/s, mayor error</td><td class="n">−1.1885</td><td>m</td><td class="n">−1.1885</td><td class="n">+9.5 × 10⁻⁶</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-043"><span class="ht">Caso 043: Disipación de un exceso uniforme: Terzaghi</span><a class="anchor" href="#case-043" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Flujo saturado transitorio en una columna de 1 m (k = 1e-5 m/s, mv = 0.01 1/kPa, cv = 1.019e-4 m2/s) desde una altura de presión inicial de 100 m, drenada por las dos caras (caso 1) o solo por arriba (caso 2). El exceso de altura de presión a lo largo del eje en catorce instantes, de 100 s a 2000 s, se compara con la serie de Terzaghi, con un margen del 1 % de u0.</p>
+      <p class="case-meta">Referencia (analítica): Terzaghi (1923), la serie de Lambe y Whitman (1979). Análisis: flujo de agua subterránea saturado y transitorio, deformación plana. Malla: T3, uniforme, h = 0.025 m, 50 pasos de tiempo por fase; 1145 nudos. Medido en la batería de tests (<code>tests/test_cases_042_046_v0072.py</code>).</p>
+      <figure class="tbl" id="tbl-case-043">
+        <figcaption><span class="fignum">Tabla 4.6.7</span> Caso 043: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>exceso de altura de presión ue/u0 a lo largo del eje, caso 1, drenada arriba y abajo (H = 0.5 m), peor instante</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+0.276 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>exceso de altura de presión ue/u0 a lo largo del eje, caso 2, drenada solo por arriba (H = 1 m), peor instante</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+0.251 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-044"><span class="ht">Caso 044: Disipación en un suelo de dos capas</span><a class="anchor" href="#case-044" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Flujo saturado transitorio en una columna de 1 m formada por dos capas de 0.5 m con distintos k y mv pero el mismo cv (A: k = 1, mv = 1; B: k = 10, mv = 10; gamma_w = 1), drenada por arriba, desde una altura de presión inicial de 1000: solo A, A sobre B y B sobre A. El exceso a lo largo del eje en ocho instantes se compara con un desarrollo en autofunciones de dos capas (en la base en t = 1: 0.108, 0.710 y 0.004), con un margen del 1 % de u0.</p>
+      <p class="case-meta">Referencia (analítica): un desarrollo en autofunciones deducido en el proyecto (no se consiguió la fuente de la ficha, Pyrah 1996), comprobado con volúmenes finitos. Análisis: flujo de agua subterránea saturado y transitorio en dos materiales, deformación plana. Malla: T3, graduada: h = 0.025 m y 0.0125 m en los 0.15 m superiores, 50 pasos de tiempo por fase; 1638 nudos. Medido en la batería de tests (<code>tests/test_cases_042_046_v0072.py</code>).</p>
+      <figure class="tbl" id="tbl-case-044">
+        <figcaption><span class="fignum">Tabla 4.6.8</span> Caso 044: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>exceso ue/u0 a lo largo del eje, caso 1, solo la capa A, peor instante</td><td class="n">0.108</td><td></td><td class="n">—</td><td class="n">+0.222 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>exceso ue/u0 a lo largo del eje, caso 2, A sobre B, peor instante</td><td class="n">0.71</td><td></td><td class="n">—</td><td class="n">+0.203 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>exceso ue/u0 a lo largo del eje, caso 3, B sobre A, peor instante</td><td class="n">0.004</td><td></td><td class="n">—</td><td class="n">+0.343 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-045"><span class="ht">Caso 045: Acuífero confinado en régimen transitorio: Ferris</span><a class="anchor" href="#case-045" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Un acuífero confinado de 100 ft x 5 ft (k = 4 ft/h, mv = 0.1 ft2/lb, D = 0.641 ft2/h) que parte de un régimen estacionario, tras el cual se sube 5 ft la altura en el extremo izquierdo. La altura h(x) para x &lt;= 50 ft en ocho instantes, de 1 h a 600 h, se compara con h = h0 + dH erfc(x/sqrt(4Dt)) (0.36 ft y 5.36 ft en x = 50 ft y 600 h), con un margen del 1 % de dH.</p>
+      <p class="case-meta">Referencia (analítica): Ferris, a través de Tao y Xi (2006): h = h<sub>0</sub> + ΔH erfc(x/√(4Dt)). Análisis: flujo de agua subterránea saturado, estacionario y después transitorio, deformación plana. Malla: T3, graduada: 1 ft y 0.25 ft en los 10 ft de la izquierda, 40 pasos de tiempo por fase; 3531 nudos. Medido en la batería de tests (<code>tests/test_cases_042_046_v0072.py</code>).</p>
+      <figure class="tbl" id="tbl-case-045">
+        <figcaption><span class="fignum">Tabla 4.6.9</span> Caso 045: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>altura total h(x) para x &lt;= 50 ft, caso 1 (h0 = 0, escalón a 5 ft a la izquierda), peor instante</td><td class="n">0.36</td><td>ft</td><td class="n">—</td><td class="n">+0.3 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>altura total h(x) para x &lt;= 50 ft, caso 2 (h0 = 5 ft, escalón a 10 ft a la izquierda), peor instante</td><td class="n">5.36</td><td>ft</td><td class="n">—</td><td class="n">+0.3 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-046"><span class="ht">Caso 046: Tensión efectiva no saturada de Bishop</span><a class="anchor" href="#case-046" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Una columna elástica de 1 m x 2 m (gamma = 20 kN/m3) con el nivel freático a media altura, presión intersticial hidrostática y retención de van Genuchten, cargada con su propio peso con cinco opciones de chi (ninguna, Bishop, Bolzon, Gudehus, Khalili). La tensión efectiva vertical a lo largo de la columna se compara con sigma'_v = gamma(1 - y) - chi p (en la parte superior, 0, 3.202, 3.202, 5.358 y 6.771 kPa; 30.19 kPa en la base), con un margen del 1 % de 30.19 kPa.</p>
+      <p class="case-meta">Referencia (analítica): Bishop (1959), σ′<sub>v</sub> = σ<sub>v</sub> − χp, con la retención de van Genuchten (1980) y el χ de Bishop (1959), Bolzon et al. (1996), Gudehus (1995) y Khalili et al. (2004). Análisis: flujo de agua subterránea estacionario (hidrostático) + tensiones elásticas lineales con tensión efectiva no saturada, deformación plana. Malla: T6, uniforme, h = 0.1 m con una línea de malla en el nivel freático; 2190 nudos. Medido en la batería de tests (<code>tests/test_cases_042_046_v0072.py</code>).</p>
+      <figure class="tbl" id="tbl-case-046">
+        <figcaption><span class="fignum">Tabla 4.6.10</span> Caso 046: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>tensión efectiva vertical a lo largo de la columna, sin chi (succión cortada)</td><td class="n">0</td><td>kPa</td><td class="n">—</td><td class="n">+7.9 × 10⁻¹⁴</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>tensión efectiva vertical a lo largo de la columna, chi de Bishop</td><td class="n">3.202</td><td>kPa</td><td class="n">—</td><td class="n">+0.0394 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>tensión efectiva vertical a lo largo de la columna, chi de Bolzon</td><td class="n">3.202</td><td>kPa</td><td class="n">—</td><td class="n">+0.0394 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>tensión efectiva vertical a lo largo de la columna, chi de Gudehus</td><td class="n">5.358</td><td>kPa</td><td class="n">—</td><td class="n">+0.0289 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>tensión efectiva vertical a lo largo de la columna, chi de Khalili (se = 5 kPa)</td><td class="n">6.771</td><td>kPa</td><td class="n">—</td><td class="n">+0.0982 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-047"><span class="ht">Caso 047: Presa de tierra en régimen estacionario y después de un desembalse rápido: reducción de resistencia</span><a class="anchor" href="#case-047" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Una presa de tierra (H = 21.3 m, taludes de 18 y 23 deg, embalse a 17.1 m) analizada por reducción de la resistencia al corte en cuatro estados: en seco, con filtración estacionaria y el embalse lleno, y 90 h y 1500 h después de un desembalse instantáneo, con presiones intersticiales obtenidas de un flujo no saturado transitorio. Los factores se comparan con factores de equilibrio límite y de reducción de resistencia publicados (en seco, 2.43 y 2.50; estacionario, 1.70 y 1.78; 90 h, 1.92 y 2.08; 1500 h, 2.38 y 2.42 aguas abajo). Es una comparación: la permeabilidad, la retención, el almacenamiento y la duración del desembalse se eligen aquí.</p>
+      <p class="case-meta">Referencia (comparación): Huang y Jia (2009), factores de equilibrio límite y de reducción de resistencia (no se ha conseguido la fuente). Es una comparación y no una validación. Análisis: flujo de agua subterránea no saturado estacionario y transitorio + reducción de la resistencia al corte Mohr-Coulomb, deformación plana. Malla: T6, uniforme, h = 4 m; 1829 nudos; 40 pasos de tiempo por fase transitoria. Medido en la batería de tests (<code>tests/test_case_047_v0072.py</code>).</p>
+      <figure class="tbl" id="tbl-case-047">
+        <figcaption><span class="fignum">Tabla 4.6.11</span> Caso 047: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>estados del modelo y flujo estacionario del caso (fases, tiempos, una superficie de rezume en el talud de aguas abajo)</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">—</td><td class="n">ninguna</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>factor de seguridad, en seco, talud de aguas abajo</td><td class="n">2.43</td><td></td><td class="n">2.484</td><td class="n">+2.22 %</td><td class="n">ninguna</td><td>aceptado</td><td class="n">0.0.72</td></tr>
+              <tr><td>factor de seguridad, régimen estacionario, embalse lleno, talud de aguas abajo</td><td class="n">1.7</td><td></td><td class="n">1.734</td><td class="n">+2 %</td><td class="n">ninguna</td><td>aceptado</td><td class="n">0.0.72</td></tr>
+              <tr><td>factor de seguridad, 90 h después del desembalse rápido, talud de aguas abajo</td><td class="n">1.92</td><td></td><td class="n">1.797</td><td class="n">−6.41 %</td><td class="n">ninguna</td><td>aceptado</td><td class="n">0.0.72</td></tr>
+              <tr><td>factor de seguridad, 90 h después del desembalse rápido, talud de aguas arriba</td><td class="n">2.03</td><td></td><td class="n">2.008</td><td class="n">−1.08 %</td><td class="n">ninguna</td><td>aceptado</td><td class="n">0.0.72</td></tr>
+              <tr><td>factor de seguridad, 1500 h después del desembalse rápido, talud de aguas abajo</td><td class="n">2.38</td><td></td><td class="n">2.227</td><td class="n">−6.43 %</td><td class="n">ninguna</td><td>aceptado</td><td class="n">0.0.72</td></tr>
+              <tr><td>factor de seguridad, 1500 h después del desembalse rápido, talud de aguas arriba</td><td class="n">2.8</td><td></td><td class="n">2.609</td><td class="n">−6.82 %</td><td class="n">ninguna</td><td>aceptado</td><td class="n">0.0.72</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-048"><span class="ht">Caso 048: Consolidación unidimensional de una capa: Terzaghi</span><a class="anchor" href="#case-048" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Consolidación acoplada de Biot de una columna elástica de 10 m x 1 m (E = 200 kPa, nu = 0.3, k = 0.01 m/s, agua incompresible) bajo una carga instantánea de 1 kPa, drenada por arriba. El instante no drenado tiene que dar p = q; después, p/q a lo largo del eje y el grado de consolidación U para Tv = 1e-4 a 1 se comparan con la serie de Terzaghi (con un margen del 1 % de q y de 0.01 en U).</p>
+      <p class="case-meta">Referencia (analítica): Terzaghi (1923), deducida de las ecuaciones de Biot (<a class="cite" href="../reference/bibliography.html#zienkiewicz2000">Zienkiewicz y Taylor (2000)</a>). Análisis: consolidación acoplada (Biot), deformación plana. Malla: T6, graduada con ventanas del mallador: 0.05 m en el metro superior, 0.2 m hasta 4 m, 0.5 m por debajo; 40 pasos de tiempo por fase; 5537 nudos. Medido en la batería de tests (<code>tests/test_cases_048_051_v0077.py</code>).</p>
+      <figure class="tbl" id="tbl-case-048">
+        <figcaption><span class="fignum">Tabla 4.6.12</span> Caso 048: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>presión intersticial p/q a lo largo del eje, peor Tv (Tv = 1)</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+0.665 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.77</td></tr>
+              <tr><td>grado de consolidación U, peor Tv</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">0.0042</td><td class="n">0.01</td><td>cumple</td><td class="n">0.0.77</td></tr>
+              <tr><td>instante no drenado: p/q en la columna</td><td class="n">1</td><td></td><td class="n">—</td><td class="n">6.00 × 10⁻¹⁰</td><td class="n">1.00 × 10⁻⁸</td><td>cumple</td><td class="n">0.0.77</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-049"><span class="ht">Caso 049: Capa entre placas rígidas: Mandel</span><a class="anchor" href="#case-049" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Consolidación acoplada de una capa de 2.5 m de ancho y 1 m de espesor (se modela la mitad, E = 200 kPa, nu = 0.3, k = 1e-4 m/s, agua incompresible) bajo una placa rígida y lisa cargada con 1 kPa y drenada por su lado libre. La presión intersticial en el centro en nueve instantes (incluida la subida de Mandel-Cryer hasta 0.53 q) y a lo largo de la línea media en cinco instantes se compara con la solución de Mandel, con un margen del 1 % de q; el instante no drenado tiene que dar q/2.</p>
+      <p class="case-meta">Referencia (analítica): Mandel (1953), deducida en el proyecto y comprobada con diferencias finitas. Análisis: consolidación acoplada (Biot), deformación plana, con una placa rígida y lisa sobre una junta elástica. Malla: T6, uniforme de 0.05 m; 20 pasos de tiempo por fase; placa con E = 1e8 kPa y 0.5 m de espesor, sobre una junta con kn = 1e6 kPa/m y ks = 0. Medido en la batería de tests (<code>tests/test_cases_048_051_v0077.py</code>).</p>
+      <figure class="tbl" id="tbl-case-049">
+        <figcaption><span class="fignum">Tabla 4.6.13</span> Caso 049: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>presión intersticial p/q en el centro, nueve instantes, peor (Tv = 0.3)</td><td class="n">0.1252</td><td></td><td class="n">—</td><td class="n">+0.435 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.77</td></tr>
+              <tr><td>presión intersticial p/q a lo largo de la línea media, cinco instantes, peor</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+0.251 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.77</td></tr>
+              <tr><td>instante no drenado: p/q</td><td class="n">0.5</td><td></td><td class="n">—</td><td class="n">—</td><td class="n">1.00 × 10⁻⁸</td><td>cumple</td><td class="n">0.0.77</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-050"><span class="ht">Caso 050: Cilindro de pared gruesa, sin drenaje y con drenaje</span><a class="anchor" href="#case-050" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Un cilindro de pared gruesa (a = 2 m, b = 4 m) de suelo Mohr-Coulomb con psi = 0 (E' = 200 kPa, nu' = 0, c' = 1 kPa, phi' = 30 deg) bajo una presión interior creciente, sin drenaje y con drenaje. La curva presión-desplazamiento sin drenaje se compara con la de Hill (cu = c' cos phi'), y las presiones de rotura con 2 cu ln 2 = 1.2006 kPa (sin drenaje) y 1.0174 kPa (con drenaje); unas rampas de consolidación rápida y lenta tienen que reproducir las respuestas sin drenaje y con drenaje.</p>
+      <p class="case-meta">Referencia (analítica): Hill (1950), a través de <a class="cite" href="../reference/bibliography.html#desouzaneto2008">de Souza Neto, Perić y Owen (2008)</a>, §7.5.1, ecs. (7.155)–(7.162), con Y = 2k (el libro imprime Y = σ<sub>y</sub>/√3; su ec. 7.159 y <a class="cite" href="../reference/bibliography.html#yu2006">Yu (2006)</a>, p. 478, confirman 2k). Análisis: axisimétrico (rebanada en deformación plana), Mohr-Coulomb con psi = 0, fases estáticas sin drenaje y con drenaje, más rampas de consolidación. Malla: T6, uniforme de 0.05 m; 10 pasos de carga por fase; 1125 nudos. Medido en la batería de tests (<code>tests/test_cases_048_051_v0077.py</code>).</p>
+      <figure class="tbl" id="tbl-case-050">
+        <figcaption><span class="fignum">Tabla 4.6.14</span> Caso 050: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>sin drenaje: desplazamiento de la pared normalizado 2G u_a/(c' a) a lo largo de la curva de Hill, 13 fases, mayor error</td><td class="n">3.4641</td><td></td><td class="n">—</td><td class="n">+4.5 × 10⁻⁶</td><td class="n">2 %</td><td>cumple</td><td class="n">0.0.77</td></tr>
+              <tr><td>presión de rotura sin drenaje: última fase convergida</td><td class="n">1.2006</td><td>kPa</td><td class="n">1.19</td><td class="n">−0.88 %</td><td class="n">3 %</td><td>cumple</td><td class="n">0.0.77</td></tr>
+              <tr><td>con drenaje: estiramiento elástico 2G u_a/(c' a) por unidad de p/c', mayor error</td><td class="n">1.6667</td><td></td><td class="n">—</td><td class="n">+2.3 × 10⁻⁸</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.77</td></tr>
+              <tr><td>presión de rotura con drenaje: acotada entre la última fase convergida y la primera que falla</td><td class="n">1.0174</td><td>kPa</td><td class="n">1.01, 1.04</td><td class="n">+2.22 %</td><td class="n">5 %</td><td>cumple</td><td class="n">0.0.77</td></tr>
+              <tr><td>rampas de consolidación como identidades: rampa rápida frente a la respuesta sin drenaje, rampa lenta frente a la respuesta con drenaje</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">—</td><td class="n">2 %</td><td>cumple</td><td class="n">0.0.77</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-051"><span class="ht">Caso 051: Zapata corrida sin drenaje: Prandtl con cu = c' cos phi'</span><a class="anchor" href="#case-051" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Una zapata corrida flexible (semiancho de 1 m) sobre un suelo Mohr-Coulomb sin drenaje calculado en tensiones efectivas (E' = 200 kPa, nu' = 0.3, c' = 1 kPa, phi' = 20 deg, psi = 0, agua incompresible), cargada en fases crecientes. La carga de hundimiento tiene que quedar acotada por la última fase convergida y la primera que falla, con un margen de +-5 % respecto a la de Prandtl, (2 + pi) c' cos phi' = 4.8315 kPa.</p>
+      <p class="case-meta">Referencia (analítica): Prandtl (1921), a través de <a class="cite" href="../reference/bibliography.html#desouzaneto2008">de Souza Neto, Perić y Owen (2008)</a>, ec. (7.178), con c<sub>u</sub> = c′ cos φ′. Análisis: Mohr-Coulomb sin drenaje (psi = 0) en tensiones efectivas, deformación plana, fases de carga estáticas. Malla: T6, graduada con ventanas: 0.1 m en los 2 m x 2 m bajo la zapata, 0.2 m hasta 5 m x 4 m; 10 pasos por fase; presiones de 3, 4.6, 4.75, 4.9 y 5.05 kPa; 10 120 nudos. Medido en la batería de tests (<code>tests/test_cases_048_051_v0077.py</code>).</p>
+      <figure class="tbl" id="tbl-case-051">
+        <figcaption><span class="fignum">Tabla 4.6.15</span> Caso 051: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>presión de hundimiento: última fase convergida</td><td class="n">4.8315</td><td>kPa</td><td class="n">4.75</td><td class="n">−1.69 %</td><td class="n">5 %</td><td>cumple</td><td class="n">0.0.77</td></tr>
+              <tr><td>presión de hundimiento: primera fase que no converge</td><td class="n">4.8315</td><td>kPa</td><td class="n">4.9</td><td class="n">+1.42 %</td><td class="n">5 %</td><td>cumple</td><td class="n">0.0.77</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-094"><span class="ht">Caso 094: Consolidación de una columna dividida por una junta XFEM impermeable: Terzaghi en dos capas</span><a class="anchor" href="#case-094" aria-label="Enlace a esta sección">#</a></h3>
+      <p>La columna de 10 m del caso 048, drenada arriba y abajo y cortada en y = 3.1 m por una junta XFEM elástica horizontal (kn = ks = 1000 kPa/m) que la malla no sigue. La junta no transmite exceso de presión intersticial, así que la columna consolida como dos capas independientes (3.1 m y 6.9 m); p/q a lo largo del eje y U para Tv = 0.05, 0.2 y 0.5 de la capa superior se comparan con la serie de Terzaghi en cada capa (1 % de q, 0.01 en U), y el instante no drenado tiene que cerrar la junta en q/kn = 0.001 m.</p>
+      <p class="case-meta">Referencia (analítica): Terzaghi (1923), la serie del caso 048 en cada capa; la junta impermeable, <a class="cite" href="../reference/bibliography.html#deborst2017">de Borst (2017)</a>, §3.2, ec. (70). Análisis: consolidación acoplada (Biot), deformación plana, con una junta XFEM elástica. Malla: T6, uniforme con h = 0.25 m, sin seguir la junta (XFEM); 100 pasos de tiempo por fase, theta = 1; 1793 nudos, 12 elementos cortados. Medido en la batería de tests (<code>tests/test_cases_092_094_v0172.py</code>).</p>
+      <figure class="tbl" id="tbl-case-094">
+        <figcaption><span class="fignum">Tabla 4.6.16</span> Caso 094: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>presión intersticial p/q a lo largo del eje (fuera de la banda de elementos cortados), peor fase (Tv = 0.2)</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+0.19 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>grado de consolidación U = (s - q/kn)/s_inf, peor fase (Tv = 0.2)</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">6.50 × 10⁻⁴</td><td class="n">0.01</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>instante no drenado: p/q en la columna</td><td class="n">1</td><td></td><td class="n">—</td><td class="n">9.58 × 10⁻¹¹</td><td class="n">0.01</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>instante no drenado: cierre de la junta q/kn</td><td class="n">0.001</td><td>m</td><td class="n">—</td><td class="n">1.72 × 10⁻¹² m</td><td class="n">1.00 × 10⁻⁶ m</td><td>cumple</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <!-- /casos -->
+
+      <h2 id="references"><span class="secnum">4.6.5</span><span class="ht">Referencias</span><a class="anchor" href="#references" aria-label="Enlace a esta sección">#</a></h2>
+      <ul class="refs">
+      <!-- refs:water-and-consolidation -->
+        <li><a href="../reference/bibliography.html#deborst2017">de Borst, R. (2017)</a>. A classification of poromechanical interface elements. <i>Journal of Modeling in Mechanics and Materials</i> 1(1), 20160160.</li>
+        <li><a href="../reference/bibliography.html#desouzaneto2008">de Souza Neto, E. A., Perić, D. and Owen, D. R. J. (2008)</a>. <i>Computational methods for plasticity: theory and applications</i>. Wiley.</li>
+        <li><a href="../reference/bibliography.html#yu2006">Yu, H.-S. (2006)</a>. <i>Plasticity and Geotechnics</i>. Springer (Advances in Mechanics and Mathematics, 13)</li>
+        <li><a href="../reference/bibliography.html#zienkiewicz2000">Zienkiewicz, O. C. and Taylor, R. L. (2000)</a>. <i>The finite element method</i>, 5th edn, vol. 1: <i>The basis</i>. Butterworth-Heinemann.</li>
+      <!-- /refs -->
+      </ul>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Páginas">
+<a class="prev" href="../../../../es/docs/fem2d/verification/structures-and-joints.html"><span class="label">← Anterior · 4.5</span><b>Estructuras, juntas e interfaces</b></a>
+<a class="next" href="../../../../es/docs/fem2d/verification/constitutive-models.html"><span class="label">4.7 · Siguiente →</span><b>Casos de modelos constitutivos</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/es/docs/fem2d/verification/water-and-consolidation.html" target="_blank" rel="noopener">Editar esta página ↗</a><a href="https://github.com/samuelsl27/OGR-FEM2D/issues" target="_blank" rel="noopener">Informar de un problema ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="En esta página">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">En esta página</span><ul><li class="h2"><a href="#summary">4.6.1 Los casos de un vistazo</a></li><li class="h2"><a href="#what-is-checked">4.6.2 Qué comprueban estos casos</a></li><li class="h3"><a href="#flow">Flujo</a></li><li class="h3"><a href="#consolidation">Consolidación y respuesta no drenada</a></li><li class="h3"><a href="#slopes-with-water">Taludes con agua</a></li><li class="h2"><a href="#findings">4.6.3 Hallazgos</a></li><li class="h2"><a href="#cases">4.6.4 Caso a caso</a></li><li class="h3"><a href="#case-038">Caso 038: Flujo confinado bajo la base de una presa</a></li><li class="h3"><a href="#case-039">Caso 039: Flujo radial hacia un pozo en un acuífero confinado</a></li><li class="h3"><a href="#case-040">Caso 040: La presa rectangular de Charnyi: la superficie libre</a></li><li class="h3"><a href="#case-041">Caso 041: Talud homogéneo con filtración: reducción de resistencia con las presiones intersticiales del flujo</a></li><li class="h3"><a href="#case-042">Caso 042: Columna no saturada de Gardner: flujo no saturado estacionario</a></li><li class="h3"><a href="#case-043">Caso 043: Disipación de un exceso uniforme: Terzaghi</a></li><li class="h3"><a href="#case-044">Caso 044: Disipación en un suelo de dos capas</a></li><li class="h3"><a href="#case-045">Caso 045: Acuífero confinado en régimen transitorio: Ferris</a></li><li class="h3"><a href="#case-046">Caso 046: Tensión efectiva no saturada de Bishop</a></li><li class="h3"><a href="#case-047">Caso 047: Presa de tierra en régimen estacionario y después de un desembalse rápido: reducción de resistencia</a></li><li class="h3"><a href="#case-048">Caso 048: Consolidación unidimensional de una capa: Terzaghi</a></li><li class="h3"><a href="#case-049">Caso 049: Capa entre placas rígidas: Mandel</a></li><li class="h3"><a href="#case-050">Caso 050: Cilindro de pared gruesa, sin drenaje y con drenaje</a></li><li class="h3"><a href="#case-051">Caso 051: Zapata corrida sin drenaje: Prandtl con cu = c&#x27; cos phi&#x27;</a></li><li class="h3"><a href="#case-094">Caso 094: Consolidación de una columna dividida por una junta XFEM impermeable: Terzaghi en dos capas</a></li><li class="h2"><a href="#references">4.6.5 Referencias</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Imprimir esta página</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Proyecto</div><div class="v">OpenGeoRock · software geotécnico de código abierto</div></div>
+      <div><div class="k">Institución</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Disponibles</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span> · SupraBlock <span data-v="suprablock">0.1.0</span></div></div>
+      <div><div class="k">Revisión</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio"><img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Programas de geotecnia de código abierto, desarrollados en la Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/fem2d/verification/water-and-consolidation.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/fem2d/verification/water-and-consolidation.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      </div>
+      <div>
+        <h5 class="fam-key fam-materials"><a href="../../../../es/products/materials.html">Materiales</a></h5>
+        <ul><li><a href="../../../../es/products/data.html">OGR Data</a></li></ul>
+        <h5 class="fam-key fam-limit-equilibrium mt-m"><a href="../../../../es/products/limit-equilibrium.html">Equilibrio límite</a></h5>
+        <ul><li><a href="../../../../es/products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5 class="fam-key fam-finite-elements"><a href="../../../../es/products/finite-elements.html">Elementos finitos</a></h5>
+        <ul><li><a href="../../../../es/products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="fam-key fam-blocks mt-m"><a href="../../../../es/products/blocks.html">Cuñas y bloques</a></h5>
+        <ul><li><a href="../../../../es/products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../../es/products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Recursos</h5>
+        <ul><li><a href="../../../../es/docs/index.html">Documentación</a></li><li><a href="../../../../es/download/index.html">Descargas</a></li><li><a href="../../../../es/ai/index.html">IA y MCP</a></li><li><a href="../../../../es/examples/index.html">Ejemplos</a></li><li><a href="../../../../es/verification/index.html">Verificación</a></li></ul>
+      </div>
+      <div>
+        <h5>Proyecto</h5>
+        <ul><li><a href="../../../../es/about/index.html">El proyecto</a></li><li><a href="../../../../es/about/index.html#cite">Cómo citar</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Correo</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · Los programas de OpenGeoRock son software libre (licencia AGPL-3.0 o posterior) y se distribuyen sin ninguna garantía.</span>
+      <span>Versiones preliminares · revisión del 2026-12-08</span>
+    </div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>

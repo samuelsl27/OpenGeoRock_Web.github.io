@@ -1,0 +1,559 @@
+<!doctype html>
+<html class="no-js" lang="es" data-root="../../../../">
+<head>
+<meta charset="utf-8">
+<title>Casos de modelos constitutivos — documentación de OGR FEM2D</title>
+<meta name="description" content="Siete casos de validación de los modelos constitutivos avanzados de OGR FEM2D en el banco de laboratorio y en zapatas: Duncan–Chang, Cam-Clay modificado, endurecimiento y reblandecimiento por deformación, roca diaclasada y Hardening Soil, con dos hallazgos pendientes.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/es/docs/fem2d/verification/constitutive-models.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/fem2d/verification/constitutive-models.html">
+<link rel="alternate" hreflang="es" href="https://opengeorock.org/es/docs/fem2d/verification/constitutive-models.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/fem2d/verification/constitutive-models.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="Casos de modelos constitutivos — documentación de OGR FEM2D">
+<meta property="og:description" content="Siete casos de validación de los modelos constitutivos avanzados de OGR FEM2D en el banco de laboratorio y en zapatas: Duncan–Chang, Cam-Clay modificado, endurecimiento y reblandecimiento por deformación, roca diaclasada y Hardening Soil, con dos hallazgos pendientes.">
+<meta property="og:url" content="https://opengeorock.org/es/docs/fem2d/verification/constitutive-models.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../../assets/css/docs.css">
+<script src="../../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio">
+      <img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Productos <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Productos · siete programas en cuatro familias</span><a class="label" href="../../../../es/products/index.html">Todos los productos →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col fam-materials">
+              <a class="fam-label fam-key" href="../../../../es/products/materials.html"><b>Materiales</b></a>
+              <a class="mega-item" href="../../../../es/products/data.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Disponible · 0.1.3</span></b><span class="d">Propiedades resistentes de rocas y suelos</span></span></a>
+              <a class="mega-shot" href="../../../../es/products/data.html" tabindex="-1"><img src="../../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, ajustes de laboratorio</p>
+            </div>
+            <div class="mega-col fam-limit-equilibrium">
+              <a class="fam-label fam-key" href="../../../../es/products/limit-equilibrium.html"><b>Equilibrio límite</b></a>
+              <a class="mega-item" href="../../../../es/products/slip2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Disponible · 0.1.549</span></b><span class="d">Estabilidad de taludes en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planificado</span></b><span class="d">Superficies de rotura en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-finite-elements">
+              <a class="fam-label fam-key" href="../../../../es/products/finite-elements.html"><b>Elementos finitos</b></a>
+              <a class="mega-item" href="../../../../es/products/fem2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">En desarrollo · 0.0.179</span></b><span class="d">Tensión, deformación y túneles en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planificado</span></b><span class="d">Elementos finitos en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-blocks">
+              <a class="fam-label fam-key" href="../../../../es/products/blocks.html"><b>Cuñas y bloques</b></a>
+              <a class="mega-item" href="../../../../es/products/suprablock.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="34" height="34"><span><b>OGR SupraBlock <span class="st live">Disponible · 0.1.0</span></b><span class="d">Rotura plana, en cuña y por vuelco en taludes de roca</span></span></a>
+              <a class="mega-item" href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">En desarrollo</span></b><span class="d">Cuñas alrededor de excavaciones subterráneas</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Últimas versiones</span>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Slip2D/releases/latest" target="_blank" rel="noopener"><span><b>OGR Slip2D</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Data/releases/latest" target="_blank" rel="noopener"><span><b>OGR Data</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-SupraBlock/releases/latest" target="_blank" rel="noopener"><span><b>OGR SupraBlock</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../../es/download/index.html">Todas las descargas <span>→</span></a></li>
+                <li><a href="../../../../es/ai/index.html">IA y servidor MCP <span>→</span></a></li>
+                <li><a href="../../../../es/docs/index.html">Documentación por programa <span>→</span></a></li>
+                <li><a href="../../../../es/verification/index.html">Verificación <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+      <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+      <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+      <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+      <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+      <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/fem2d/verification/constitutive-models.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/fem2d/verification/constitutive-models.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock en GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Principal (móvil)">
+    <span class="label fam-key fam-materials">Materiales</span>
+    <a href="../../../../es/products/data.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label fam-key fam-limit-equilibrium">Equilibrio límite</span>
+    <a href="../../../../es/products/slip2d.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label fam-key fam-finite-elements">Elementos finitos</span>
+    <a href="../../../../es/products/fem2d.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.179</small></a>
+    <span class="label fam-key fam-blocks">Cuñas y bloques</span>
+    <a href="../../../../es/products/suprablock.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="28" height="28">OGR SupraBlock<small>0.1.0</small></a>
+    <a href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>En desarrollo</small></a>
+    <span class="label">Recursos</span>
+    <a href="../../../../es/products/index.html" data-nav="products">Todos los productos</a>
+    <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+    <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+    <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+    <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+    <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+    <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/fem2d/verification/constitutive-models.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/fem2d/verification/constitutive-models.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Buscar en la documentación  /" aria-label="Buscar en la documentación" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programas"><a href="../../../../es/docs/data/index.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../../es/docs/slip2d/index.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><a href="../../../../es/docs/fem2d/index.html" aria-current="true"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>0.0.179</small></a><a href="../../../../es/docs/suprablock/index.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>0.1.0</small></a><a href="../../../../es/docs/infrablock/index.html"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
+<nav class="doc-nav" aria-label="Documentación">
+<a class="home" href="../../../../es/docs/fem2d/index.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"> OGR FEM2D</a>
+<span class="prog-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span>
+<details open><summary>1 · Primeros pasos</summary><ul>
+<li><a href="../../../../es/docs/fem2d/getting-started/installation.html"><span class="n">1.1</span><span>Instalación</span></a></li>
+<li><a href="../../../../es/docs/fem2d/getting-started/quick-start.html"><span class="n">1.2</span><span>Inicio rápido</span></a></li>
+<li><a href="../../../../es/docs/fem2d/getting-started/interface.html"><span class="n">1.3</span><span>La interfaz</span></a></li>
+</ul></details>
+<details open><summary>2 · Guía de usuario</summary><ul>
+<li><a href="../../../../es/docs/fem2d/user-guide/files-and-project.html"><span class="n">2.1</span><span>Archivos y ajustes del proyecto</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/boundaries.html"><span class="n">2.2</span><span>Contornos</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/mesh.html"><span class="n">2.3</span><span>Malla</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/materials.html"><span class="n">2.4</span><span>Materiales</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/loading-and-restraints.html"><span class="n">2.5</span><span>Cargas y restricciones</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/stages.html"><span class="n">2.6</span><span>Fases</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/groundwater.html"><span class="n">2.7</span><span>Agua subterránea</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/support.html"><span class="n">2.8</span><span>Sostenimiento</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/joints-and-interfaces.html"><span class="n">2.9</span><span>Juntas, interfaces y pilotes</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/analysis.html"><span class="n">2.10</span><span>Cálculo</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/dynamic.html"><span class="n">2.11</span><span>Análisis dinámico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/thermal.html"><span class="n">2.12</span><span>Análisis térmico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/statistics.html"><span class="n">2.13</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/results.html"><span class="n">2.14</span><span>Resultados</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/view-edit-tools.html"><span class="n">2.15</span><span>View, Edit, Tools, Window y Help</span></a></li>
+</ul></details>
+<details open><summary>3 · Manual de teoría</summary><ul>
+<li><a href="../../../../es/docs/fem2d/theory/formulation.html"><span class="n">3.1</span><span>Formulación</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/elements.html"><span class="n">3.2</span><span>Elementos</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/solution.html"><span class="n">3.3</span><span>Solución de las ecuaciones no lineales</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/plasticity.html"><span class="n">3.4</span><span>Plasticidad y actualización de tensiones</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/hoek-brown.html"><span class="n">3.5</span><span>Hoek–Brown y la curva potencial</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/advanced-models.html"><span class="n">3.6</span><span>Modelos constitutivos avanzados</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/strength-reduction.html"><span class="n">3.7</span><span>Reducción de la resistencia al corte</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/stages.html"><span class="n">3.8</span><span>Tensión inicial y fases constructivas</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/groundwater.html"><span class="n">3.9</span><span>Agua subterránea y tensión efectiva</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/consolidation.html"><span class="n">3.10</span><span>Consolidación y análisis no drenado</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/structural-elements.html"><span class="n">3.11</span><span>Elementos estructurales: revestimientos, bulones y pilotes</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/joints-and-interfaces.html"><span class="n">3.12</span><span>Juntas, interfaces y elementos infinitos</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/dynamics.html"><span class="n">3.13</span><span>Análisis dinámico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/thermal.html"><span class="n">3.14</span><span>Análisis térmico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/probabilistic.html"><span class="n">3.15</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/meshing.html"><span class="n">3.16</span><span>Mallado</span></a></li>
+<li><a href="../../../../es/docs/fem2d/theory/rust-engine.html"><span class="n">3.17</span><span>El motor en Rust</span></a></li>
+</ul></details>
+<details open><summary>4 · Verificación</summary><ul>
+<li><a href="../../../../es/docs/fem2d/verification/methodology.html"><span class="n">4.1</span><span>Cómo se valida OGR FEM2D</span></a></li>
+<li><a href="../../../../es/docs/fem2d/verification/elasticity.html"><span class="n">4.2</span><span>Casos elásticos</span></a></li>
+<li><a href="../../../../es/docs/fem2d/verification/plasticity.html"><span class="n">4.3</span><span>Casos plásticos: cavidades y zapatas</span></a></li>
+<li><a href="../../../../es/docs/fem2d/verification/strength-reduction.html"><span class="n">4.4</span><span>Casos de reducción de resistencia</span></a></li>
+<li><a href="../../../../es/docs/fem2d/verification/structures-and-joints.html"><span class="n">4.5</span><span>Estructuras, juntas e interfaces</span></a></li>
+<li><a href="../../../../es/docs/fem2d/verification/water-and-consolidation.html"><span class="n">4.6</span><span>Casos de agua subterránea y consolidación</span></a></li>
+<li><a href="../../../../es/docs/fem2d/verification/constitutive-models.html" aria-current="page"><span class="n">4.7</span><span>Casos de modelos constitutivos</span></a><ol class="subs"><li><a href="#summary"><span class="n">4.7.1</span><span>Los casos de un vistazo</span></a></li><li><a href="#what-is-checked"><span class="n">4.7.2</span><span>Qué comprueban estos casos</span></a></li><li><a href="#findings"><span class="n">4.7.3</span><span>Hallazgos</span></a></li><li><a href="#cases"><span class="n">4.7.4</span><span>Caso a caso</span></a></li><li><a href="#references"><span class="n">4.7.5</span><span>Referencias</span></a></li></ol></li>
+<li><a href="../../../../es/docs/fem2d/verification/dynamics-and-thermal.html"><span class="n">4.8</span><span>Casos dinámicos y térmicos</span></a></li>
+</ul></details>
+<details open><summary>5 · Referencia</summary><ul>
+<li><a href="../../../../es/docs/fem2d/reference/file-format.html"><span class="n">5.1</span><span>Formatos de archivo</span></a></li>
+<li><a href="../../../../es/docs/fem2d/reference/python-api.html"><span class="n">5.2</span><span>API de Python</span></a></li>
+<li><a href="../../../../es/docs/fem2d/reference/cli.html"><span class="n">5.3</span><span>Línea de órdenes</span></a></li>
+<li><a href="../../../../es/docs/fem2d/reference/mcp.html"><span class="n">5.4</span><span>Servidor MCP</span></a></li>
+<li><a href="../../../../es/docs/fem2d/reference/notation.html"><span class="n">5.5</span><span>Notación, unidades y signos</span></a></li>
+<li><a href="../../../../es/docs/fem2d/reference/bibliography.html"><span class="n">5.6</span><span>Bibliografía</span></a></li>
+</ul></details>
+<details open><summary>Tutoriales</summary><ul>
+<li><a class="nonum" href="../../../../es/docs/fem2d/tutorials/01-circular-tunnel.html"><span>Un túnel circular en roca elástica</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/fem2d/tutorials/02-slope-strength-reduction.html"><span>El factor de seguridad de un talud</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/fem2d/tutorials/03-confined-well.html"><span>Filtración hacia un pozo en un acuífero confinado</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contenido</button>
+<nav class="crumbs label" aria-label="Ruta de navegación"><a href="../../../../es/docs/index.html">Documentación</a><span aria-hidden="true">/</span><a href="../../../../es/docs/fem2d/index.html">OGR FEM2D</a><span aria-hidden="true">/</span><span>4 · Verificación</span></nav>
+<div class="chapter label">4.7</div>
+<h1>Casos de modelos constitutivos</h1>
+<div class="meta label"><span>Válido para OGR FEM2D <span data-v="fem2d">0.0.179</span></span><span class="meta-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <p class="lede">Siete casos comprueban las leyes de <a href="../theory/advanced-models.html">los modelos avanzados</a> en el banco de laboratorio del programa: un único punto de integración llevado a lo largo de una trayectoria de tensiones o de deformaciones, y una probeta de un elemento calculada por el motor de cálculo completo, que tiene que dar la respuesta del punto con un margen de 10⁻⁸. Completan el grupo dos zapatas sobre suelo Duncan–Chang, que no cumplen sus tolerancias.</p>
+
+      <h2 id="summary"><span class="secnum">4.7.1</span><span class="ht">Los casos de un vistazo</span><a class="anchor" href="#summary" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Cinco casos cumplen sus tolerancias; en el 067 y el 068, los errores están al nivel del redondeo (de 10⁻¹² a 10⁻¹⁶). Los casos 063 y 064 son hallazgos: ninguna malla de sus familias cumple el criterio, la propietaria los aceptó como pendientes al cerrar el trabajo sobre Duncan–Chang (2026-12-13) y sus tolerancias no se cambiaron (<a class="xref" href="#tbl-summary-constitutive-models">Tabla 4.7.1</a>).</p>
+      <!-- resumen:constitutive-models -->
+      <figure class="tbl" id="tbl-summary-constitutive-models">
+        <figcaption><span class="fignum">Tabla 4.7.1</span> Los casos de esta página. El peor cociente es el mayor |error|/tolerancia entre las comparaciones del caso que tienen tolerancia; por debajo de 1, la comparación se cumple.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Caso</th><th>Título</th><th>Referencia</th><th>Elemento</th><th>Peor cociente</th><th>Veredicto</th><th>Medido con</th></tr></thead>
+            <tbody>
+              <tr><td><a href="#case-062">062</a></td><td>Ensayos triaxiales drenados con descarga y recarga: Duncan y Chang (1970)</td><td>publicada</td><td>Q8</td><td class="n">0.61</td><td>cumple</td><td>0.0.174</td></tr>
+              <tr><td><a href="#case-063">063</a></td><td>Zapata circular sobre arcilla con Duncan-Chang (Duncan y Chang 1970, fig. 19)</td><td>publicada</td><td>T6</td><td class="n">72</td><td>pendiente</td><td>0.0.96</td></tr>
+              <tr><td><a href="#case-064">064</a></td><td>Zapata de modelo sobre arena con Duncan-Chang (Duncan y Chang 1970, fig. 18)</td><td>publicada</td><td>T6</td><td class="n">1048.0</td><td>pendiente</td><td>0.0.97</td></tr>
+              <tr><td><a href="#case-065">065</a></td><td>Ensayos triaxiales drenados con Cam-Clay modificado</td><td>analítica</td><td>Q8</td><td class="n">0.97</td><td>cumple</td><td>0.0.101</td></tr>
+              <tr><td><a href="#case-066">066</a></td><td>Ensayos triaxiales y biaxiales con endurecimiento y reblandecimiento por deformación</td><td>analítica</td><td>Q8</td><td class="n">0.61</td><td>cumple</td><td>0.0.105</td></tr>
+              <tr><td><a href="#case-067">067</a></td><td>Ensayos biaxiales en roca diaclasada: el plano de debilidad</td><td>analítica</td><td>T6</td><td class="n">2 × 10⁻⁵</td><td>cumple</td><td>0.0.109, 0.0.174, 0.0.179</td></tr>
+              <tr><td><a href="#case-068">068</a></td><td>Ensayos de Hardening Soil en un punto</td><td>analítica</td><td>T6 y Q8</td><td class="n">0.0038</td><td>cumple</td><td>0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <!-- /resumen -->
+
+      <figure class="fig" id="fig-ver-constitutive-models">
+        <div class="art"><!-- svg:ver-constitutive-models --><svg class="dg" id="fig-ver-constitutive-models-svg" viewBox="0 0 640 220" role="img" aria-labelledby="fig-ver-constitutive-models-t"><title id="fig-ver-constitutive-models-t">Casos de modelos constitutivos: cociente entre el error y la tolerancia de cada comparación de cada caso, en escala logarítmica; un anillo marca una comparación fuera de su tolerancia</title>
+<rect class="s0" x="532.9" y="24" width="77.1" height="150"/>
+<path class="thin" d="M70 174H610"/>
+<path class="thin" d="M70.0 174v5"/>
+<text class="mute" x="70.0" y="192" text-anchor="middle">10<tspan dy="-6" font-size="9">−12</tspan></text>
+<path class="thin" d="M147.1 174v5"/>
+<text class="mute" x="147.1" y="192" text-anchor="middle">10<tspan dy="-6" font-size="9">−10</tspan></text>
+<path class="thin" d="M224.3 174v5"/>
+<text class="mute" x="224.3" y="192" text-anchor="middle">10<tspan dy="-6" font-size="9">−8</tspan></text>
+<path class="thin" d="M301.4 174v5"/>
+<text class="mute" x="301.4" y="192" text-anchor="middle">10<tspan dy="-6" font-size="9">−6</tspan></text>
+<path class="thin" d="M378.6 174v5"/>
+<text class="mute" x="378.6" y="192" text-anchor="middle">10<tspan dy="-6" font-size="9">−4</tspan></text>
+<path class="thin" d="M455.7 174v5"/>
+<text class="mute" x="455.7" y="192" text-anchor="middle">10<tspan dy="-6" font-size="9">−2</tspan></text>
+<path class="thin" d="M532.9 174v5"/>
+<text class="mute" x="532.9" y="192" text-anchor="middle">1</text>
+<path class="thin" d="M610.0 174v5"/>
+<text class="mute" x="610.0" y="192" text-anchor="middle">10<tspan dy="-6" font-size="9">2</tspan></text>
+<path class="dash" d="M532.9 24V174"/>
+<text class="mute" x="610.0" y="18" text-anchor="end">fuera de tolerancia</text>
+<text x="340" y="212" text-anchor="middle">|error| / tolerancia (valores ≤ 10<tspan dy="-6" font-size="9">−12</tspan><tspan dy="6"> se dibujan en el borde izquierdo)</tspan></text>
+<text class="mute" x="60" y="44.0" text-anchor="end">062</text>
+<path class="thin dash" d="M70 40.0H610"/>
+<circle class="pt" cx="524.6" cy="40.0" r="3"/>
+<circle class="pt" cx="521.9" cy="40.0" r="3"/>
+<text class="mute" x="60" y="64.0" text-anchor="end">063</text>
+<path class="thin dash" d="M70 60.0H610"/>
+<circle class="pt" cx="548.0" cy="60.0" r="3"/>
+<circle class="ln" cx="548.0" cy="60.0" r="6.5"/>
+<circle class="pt" cx="560.6" cy="60.0" r="3"/>
+<circle class="ln" cx="560.6" cy="60.0" r="6.5"/>
+<circle class="pt" cx="578.7" cy="60.0" r="3"/>
+<circle class="ln" cx="578.7" cy="60.0" r="6.5"/>
+<circle class="pt" cx="604.6" cy="60.0" r="3"/>
+<circle class="ln" cx="604.6" cy="60.0" r="6.5"/>
+<circle class="pt" cx="504.1" cy="60.0" r="3"/>
+<text class="mute" x="60" y="84.0" text-anchor="end">064</text>
+<path class="thin dash" d="M70 80.0H610"/>
+<circle class="pt" cx="610.0" cy="80.0" r="3"/>
+<circle class="ln" cx="610.0" cy="80.0" r="6.5"/>
+<circle class="pt" cx="610.0" cy="80.0" r="3"/>
+<circle class="ln" cx="610.0" cy="80.0" r="6.5"/>
+<circle class="pt" cx="610.0" cy="80.0" r="3"/>
+<circle class="ln" cx="610.0" cy="80.0" r="6.5"/>
+<circle class="pt" cx="610.0" cy="80.0" r="3"/>
+<circle class="ln" cx="610.0" cy="80.0" r="6.5"/>
+<circle class="pt" cx="610.0" cy="80.0" r="3"/>
+<circle class="ln" cx="610.0" cy="80.0" r="6.5"/>
+<text class="mute" x="60" y="104.0" text-anchor="end">065</text>
+<path class="thin dash" d="M70 100.0H610"/>
+<circle class="pt" cx="532.3" cy="100.0" r="3"/>
+<circle class="pt" cx="516.4" cy="100.0" r="3"/>
+<circle class="pt" cx="532.4" cy="100.0" r="3"/>
+<circle class="pt" cx="515.7" cy="100.0" r="3"/>
+<circle class="pt" cx="530.9" cy="100.0" r="3"/>
+<circle class="pt" cx="491.6" cy="100.0" r="3"/>
+<circle class="pt" cx="530.7" cy="100.0" r="3"/>
+<circle class="pt" cx="491.6" cy="100.0" r="3"/>
+<circle class="pt" cx="499.3" cy="100.0" r="3"/>
+<text class="mute" x="60" y="124.0" text-anchor="end">066</text>
+<path class="thin dash" d="M70 120.0H610"/>
+<circle class="pt" cx="505.0" cy="120.0" r="3"/>
+<circle class="pt" cx="505.0" cy="120.0" r="3"/>
+<circle class="pt" cx="505.9" cy="120.0" r="3"/>
+<circle class="pt" cx="506.7" cy="120.0" r="3"/>
+<circle class="pt" cx="507.5" cy="120.0" r="3"/>
+<circle class="pt" cx="524.6" cy="120.0" r="3"/>
+<circle class="pt" cx="499.9" cy="120.0" r="3"/>
+<circle class="pt" cx="498.7" cy="120.0" r="3"/>
+<text class="mute" x="60" y="144.0" text-anchor="end">067</text>
+<path class="thin dash" d="M70 140.0H610"/>
+<circle class="pt" cx="300.0" cy="140.0" r="3"/>
+<circle class="pt" cx="269.1" cy="140.0" r="3"/>
+<circle class="pt" cx="180.6" cy="140.0" r="3"/>
+<circle class="pt" cx="352.4" cy="140.0" r="3"/>
+<text class="mute" x="60" y="164.0" text-anchor="end">068</text>
+<path class="thin dash" d="M70 160.0H610"/>
+<circle class="pt" cx="431.1" cy="160.0" r="3"/>
+<circle class="pt" cx="391.5" cy="160.0" r="3"/>
+<circle class="pt" cx="349.8" cy="160.0" r="3"/>
+<circle class="pt" cx="436.5" cy="160.0" r="3"/>
+<circle class="pt" cx="430.0" cy="160.0" r="3"/>
+<circle class="pt" cx="307.2" cy="160.0" r="3"/>
+<circle class="pt" cx="391.5" cy="160.0" r="3"/>
+<circle class="pt" cx="439.3" cy="160.0" r="3"/>
+</svg><!-- /svg:ver-constitutive-models --></div>
+        <figcaption><span class="fignum">Figura 4.7.1</span> Cada comparación de los casos de modelos constitutivos como cociente entre su error y su tolerancia (escala logarítmica). Los anillos de la derecha son los asientos de las zapatas de los casos 063 y 064, que superan sus tolerancias de 2.5 a más de 800 veces.</figcaption>
+      </figure>
+
+      <h2 id="what-is-checked"><span class="secnum">4.7.2</span><span class="ht">Qué comprueban estos casos</span><a class="anchor" href="#what-is-checked" aria-label="Enlace a esta sección">#</a></h2>
+      <p>El caso 062 reproduce los ensayos triaxiales drenados con descarga y recarga de <a class="cite" href="../reference/bibliography.html#duncan1970">Duncan y Chang (1970)</a> y compara la deformación axial en los vértices de las curvas que calcularon los autores (sus figs. 15 y 16, leídas de la figura escaneada). El caso 065 hace nueve ensayos triaxiales drenados de Cam-Clay modificado, con control de carga y de desplazamiento, frente a la solución analítica de <a class="cite" href="../reference/bibliography.html#potts1999">Potts y Zdravković (1999)</a>, apéndice VII.2. El caso 066 hace cinco ensayos triaxiales, un ensayo biaxial y un ensayo a volumen constante con la ley de endurecimiento y reblandecimiento por deformación de <a class="cite" href="../reference/bibliography.html#vermeer1984">Vermeer y de Borst (1984)</a>, integrada a lo largo de las mismas trayectorias. El caso 067 carga 56 variantes biaxiales de roca diaclasada (una o dos familias de juntas, planos de Coulomb o de Barton–Bandis, una matriz de Hoek–Brown, un plano residual) hasta la meseta del plano de debilidad, y el caso 068 comprueba Hardening Soil a lo largo de siete trayectorias frente a la solución analítica de las ecuaciones de <a class="cite" href="../reference/bibliography.html#schanz1998">Schanz (1998)</a> y <a class="cite" href="../reference/bibliography.html#benz2007">Benz (2007)</a>.</p>
+      <p>Los casos 065 y 066 tienen un retorno de primer orden: su error baja con el número de subpasos, y el caso fija ese número igual que otro caso fija su malla (16 para Cam-Clay y 32 para la ley de endurecimiento). El margen del 065 es pequeño, 0.97 % frente al 1 %; con 8 subpasos era del 1.96 %.</p>
+
+      <h2 id="findings"><span class="secnum">4.7.3</span><span class="ht">Hallazgos</span><a class="anchor" href="#findings" aria-label="Enlace a esta sección">#</a></h2>
+      <div class="note warn"><span class="label">Sin validar</span><p>Caso 063, una zapata circular sobre arcilla (la fig. 19 de Duncan y Chang). El asiento converge con la malla a 1.5 t/ft² (0.0709 y 0.0719 m con las dos más finas), pero queda un 49 % por encima del de la fuente (tolerancia del 20 %), y a 2.0 t/ft² es el doble del de la fuente; a 2.5 y 3.0 t/ft² salta con la malla y con el número de pasos. El tramo elástico supera su comprobación (−1.8 % a 0.25 t/ft²). Caso 064, una zapata de modelo sobre arena (su fig. 18): la zapata rompe entre 5 y 10 psi con todas las mallas y con los dos números de pasos; ya a 2.5 psi, fuera de la comparación, asienta ocho veces más que en la fuente. La fuente no da ni la tensión inicial ni el elemento de la zapata, y esos datos por sí solos no explican la diferencia. Las dos zapatas ya eran más blandas que en la fuente en la versión 0.0.95, cuando las iteraciones de Newton completas todavía convergían, así que el esquema de pasos de la fuente que usa ahora el cálculo no es la causa. Los dos casos están declarados pendientes en la batería de tests con este motivo.</p></div>
+      <div class="note"><span class="label">Fuente corregida</span><p>La ficha del caso 065 (y la tabla del manual de otro programa de la que procede) da λ y κ intercambiados: las tablas se calcularon con λ = 0.066 y κ = 0.0077, los valores de la tabla 9.3 de Potts y Zdravković, y con los valores impresos no se pueden reproducir. Las etiquetas de la fig. 4.18 de <a class="cite" href="../reference/bibliography.html#jaeger2007">Jaeger, Cook y Zimmerman (2007)</a> dicen σ/S<sub>o</sub> donde los números son de S<sub>w</sub> = S<sub>o</sub>/2 (caso 067). El signo de p² en la ec. (7.20) de Benz (2007) tiene una errata (caso 068). La ficha del caso 062 da ν = 0.32 donde la fuente dice 0.3; las fichas del 063 y el 064 atribuyen las zapatas a un libro de texto, cuando son las figs. 17 a 19 de Duncan y Chang.</p></div>
+      <div class="note warn"><span class="label">Limitación conocida</span><p>El ensayo a volumen constante del caso 066 no se puede hacer en la probeta de un elemento: con las dos direcciones bajo deformación impuesta, todos los nudos quedan prescritos y el motor de cálculo no tiene ningún grado de libertad libre. El caso lo valida en el punto de integración.</p></div>
+
+      <h2 id="cases"><span class="secnum">4.7.4</span><span class="ht">Caso a caso</span><a class="anchor" href="#cases" aria-label="Enlace a esta sección">#</a></h2>
+      <p>La tolerancia del 062 es absoluta en deformación axial, porque la referencia se lee de una figura; las demás son relativas al mayor valor a lo largo de la trayectoria. Cuando una fila dice «peor», se refiere a la peor de todas las filas del test o de todas las variantes. Los valores marcados con <sup>c</sup> se calcularon para este manual con la versión 0.0.179.</p>
+      <!-- casos:constitutive-models -->
+      <h3 id="case-062"><span class="ht">Caso 062: Ensayos triaxiales drenados con descarga y recarga: Duncan y Chang (1970)</span><a class="anchor" href="#case-062" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Modelo hiperbólico de Duncan-Chang en trayectorias de tensiones con descarga, recarga y un cambio de la presión de confinamiento, para las arenas silíceas densa y suelta de la tabla 1 de la fuente (nu = 0.3). La deformación axial en los vértices de las curvas calculadas por la fuente (figs. 15 y 16, leídas de las figuras escaneadas) se compara con un margen absoluto del 0.02 % (densa) y del 0.15 % (suelta).</p>
+      <p class="case-meta">Referencia (publicada): <a class="cite" href="../reference/bibliography.html#duncan1970">Duncan y Chang (1970)</a>, ecs. (5), (6), (12), (13) y (15), tabla 1, y las curvas que calcularon, figs. 15 y 16. Análisis: triaxial axisimétrico homogéneo en el banco de laboratorio (punto de Gauss; probeta de Q8 para la identidad), drenado, con control de tensiones. Malla: punto de Gauss con 400 pasos por tramo; identidad con una probeta de un Q8 (1 x 1, 2 x 2 puntos de Gauss). Medido en la batería de tests (<code>tests/test_case_062_v0095.py</code>).</p>
+      <figure class="tbl" id="tbl-case-062">
+        <figcaption><span class="fignum">Tabla 4.7.2</span> Caso 062: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>deformación axial en los vértices de la curva calculada por la fuente, arena densa (fig. 15), vértices B' a I', peor vértice (B')</td><td class="n">0.0019</td><td></td><td class="n">0.0017775</td><td class="n">−1.22 × 10⁻⁴</td><td class="n">2.00 × 10⁻⁴</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>deformación axial en los vértices de la curva calculada por la fuente, arena suelta (fig. 16), vértices B' y C', peor vértice (C')</td><td class="n">0.023</td><td></td><td class="n">0.022221</td><td class="n">−7.79 × 10⁻⁴</td><td class="n">0.0015</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>identidad entre el punto de Gauss y la probeta de Q8 a lo largo de la trayectoria densa</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">—</td><td class="n">1.0 × 10⁻⁸</td><td>cumple</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-063"><span class="ht">Caso 063: Zapata circular sobre arcilla con Duncan-Chang (Duncan y Chang 1970, fig. 19)</span><a class="anchor" href="#case-063" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Una zapata circular de hormigón de 8 ft sobre una capa de arcilla de 40 ft (K = 47, n = 0, Rf = 0.9, c = 0.5 t/ft2, phi = 0, nu = 0.48), cargada con incrementos de 0.25 t/ft2 hasta 3.5 t/ft2 en tensiones totales. El asiento de la zapata se compara con la curva calculada por la fuente (fig. 19: 0.158, 0.258, 0.424 y 0.836 ft de 1.5 a 3.0 t/ft2) con un margen del 20 % (30 % a 3.0), y el asiento con carga pequeña, con la estimación elástica de la fuente con un margen del 10 %.</p>
+      <p class="case-meta">Referencia (publicada): <a class="cite" href="../reference/bibliography.html#duncan1970">Duncan y Chang (1970)</a>, pp. 1649–1650, figs. 4 y 19, ecs. (16)–(17). Análisis: axisimétrico, tensiones totales, Duncan-Chang con nu constante, incrementos de carga. Malla: ninguna fijada; se estudió una familia estructurada de T6 (r = 1 a 4, de 168 a 2688 elementos) y ninguna cumple el criterio. Todavía no se mide en ningún sitio: la batería lo declara pendiente (un hallazgo sin malla fijada).</p>
+      <figure class="tbl" id="tbl-case-063">
+        <figcaption><span class="fignum">Tabla 4.7.3</span> Caso 063: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>asiento de la zapata a 1.5 t/ft2 (143.6 kPa)</td><td class="n">0.04816</td><td>m</td><td class="n">0.0719</td><td class="n">+49.3 %</td><td class="n">20 %</td><td>no cumple</td><td class="n">0.0.96</td></tr>
+              <tr><td>asiento de la zapata a 2.0 t/ft2 (191.5 kPa)</td><td class="n">0.07864</td><td>m</td><td class="n">0.161</td><td class="n">+105 %</td><td class="n">20 %</td><td>no cumple</td><td class="n">0.0.96</td></tr>
+              <tr><td>asiento de la zapata a 2.5 t/ft2 (239.4 kPa)</td><td class="n">0.1292</td><td>m</td><td class="n">0.5279</td><td class="n">+308 %</td><td class="n">20 %</td><td>no cumple</td><td class="n">0.0.96</td></tr>
+              <tr><td>asiento de la zapata a 3.0 t/ft2 (287.3 kPa)</td><td class="n">0.2548</td><td>m</td><td class="n">5.7902</td><td class="n">+2.17e+03 %</td><td class="n">30 %</td><td>no cumple</td><td class="n">0.0.96</td></tr>
+              <tr><td>asiento de la zapata a 3.5 t/ft2 (por encima de qult = 3.1 t/ft2): al menos el doble que a 3.0 t/ft2</td><td class="n">—</td><td>m</td><td class="n">—</td><td class="n">—</td><td class="n">ninguna</td><td>no medido en esta versión</td><td class="n">0.0.96</td></tr>
+              <tr><td>comprobación elástica, asiento por unidad de presión (ec. 16 de la fuente, Ip = 0.69)</td><td class="n">2.72 × 10⁻⁴</td><td>m/kPa</td><td class="n">2.67 × 10⁻⁴</td><td class="n">−1.8 %</td><td class="n">10 %</td><td>cumple</td><td class="n">0.0.96</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-064"><span class="ht">Caso 064: Zapata de modelo sobre arena con Duncan-Chang (Duncan y Chang 1970, fig. 18)</span><a class="anchor" href="#case-064" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Una zapata corrida de modelo de 2.44 in de ancho en el fondo de un pozo de 20 in en arena de Chattahoochee (K = 300, n = 0.55, Rf = 0.83, c = 0, phi = 35.5 deg, nu = 0.35), cargada con incrementos de 2.5 psi hasta 20 psi, drenada. El asiento de la zapata se compara con los puntos calculados por la fuente (fig. 18: de 0.028 a 0.308 in entre 7.5 y 20 psi) con un margen del 25 % hasta 15 psi y del 40 % a 17.5 y 20 psi.</p>
+      <p class="case-meta">Referencia (publicada): <a class="cite" href="../reference/bibliography.html#duncan1970">Duncan y Chang (1970)</a>, pp. 1646–1649, figs. 17 y 18. Análisis: deformación plana, drenado, Duncan-Chang con nu constante y el módulo de rotura de la fuente, incrementos de carga después de una fase gravitatoria. Malla: ninguna fijada; se estudió una familia estructurada de T6 (r = 1 a 4, de 294 a 4704 elementos) y ninguna cumple el criterio. Todavía no se mide en ningún sitio: la batería lo declara pendiente (un hallazgo sin malla fijada).</p>
+      <figure class="tbl" id="tbl-case-064">
+        <figcaption><span class="fignum">Tabla 4.7.4</span> Caso 064: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>asiento de la zapata a 7.5 psi</td><td class="n">7.11 × 10⁻⁴</td><td>m</td><td class="n">0.1452</td><td class="n">+2.03e+04 %</td><td class="n">25 %</td><td>no cumple</td><td class="n">0.0.97</td></tr>
+              <tr><td>asiento de la zapata a 10 psi</td><td class="n">0.00127</td><td>m</td><td class="n">0.3253</td><td class="n">+2.55e+04 %</td><td class="n">25 %</td><td>no cumple</td><td class="n">0.0.97</td></tr>
+              <tr><td>asiento de la zapata a 12.5 psi</td><td class="n">0.002108</td><td>m</td><td class="n">0.554</td><td class="n">+2.62e+04 %</td><td class="n">25 %</td><td>no cumple</td><td class="n">0.0.97</td></tr>
+              <tr><td>asiento de la zapata a 15 psi</td><td class="n">0.003404</td><td>m</td><td class="n">0.8302</td><td class="n">+2.43e+04 %</td><td class="n">25 %</td><td>no cumple</td><td class="n">0.0.97</td></tr>
+              <tr><td>asiento de la zapata a 17.5 psi</td><td class="n">0.005156</td><td>m</td><td class="n">—</td><td class="n">—</td><td class="n">40 %</td><td>no medido en esta versión</td><td class="n">0.0.97</td></tr>
+              <tr><td>asiento de la zapata a 20 psi</td><td class="n">0.007823</td><td>m</td><td class="n">1.545</td><td class="n">+1.97e+04 %</td><td class="n">40 %</td><td>no cumple</td><td class="n">0.0.97</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-065"><span class="ht">Caso 065: Ensayos triaxiales drenados con Cam-Clay modificado</span><a class="anchor" href="#case-065" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Cam-Clay modificado (M = 1.2, lambda = 0.066, kappa = 0.0077, N = 1.788) en nueve triaxiales drenados: normalmente consolidado (p'0 = 200 kPa), OCR 2 y OCR 5 con reblandecimiento, con G constante o nu constante, con control de carga y de desplazamiento. q, la deformación axial y la deformación volumétrica en cada fila de las tablas de la fuente se comparan con la solución analítica drenada, con un margen del 1 %, con 16 subpasos por fila fijados por un estudio de pasos.</p>
+      <p class="case-meta">Referencia (analítica): <a class="cite" href="../reference/bibliography.html#potts1999">Potts y Zdravković (1999)</a>, ecs. (7.35)–(7.40) y (7.51); la solución analítica del triaxial drenado, apéndice VII.2, ecs. (VII.14)–(VII.28). Análisis: triaxial drenado axisimétrico homogéneo en el banco de laboratorio (punto de Gauss; probeta de Q8 para la identidad), con control de carga y de desplazamiento. Malla: punto de Gauss con 16 subpasos por fila; identidad con una probeta de un Q8 (1 x 1, 2 x 2 celdas). Medido en la batería de tests (<code>tests/test_case_065_v0101.py</code>).</p>
+      <figure class="tbl" id="tbl-case-065">
+        <figcaption><span class="fignum">Tabla 4.7.5</span> Caso 065: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>q, eps_a y eps_v en cada fila, ejemplo 1, G constante, control de carga, peor magnitud (eps_a)</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+0.969 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.101</td></tr>
+              <tr><td>q, eps_a y eps_v en cada fila, ejemplo 1, G constante, control de desplazamiento, peor magnitud (q)</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+0.375 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.101</td></tr>
+              <tr><td>q, eps_a y eps_v en cada fila, ejemplo 1, nu constante, control de carga, peor magnitud (eps_a)</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+0.972 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.101</td></tr>
+              <tr><td>q, eps_a y eps_v en cada fila, ejemplo 1, nu constante, control de desplazamiento, peor magnitud (q)</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+0.359 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.101</td></tr>
+              <tr><td>q, eps_a y eps_v en cada fila, ejemplo 2, G constante, control de carga, peor magnitud (eps_a)</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+0.89 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.101</td></tr>
+              <tr><td>q, eps_a y eps_v en cada fila, ejemplo 2, G constante, control de desplazamiento, peor magnitud (eps_v)</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+0.085 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.101</td></tr>
+              <tr><td>q, eps_a y eps_v en cada fila, ejemplo 2, nu constante, control de carga, peor magnitud (eps_a)</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+0.879 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.101</td></tr>
+              <tr><td>q, eps_a y eps_v en cada fila, ejemplo 2, nu constante, control de desplazamiento, peor magnitud (eps_v)</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+0.085 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.101</td></tr>
+              <tr><td>q, eps_a y eps_v en cada fila, ejemplo 3, nu constante, control de desplazamiento, peor magnitud (eps_v)</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+0.135 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.101</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-066"><span class="ht">Caso 066: Ensayos triaxiales y biaxiales con endurecimiento y reblandecimiento por deformación</span><a class="anchor" href="#case-066" aria-label="Enlace a esta sección">#</a></h3>
+      <p>La ley de Mohr-Coulomb con endurecimiento y reblandecimiento por deformación de Vermeer y de Borst (1984) en ocho ensayos en un punto: los cinco triaxiales de la fig. 7.3 de la fuente (sigma3 = 0 a 40 MPa), un triaxial con una tabla de endurecimiento, un biaxial en deformación plana y un triaxial a volumen constante, todos con control de desplazamiento. q y la deformación volumétrica (q y p' a volumen constante) en 30 filas se comparan con la solución analítica de las ecuaciones de la fuente, con un margen del 1 % de su mayor valor, con 32 subpasos por fila fijados por un estudio de pasos.</p>
+      <p class="case-meta">Referencia (analítica): <a class="cite" href="../reference/bibliography.html#vermeer1984">Vermeer y de Borst (1984)</a>, secciones 6–7, ecs. (6.3)–(6.4), (6.8), (7.1)–(7.4), (7.7) y (7.9)–(7.10); integradas a lo largo de la trayectoria dada, ec. (7.6a). Análisis: triaxial drenado homogéneo (axisimétrico), biaxial en deformación plana y triaxial a volumen constante en el banco de laboratorio (punto de Gauss; probeta de Q8 para la identidad), con control de desplazamiento. Malla: punto de Gauss con 32 subpasos por fila; identidad con una probeta de un Q8 (1 x 1, 2 x 2 celdas) para los ensayos drenados. Medido en la batería de tests (<code>tests/test_case_066_v0105.py</code>).</p>
+      <figure class="tbl" id="tbl-case-066">
+        <figcaption><span class="fignum">Tabla 4.7.6</span> Caso 066: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>q y eps_v en 30 filas, triaxial de la fig. 7.3, sigma3 = 0 MPa, peor</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+0.19 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.105</td></tr>
+              <tr><td>q y eps_v en 30 filas, triaxial de la fig. 7.3, sigma3 = 10 MPa, peor</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+0.19 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.105</td></tr>
+              <tr><td>q y eps_v en 30 filas, triaxial de la fig. 7.3, sigma3 = 20 MPa, peor</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+0.2 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.105</td></tr>
+              <tr><td>q y eps_v en 30 filas, triaxial de la fig. 7.3, sigma3 = 30 MPa, peor</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+0.21 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.105</td></tr>
+              <tr><td>q y eps_v en 30 filas, triaxial de la fig. 7.3, sigma3 = 40 MPa, peor</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+0.22 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.105</td></tr>
+              <tr><td>q y eps_v en 30 filas, triaxial con una tabla de endurecimiento (arena densa), sigma3 = 300 kPa, peor</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+0.61 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.105</td></tr>
+              <tr><td>q y eps_v en 30 filas, biaxial en deformación plana, sigma3 = 100 kPa, peor</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+0.14 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.105</td></tr>
+              <tr><td>q y p' en 30 filas, triaxial a volumen constante, p'0 = 200 kPa, peor</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+0.13 %</td><td class="n">1 %</td><td>cumple</td><td class="n">0.0.105</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-067"><span class="ht">Caso 067: Ensayos biaxiales en roca diaclasada: el plano de debilidad</span><a class="anchor" href="#case-067" aria-label="Enlace a esta sección">#</a></h3>
+      <p>La ley de roca diaclasada en ensayos biaxiales en deformación plana con confinamiento fijo: matrices de Mohr-Coulomb y de Hoek-Brown con una o dos familias de juntas (Coulomb o Barton-Bandis) con inclinaciones de 0 a 90 deg, y una junta con resistencia residual. La meseta de sigma1 se compara con la menor entre la resistencia del plano de debilidad único de cada familia y la resistencia de la roca intacta (la curva en U de la fig. 4.18 de Jaeger, Cook y Zimmerman), con un margen de 1e-6.</p>
+      <p class="case-meta">Referencia (analítica): <a class="cite" href="../reference/bibliography.html#jaeger2007">Jaeger, Cook y Zimmerman (2007)</a>, §3.5 y §4.9, ecs. (3.21)–(3.22) y (4.42)–(4.46); <a class="cite" href="../reference/bibliography.html#barton1977">Barton y Choubey (1977)</a>, ec. (2); <a class="cite" href="../reference/bibliography.html#hoek2002">Hoek, Carranza-Torres y Corkum (2002)</a>, ec. (1). Análisis: biaxial homogéneo en deformación plana en el banco de laboratorio (punto de Gauss y probeta de una celda, corte libre), con control de desplazamiento. Malla: punto de Gauss; probeta de una celda de T6 (dos triángulos, 1 x 1); Q8 (2 x 2) para dos variantes en la batería. Medido en la batería de tests (<code>tests/test_case_067_v0109.py</code>).</p>
+      <figure class="tbl" id="tbl-case-067">
+        <figcaption><span class="fignum">Tabla 4.7.7</span> Caso 067: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>meseta de sigma1 en el punto de Gauss, las 56 variantes, peor (Barton-Bandis, beta = 30 deg)</td><td class="n">14123</td><td>kPa</td><td class="n">—</td><td class="n">+9.2 × 10⁻¹³</td><td class="n">1.0 × 10⁻⁶</td><td>cumple</td><td class="n">0.0.179<sup>c</sup></td></tr>
+              <tr><td>meseta de sigma1 en la probeta, cuatro variantes en T6 y dos en Q8, peor</td><td class="n">—</td><td>kPa</td><td class="n">—</td><td class="n">+1.5 × 10⁻¹³</td><td class="n">1.0 × 10⁻⁶</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>residual de una junta en la probeta (beta = 50 y 60 deg): meseta después de la caída frente a la resistencia residual, y ningún paso por encima del pico</td><td class="n">1236.8</td><td>kPa</td><td class="n">—</td><td class="n">+7.4 × 10⁻¹⁶</td><td class="n">1.0 × 10⁻⁶</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>meseta de sigma1 en la probeta, todas las variantes (estudio), peor (Barton-Bandis, beta = 80 deg)</td><td class="n">—</td><td>kPa</td><td class="n">—</td><td class="n">+2.1 × 10⁻¹¹</td><td class="n">1.0 × 10⁻⁶</td><td>cumple</td><td class="n">0.0.109</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h3 id="case-068"><span class="ht">Caso 068: Ensayos de Hardening Soil en un punto</span><a class="anchor" href="#case-068" aria-label="Enlace a esta sección">#</a></h3>
+      <p>La ley Hardening Soil en un punto: triaxiales drenados hasta la rotura (la hipérbola y la meseta de Mohr-Coulomb), descarga y recarga con E_ur, un biaxial en deformación plana, dilatancia de Rowe, compresión isótropa sobre el casquete y un triaxial normalmente consolidado que activa a la vez el cono, el casquete y la rotura, con las arenas densa y suelta de Benz (2007). Las deformaciones se comparan con la solución analítica de las ecuaciones de la fuente (o del esquema de integración de la fuente cuando el paso no es exacto), con un margen de 1e-9 en el punto y de 1e-8 en la probeta.</p>
+      <p class="case-meta">Referencia (analítica): <a class="cite" href="../reference/bibliography.html#schanz1998">Schanz (1998)</a>, §4.2 y §4.5; <a class="cite" href="../reference/bibliography.html#benz2007">Benz (2007)</a>, §7.2, ecs. (7.10)–(7.25), cuadro 7.1 y apéndice D: la solución analítica de sus ecuaciones a lo largo de cada trayectoria. Análisis: triaxial drenado homogéneo (axisimétrico) y biaxial en deformación plana en el banco de laboratorio (punto de Gauss; probetas de una celda de T6 y de 2 x 2 Q8). Malla: punto de Gauss; probeta de una celda de T6 (dos triángulos, 1 x 1) y Q8 (2 x 2). Medido en la batería de tests (<code>tests/test_case_068_v0113.py</code>).</p>
+      <figure class="tbl" id="tbl-case-068">
+        <figcaption><span class="fignum">Tabla 4.7.8</span> Caso 068: la referencia y lo que calcula OGR FEM2D.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Magnitud</th><th>Referencia</th><th>Unidad</th><th>OGR FEM2D</th><th>Error</th><th>Tolerancia</th><th>Veredicto</th><th>Versión</th></tr></thead>
+            <tbody>
+              <tr><td>deformaciones a lo largo de la trayectoria frente a la solución analítica, A1, triaxial drenado, arena densa sin dilatancia (punto, T6, Q8), peor nivel</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+2.3 × 10⁻¹²</td><td class="n">1.0 × 10⁻⁹</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>deformaciones a lo largo de la trayectoria frente a la solución analítica, A2, triaxial drenado con cohesión (punto), peor nivel</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+2.2 × 10⁻¹³</td><td class="n">1.0 × 10⁻⁹</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>deformaciones a lo largo de la trayectoria frente a la solución analítica, A3, descarga y recarga (punto, T6), peor nivel</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+1.8 × 10⁻¹⁴</td><td class="n">1.0 × 10⁻⁹</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>deformaciones a lo largo de la trayectoria frente a la solución analítica, B, biaxial en deformación plana (punto, T6, Q8), peor nivel</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+3.2 × 10⁻¹²</td><td class="n">1.0 × 10⁻⁹</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>deformaciones a lo largo de la trayectoria frente a la solución analítica, C, triaxial con dilatancia de Rowe, psi = 16 deg (punto, T6), peor nivel</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+2.1 × 10⁻¹²</td><td class="n">1.0 × 10⁻⁹</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>deformaciones a lo largo de la trayectoria frente a la solución analítica, D1, compresión isótropa con m = 0 (punto, T6), peor nivel</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+1.4 × 10⁻¹⁵</td><td class="n">1.0 × 10⁻⁹</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>deformaciones a lo largo de la trayectoria frente a la solución analítica, D2, compresión isótropa, arena suelta (punto, T6), peor nivel</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+2.2 × 10⁻¹³</td><td class="n">1.0 × 10⁻⁹</td><td>cumple</td><td class="n">0.0.174</td></tr>
+              <tr><td>E, triaxial normalmente consolidado (cono, casquete y rotura): identidad entre el punto y la probeta (T6, Q8)</td><td class="n">—</td><td></td><td class="n">—</td><td class="n">+3.8 × 10⁻¹¹</td><td class="n">1.0 × 10⁻⁸</td><td>cumple</td><td class="n">0.0.174</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <!-- /casos -->
+
+      <h2 id="references"><span class="secnum">4.7.5</span><span class="ht">Referencias</span><a class="anchor" href="#references" aria-label="Enlace a esta sección">#</a></h2>
+      <ul class="refs">
+      <!-- refs:constitutive-models -->
+        <li><a href="../reference/bibliography.html#barton1977">Barton, N. and Choubey, V. (1977)</a>. The shear strength of rock joints in theory and practice. <i>Rock Mechanics</i> 10(1–2), 1–54.</li>
+        <li><a href="../reference/bibliography.html#benz2007">Benz, T. (2007)</a>. <i>Small-strain stiffness of soils and its numerical consequences</i>. Mitteilung 55, Institut für Geotechnik, Universität Stuttgart.</li>
+        <li><a href="../reference/bibliography.html#duncan1970">Duncan, J. M. and Chang, C.-Y. (1970)</a>. Nonlinear analysis of stress and strain in soils. <i>Journal of the Soil Mechanics and Foundations Division</i>, ASCE, 96(SM5), 1629–1653.</li>
+        <li><a href="../reference/bibliography.html#hoek2002">Hoek, E., Carranza-Torres, C. and Corkum, B. (2002)</a>. Hoek–Brown failure criterion: 2002 edition. <i>Proceedings of NARMS-TAC 2002</i>, Toronto, 267–273.</li>
+        <li><a href="../reference/bibliography.html#jaeger2007">Jaeger, J. C., Cook, N. G. W. and Zimmerman, R. W. (2007)</a>. <i>Fundamentals of rock mechanics</i>, 4th edn. Blackwell.</li>
+        <li><a href="../reference/bibliography.html#potts1999">Potts, D. M. and Zdravković, L. (1999)</a>. <i>Finite element analysis in geotechnical engineering: theory</i>. Thomas Telford.</li>
+        <li><a href="../reference/bibliography.html#schanz1998">Schanz, T. (1998)</a>. <i>Zur Modellierung des mechanischen Verhaltens von Reibungsmaterialien</i>. Mitteilung 45, Institut für Geotechnik, Universität Stuttgart.</li>
+        <li><a href="../reference/bibliography.html#vermeer1984">Vermeer, P. A. and de Borst, R. (1984)</a>. Non-associated plasticity for soils, concrete and rock. <i>HERON</i> 29(3).</li>
+      <!-- /refs -->
+      </ul>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Páginas">
+<a class="prev" href="../../../../es/docs/fem2d/verification/water-and-consolidation.html"><span class="label">← Anterior · 4.6</span><b>Casos de agua subterránea y consolidación</b></a>
+<a class="next" href="../../../../es/docs/fem2d/verification/dynamics-and-thermal.html"><span class="label">4.8 · Siguiente →</span><b>Casos dinámicos y térmicos</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/es/docs/fem2d/verification/constitutive-models.html" target="_blank" rel="noopener">Editar esta página ↗</a><a href="https://github.com/samuelsl27/OGR-FEM2D/issues" target="_blank" rel="noopener">Informar de un problema ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="En esta página">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">En esta página</span><ul><li class="h2"><a href="#summary">4.7.1 Los casos de un vistazo</a></li><li class="h2"><a href="#what-is-checked">4.7.2 Qué comprueban estos casos</a></li><li class="h2"><a href="#findings">4.7.3 Hallazgos</a></li><li class="h2"><a href="#cases">4.7.4 Caso a caso</a></li><li class="h3"><a href="#case-062">Caso 062: Ensayos triaxiales drenados con descarga y recarga: Duncan y Chang (1970)</a></li><li class="h3"><a href="#case-063">Caso 063: Zapata circular sobre arcilla con Duncan-Chang (Duncan y Chang 1970, fig. 19)</a></li><li class="h3"><a href="#case-064">Caso 064: Zapata de modelo sobre arena con Duncan-Chang (Duncan y Chang 1970, fig. 18)</a></li><li class="h3"><a href="#case-065">Caso 065: Ensayos triaxiales drenados con Cam-Clay modificado</a></li><li class="h3"><a href="#case-066">Caso 066: Ensayos triaxiales y biaxiales con endurecimiento y reblandecimiento por deformación</a></li><li class="h3"><a href="#case-067">Caso 067: Ensayos biaxiales en roca diaclasada: el plano de debilidad</a></li><li class="h3"><a href="#case-068">Caso 068: Ensayos de Hardening Soil en un punto</a></li><li class="h2"><a href="#references">4.7.5 Referencias</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Imprimir esta página</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Proyecto</div><div class="v">OpenGeoRock · software geotécnico de código abierto</div></div>
+      <div><div class="k">Institución</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Disponibles</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span> · SupraBlock <span data-v="suprablock">0.1.0</span></div></div>
+      <div><div class="k">Revisión</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio"><img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Programas de geotecnia de código abierto, desarrollados en la Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/fem2d/verification/constitutive-models.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/fem2d/verification/constitutive-models.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      </div>
+      <div>
+        <h5 class="fam-key fam-materials"><a href="../../../../es/products/materials.html">Materiales</a></h5>
+        <ul><li><a href="../../../../es/products/data.html">OGR Data</a></li></ul>
+        <h5 class="fam-key fam-limit-equilibrium mt-m"><a href="../../../../es/products/limit-equilibrium.html">Equilibrio límite</a></h5>
+        <ul><li><a href="../../../../es/products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5 class="fam-key fam-finite-elements"><a href="../../../../es/products/finite-elements.html">Elementos finitos</a></h5>
+        <ul><li><a href="../../../../es/products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="fam-key fam-blocks mt-m"><a href="../../../../es/products/blocks.html">Cuñas y bloques</a></h5>
+        <ul><li><a href="../../../../es/products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../../es/products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Recursos</h5>
+        <ul><li><a href="../../../../es/docs/index.html">Documentación</a></li><li><a href="../../../../es/download/index.html">Descargas</a></li><li><a href="../../../../es/ai/index.html">IA y MCP</a></li><li><a href="../../../../es/examples/index.html">Ejemplos</a></li><li><a href="../../../../es/verification/index.html">Verificación</a></li></ul>
+      </div>
+      <div>
+        <h5>Proyecto</h5>
+        <ul><li><a href="../../../../es/about/index.html">El proyecto</a></li><li><a href="../../../../es/about/index.html#cite">Cómo citar</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Correo</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · Los programas de OpenGeoRock son software libre (licencia AGPL-3.0 o posterior) y se distribuyen sin ninguna garantía.</span>
+      <span>Versiones preliminares · revisión del 2026-12-08</span>
+    </div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>
