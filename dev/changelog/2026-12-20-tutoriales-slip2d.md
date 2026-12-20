@@ -24,10 +24,16 @@ según su `LEEME.md`; léase también su `pendientes.md`.
 0 errores propios (los 2 conocidos de `es/ai/` hacia FEM2D). Sin referencias cruzadas a `h3`. Chrome sin interfaz a
 375, 768 y 1440 px: sin desbordamiento.
 
+## Cambio de CSS (con el OK de Samuel, 2026-12-20)
+
+Con más de cuatro tarjetas `.atlas` (Slip2D y SupraBlock tienen cinco tutoriales) la primera de la segunda fila
+heredaba el borde izquierdo de `.atlas > a + a`. En `assets/css/site.css`: `.atlas > a:nth-child(4n+1)` sin borde
+izquierdo en escritorio (cuatro columnas) y, en la vista de dos columnas (≤ 1100 px), `nth-child(2n+1)` en lugar de
+`nth-child(3)`. Comprobado con los bordes calculados a 1440, 1000 y 375 px en el índice y en la portada, que tiene
+cuatro tarjetas y no cambia.
+
 ## Abierto
 
-- Diseño (Samuel): con más de cuatro tarjetas `.atlas` (Slip2D y SupraBlock tienen cinco) la primera de la segunda
-  fila hereda el borde izquierdo; el borrador propone una regla de CSS que no se ha aplicado (regla 1).
 - Decisiones del programa del `pendientes.md` del borrador (§ B): casillas invisibles en tablas con el tema de
   Windows 11, tiempos de las etapas en segundos, el dren que no se asigna desde el diálogo.
 - Los enlaces de la teoría de Slip2D a `examples/index.html#ex1`…`#ex5` siguen funcionando por las anclas antiguas;
