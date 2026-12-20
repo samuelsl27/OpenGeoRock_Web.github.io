@@ -1,0 +1,458 @@
+<!doctype html>
+<html class="no-js" lang="en" data-root="../../../">
+<head>
+<meta charset="utf-8">
+<title>The project file (.ogrib) — OGR InfraBlock documentation</title>
+<meta name="description" content="The format of an OGR InfraBlock project file: strict JSON, format version 14, its envelope, the sixteen sections of the model in internal units, the results kept with a fingerprint of the model, the migration of older versions and the atomic save.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/docs/infrablock/reference/file-format.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/infrablock/reference/file-format.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/infrablock/reference/file-format.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="The project file (.ogrib) — OGR InfraBlock documentation">
+<meta property="og:description" content="The format of an OGR InfraBlock project file: strict JSON, format version 14, its envelope, the sixteen sections of the model in internal units, the results kept with a fingerprint of the model, the migration of older versions and the atomic save.">
+<meta property="og:url" content="https://opengeorock.org/docs/infrablock/reference/file-format.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../assets/css/docs.css">
+<link rel="stylesheet" href="../../../assets/vendor/katex/katex.min.css">
+<script src="../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../index.html" aria-label="OpenGeoRock, home">
+      <img src="../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Products <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Products · seven programs in four families</span><a class="label" href="../../../products/index.html">All products →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col fam-materials">
+              <a class="fam-label fam-key" href="../../../products/materials.html"><b>Materials</b></a>
+              <a class="mega-item" href="../../../products/data.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Available · 0.1.3</span></b><span class="d">Strength properties of rocks and soils</span></span></a>
+              <a class="mega-shot" href="../../../products/data.html" tabindex="-1"><img src="../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, laboratory fits</p>
+            </div>
+            <div class="mega-col fam-limit-equilibrium">
+              <a class="fam-label fam-key" href="../../../products/limit-equilibrium.html"><b>Limit equilibrium</b></a>
+              <a class="mega-item" href="../../../products/slip2d.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Available · 0.1.549</span></b><span class="d">2D slope stability</span></span></a>
+              <a class="mega-item" href="../../../products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planned</span></b><span class="d">3D slip surfaces</span></span></a>
+            </div>
+            <div class="mega-col fam-finite-elements">
+              <a class="fam-label fam-key" href="../../../products/finite-elements.html"><b>Finite elements</b></a>
+              <a class="mega-item" href="../../../products/fem2d.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">In development · 0.0.66</span></b><span class="d">Stress, deformation and tunnels in 2D</span></span></a>
+              <a class="mega-item" href="../../../products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planned</span></b><span class="d">3D finite elements</span></span></a>
+            </div>
+            <div class="mega-col fam-blocks">
+              <a class="fam-label fam-key" href="../../../products/blocks.html"><b>Wedges and blocks</b></a>
+              <a class="mega-item" href="../../../products/suprablock.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="34" height="34"><span><b>OGR SupraBlock <span class="st live">Available · 0.1.0</span></b><span class="d">Planar, wedge and toppling failure in rock slopes</span></span></a>
+              <a class="mega-item" href="../../../products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">In development</span></b><span class="d">Wedges around underground excavations</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Latest versions</span>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Slip2D/releases/latest" target="_blank" rel="noopener"><span><b>OGR Slip2D</b><br><span class="num">GitHub Releases · latest</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Data/releases/latest" target="_blank" rel="noopener"><span><b>OGR Data</b><br><span class="num">GitHub Releases · latest</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-SupraBlock/releases/latest" target="_blank" rel="noopener"><span><b>OGR SupraBlock</b><br><span class="num">GitHub Releases · latest</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../download/index.html">All downloads <span>→</span></a></li>
+                <li><a href="../../../ai/index.html">AI and the MCP server <span>→</span></a></li>
+                <li><a href="../../../docs/index.html">Documentation by program <span>→</span></a></li>
+                <li><a href="../../../verification/index.html">Verification <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Code on GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../docs/index.html" data-nav="docs" aria-current="page">Documentation</a>
+      <a href="../../../download/index.html" data-nav="download">Downloads</a>
+      <a href="../../../ai/index.html" data-nav="ai">AI &amp; MCP</a>
+      <a href="../../../examples/index.html" data-nav="examples">Examples</a>
+      <a href="../../../verification/index.html" data-nav="verification">Verification</a>
+      <a href="../../../about/index.html" data-nav="about">About</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Language"><a href="../../../docs/infrablock/reference/file-format.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/index.html" hreflang="es" lang="es">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Main (mobile)">
+    <span class="label fam-key fam-materials">Materials</span>
+    <a href="../../../products/data.html"><img src="../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label fam-key fam-limit-equilibrium">Limit equilibrium</span>
+    <a href="../../../products/slip2d.html"><img src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label fam-key fam-finite-elements">Finite elements</span>
+    <a href="../../../products/fem2d.html"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.66</small></a>
+    <span class="label fam-key fam-blocks">Wedges and blocks</span>
+    <a href="../../../products/suprablock.html"><img src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="28" height="28">OGR SupraBlock<small>0.1.0</small></a>
+    <a href="../../../products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>In development</small></a>
+    <span class="label">Resources</span>
+    <a href="../../../products/index.html" data-nav="products">All products</a>
+    <a href="../../../docs/index.html" data-nav="docs" aria-current="page">Documentation</a>
+    <a href="../../../download/index.html" data-nav="download">Downloads</a>
+    <a href="../../../ai/index.html" data-nav="ai">AI &amp; MCP</a>
+    <a href="../../../examples/index.html" data-nav="examples">Examples</a>
+    <a href="../../../verification/index.html" data-nav="verification">Verification</a>
+    <a href="../../../about/index.html" data-nav="about">About</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Code on GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Language"><a href="../../../docs/infrablock/reference/file-format.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/index.html" hreflang="es" lang="es">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Search the documentation  /" aria-label="Search the documentation" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programs"><a href="../../../docs/data/index.html"><img src="../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../docs/slip2d/index.html"><img src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><span class="soon" title="In preparation"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>In preparation</small></span><span class="soon" title="In preparation"><img src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>In preparation</small></span><a href="../../../docs/infrablock/index.html" aria-current="true"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
+<nav class="doc-nav" aria-label="Documentation">
+<a class="home" href="../../../docs/infrablock/index.html"><span class="mk" aria-hidden="true">IB</span> OGR InfraBlock</a>
+<span class="prog-links"><a href="https://github.com/samuelsl27/OGR-InfraBlock" target="_blank" rel="noopener">Source code on GitHub ↗</a></span>
+<details open><summary>1 · Getting started</summary><ul>
+<li><a href="../../../docs/infrablock/getting-started/installation.html"><span class="n">1.1</span><span>Installation</span></a></li>
+<li><a href="../../../docs/infrablock/getting-started/quick-start.html"><span class="n">1.2</span><span>Quick start</span></a></li>
+<li><a href="../../../docs/infrablock/getting-started/interface.html"><span class="n">1.3</span><span>The interface</span></a></li>
+</ul></details>
+<details open><summary>2 · User guide</summary><ul>
+<li><a href="../../../docs/infrablock/user-guide/project-settings.html"><span class="n">2.1</span><span>Project settings</span></a></li>
+<li><a href="../../../docs/infrablock/user-guide/section.html"><span class="n">2.2</span><span>The opening section</span></a></li>
+<li><a href="../../../docs/infrablock/user-guide/excavation.html"><span class="n">2.3</span><span>The excavation</span></a></li>
+<li><a href="../../../docs/infrablock/user-guide/joints.html"><span class="n">2.4</span><span>Joints</span></a></li>
+<li><a href="../../../docs/infrablock/user-guide/wedges.html"><span class="n">2.5</span><span>Computing and reading the wedges</span></a></li>
+<li><a href="../../../docs/infrablock/user-guide/scaling-filters.html"><span class="n">2.6</span><span>Scaling and filters</span></a></li>
+<li><a href="../../../docs/infrablock/user-guide/water.html"><span class="n">2.7</span><span>Water pressure</span></a></li>
+<li><a href="../../../docs/infrablock/user-guide/field-stress.html"><span class="n">2.8</span><span>Field stress</span></a></li>
+<li><a href="../../../docs/infrablock/user-guide/support.html"><span class="n">2.9</span><span>Support</span></a></li>
+<li><a href="../../../docs/infrablock/user-guide/probabilistic.html"><span class="n">2.10</span><span>Probabilistic analysis</span></a></li>
+<li><a href="../../../docs/infrablock/user-guide/tunnel-orientation.html"><span class="n">2.11</span><span>Tunnel orientation</span></a></li>
+<li><a href="../../../docs/infrablock/user-guide/report-export.html"><span class="n">2.12</span><span>Report and export</span></a></li>
+</ul></details>
+<details open><summary>3 · Theory manual</summary><ul>
+<li><a href="../../../docs/infrablock/theory/orientation.html"><span class="n">3.1</span><span>Orientations, axes and the stereonet</span></a></li>
+<li><a href="../../../docs/infrablock/theory/block-theory.html"><span class="n">3.2</span><span>Block theory: joint codes and joint pyramids</span></a></li>
+<li><a href="../../../docs/infrablock/theory/perimeter-wedges.html"><span class="n">3.3</span><span>Perimeter wedges</span></a></li>
+<li><a href="../../../docs/infrablock/theory/end-wedges.html"><span class="n">3.4</span><span>End wedges</span></a></li>
+<li><a href="../../../docs/infrablock/theory/truncation-scaling.html"><span class="n">3.5</span><span>Wedge size: truncation and scaling</span></a></li>
+<li><a href="../../../docs/infrablock/theory/equilibrium.html"><span class="n">3.6</span><span>Equilibrium, failure modes and factor of safety</span></a></li>
+<li><a href="../../../docs/infrablock/theory/joint-strength.html"><span class="n">3.7</span><span>Shear strength of joints</span></a></li>
+<li><a href="../../../docs/infrablock/theory/water.html"><span class="n">3.8</span><span>Water pressure on the joints</span></a></li>
+<li><a href="../../../docs/infrablock/theory/field-stress.html"><span class="n">3.9</span><span>In-situ stress</span></a></li>
+<li><a href="../../../docs/infrablock/theory/support.html"><span class="n">3.10</span><span>Rock support: bolts, shotcrete and pressures</span></a></li>
+<li><a href="../../../docs/infrablock/theory/partial-factors.html"><span class="n">3.11</span><span>Partial factors and design standards</span></a></li>
+<li><a href="../../../docs/infrablock/theory/probabilistic.html"><span class="n">3.12</span><span>Probabilistic analysis</span></a></li>
+<li><a href="../../../docs/infrablock/theory/tunnel-orientation.html"><span class="n">3.13</span><span>Orientation of the tunnel axis</span></a></li>
+</ul></details>
+<details open><summary>4 · Verification</summary><ul>
+<li><a href="../../../docs/infrablock/verification/methodology.html"><span class="n">4.1</span><span>How OGR InfraBlock is verified</span></a></li>
+<li><a href="../../../docs/infrablock/verification/benchmarks.html"><span class="n">4.2</span><span>Verification cases</span></a></li>
+<li><a href="../../../docs/infrablock/verification/independent-review.html"><span class="n">4.3</span><span>Independent review (Revision 01)</span></a></li>
+<li><a href="../../../docs/infrablock/verification/known-limitations.html"><span class="n">4.4</span><span>Known limitations</span></a></li>
+</ul></details>
+<details open><summary>5 · Reference</summary><ul>
+<li><a href="../../../docs/infrablock/reference/mcp.html"><span class="n">5.1</span><span>MCP server</span></a></li>
+<li><a href="../../../docs/infrablock/reference/python-api.html"><span class="n">5.2</span><span>Python API</span></a></li>
+<li><a href="../../../docs/infrablock/reference/file-format.html" aria-current="page"><span class="n">5.3</span><span>The project file (.ogrib)</span></a><ol class="subs"><li><a href="#json"><span class="n">5.3.1</span><span>A strict JSON document</span></a></li><li><a href="#envelope"><span class="n">5.3.2</span><span>The envelope</span></a></li><li><a href="#model"><span class="n">5.3.3</span><span>The sections of the model</span></a></li><li><a href="#results"><span class="n">5.3.4</span><span>Results kept with a fingerprint</span></a></li><li><a href="#example"><span class="n">5.3.5</span><span>An example</span></a></li><li><a href="#versions"><span class="n">5.3.6</span><span>Versions and migration</span></a></li><li><a href="#saving"><span class="n">5.3.7</span><span>Atomic save</span></a></li></ol></li>
+<li><a href="../../../docs/infrablock/reference/notation.html"><span class="n">5.4</span><span>Notation</span></a></li>
+<li><a href="../../../docs/infrablock/reference/bibliography.html"><span class="n">5.5</span><span>Bibliography</span></a></li>
+</ul></details>
+<details open><summary>Tutorials</summary><ul>
+<li><a class="nonum" href="../../../docs/infrablock/tutorials/01-d-shaped-tunnel.html"><span>Wedges around a D-shaped tunnel</span></a></li>
+<li><a class="nonum" href="../../../docs/infrablock/tutorials/02-tunnel-orientation.html"><span>Choosing the direction of the tunnel</span></a></li>
+<li><a class="nonum" href="../../../docs/infrablock/tutorials/03-roof-support.html"><span>Supporting the roof wedge</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contents</button>
+<nav class="crumbs label" aria-label="Breadcrumb"><a href="../../../docs/index.html">Documentation</a><span aria-hidden="true">/</span><a href="../../../docs/infrablock/index.html">OGR InfraBlock</a><span aria-hidden="true">/</span><span>5 · Reference</span></nav>
+<div class="chapter label">5.3</div>
+<h1>The project file (.ogrib)</h1>
+<div class="meta label"><span>Describes OGR InfraBlock <span data-v="infrablock"></span></span><span class="meta-links"><a href="https://github.com/samuelsl27/OGR-InfraBlock" target="_blank" rel="noopener">Source code on GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <!-- h1: The project file (.ogrib) -->
+      <p class="lede">An OGR InfraBlock project is one text file with the extension <code>.ogrib</code>: strict JSON holding the model of the excavation and, once computed, its results. It can be read, compared and kept under version control like any text file. This page describes format version 14, the version that commit <code>20aa090</code> writes.</p>
+
+      <h2 id="json"><span class="secnum">5.3.1</span><span class="ht">A strict JSON document</span><a class="anchor" href="#json" aria-label="Link to this section">#</a></h2>
+      <ul>
+        <li><strong>Strict JSON</strong> (RFC 8259): <code>NaN</code> and <code>Infinity</code> are not allowed. UTF-8, written as is (accented letters are not escaped), indented by two spaces, with the keys in the fixed order the program writes them and a final newline. Opening and saving an unchanged file gives the same bytes.</li>
+        <li><strong>Internal units.</strong> Every value of the model is in metres, kilonewtons, kilopascals, kilonewtons per cubic metre and degrees, whatever unit system the project displays. The unit system is stored as a key (<code>units</code>) and affects only what the window shows and the files written for people: reports, spreadsheets and automation sheets (<a class="xref" href="python-api.html#units">Section 5.2.2</a>).</li>
+        <li><strong>Every field is checked.</strong> A field this version does not know, or one that is missing, is refused with its path, for example <code>model.joints.properties[0].parameters.mohr_coulomb[1]</code>, and the file is not opened.</li>
+      </ul>
+
+      <h2 id="envelope"><span class="secnum">5.3.2</span><span class="ht">The envelope</span><a class="anchor" href="#envelope" aria-label="Link to this section">#</a></h2>
+      <p>The top level holds exactly six keys (<a class="xref" href="#tbl-envelope">Table 5.3.1</a>); any other key is refused.</p>
+      <figure class="tbl" id="tbl-envelope">
+        <figcaption><span class="fignum">Table 5.3.1</span> Top-level keys of a <code>.ogrib</code> file.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Key</th><th>Content</th></tr></thead>
+            <tbody>
+              <tr><td><code>format</code></td><td>Always <code>"ogrib"</code>. A file without it is not a project.</td></tr>
+              <tr><td><code>format_version</code></td><td>An integer, 14 at the documented commit.</td></tr>
+              <tr><td><code>written_by</code></td><td>The versions of the program (<code>program</code>) and of OGR CoreBlock (<code>ogr_coreblock</code>) that wrote the file.</td></tr>
+              <tr><td><code>units</code></td><td>The unit system shown: <code>metric_mpa</code>, <code>metric_kpa</code> (default), <code>metric_tonnes</code>, <code>imperial_tons</code>, <code>imperial_ksf</code> or <code>imperial_psf</code>.</td></tr>
+              <tr><td><code>model</code></td><td>The sixteen sections of the model (<a class="xref" href="#model">Section 5.3.3</a>).</td></tr>
+              <tr><td><code>results</code></td><td>The results of each analysis computed without error (<a class="xref" href="#results">Section 5.3.4</a>).</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h2 id="model"><span class="secnum">5.3.3</span><span class="ht">The sections of the model</span><a class="anchor" href="#model" aria-label="Link to this section">#</a></h2>
+      <p><code>model</code> has one key per section, in the order of <a class="xref" href="#tbl-model">Table 5.3.2</a>. Each is written in full, with its defaults, even when the project does not use it.</p>
+      <figure class="tbl" id="tbl-model">
+        <figcaption><span class="fignum">Table 5.3.2</span> The sixteen sections of <code>model</code>, in internal units.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Key</th><th>Content</th></tr></thead>
+            <tbody>
+              <tr><td><code>settings</code></td><td>Which analyses are active: <code>analyses</code> {<code>wedges</code>, <code>probabilistic</code>}.</td></tr>
+              <tr><td><code>section</code></td><td><code>vertices</code> of the section, <span class="m" data-tex="[x, y]"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>x</mi><mo separator="true">,</mo><mi>y</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[x, y]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal">x</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mclose">]</span></span></span></span><!--/k--></span> in metres in the local axes (the default is a circle of radius 5 m with 40 vertices).</td></tr>
+              <tr><td><code>analysis</code></td><td><code>mode</code> (<code>tunnel</code> or <code>shaft</code>), <code>end_wedges</code>, <code>design_fs</code>, <code>design_standard</code> (name and its 15 partial factors) and the user's <code>standards</code>.</td></tr>
+              <tr><td><code>excavation</code></td><td><code>trend</code> and <code>plunge</code> of the axis (degrees), <code>length</code> {<code>on</code>, <code>value</code>} (m), <code>unit_weight</code> {<code>rock</code>, <code>water</code>} (kN/m³; 27.0 and 9.81 by default), <code>seismic</code> and <code>minimum_size</code>.</td></tr>
+              <tr><td><code>joints</code></td><td><code>joints</code> (dip, dip direction, property, dispersion and the statistics of dip and dip direction), the <code>combination</code> of three, the joint <code>properties</code> (strength model and the parameters of the three models, waviness, water, continuity, distributions, correlation) and <code>statistics</code>.</td></tr>
+              <tr><td><code>boundaries</code></td><td><code>ground_surface</code> and <code>truncation_surface</code> (null or vertices), <code>near_end_plane</code>, <code>far_end_plane</code>, <code>ground_plane</code>.</td></tr>
+              <tr><td><code>water</code></td><td>The water-pressure <code>grid</code>: kind of value, method of interpolation, points <span class="m" data-tex="[x, y, \text{value}]"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>x</mi><mo separator="true">,</mo><mi>y</mi><mo separator="true">,</mo><mtext>value</mtext><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[x, y, \text{value}]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal">x</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord text"><span class="mord">value</span></span><span class="mclose">]</span></span></span></span><!--/k--></span>.</td></tr>
+              <tr><td><code>stress</code></td><td>Whether the field stress is used, its type (constant or gravitational) and values (kPa, degrees), Poisson's ratio, number of elements and sample points, and two options.</td></tr>
+              <tr><td><code>support</code></td><td>Bolt and shotcrete properties, bolt patterns, spot bolts, shotcrete layers and pressures of the perimeter, and the support of the ends.</td></tr>
+              <tr><td><code>scaling</code></td><td>Limits for all wedges (traces and persistences of the three joints, volume, weight, exposed area, apex height, length along the axis), each {<code>on</code>, <code>value</code>}, and limits per wedge.</td></tr>
+              <tr><td><code>filter</code></td><td>The failure-mode filter and the joint-code filter (eight codes, 000 to 111).</td></tr>
+              <tr><td><code>views</code></td><td>Display options, annotations and the options of the probability view.</td></tr>
+              <tr><td><code>probabilistic</code></td><td>Sampling method, number of samples (10 000 by default), seed, location-dependent scaling, all combinations, random bolt offset and the random variables of bolts, shotcrete and stress.</td></tr>
+              <tr><td><code>orientation</code></td><td>The settings of the sweep of tunnel orientations: axis, ranges of trend and plunge, wedges, combinations, how they are combined, user data and traces.</td></tr>
+              <tr><td><code>summary</code></td><td>Title, author, company, date and comments, as free text.</td></tr>
+              <tr><td><code>report</code></td><td>The headings shown in the report (15 keys), the data of its table of wedges and its images.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>The keys and values inside each section are the same ones the Python API and the MCP server take and return, and the paths of the automation sheets are written with them, for example <code>excavation.trend</code> or <code>joints.joints[0].dip</code> (<a class="xref" href="python-api.html#automation">Section 5.2.9</a>).</p>
+
+      <h2 id="results"><span class="secnum">5.3.4</span><span class="ht">Results kept with a fingerprint</span><a class="anchor" href="#results" aria-label="Link to this section">#</a></h2>
+      <p>The results of each analysis computed without error are saved under its key in <code>results</code>: <code>wedges</code>, <code>probabilistic</code> and, once computed, the sweep of tunnel orientations (<code>orientation</code>). Each entry holds four keys:</p>
+      <ul>
+        <li><code>model_fingerprint</code>: the SHA-256 of what the result depends on, the model written as canonical JSON without the unit system, names, colours or display options;</li>
+        <li><code>program</code> and <code>ogr_coreblock</code>: the versions that computed it;</li>
+        <li><code>data</code>: the result itself. For the wedges: the combination, notes, the seismic force, every wedge with all its data, the joint codes that form no wedge and why, the support of each segment, the critical wedges, the field stress and the bolts.</li>
+      </ul>
+      <p>On opening, the stored results are kept, and each is marked out of date if its fingerprint no longer matches the model. A value that is not finite, such as the factor of safety of a wedge that cannot fail, is written in the results as the text <code>"inf"</code>, <code>"-inf"</code> or <code>"nan"</code> and read back as the number. In the model the same value is an error.</p>
+
+      <h2 id="example"><span class="secnum">5.3.5</span><span class="ht">An example</span><a class="anchor" href="#example" aria-label="Link to this section">#</a></h2>
+      <p>The excerpt below comes from the file written by <code>project_new</code> followed by <code>project_save</code> at the documented commit: the default project, a circular section of radius 5 m, three joints and its computed wedges. Long lists are cut where the excerpt shows <code>…</code>; the whole file has 143 013 bytes, most of them the results.</p>
+      <div class="code"><pre><code>{
+  "format": "ogrib",
+  "format_version": 14,
+  "written_by": {
+    "program": "0.0.0",
+    "ogr_coreblock": "0.1.19"
+  },
+  "units": "metric_kpa",
+  "model": {
+    "settings": {
+      "analyses": {
+        "wedges": true,
+        "probabilistic": false
+      }
+    },
+    "section": {
+      "vertices": [
+        [
+          -5.0,
+          6.123233995736766e-16
+        ],
+        …
+      ]
+    },
+    "analysis": {
+      "mode": "tunnel",
+      "end_wedges": true,
+      "design_fs": 1.0,
+      …
+    },
+    "excavation": {
+      "trend": 0.0,
+      "plunge": 0.0,
+      "length": {
+        "on": false,
+        "value": 50.0
+      },
+      "unit_weight": {
+        "rock": 27.0,
+        "water": 9.81
+      },
+      …
+    },
+    "joints": {
+      "joints": [
+        {
+          "dip": 45.0,
+          "dip_direction": 180.0,
+          "property": "p1",
+          …
+        },
+        …
+      ],
+      "combination": [
+        1,
+        2,
+        3
+      ],
+      …
+    },
+    …
+  },
+  "results": {
+    "wedges": {
+      "model_fingerprint": "dc5784f8c9c4595d9a4123d574705c152166fb1b306af76b81ae874354fb6b0e",
+      "program": "0.0.0",
+      "ogr_coreblock": "0.1.19",
+      "data": {
+        …
+        "wedges": [
+          {
+            "number": 1,
+            "kind": "perimeter",
+            "end": null,
+            "name": "Floor",
+            "code": "000",
+            "valid": true,
+            "reason": null,
+            "fs": "inf",
+            "mode": "stable",
+            "sliding_joints": [],
+            "volume": 0.9559631432924601,
+            "weight": 25.811004868896422,
+            …</code></pre></div>
+
+      <h2 id="versions"><span class="secnum">5.3.6</span><span class="ht">Versions and migration</span><a class="anchor" href="#versions" aria-label="Link to this section">#</a></h2>
+      <p>Each specification that added a section to the model raised the format version by one and registered the step from the previous version. <a class="xref" href="#tbl-versions">Table 5.3.3</a> lists the fourteen versions.</p>
+      <figure class="tbl" id="tbl-versions">
+        <figcaption><span class="fignum">Table 5.3.3</span> Versions of the <code>.ogrib</code> format.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th class="n">Version</th><th>What it adds</th></tr></thead>
+            <tbody>
+              <tr><td class="n">1</td><td>The envelope and the settings.</td></tr>
+              <tr><td class="n">2</td><td>The section of the excavation.</td></tr>
+              <tr><td class="n">3</td><td>The settings of the analysis and the data of the excavation.</td></tr>
+              <tr><td class="n">4</td><td>The joints.</td></tr>
+              <tr><td class="n">5</td><td>The analysis of the wedges (active by default).</td></tr>
+              <tr><td class="n">6</td><td>The surfaces and planes that bound the wedges.</td></tr>
+              <tr><td class="n">7</td><td>The water of the joint properties (each without water) and the water-pressure grid.</td></tr>
+              <tr><td class="n">8</td><td>The field stress (not used).</td></tr>
+              <tr><td class="n">9</td><td>The support (two default properties, nothing installed).</td></tr>
+              <tr><td class="n">10</td><td>The continuity of the joint properties, the scaling limits and the filters.</td></tr>
+              <tr><td class="n">11</td><td>The display options and the annotations.</td></tr>
+              <tr><td class="n">12</td><td>The probabilistic analysis, its variables and the options of its view (the analysis unticked).</td></tr>
+              <tr><td class="n">13</td><td>The settings of the sweep of tunnel orientations.</td></tr>
+              <tr><td class="n">14</td><td>The summary of the project and the settings of the report.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <ul>
+        <li><strong>Older files open.</strong> A file of version 1 to 13 is converted step by step, each step adding the missing section with its defaults, and the program reports the conversion (<code>file.converted</code>). It is saved in version 14. The suite keeps a sample file of each version and checks that all of them open.</li>
+        <li><strong>Newer files are refused.</strong> A file of a later version than 14 is not opened (<code>file.newer</code>): the message asks for a later OGR InfraBlock.</li>
+        <li><strong>Other refusals.</strong> A file that is not UTF-8 (<code>file.not_text</code>), not JSON (<code>file.not_json</code>, with line and column), not a project (<code>file.not_project</code>), or with a field missing, unknown or of the wrong type, refused by its path.</li>
+      </ul>
+
+      <h2 id="saving"><span class="secnum">5.3.7</span><span class="ht">Atomic save</span><a class="anchor" href="#saving" aria-label="Link to this section">#</a></h2>
+      <p>The program writes a temporary file in the same folder, flushes it to disk and then replaces the old file with it, so a failure while saving leaves the previous file as it was. Before overwriting, it compares the SHA-256 of what is on disk with that of the file it read or wrote last; if another program has changed the file in the meantime, it is not overwritten unless the user confirms (in the API, <code>project_save(…, overwrite=True)</code>).</p>
+      <div class="impl"><span class="label">In OGR InfraBlock</span><p>The format, the migration steps and the atomic write are in one module; the fingerprints of the model and of the document are in another.</p><span class="src">Source: <a href="https://github.com/samuelsl27/OGR-InfraBlock/blob/20aa090f1bc2831d51a9a72c34f8c708e508c50c/ogr_infrablock/core/project/fileformat.py" target="_blank" rel="noopener">ogr_infrablock/core/project/fileformat.py</a> · <a href="https://github.com/samuelsl27/OGR-InfraBlock/blob/20aa090f1bc2831d51a9a72c34f8c708e508c50c/ogr_infrablock/core/project/fingerprint.py" target="_blank" rel="noopener">ogr_infrablock/core/project/fingerprint.py</a></span></div>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Pages">
+<a class="prev" href="../../../docs/infrablock/reference/python-api.html"><span class="label">← Previous · 5.2</span><b>Python API</b></a>
+<a class="next" href="../../../docs/infrablock/reference/notation.html"><span class="label">5.4 · Next →</span><b>Notation</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/docs/infrablock/reference/file-format.html" target="_blank" rel="noopener">Edit this page ↗</a><a href="https://github.com/samuelsl27/OGR-InfraBlock/issues" target="_blank" rel="noopener">Report a problem ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="On this page">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">On this page</span><ul><li class="h2"><a href="#json">5.3.1 A strict JSON document</a></li><li class="h2"><a href="#envelope">5.3.2 The envelope</a></li><li class="h2"><a href="#model">5.3.3 The sections of the model</a></li><li class="h2"><a href="#results">5.3.4 Results kept with a fingerprint</a></li><li class="h2"><a href="#example">5.3.5 An example</a></li><li class="h2"><a href="#versions">5.3.6 Versions and migration</a></li><li class="h2"><a href="#saving">5.3.7 Atomic save</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Print this page</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Project</div><div class="v">OpenGeoRock · open-source geotechnical software</div></div>
+      <div><div class="k">Institution</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Available</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span> · SupraBlock <span data-v="suprablock">0.1.0</span></div></div>
+      <div><div class="k">Revision</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../index.html" aria-label="OpenGeoRock, home"><img src="../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Open-source geotechnical programs developed at the Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Language"><a href="../../../docs/infrablock/reference/file-format.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/index.html" hreflang="es" lang="es">ES</a></span>
+      </div>
+      <div>
+        <h5 class="fam-key fam-materials"><a href="../../../products/materials.html">Materials</a></h5>
+        <ul><li><a href="../../../products/data.html">OGR Data</a></li></ul>
+        <h5 class="fam-key fam-limit-equilibrium mt-m"><a href="../../../products/limit-equilibrium.html">Limit equilibrium</a></h5>
+        <ul><li><a href="../../../products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5 class="fam-key fam-finite-elements"><a href="../../../products/finite-elements.html">Finite elements</a></h5>
+        <ul><li><a href="../../../products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="fam-key fam-blocks mt-m"><a href="../../../products/blocks.html">Wedges and blocks</a></h5>
+        <ul><li><a href="../../../products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Resources</h5>
+        <ul><li><a href="../../../docs/index.html">Documentation</a></li><li><a href="../../../download/index.html">Downloads</a></li><li><a href="../../../ai/index.html">AI &amp; MCP</a></li><li><a href="../../../examples/index.html">Examples</a></li><li><a href="../../../verification/index.html">Verification</a></li></ul>
+      </div>
+      <div>
+        <h5>Project</h5>
+        <ul><li><a href="../../../about/index.html">About</a></li><li><a href="../../../about/index.html#cite">How to cite</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Email</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · The OpenGeoRock programs are free software under AGPL-3.0-or-later, with no warranty of any kind.</span>
+      <span>Pre-release versions · revised 2026-12-08</span>
+    </div>
+  </div>
+  <div class="lang-hint" role="dialog" aria-label="Idioma" lang="es">
+    ¿Prefieres leer esta web en español?
+    <div class="row"><a class="btn sm primary go" href="../../../es/index.html">Ver en español</a><button class="btn sm" type="button" data-dismiss>No, gracias</button></div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>

@@ -1,0 +1,388 @@
+<!doctype html>
+<html class="no-js" lang="en" data-root="../../../">
+<head>
+<meta charset="utf-8">
+<title>Water pressure — OGR InfraBlock documentation</title>
+<meta name="description" content="How water pressure on the joints is set in OGR InfraBlock: the water types of a joint property, zero pressure on the boundary, the water pressure grid and how the program reports a wedge whose factor of safety the water raises.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/docs/infrablock/user-guide/water.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/infrablock/user-guide/water.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/infrablock/user-guide/water.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="Water pressure — OGR InfraBlock documentation">
+<meta property="og:description" content="How water pressure on the joints is set in OGR InfraBlock: the water types of a joint property, zero pressure on the boundary, the water pressure grid and how the program reports a wedge whose factor of safety the water raises.">
+<meta property="og:url" content="https://opengeorock.org/docs/infrablock/user-guide/water.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../assets/css/docs.css">
+<link rel="stylesheet" href="../../../assets/vendor/katex/katex.min.css">
+<script src="../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../index.html" aria-label="OpenGeoRock, home">
+      <img src="../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Products <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Products · seven programs in four families</span><a class="label" href="../../../products/index.html">All products →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col fam-materials">
+              <a class="fam-label fam-key" href="../../../products/materials.html"><b>Materials</b></a>
+              <a class="mega-item" href="../../../products/data.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Available · 0.1.3</span></b><span class="d">Strength properties of rocks and soils</span></span></a>
+              <a class="mega-shot" href="../../../products/data.html" tabindex="-1"><img src="../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, laboratory fits</p>
+            </div>
+            <div class="mega-col fam-limit-equilibrium">
+              <a class="fam-label fam-key" href="../../../products/limit-equilibrium.html"><b>Limit equilibrium</b></a>
+              <a class="mega-item" href="../../../products/slip2d.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Available · 0.1.549</span></b><span class="d">2D slope stability</span></span></a>
+              <a class="mega-item" href="../../../products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planned</span></b><span class="d">3D slip surfaces</span></span></a>
+            </div>
+            <div class="mega-col fam-finite-elements">
+              <a class="fam-label fam-key" href="../../../products/finite-elements.html"><b>Finite elements</b></a>
+              <a class="mega-item" href="../../../products/fem2d.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">In development · 0.0.66</span></b><span class="d">Stress, deformation and tunnels in 2D</span></span></a>
+              <a class="mega-item" href="../../../products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planned</span></b><span class="d">3D finite elements</span></span></a>
+            </div>
+            <div class="mega-col fam-blocks">
+              <a class="fam-label fam-key" href="../../../products/blocks.html"><b>Wedges and blocks</b></a>
+              <a class="mega-item" href="../../../products/suprablock.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="34" height="34"><span><b>OGR SupraBlock <span class="st live">Available · 0.1.0</span></b><span class="d">Planar, wedge and toppling failure in rock slopes</span></span></a>
+              <a class="mega-item" href="../../../products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">In development</span></b><span class="d">Wedges around underground excavations</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Latest versions</span>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Slip2D/releases/latest" target="_blank" rel="noopener"><span><b>OGR Slip2D</b><br><span class="num">GitHub Releases · latest</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Data/releases/latest" target="_blank" rel="noopener"><span><b>OGR Data</b><br><span class="num">GitHub Releases · latest</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-SupraBlock/releases/latest" target="_blank" rel="noopener"><span><b>OGR SupraBlock</b><br><span class="num">GitHub Releases · latest</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../download/index.html">All downloads <span>→</span></a></li>
+                <li><a href="../../../ai/index.html">AI and the MCP server <span>→</span></a></li>
+                <li><a href="../../../docs/index.html">Documentation by program <span>→</span></a></li>
+                <li><a href="../../../verification/index.html">Verification <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Code on GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../docs/index.html" data-nav="docs" aria-current="page">Documentation</a>
+      <a href="../../../download/index.html" data-nav="download">Downloads</a>
+      <a href="../../../ai/index.html" data-nav="ai">AI &amp; MCP</a>
+      <a href="../../../examples/index.html" data-nav="examples">Examples</a>
+      <a href="../../../verification/index.html" data-nav="verification">Verification</a>
+      <a href="../../../about/index.html" data-nav="about">About</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Language"><a href="../../../docs/infrablock/user-guide/water.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/index.html" hreflang="es" lang="es">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Main (mobile)">
+    <span class="label fam-key fam-materials">Materials</span>
+    <a href="../../../products/data.html"><img src="../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label fam-key fam-limit-equilibrium">Limit equilibrium</span>
+    <a href="../../../products/slip2d.html"><img src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label fam-key fam-finite-elements">Finite elements</span>
+    <a href="../../../products/fem2d.html"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.66</small></a>
+    <span class="label fam-key fam-blocks">Wedges and blocks</span>
+    <a href="../../../products/suprablock.html"><img src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="28" height="28">OGR SupraBlock<small>0.1.0</small></a>
+    <a href="../../../products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>In development</small></a>
+    <span class="label">Resources</span>
+    <a href="../../../products/index.html" data-nav="products">All products</a>
+    <a href="../../../docs/index.html" data-nav="docs" aria-current="page">Documentation</a>
+    <a href="../../../download/index.html" data-nav="download">Downloads</a>
+    <a href="../../../ai/index.html" data-nav="ai">AI &amp; MCP</a>
+    <a href="../../../examples/index.html" data-nav="examples">Examples</a>
+    <a href="../../../verification/index.html" data-nav="verification">Verification</a>
+    <a href="../../../about/index.html" data-nav="about">About</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Code on GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Language"><a href="../../../docs/infrablock/user-guide/water.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/index.html" hreflang="es" lang="es">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Search the documentation  /" aria-label="Search the documentation" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programs"><a href="../../../docs/data/index.html"><img src="../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../docs/slip2d/index.html"><img src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><span class="soon" title="In preparation"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>In preparation</small></span><span class="soon" title="In preparation"><img src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>In preparation</small></span><a href="../../../docs/infrablock/index.html" aria-current="true"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
+<nav class="doc-nav" aria-label="Documentation">
+<a class="home" href="../../../docs/infrablock/index.html"><span class="mk" aria-hidden="true">IB</span> OGR InfraBlock</a>
+<span class="prog-links"><a href="https://github.com/samuelsl27/OGR-InfraBlock" target="_blank" rel="noopener">Source code on GitHub ↗</a></span>
+<details open><summary>1 · Getting started</summary><ul>
+<li><a href="../../../docs/infrablock/getting-started/installation.html"><span class="n">1.1</span><span>Installation</span></a></li>
+<li><a href="../../../docs/infrablock/getting-started/quick-start.html"><span class="n">1.2</span><span>Quick start</span></a></li>
+<li><a href="../../../docs/infrablock/getting-started/interface.html"><span class="n">1.3</span><span>The interface</span></a></li>
+</ul></details>
+<details open><summary>2 · User guide</summary><ul>
+<li><a href="../../../docs/infrablock/user-guide/project-settings.html"><span class="n">2.1</span><span>Project settings</span></a></li>
+<li><a href="../../../docs/infrablock/user-guide/section.html"><span class="n">2.2</span><span>The opening section</span></a></li>
+<li><a href="../../../docs/infrablock/user-guide/excavation.html"><span class="n">2.3</span><span>The excavation</span></a></li>
+<li><a href="../../../docs/infrablock/user-guide/joints.html"><span class="n">2.4</span><span>Joints</span></a></li>
+<li><a href="../../../docs/infrablock/user-guide/wedges.html"><span class="n">2.5</span><span>Computing and reading the wedges</span></a></li>
+<li><a href="../../../docs/infrablock/user-guide/scaling-filters.html"><span class="n">2.6</span><span>Scaling and filters</span></a></li>
+<li><a href="../../../docs/infrablock/user-guide/water.html" aria-current="page"><span class="n">2.7</span><span>Water pressure</span></a><ol class="subs"><li><a href="#property-water"><span class="n">2.7.1</span><span>The water type of a joint property</span></a></li><li><a href="#zero-boundary"><span class="n">2.7.2</span><span>Zero pressure on the boundary</span></a></li><li><a href="#pressure-grid"><span class="n">2.7.3</span><span>The water pressure grid</span></a></li><li><a href="#grid-values"><span class="n">2.7.4</span><span>Grid points and values in the view</span></a></li><li><a href="#water-raises-fs"><span class="n">2.7.5</span><span>When the water raises the factor of safety</span></a></li></ol></li>
+<li><a href="../../../docs/infrablock/user-guide/field-stress.html"><span class="n">2.8</span><span>Field stress</span></a></li>
+<li><a href="../../../docs/infrablock/user-guide/support.html"><span class="n">2.9</span><span>Support</span></a></li>
+<li><a href="../../../docs/infrablock/user-guide/probabilistic.html"><span class="n">2.10</span><span>Probabilistic analysis</span></a></li>
+<li><a href="../../../docs/infrablock/user-guide/tunnel-orientation.html"><span class="n">2.11</span><span>Tunnel orientation</span></a></li>
+<li><a href="../../../docs/infrablock/user-guide/report-export.html"><span class="n">2.12</span><span>Report and export</span></a></li>
+</ul></details>
+<details open><summary>3 · Theory manual</summary><ul>
+<li><a href="../../../docs/infrablock/theory/orientation.html"><span class="n">3.1</span><span>Orientations, axes and the stereonet</span></a></li>
+<li><a href="../../../docs/infrablock/theory/block-theory.html"><span class="n">3.2</span><span>Block theory: joint codes and joint pyramids</span></a></li>
+<li><a href="../../../docs/infrablock/theory/perimeter-wedges.html"><span class="n">3.3</span><span>Perimeter wedges</span></a></li>
+<li><a href="../../../docs/infrablock/theory/end-wedges.html"><span class="n">3.4</span><span>End wedges</span></a></li>
+<li><a href="../../../docs/infrablock/theory/truncation-scaling.html"><span class="n">3.5</span><span>Wedge size: truncation and scaling</span></a></li>
+<li><a href="../../../docs/infrablock/theory/equilibrium.html"><span class="n">3.6</span><span>Equilibrium, failure modes and factor of safety</span></a></li>
+<li><a href="../../../docs/infrablock/theory/joint-strength.html"><span class="n">3.7</span><span>Shear strength of joints</span></a></li>
+<li><a href="../../../docs/infrablock/theory/water.html"><span class="n">3.8</span><span>Water pressure on the joints</span></a></li>
+<li><a href="../../../docs/infrablock/theory/field-stress.html"><span class="n">3.9</span><span>In-situ stress</span></a></li>
+<li><a href="../../../docs/infrablock/theory/support.html"><span class="n">3.10</span><span>Rock support: bolts, shotcrete and pressures</span></a></li>
+<li><a href="../../../docs/infrablock/theory/partial-factors.html"><span class="n">3.11</span><span>Partial factors and design standards</span></a></li>
+<li><a href="../../../docs/infrablock/theory/probabilistic.html"><span class="n">3.12</span><span>Probabilistic analysis</span></a></li>
+<li><a href="../../../docs/infrablock/theory/tunnel-orientation.html"><span class="n">3.13</span><span>Orientation of the tunnel axis</span></a></li>
+</ul></details>
+<details open><summary>4 · Verification</summary><ul>
+<li><a href="../../../docs/infrablock/verification/methodology.html"><span class="n">4.1</span><span>How OGR InfraBlock is verified</span></a></li>
+<li><a href="../../../docs/infrablock/verification/benchmarks.html"><span class="n">4.2</span><span>Verification cases</span></a></li>
+<li><a href="../../../docs/infrablock/verification/independent-review.html"><span class="n">4.3</span><span>Independent review (Revision 01)</span></a></li>
+<li><a href="../../../docs/infrablock/verification/known-limitations.html"><span class="n">4.4</span><span>Known limitations</span></a></li>
+</ul></details>
+<details open><summary>5 · Reference</summary><ul>
+<li><a href="../../../docs/infrablock/reference/mcp.html"><span class="n">5.1</span><span>MCP server</span></a></li>
+<li><a href="../../../docs/infrablock/reference/python-api.html"><span class="n">5.2</span><span>Python API</span></a></li>
+<li><a href="../../../docs/infrablock/reference/file-format.html"><span class="n">5.3</span><span>The project file (.ogrib)</span></a></li>
+<li><a href="../../../docs/infrablock/reference/notation.html"><span class="n">5.4</span><span>Notation</span></a></li>
+<li><a href="../../../docs/infrablock/reference/bibliography.html"><span class="n">5.5</span><span>Bibliography</span></a></li>
+</ul></details>
+<details open><summary>Tutorials</summary><ul>
+<li><a class="nonum" href="../../../docs/infrablock/tutorials/01-d-shaped-tunnel.html"><span>Wedges around a D-shaped tunnel</span></a></li>
+<li><a class="nonum" href="../../../docs/infrablock/tutorials/02-tunnel-orientation.html"><span>Choosing the direction of the tunnel</span></a></li>
+<li><a class="nonum" href="../../../docs/infrablock/tutorials/03-roof-support.html"><span>Supporting the roof wedge</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contents</button>
+<nav class="crumbs label" aria-label="Breadcrumb"><a href="../../../docs/index.html">Documentation</a><span aria-hidden="true">/</span><a href="../../../docs/infrablock/index.html">OGR InfraBlock</a><span aria-hidden="true">/</span><span>2 · User guide</span></nav>
+<div class="chapter label">2.7</div>
+<h1>Water pressure</h1>
+<div class="meta label"><span>Describes OGR InfraBlock <span data-v="infrablock"></span></span><span class="meta-links"><a href="https://github.com/samuelsl27/OGR-InfraBlock" target="_blank" rel="noopener">Source code on GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <!-- h1: Water pressure -->
+<p class="lede">Water acts on the joint faces of the wedges, and each joint takes the water of its joint property. A property has one water type: a constant pressure, a water table, a surface or plane used as the piezometric line, or the interpolated values of a grid of points. This page covers where each one is set and what the program does with it; the forces themselves are derived in <a class="xref" href="../theory/water.html">Section 3.8</a>.</p>
+
+<h2 id="property-water"><span class="secnum">2.7.1</span><span class="ht">The water type of a joint property</span><a class="anchor" href="#property-water" aria-label="Link to this section">#</a></h2>
+<p>Water belongs to joint properties, not to joints. Open <span class="ui">Joints → Joint Properties...</span> (this opens <span class="ui">Analysis → Input Data...</span> on its <span class="ui">Joint Properties</span> tab), choose the property in the list and go to its <span class="ui">Water Pressure</span> page. The <span class="ui">Water pressure</span> list holds seven types. Five are for a tunnel and four for a vertical shaft; <span class="ui">No Water</span> and <span class="ui">Constant</span> appear in both. The types of the other analysis mode stay in the list but are greyed out, and their tooltip gives the reason. Only the fields of the chosen type are shown, in the units of the project. A note under them says what that type takes in the current project, for example <em>The ground surface is the piezometric line</em>, and turns into a warning when the joints would end up with no water.</p>
+<figure class="fig shot-fig" id="fig-water-page">
+  <div class="art"><img src="../../../assets/img/shots/ib-paso-05-propiedades-de-junta.webp" alt="The Joint Properties tab of Input Data: the list of properties on the left and, for the property chosen, the pages Strength, Water Pressure and Joint Structure, with the strength parameters and the shear strength chart" width="1600" height="669" loading="lazy"></div>
+  <figcaption><span class="fignum">Figure 2.7.1</span> The <span class="ui">Joint Properties</span> tab of <span class="ui">Input Data</span>. Each property has three pages, and the water is set on its <span class="ui">Water Pressure</span> page (the second tab, above the strength model).</figcaption>
+</figure>
+<figure class="tbl" id="tbl-water-types">
+  <figcaption><span class="fignum">Table 2.7.1</span> Water types of a joint property. <span class="m" data-tex="\gamma_w"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>γ</mi><mi>w</mi></msub></mrow><annotation encoding="application/x-tex">\gamma_w</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0556em;">γ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0556em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0269em;">w</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span> is the unit weight of water (<span class="ui">Input Data → General</span>, default 9.81 kN/m³); x and y are the coordinates of a point in the section; in a shaft, <span class="m" data-tex="z_0 - Z"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mn>0</mn></msub><mo>−</mo><mi>Z</mi></mrow><annotation encoding="application/x-tex">z_0 - Z</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.044em;">z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.044em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">Z</span></span></span></span><!--/k--></span> is the depth of the point below the roof end.</figcaption>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Type</th><th>Mode</th><th>Field</th><th>Pressure at a point of a joint</th></tr></thead>
+      <tbody>
+        <tr><td>No Water</td><td>both</td><td>—</td><td>none (the default)</td></tr>
+        <tr><td>Constant</td><td>both</td><td>Pressure (≥ 0)</td><td><span class="m" data-tex="u = p"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">u = p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">u</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span><!--/k--></span> on the whole joint face</td></tr>
+        <tr><td>Elevation</td><td>tunnel</td><td>Elevation of the water table (Y)</td><td><span class="m" data-tex="u = \gamma_w\,(y_w - y)"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><msub><mi>γ</mi><mi>w</mi></msub><mtext> </mtext><mo stretchy="false">(</mo><msub><mi>y</mi><mi>w</mi></msub><mo>−</mo><mi>y</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">u = \gamma_w\,(y_w - y)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">u</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0556em;">γ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0556em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0269em;">w</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0269em;">w</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mclose">)</span></span></span></span><!--/k--></span>, with <span class="m" data-tex="y_w"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>w</mi></msub></mrow><annotation encoding="application/x-tex">y_w</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0269em;">w</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span> a Y of the section</td></tr>
+        <tr><td>Ground/Truncation Surface</td><td>tunnel</td><td>—</td><td><span class="m" data-tex="u = \gamma_w\,(y_s(x) - y)"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><msub><mi>γ</mi><mi>w</mi></msub><mtext> </mtext><mo stretchy="false">(</mo><msub><mi>y</mi><mi>s</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>−</mo><mi>y</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">u = \gamma_w\,(y_s(x) - y)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">u</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0556em;">γ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0556em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0269em;">w</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">s</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mclose">)</span></span></span></span><!--/k--></span>, with <span class="m" data-tex="y_s(x)"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>s</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">y_s(x)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">s</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span></span><!--/k--></span> the highest Y of the surface at the X of the point, held horizontal beyond its ends</td></tr>
+        <tr><td>Pressure Grid</td><td>tunnel</td><td>—</td><td>interpolated from the points of the water pressure grid (<a class="xref" href="#pressure-grid">Section 2.7.3</a>)</td></tr>
+        <tr><td>Distance Above Roof End</td><td>shaft</td><td>Phreatic surface above the roof end</td><td><span class="m" data-tex="u = \gamma_w\,(d + z_0 - Z)"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><msub><mi>γ</mi><mi>w</mi></msub><mtext> </mtext><mo stretchy="false">(</mo><mi>d</mi><mo>+</mo><msub><mi>z</mi><mn>0</mn></msub><mo>−</mo><mi>Z</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">u = \gamma_w\,(d + z_0 - Z)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">u</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0556em;">γ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0556em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0269em;">w</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">(</span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.044em;">z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.044em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">Z</span><span class="mclose">)</span></span></span></span><!--/k--></span>: hydrostatic below a phreatic surface at a distance d above the roof end</td></tr>
+        <tr><td>Ground/Truncation Plane</td><td>shaft</td><td>—</td><td>as the previous one, with the phreatic surface at the ground plane of the roof end or, when that plane is off, at the truncation plane of the roof end</td></tr>
+      </tbody>
+    </table>
+  </div>
+</figure>
+<p>Where the formula gives a negative value, above the water, the pressure is taken as zero. Only positive pressure acts, normal to the joint face and into the wedge. The program adds the forces on the three joint faces to the active forces of the equilibrium. Each joint's force is also a datum of the wedge, <em>Joint Water Force</em>, which can be shown in <span class="ui">Analysis → Wedge Information...</span>, in the report and in the exports.</p>
+
+<h3 id="tunnel-types"><span class="ht">Tunnel types</span><a class="anchor" href="#tunnel-types" aria-label="Link to this section">#</a></h3>
+<p><span class="ui">Elevation</span> takes a horizontal water table at a Y of the section, so the pressure grows with depth below it. <span class="ui">Ground/Truncation Surface</span> uses the ground surface as the piezometric line, or the truncation surface when there is no ground surface. Both are drawn in the section with <span class="ui">Geometry → Add Ground Surface</span> and <span class="ui">Geometry → Add Truncation Surface</span>. If neither exists, or the surface does not fit the section, the joints of that property have no water and the notes of the result say so. <span class="ui">Pressure Grid</span> takes the grid of the project, described below.</p>
+<p>All three types are taken in the plane of the section. When the axis plunges more than 5°, the result notes that the water pressure is taken in the section as in a horizontal tunnel, with the Y of the section as the elevation.</p>
+
+<h3 id="shaft-types"><span class="ht">Shaft types</span><a class="anchor" href="#shaft-types" aria-label="Link to this section">#</a></h3>
+<p>In a vertical shaft the section is horizontal and gives no depth, so the water is set by depth along the axis. Both shaft types measure depth from the roof end and need the length of the shaft: tick <span class="ui">Tunnel Length</span> on the <span class="ui">General</span> tab of <span class="ui">Input Data</span>, or the joints have no water and the note says so. <span class="ui">Distance Above Roof End</span> puts the phreatic surface at the distance typed above the roof end. <span class="ui">Ground/Truncation Plane</span> takes the ground plane of the roof end (<span class="ui">Geometry → End Ground Plane...</span>) or, when that plane is off, the near-end truncation plane (<span class="ui">Geometry → End Truncation Planes...</span>).</p>
+<div class="impl">
+  <span class="label">In OGR InfraBlock</span>
+  <p>In a shaft, the depth <span class="m" data-tex="z_0"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">z_0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.044em;">z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.044em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span> of the plane of each wedge below the roof end is half the length of the shaft for a perimeter wedge, zero for the roof wedge [9] and the full length for the floor wedge [10]. The perimeter wedges are therefore evaluated at mid-length of the shaft. The note of the page says so: <em>The perimeter wedges are taken at half the length of the shaft below its roof end</em>.</p>
+  <span class="src">Source: <a href="https://github.com/samuelsl27/OGR-InfraBlock/blob/20aa090f1bc2831d51a9a72c34f8c708e508c50c/ogr_infrablock/core/water/pressure.py" target="_blank" rel="noopener">ogr_infrablock/core/water/pressure.py</a></span>
+</div>
+
+<h2 id="zero-boundary"><span class="secnum">2.7.2</span><span class="ht">Zero pressure on the boundary</span><a class="anchor" href="#zero-boundary" aria-label="Link to this section">#</a></h2>
+<p>The <span class="ui">Zero pressure on the boundary</span> box represents an excavation that drains. It is offered with <span class="ui">Elevation</span>, <span class="ui">Ground/Truncation Surface</span>, <span class="ui">Distance Above Roof End</span> and <span class="ui">Ground/Truncation Plane</span>, and is off by default. With it ticked, the pressure is nil at the excavation boundary and grows with distance from it, reaching the hydrostatic value at the farthest point of each joint face. At a point at distance d from the excavation, the hydrostatic pressure is multiplied by <span class="m" data-tex="\min(1,\, d/D)"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>min</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>1</mn><mo separator="true">,</mo><mtext> </mtext><mi>d</mi><mi mathvariant="normal">/</mi><mi>D</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\min(1,\, d/D)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">min</span><span class="mopen">(</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">d</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mclose">)</span></span></span></span><!--/k--></span>, where D is the largest d among the vertices of that joint face in the wedge. For a perimeter wedge, d is measured in the section to the contour; for an end wedge, it is measured along the axis to the plane of the face.</p>
+<figure class="fig" id="fig-water-zero">
+  <div class="art"><!-- svg:fig-ib-water-face --><svg class="dg" viewBox="0 0 640 300" role="img" aria-labelledby="fig-ib-water-face-t" xmlns="http://www.w3.org/2000/svg"><title id="fig-ib-water-face-t">Water pressure on a triangle of a joint face: linear between the vertices, only its positive part acts; with zero pressure on the boundary the pressure is scaled by d/D</title>
+<polygon class="s0" points="60,250 300,250 180,50"/>
+<polygon class="hl" points="60,250 240,250 282.86,221.43 180,50"/>
+<polygon class="ln" points="60,250 300,250 180,50"/>
+<line class="wat" x1="240" y1="250" x2="282.86" y2="221.43"/>
+<text class="mute" x="50" y="268" text-anchor="middle">u₁ = 30</text>
+<text class="mute" x="310" y="268" text-anchor="middle">u₂ = −10</text>
+<text class="mute" x="180" y="40" text-anchor="middle">u₃ = 60 kPa</text>
+<text class="mute" x="290.86" y="217.43">u = 0</text>
+<text class="it" x="130" y="200">max(0, u)</text>
+<line class="ln" x1="400" y1="220" x2="600" y2="220"/>
+<line class="ln" x1="400" y1="40" x2="400" y2="220"/>
+<line class="thin" x1="400" y1="220" x2="400" y2="225"/>
+<line class="dash" x1="400" y1="40" x2="400" y2="220" opacity="0.35"/>
+<text class="mute" x="400" y="239" text-anchor="middle">0</text>
+<line class="thin" x1="500" y1="220" x2="500" y2="225"/>
+<line class="dash" x1="500" y1="40" x2="500" y2="220" opacity="0.35"/>
+<text class="mute" x="500" y="239" text-anchor="middle">0.5</text>
+<line class="thin" x1="600" y1="220" x2="600" y2="225"/>
+<line class="dash" x1="600" y1="40" x2="600" y2="220" opacity="0.35"/>
+<text class="mute" x="600" y="239" text-anchor="middle">1</text>
+<line class="thin" x1="395" y1="220" x2="400" y2="220"/>
+<line class="dash" x1="400" y1="220" x2="600" y2="220" opacity="0.35"/>
+<text class="mute" x="391" y="224" text-anchor="end">0</text>
+<line class="thin" x1="395" y1="138.18" x2="400" y2="138.18"/>
+<line class="dash" x1="400" y1="138.18" x2="600" y2="138.18" opacity="0.35"/>
+<text class="mute" x="391" y="142.18" text-anchor="end">0.5</text>
+<line class="thin" x1="395" y1="56.36" x2="400" y2="56.36"/>
+<line class="dash" x1="400" y1="56.36" x2="600" y2="56.36" opacity="0.35"/>
+<text class="mute" x="391" y="60.36" text-anchor="end">1</text>
+<text x="500" y="260" text-anchor="middle">distance to the excavation d/D</text>
+<text x="354" y="130" text-anchor="middle" transform="rotate(-90 354 130)">u / u_hydrostatic</text>
+<line class="dash" x1="400" y1="56.36" x2="600" y2="56.36"/>
+<line class="wat" x1="400" y1="220" x2="600" y2="56.36"/>
+<text class="mute" x="410" y="50.36">hydrostatic</text>
+<text class="mute" x="490" y="170.91">× d/D</text>
+</svg><!-- /svg:fig-ib-water-face --></div>
+  <figcaption><span class="fignum">Figure 2.7.2</span> Water pressure on a triangle of a joint face. Between the vertices the pressure is linear and only its positive part acts (left); with <span class="ui">Zero pressure on the boundary</span>, the hydrostatic pressure is scaled by d/D (right).</figcaption>
+</figure>
+<div class="note warn">
+  <span class="label">Engineering judgement</span>
+  <p>A nil pressure at the boundary does not say how the pressure grows from there into the rock; the d/D rule is an assumption of the program. The independent review of December 2026 compared it with a seepage solution for a draining tunnel: the joint water forces came out higher than the seepage ones on every joint compared, so on the safe side (finding R01-21, which asks only for a clearer tooltip). Where a seepage analysis or measured pressures exist, the water pressure grid can be used instead.</p>
+</div>
+
+<h2 id="pressure-grid"><span class="secnum">2.7.3</span><span class="ht">The water pressure grid</span><a class="anchor" href="#pressure-grid" aria-label="Link to this section">#</a></h2>
+<p><span class="ui">Analysis → Water Pressure Grid...</span> opens a table of points, one row each with X, Y and a value. A project has one grid, and every joint property of type <span class="ui">Pressure Grid</span> uses it. The table works like the coordinate table of the section: values can be typed, pasted, or imported from a text file and exported again. Values are in the units of the project. Two settings sit above the table:</p>
+<ul>
+  <li><span class="ui">Value of the points</span>: <span class="ui">Pore pressure</span> (the default, a stress), <span class="ui">Total head</span> or <span class="ui">Pressure head</span> (both lengths). The column header follows the choice; the numbers already typed stay as they are.</li>
+  <li><span class="ui">Interpolation</span>: <span class="ui">Thin plate spline</span>, <span class="ui">Local thin plate spline</span> (the default), <span class="ui">Chugh</span>, <span class="ui">Modified Chugh</span>, <span class="ui">Delaunay triangulation (linear)</span>, <span class="ui">Inverse distance</span> or <span class="ui">Linear by elevation</span>. Where the chosen method gives no value, the local thin plate spline fills it in, and the inverse distance after that. The result notes how many points of the joints needed these secondary methods.</li>
+</ul>
+<p>The grid holds up to 20 000 points. Two rows at the same place with different values grey out OK and the dialog names them: <em>Rows 3 and 7 are at the same place with different values</em>. Two rows at the same place with the same value count as one point. In a vertical shaft the command is greyed out, because the section is horizontal and the water is given by depth.</p>
+<div class="impl">
+  <span class="label">In OGR InfraBlock</span>
+  <p>For a pore pressure the interpolated value is the pressure, <span class="m" data-tex="u = v(x, y)"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mi>v</mi><mo stretchy="false">(</mo><mi>x</mi><mo separator="true">,</mo><mi>y</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">u = v(x, y)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">u</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mclose">)</span></span></span></span><!--/k--></span>. For a total head the program interpolates the head and then subtracts the elevation, <span class="m" data-tex="u = \gamma_w\,(h(x, y) - y)"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><msub><mi>γ</mi><mi>w</mi></msub><mtext> </mtext><mo stretchy="false">(</mo><mi>h</mi><mo stretchy="false">(</mo><mi>x</mi><mo separator="true">,</mo><mi>y</mi><mo stretchy="false">)</mo><mo>−</mo><mi>y</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">u = \gamma_w\,(h(x, y) - y)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">u</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0556em;">γ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0556em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0269em;">w</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">(</span><span class="mord mathnormal">h</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mclose">)</span></span></span></span><!--/k--></span>; for a pressure head, <span class="m" data-tex="u = \gamma_w\,h_p(x, y)"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><msub><mi>γ</mi><mi>w</mi></msub><mtext> </mtext><msub><mi>h</mi><mi>p</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo separator="true">,</mo><mi>y</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">u = \gamma_w\,h_p(x, y)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">u</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0556em;">γ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0556em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0269em;">w</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">h</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">p</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mclose">)</span></span></span></span><!--/k--></span>. Negative values are taken as zero, as with the other types.</p>
+  <span class="src">Source: <a href="https://github.com/samuelsl27/OGR-InfraBlock/blob/20aa090f1bc2831d51a9a72c34f8c708e508c50c/ogr_infrablock/core/water/pressure.py" target="_blank" rel="noopener">ogr_infrablock/core/water/pressure.py</a></span>
+</div>
+<div class="note warn">
+  <span class="label">Open finding R01-20</span>
+  <p>A grid built from piezometers around an excavation that drains has no information that the pressure is nil in the opening. Every interpolation method then gives joint pressures near the boundary well above the real ones. That is on the safe side, but by a large margin in the review's tests. <span class="ui">Zero pressure on the boundary</span> is not available for the grid type. Points of zero pressure typed along the contour reduce the excess, but with some methods the pressure on a joint can then fall below the real value. In version 0.0.0 the grid has no option for a draining excavation.</p>
+</div>
+
+<h2 id="grid-values"><span class="secnum">2.7.4</span><span class="ht">Grid points and values in the view</span><a class="anchor" href="#grid-values" aria-label="Link to this section">#</a></h2>
+<p>The points of the grid are drawn in the section. With <span class="ui">View → Water Grid Values</span> ticked, each point also shows its value, in the unit of the kind of value chosen. This box is a preference of the user, not part of the project.</p>
+<p>In the 3D views the water pressure on the joint faces can be drawn as contours. In the <span class="ui">View Panel</span>, choose <span class="ui">Water Pressure</span> in the <span class="ui">Contours</span> group (also <span class="ui">View → Contours</span>). Each joint face is divided into triangles with one value each; <span class="ui">Show triangles</span> draws their edges, and <span class="ui">Contour Options...</span> sets the range, bands and palette. A wedge with no water on its joints is left without contours, and the view says why.</p>
+
+<h2 id="water-raises-fs"><span class="secnum">2.7.5</span><span class="ht">When the water raises the factor of safety</span><a class="anchor" href="#water-raises-fs" aria-label="Link to this section">#</a></h2>
+<p>Water usually lowers the factor of safety, but depending on how the forces on the three joints combine with the weight it can also raise it. To detect this, the program computes the same wedges dry in the same calculation, whenever any joint has water. Where the factor of safety with water is higher than the dry one:</p>
+<ul>
+  <li>the <span class="ui">Wedges</span> panel adds the line <em>The water raises its factor of safety</em> under the wedge;</li>
+  <li><span class="ui">Wedge Information</span> adds a row <span class="ui">Water and FS</span> that marks those wedges;</li>
+  <li>the report adds the note <em>The water raises the factor of safety of …</em>, naming them.</li>
+</ul>
+<p>The factor of safety shown is still the one with water; the dry value is used only for the comparison. When the field stress is used, the comparison takes the factors of safety that govern with stresses, wet and dry.</p>
+<div class="note warn">
+  <span class="label">Engineering judgement</span>
+  <p>A wedge that is safer with water than without it is unusual, and the water may not be there when it is needed. In that case, compute a copy of the project with the water type of the properties set to <span class="ui">No Water</span> as well, and design for the lower factor of safety.</p>
+</div>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Pages">
+<a class="prev" href="../../../docs/infrablock/user-guide/scaling-filters.html"><span class="label">← Previous · 2.6</span><b>Scaling and filters</b></a>
+<a class="next" href="../../../docs/infrablock/user-guide/field-stress.html"><span class="label">2.8 · Next →</span><b>Field stress</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/docs/infrablock/user-guide/water.html" target="_blank" rel="noopener">Edit this page ↗</a><a href="https://github.com/samuelsl27/OGR-InfraBlock/issues" target="_blank" rel="noopener">Report a problem ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="On this page">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">On this page</span><ul><li class="h2"><a href="#property-water">2.7.1 The water type of a joint property</a></li><li class="h3"><a href="#tunnel-types">Tunnel types</a></li><li class="h3"><a href="#shaft-types">Shaft types</a></li><li class="h2"><a href="#zero-boundary">2.7.2 Zero pressure on the boundary</a></li><li class="h2"><a href="#pressure-grid">2.7.3 The water pressure grid</a></li><li class="h2"><a href="#grid-values">2.7.4 Grid points and values in the view</a></li><li class="h2"><a href="#water-raises-fs">2.7.5 When the water raises the factor of safety</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Print this page</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Project</div><div class="v">OpenGeoRock · open-source geotechnical software</div></div>
+      <div><div class="k">Institution</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Available</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span> · SupraBlock <span data-v="suprablock">0.1.0</span></div></div>
+      <div><div class="k">Revision</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../index.html" aria-label="OpenGeoRock, home"><img src="../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Open-source geotechnical programs developed at the Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Language"><a href="../../../docs/infrablock/user-guide/water.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/index.html" hreflang="es" lang="es">ES</a></span>
+      </div>
+      <div>
+        <h5 class="fam-key fam-materials"><a href="../../../products/materials.html">Materials</a></h5>
+        <ul><li><a href="../../../products/data.html">OGR Data</a></li></ul>
+        <h5 class="fam-key fam-limit-equilibrium mt-m"><a href="../../../products/limit-equilibrium.html">Limit equilibrium</a></h5>
+        <ul><li><a href="../../../products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5 class="fam-key fam-finite-elements"><a href="../../../products/finite-elements.html">Finite elements</a></h5>
+        <ul><li><a href="../../../products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="fam-key fam-blocks mt-m"><a href="../../../products/blocks.html">Wedges and blocks</a></h5>
+        <ul><li><a href="../../../products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Resources</h5>
+        <ul><li><a href="../../../docs/index.html">Documentation</a></li><li><a href="../../../download/index.html">Downloads</a></li><li><a href="../../../ai/index.html">AI &amp; MCP</a></li><li><a href="../../../examples/index.html">Examples</a></li><li><a href="../../../verification/index.html">Verification</a></li></ul>
+      </div>
+      <div>
+        <h5>Project</h5>
+        <ul><li><a href="../../../about/index.html">About</a></li><li><a href="../../../about/index.html#cite">How to cite</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Email</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · The OpenGeoRock programs are free software under AGPL-3.0-or-later, with no warranty of any kind.</span>
+      <span>Pre-release versions · revised 2026-12-08</span>
+    </div>
+  </div>
+  <div class="lang-hint" role="dialog" aria-label="Idioma" lang="es">
+    ¿Prefieres leer esta web en español?
+    <div class="row"><a class="btn sm primary go" href="../../../es/index.html">Ver en español</a><button class="btn sm" type="button" data-dismiss>No, gracias</button></div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>
