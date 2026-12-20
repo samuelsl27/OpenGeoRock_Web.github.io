@@ -1,0 +1,555 @@
+<!doctype html>
+<html class="no-js" lang="en" data-root="../../../">
+<head>
+<meta charset="utf-8">
+<title>An embankment on a weak seam — OGR Slip2D documentation</title>
+<meta name="description" content="Step-by-step tutorial: build a 6 m embankment on soft clay with a weak seam from an empty project, search it with a block search along the seam, and see a toe berm raise Spencer's factor of safety from 0.991 to 1.184.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/docs/slip2d/tutorials/03-embankment-weak-seam.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/slip2d/tutorials/03-embankment-weak-seam.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/slip2d/tutorials/03-embankment-weak-seam.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="An embankment on a weak seam — OGR Slip2D documentation">
+<meta property="og:description" content="Step-by-step tutorial: build a 6 m embankment on soft clay with a weak seam from an empty project, search it with a block search along the seam, and see a toe berm raise Spencer&#x27;s factor of safety from 0.991 to 1.184.">
+<meta property="og:url" content="https://opengeorock.org/docs/slip2d/tutorials/03-embankment-weak-seam.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../assets/css/docs.css">
+<link rel="stylesheet" href="../../../assets/vendor/katex/katex.min.css">
+<script src="../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../index.html" aria-label="OpenGeoRock, home">
+      <img src="../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Products <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Products · seven programs in four families</span><a class="label" href="../../../products/index.html">All products →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col fam-materials">
+              <a class="fam-label fam-key" href="../../../products/materials.html"><b>Materials</b></a>
+              <a class="mega-item" href="../../../products/data.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Available · 0.1.3</span></b><span class="d">Strength properties of rocks and soils</span></span></a>
+              <a class="mega-shot" href="../../../products/data.html" tabindex="-1"><img src="../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, laboratory fits</p>
+            </div>
+            <div class="mega-col fam-limit-equilibrium">
+              <a class="fam-label fam-key" href="../../../products/limit-equilibrium.html"><b>Limit equilibrium</b></a>
+              <a class="mega-item" href="../../../products/slip2d.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Available · 0.1.549</span></b><span class="d">2D slope stability</span></span></a>
+              <a class="mega-item" href="../../../products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planned</span></b><span class="d">3D slip surfaces</span></span></a>
+            </div>
+            <div class="mega-col fam-finite-elements">
+              <a class="fam-label fam-key" href="../../../products/finite-elements.html"><b>Finite elements</b></a>
+              <a class="mega-item" href="../../../products/fem2d.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">In development · 0.0.179</span></b><span class="d">Stress, deformation and tunnels in 2D</span></span></a>
+              <a class="mega-item" href="../../../products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planned</span></b><span class="d">3D finite elements</span></span></a>
+            </div>
+            <div class="mega-col fam-blocks">
+              <a class="fam-label fam-key" href="../../../products/blocks.html"><b>Wedges and blocks</b></a>
+              <a class="mega-item" href="../../../products/suprablock.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="34" height="34"><span><b>OGR SupraBlock <span class="st live">Available · 0.1.0</span></b><span class="d">Planar, wedge and toppling failure in rock slopes</span></span></a>
+              <a class="mega-item" href="../../../products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">In development</span></b><span class="d">Wedges around underground excavations</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Latest versions</span>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Slip2D/releases/latest" target="_blank" rel="noopener"><span><b>OGR Slip2D</b><br><span class="num">GitHub Releases · latest</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Data/releases/latest" target="_blank" rel="noopener"><span><b>OGR Data</b><br><span class="num">GitHub Releases · latest</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-SupraBlock/releases/latest" target="_blank" rel="noopener"><span><b>OGR SupraBlock</b><br><span class="num">GitHub Releases · latest</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../download/index.html">All downloads <span>→</span></a></li>
+                <li><a href="../../../ai/index.html">AI and the MCP server <span>→</span></a></li>
+                <li><a href="../../../docs/index.html">Documentation by program <span>→</span></a></li>
+                <li><a href="../../../verification/index.html">Verification <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Code on GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../docs/index.html" data-nav="docs" aria-current="page">Documentation</a>
+      <a href="../../../download/index.html" data-nav="download">Downloads</a>
+      <a href="../../../ai/index.html" data-nav="ai">AI &amp; MCP</a>
+      <a href="../../../examples/index.html" data-nav="examples">Examples</a>
+      <a href="../../../verification/index.html" data-nav="verification">Verification</a>
+      <a href="../../../about/index.html" data-nav="about">About</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Language"><a href="../../../docs/slip2d/tutorials/03-embankment-weak-seam.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/index.html" hreflang="es" lang="es">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Main (mobile)">
+    <span class="label fam-key fam-materials">Materials</span>
+    <a href="../../../products/data.html"><img src="../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label fam-key fam-limit-equilibrium">Limit equilibrium</span>
+    <a href="../../../products/slip2d.html"><img src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label fam-key fam-finite-elements">Finite elements</span>
+    <a href="../../../products/fem2d.html"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.179</small></a>
+    <span class="label fam-key fam-blocks">Wedges and blocks</span>
+    <a href="../../../products/suprablock.html"><img src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="28" height="28">OGR SupraBlock<small>0.1.0</small></a>
+    <a href="../../../products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>In development</small></a>
+    <span class="label">Resources</span>
+    <a href="../../../products/index.html" data-nav="products">All products</a>
+    <a href="../../../docs/index.html" data-nav="docs" aria-current="page">Documentation</a>
+    <a href="../../../download/index.html" data-nav="download">Downloads</a>
+    <a href="../../../ai/index.html" data-nav="ai">AI &amp; MCP</a>
+    <a href="../../../examples/index.html" data-nav="examples">Examples</a>
+    <a href="../../../verification/index.html" data-nav="verification">Verification</a>
+    <a href="../../../about/index.html" data-nav="about">About</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Code on GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Language"><a href="../../../docs/slip2d/tutorials/03-embankment-weak-seam.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/index.html" hreflang="es" lang="es">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Search the documentation  /" aria-label="Search the documentation" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programs"><a href="../../../docs/data/index.html"><img src="../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../docs/slip2d/index.html" aria-current="true"><img src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><a href="../../../docs/fem2d/index.html"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>0.0.179</small></a><a href="../../../docs/suprablock/index.html"><img src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>0.1.0</small></a><a href="../../../docs/infrablock/index.html"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
+<nav class="doc-nav" aria-label="Documentation">
+<a class="home" href="../../../docs/slip2d/index.html"><img src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"> OGR Slip2D</a>
+<span class="prog-links"><a href="../../../download/index.html#slip2d">Download</a><a href="https://github.com/samuelsl27/OGR-Slip2D" target="_blank" rel="noopener">Source code on GitHub ↗</a></span>
+<details open><summary>1 · Getting started</summary><ul>
+<li><a href="../../../docs/slip2d/getting-started/installation.html"><span class="n">1.1</span><span>Installation</span></a></li>
+<li><a href="../../../docs/slip2d/getting-started/quick-start.html"><span class="n">1.2</span><span>Quick start: your first model</span></a></li>
+<li><a href="../../../docs/slip2d/getting-started/interface.html"><span class="n">1.3</span><span>The interface</span></a></li>
+</ul></details>
+<details open><summary>2 · User guide</summary><ul>
+<li><a href="../../../docs/slip2d/user-guide/project-settings.html"><span class="n">2.1</span><span>Project settings</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/geometry.html"><span class="n">2.2</span><span>Geometry and boundaries</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/materials.html"><span class="n">2.3</span><span>Materials</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/water.html"><span class="n">2.4</span><span>Water and pore pressure</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/loads.html"><span class="n">2.5</span><span>Loads and seismic loading</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/supports.html"><span class="n">2.6</span><span>Supports</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/surfaces.html"><span class="n">2.7</span><span>Slip surfaces and search</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/results.html"><span class="n">2.8</span><span>Computing and interpreting results</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/groundwater.html"><span class="n">2.9</span><span>Finite-element groundwater</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/probabilistic.html"><span class="n">2.10</span><span>Probabilistic and sensitivity analysis</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/design-standards.html"><span class="n">2.11</span><span>Design standards</span></a></li>
+<li><a href="../../../docs/slip2d/user-guide/automation.html"><span class="n">2.12</span><span>Reports, scripting and the command line</span></a></li>
+</ul></details>
+<details open><summary>3 · Theory manual</summary><ul>
+<li><a href="../../../docs/slip2d/theory/limit-equilibrium.html"><span class="n">3.1</span><span>Limit equilibrium and the factor of safety</span></a></li>
+<li><a href="../../../docs/slip2d/theory/methods.html"><span class="n">3.2</span><span>Methods of slices</span></a></li>
+<li><a href="../../../docs/slip2d/theory/interslice.html"><span class="n">3.3</span><span>Interslice forces, convergence and admissibility</span></a></li>
+<li><a href="../../../docs/slip2d/theory/search.html"><span class="n">3.4</span><span>Slip-surface search</span></a></li>
+<li><a href="../../../docs/slip2d/theory/strength.html"><span class="n">3.5</span><span>Shear strength models</span></a></li>
+<li><a href="../../../docs/slip2d/theory/pore-pressure.html"><span class="n">3.6</span><span>Pore pressure and unsaturated strength</span></a></li>
+<li><a href="../../../docs/slip2d/theory/seepage.html"><span class="n">3.7</span><span>Finite-element seepage</span></a></li>
+<li><a href="../../../docs/slip2d/theory/rapid-drawdown.html"><span class="n">3.8</span><span>Rapid drawdown</span></a></li>
+<li><a href="../../../docs/slip2d/theory/seismic.html"><span class="n">3.9</span><span>Seismic analysis</span></a></li>
+<li><a href="../../../docs/slip2d/theory/supports.html"><span class="n">3.10</span><span>Support forces</span></a></li>
+<li><a href="../../../docs/slip2d/theory/probabilistic.html"><span class="n">3.11</span><span>Probabilistic analysis</span></a></li>
+<li><a href="../../../docs/slip2d/theory/partial-factors.html"><span class="n">3.12</span><span>Partial factors (Eurocode 7)</span></a></li>
+</ul></details>
+<details open><summary>4 · Verification</summary><ul>
+<li><a href="../../../docs/slip2d/verification/methodology.html"><span class="n">4.1</span><span>Verification methodology</span></a></li>
+<li><a href="../../../docs/slip2d/verification/slope-benchmarks.html"><span class="n">4.2</span><span>Limit-equilibrium benchmarks</span></a></li>
+<li><a href="../../../docs/slip2d/verification/analytic-checks.html"><span class="n">4.3</span><span>Groundwater and analytic checks</span></a></li>
+</ul></details>
+<details open><summary>5 · Reference</summary><ul>
+<li><a href="../../../docs/slip2d/reference/mcp.html"><span class="n">5.1</span><span>MCP server</span></a></li>
+<li><a href="../../../docs/slip2d/reference/cli.html"><span class="n">5.2</span><span>Command-line interface</span></a></li>
+<li><a href="../../../docs/slip2d/reference/python-api.html"><span class="n">5.3</span><span>Python API</span></a></li>
+<li><a href="../../../docs/slip2d/reference/file-format.html"><span class="n">5.4</span><span>The .ogr file format</span></a></li>
+<li><a href="../../../docs/slip2d/reference/error-codes.html"><span class="n">5.5</span><span>Error codes</span></a></li>
+<li><a href="../../../docs/slip2d/reference/notation.html"><span class="n">5.6</span><span>Notation and glossary</span></a></li>
+<li><a href="../../../docs/slip2d/reference/bibliography.html"><span class="n">5.7</span><span>Bibliography</span></a></li>
+</ul></details>
+<details open><summary>Tutorials</summary><ul>
+<li><a class="nonum" href="../../../docs/slip2d/tutorials/01-slope-water-table.html"><span>A slope with a water table</span></a></li>
+<li><a class="nonum" href="../../../docs/slip2d/tutorials/02-probabilistic-slope.html"><span>A probabilistic slope analysis</span></a></li>
+<li><a class="nonum" href="../../../docs/slip2d/tutorials/03-embankment-weak-seam.html" aria-current="page"><span>An embankment on a weak seam</span></a><ol class="subs"><li><a href="#problem"><span class="n">1</span><span>The problem</span></a></li><li><a href="#data"><span class="n">2</span><span>The data</span></a></li><li><a href="#steps"><span class="n">3</span><span>Step by step</span></a></li><li><a href="#results"><span class="n">4</span><span>The results</span></a></li><li><a href="#download"><span class="n">5</span><span>The models</span></a></li><li><a href="#further"><span class="n">6</span><span>Going further</span></a></li><li><a href="#references"><span class="n">7</span><span>References</span></a></li></ol></li>
+<li><a class="nonum" href="../../../docs/slip2d/tutorials/04-earth-dam-seepage.html"><span>An earth dam with steady seepage</span></a></li>
+<li><a class="nonum" href="../../../docs/slip2d/tutorials/05-rapid-drawdown.html"><span>Rapid drawdown of an earth dam</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contents</button>
+<nav class="crumbs label" aria-label="Breadcrumb"><a href="../../../docs/index.html">Documentation</a><span aria-hidden="true">/</span><a href="../../../docs/slip2d/index.html">OGR Slip2D</a><span aria-hidden="true">/</span><span>Tutorials</span></nav>
+<div class="chapter label">Tutorials</div>
+<h1>An embankment on a weak seam</h1>
+<div class="meta label"><span>Describes OGR Slip2D <span data-v>0.1.549</span></span><span class="meta-links"><a href="../../../download/index.html#slip2d">Download</a><a href="https://github.com/samuelsl27/OGR-Slip2D" target="_blank" rel="noopener">Source code on GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <p class="lede">This tutorial builds an embankment on soft clay from an empty project. A thin weak seam runs through the clay, and the critical surface is not a circle: it slides along the seam. A block search finds it, with a factor of safety of 0.991 by Spencer's method. A berm at the toe is the usual remedy, and the last steps show that it raises the factor to 1.184. It takes about twenty minutes, and both models can be <a href="#download">downloaded</a>.</p>
+
+      <h2 id="problem"><span class="secnum">1</span><span class="ht">The problem</span><a class="anchor" href="#problem" aria-label="Link to this section">#</a></h2>
+      <p>An embankment 6 m high, with a side slope of 2 horizontal to 1 vertical, stands on 8 m of soft clay over firm clay. The undrained strength of the soft clay is 18 kPa at the ground and grows by 1.5 kPa per metre of depth, as in a normally consolidated deposit. At 4.5 m below the ground the clay holds a thin seam with an undrained strength of only 12 kPa. The analysis is in total stresses, for the end of construction, so there is no pore pressure: the clays are described by their undrained strength and the fill by its effective parameters.</p>
+      <p>A circle cannot follow a horizontal seam, so the critical surface has to be found among non-circular surfaces. The block search builds them from a line drawn along the seam: each trial surface rises from the seam to the ground at a fixed angle on each side, an active wedge under the embankment and a passive one beyond the toe. This example was written for the program, and there is no published value to compare with; the check is that two different searches, the block search and the path search, find the same mechanism.</p>
+      <p>The block search and the weak layer are explained in <a href="../theory/search.html#block-search">Block search</a> and <a href="../theory/search.html#weak-layers">Weak layers</a>; the undrained strength that grows with depth in <a href="../theory/strength.html#undrained-depth">Undrained strength varying with depth</a>; Spencer's method in <a href="../theory/methods.html#spencer">Methods of slices</a>.</p>
+
+      <h2 id="data"><span class="secnum">2</span><span class="ht">The data</span><a class="anchor" href="#data" aria-label="Link to this section">#</a></h2>
+      <p>Coordinates are in metres, with <span class="m" data-tex="x"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span><!--/k--></span> to the right and <span class="m" data-tex="y"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi></mrow><annotation encoding="application/x-tex">y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span></span></span></span><!--/k--></span> up, and the original ground at <span class="m" data-tex="y = 0"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y = 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span><!--/k--></span>. The embankment faces right: its crest ends at (10, 6) and its toe is at (22, 0).</p>
+      <figure class="tbl" id="tbl-t3-geometry">
+        <figcaption><span class="fignum">Table 1</span> The lines of model 2a, without the berm, each in the order it is drawn.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Line</th><th>Menu</th><th>Vertices (x, y), m</th></tr></thead>
+            <tbody>
+              <tr><td>External boundary</td><td>Boundaries → Add External Boundary</td><td><code>0,-12</code> · <code>60,-12</code> · <code>60,0</code> · <code>22,0</code> · <code>10,6</code> · <code>0,6</code></td></tr>
+              <tr><td>Base of the embankment</td><td>Boundaries → Add Material Boundary</td><td><code>0,0</code> · <code>22,0</code></td></tr>
+              <tr><td>Top of the firm clay</td><td>Boundaries → Add Material Boundary</td><td><code>0,-8</code> · <code>60,-8</code></td></tr>
+              <tr><td>Weak seam</td><td>Boundaries → Add Weak Layer</td><td><code>0,-4.5</code> · <code>60,-4.5</code></td></tr>
+              <tr><td>Block Search polyline</td><td>Surfaces → Add Block Search Polyline</td><td><code>10,-4.6</code> · <code>24,-4.6</code> · <code>36,-4.6</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <figure class="tbl" id="tbl-t3-materials">
+        <figcaption><span class="fignum">Table 2</span> The four materials, in the order of <span class="ui">Properties → Define Materials…</span>. The Weak seam is not given to any region: it is the material of the weak layer.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Name</th><th class="n">Unit weight (kN/m³)</th><th>Strength Type</th><th>Parameters</th></tr></thead>
+            <tbody>
+              <tr><td>Embankment fill</td><td class="n">20</td><td>Mohr-Coulomb</td><td>c′ = 5 kPa, φ′ = 32°</td></tr>
+              <tr><td>Soft clay</td><td class="n">16.5</td><td>Undrained, c(depth below datum)</td><td>18 kPa at the datum, 1.5 kPa/m, datum elevation 0 m, no cutoff</td></tr>
+              <tr><td>Weak seam</td><td class="n">16</td><td>Undrained (φ=0)</td><td>c<sub>u</sub> = 12 kPa</td></tr>
+              <tr><td>Firm clay</td><td class="n">19</td><td>Undrained (φ=0)</td><td>c<sub>u</sub> = 60 kPa</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <figure class="tbl" id="tbl-t3-settings">
+        <figcaption><span class="fignum">Table 3</span> Analysis and search. Everything else keeps the program's default.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Item</th><th>Setting</th><th>Default</th></tr></thead>
+            <tbody>
+              <tr><td>Units</td><td>Metric, stress as kPa</td><td>same</td></tr>
+              <tr><td>Failure direction</td><td>Left to Right</td><td>Right to Left</td></tr>
+              <tr><td>Methods</td><td>Spencer, GLE / Morgenstern-Price, Janbu Corrected</td><td>Bishop Simplified, Janbu Simplified</td></tr>
+              <tr><td>Number of slices</td><td>40</td><td>25</td></tr>
+              <tr><td>Surface type and search</td><td>Non-Circular, Block Search</td><td>Circular, Grid Search</td></tr>
+              <tr><td>Number of surfaces</td><td>2000</td><td>5000</td></tr>
+              <tr><td>Projection angles</td><td>135° on the left, 45° on the right</td><td>same</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h2 id="steps"><span class="secnum">3</span><span class="ht">Step by step</span><a class="anchor" href="#steps" aria-label="Link to this section">#</a></h2>
+      <p>Each step names the menu entry and its key. The numbers on each capture match the notes beside it. As in <a href="01-slope-water-table.html">tutorial 1</a>, points are typed in the <span class="ui">Enter X,Y</span> field at the right end of the status bar, one vertex at a time, each followed by <kbd>Enter</kbd>. Start with <span class="ui">File → New Project</span> (<kbd>Ctrl</kbd>+<kbd>N</kbd>).</p>
+      <ol class="guided">
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">01<small>Analysis → Project Settings… · Ctrl+J</small></span>
+            <h3 id="set-the-failure-direction"><span class="ht">Set the failure direction</span><a class="anchor" href="#set-the-failure-direction" aria-label="Link to this section">#</a></h3>
+            <p>On the <em>General</em> page keep the units and choose <em>Left to Right</em>: the embankment rises on the left and the mass slides towards the toe on the right. With the wrong direction the search looks for surfaces on the wrong side of the slope.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span><em>Units</em>: Metric, stress as kPa.</span></li>
+              <li><b>2</b><span><em>Failure Direction</em>: Left to Right.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../assets/img/shots/slip2d/slip2d-t03-01-proyecto-general.webp" alt="The General page of Project Settings: metric units with stress in kPa and the failure direction Left to Right" width="1000" height="608" loading="lazy"><span class="pin" style="--x:62%;--y:15%">1</span><span class="pin" style="--x:36.5%;--y:53.8%">2</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">02<small>Project Settings → Methods</small></span>
+            <h3 id="choose-the-methods-and-the-number-of-slices"><span class="ht">Choose the methods and the number of slices</span><a class="anchor" href="#choose-the-methods-and-the-number-of-slices" aria-label="Link to this section">#</a></h3>
+            <p>On the <em>Methods</em> page untick Bishop Simplified and Janbu Simplified, which are on by default, and tick Spencer, GLE / Morgenstern-Price and Janbu Corrected. Spencer and GLE satisfy both force and moment equilibrium, which matters on a surface with corners; Bishop's simplified method satisfies moment equilibrium only (<a href="../theory/methods.html#bishop-noncircular">Methods of slices</a>). Further down the page set the number of slices to 40 and press <span class="ui">OK</span>.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>Bishop Simplified, unticked.</span></li>
+              <li><b>2</b><span>Janbu Corrected, a force-equilibrium method, for comparison.</span></li>
+              <li><b>3</b><span>Spencer: the method this tutorial reports.</span></li>
+              <li><b>4</b><span>GLE / Morgenstern-Price, with the default half-sine interslice function.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../assets/img/shots/slip2d/slip2d-t03-02-proyecto-metodos.webp" alt="The Methods page of Project Settings with Janbu Corrected, Spencer and GLE / Morgenstern-Price ticked and the other methods unticked" width="1000" height="608" loading="lazy"><span class="pin" style="--x:23.3%;--y:14.9%">1</span><span class="pin" style="--x:23.3%;--y:27.4%">2</span><span class="pin" style="--x:23.3%;--y:46.1%">3</span><span class="pin" style="--x:23.3%;--y:52.4%">4</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">03<small>Boundaries → Add External Boundary · Ctrl+1</small></span>
+            <h3 id="draw-the-section"><span class="ht">Draw the section</span><a class="anchor" href="#draw-the-section" aria-label="Link to this section">#</a></h3>
+            <p>Type the six vertices of the external boundary from <a class="xref" href="#tbl-t3-geometry">Table 1</a>, then press <kbd>Enter</kbd> over the canvas or choose <span class="ui">Close Boundary</span> in the right-click menu. The whole section is one region for now, filled with the colour of the first material.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>The crest of the embankment, at (10, 6).</span></li>
+              <li><b>2</b><span>The toe, at (22, 0).</span></li>
+              <li><b>3</b><span>The base of the model, 12 m below the ground, where the firm clay is strong enough that no surface goes.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../assets/img/shots/slip2d/slip2d-t03-03-contorno-externo.webp" alt="The external boundary of the embankment and its foundation drawn on the canvas as one region" width="1400" height="840" loading="lazy"><span class="pin" style="--x:25.5%;--y:20%">1</span><span class="pin" style="--x:40%;--y:32.1%">2</span><span class="pin" style="--x:85.8%;--y:56.2%">3</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">04<small>Boundaries → Add Material Boundary · Ctrl+2</small></span>
+            <h3 id="separate-the-three-soils"><span class="ht">Separate the three soils</span><a class="anchor" href="#separate-the-three-soils" aria-label="Link to this section">#</a></h3>
+            <p>Draw the two material boundaries of <a class="xref" href="#tbl-t3-geometry">Table 1</a>, each finished with <kbd>Enter</kbd>: the base of the embankment, from the left edge to the toe, and the top of the firm clay, across the whole model. Each must run from boundary to boundary, so that it cuts the section into closed regions.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>The base of the embankment, at <span class="m" data-tex="y = 0"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y = 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span><!--/k--></span>, ending on the toe vertex.</span></li>
+              <li><b>2</b><span>The top of the firm clay, at <span class="m" data-tex="y = -8"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mo>−</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">y = -8</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">8</span></span></span></span><!--/k--></span>.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../assets/img/shots/slip2d/slip2d-t03-04-contornos-materiales.webp" alt="The section cut into three regions by two horizontal material boundaries, all three still with the colour of the first material" width="1400" height="840" loading="lazy"><span class="pin" style="--x:19.5%;--y:32.1%">1</span><span class="pin" style="--x:67.7%;--y:48.1%">2</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">05<small>Properties → Define Materials…</small></span>
+            <h3 id="define-the-four-materials"><span class="ht">Define the four materials</span><a class="anchor" href="#define-the-four-materials" aria-label="Link to this section">#</a></h3>
+            <p>Enter the materials of <a class="xref" href="#tbl-t3-materials">Table 2</a> in that order, adding each one with <span class="ui">+ Add</span>. Keep the embankment fill first. The soft clay takes the strength type <em>Undrained, c(depth below datum)</em>: its strength is <span class="m" data-tex="c_u = 18 + 1.5\,(0 - y)"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>u</mi></msub><mo>=</mo><mn>18</mn><mo>+</mo><mn>1.5</mn><mtext> </mtext><mo stretchy="false">(</mo><mn>0</mn><mo>−</mo><mi>y</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">c_u = 18 + 1.5\,(0 - y)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">u</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">18</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1.5</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">(</span><span class="mord">0</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mclose">)</span></span></span></span><!--/k--></span> kPa at the elevation <span class="m" data-tex="y"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi></mrow><annotation encoding="application/x-tex">y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span></span></span></span><!--/k--></span> of each slice base, 18 kPa at the ground and 30 kPa at the top of the firm clay. Leave <em>Apply cutoff</em> unticked and the water type as <em>None</em>.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>The list of materials; the first one is what every unassigned region is made of.</span></li>
+              <li><b>2</b><span><em>Strength Type</em>: Undrained, c(depth below datum), with its formula beside it.</span></li>
+              <li><b>3</b><span>Undrained cohesion at the datum: 18 kPa.</span></li>
+              <li><b>4</b><span>Rate of change with depth below the datum: 1.5 kPa/m.</span></li>
+              <li><b>5</b><span>Datum elevation: 0 m, the original ground.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../assets/img/shots/slip2d/slip2d-t03-05-materiales-arcilla-blanda.webp" alt="The Define Materials dialog with Soft clay selected: unit weight 16.5 kN/m3, strength type Undrained c(depth below datum) with 18 kPa at the datum, 1.5 kPa/m and datum elevation 0 m" width="1000" height="660" loading="lazy"><span class="pin" style="--x:14%;--y:8.8%">1</span><span class="pin" style="--x:46%;--y:34.5%">2</span><span class="pin" style="--x:83.3%;--y:41.1%">3</span><span class="pin" style="--x:83.3%;--y:46.6%">4</span><span class="pin" style="--x:83.3%;--y:52%">5</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">06<small>Properties → Assign Materials Panel…</small></span>
+            <h3 id="give-each-region-its-soil"><span class="ht">Give each region its soil</span><a class="anchor" href="#give-each-region-its-soil" aria-label="Link to this section">#</a></h3>
+            <p>The embankment already has the right material, because the fill is first in the list. In the <em>Assign Materials</em> panel select <code>Soft clay</code> and click the middle region, then <code>Firm clay</code> and click the bottom one. Close the panel. Each region now shows the colour of its material.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>Embankment fill.</span></li>
+              <li><b>2</b><span>Soft clay, from 0 to −8 m.</span></li>
+              <li><b>3</b><span>Firm clay, below −8 m.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../assets/img/shots/slip2d/slip2d-t03-06-materiales-asignados.webp" alt="The three regions coloured by material: the embankment fill, the soft clay and the firm clay" width="1400" height="840" loading="lazy"><span class="pin" style="--x:19.5%;--y:26%">1</span><span class="pin" style="--x:61.7%;--y:40.1%">2</span><span class="pin" style="--x:61.7%;--y:52.2%">3</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">07<small>Boundaries → Add Weak Layer · Ctrl+7</small></span>
+            <h3 id="draw-the-weak-seam"><span class="ht">Draw the weak seam</span><a class="anchor" href="#draw-the-weak-seam" aria-label="Link to this section">#</a></h3>
+            <p>Type the two ends of the seam, <code>0,-4.5</code> and <code>60,-4.5</code>, and press <kbd>Enter</kbd>. The <em>Assign Material</em> dialog opens by itself: choose <code>Weak seam</code> and press <span class="ui">OK</span>. Choose it now, because in this version the material of a weak layer can only be set when the line is drawn. A weak layer does not split the clay into regions. Any trial surface that reaches it is clipped to run along it, with the seam's strength along that stretch (<a href="../theory/search.html#weak-layers">Weak layers</a>).</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>The weak seam, 4.5 m below the ground, inside the soft clay.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../assets/img/shots/slip2d/slip2d-t03-07-capa-debil.webp" alt="The section with the weak seam drawn as a horizontal line across the soft clay" width="1400" height="840" loading="lazy"><span class="pin" style="--x:67.7%;--y:41.1%">1</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">08<small>Surfaces → Surface Options…</small></span>
+            <h3 id="choose-a-block-search"><span class="ht">Choose a block search</span><a class="anchor" href="#choose-a-block-search" aria-label="Link to this section">#</a></h3>
+            <p>Choose <em>Non-Circular</em> and the <em>Block Search</em> method, set <em>Number of Surfaces</em> to 2000 and keep the projection angles. With 135° on the left and 45° on the right, each surface leaves the seam at 45° to the horizontal on both sides, rising towards the crest on the left and towards the ground beyond the toe on the right.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span><em>Surface Type</em>: Non-Circular.</span></li>
+              <li><b>2</b><span><em>Search Method</em>: Block Search.</span></li>
+              <li><b>3</b><span><em>Number of Surfaces</em>: 2000.</span></li>
+              <li><b>4</b><span>The projection angles, measured counter-clockwise from the positive <span class="m" data-tex="x"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span><!--/k--></span> axis.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../assets/img/shots/slip2d/slip2d-t03-08-opciones-superficies.webp" alt="The Surface Options dialog: non-circular surfaces, Block Search, 2000 surfaces, left projection angle 135 degrees and right projection angle 45 degrees" width="897" height="990" loading="lazy"><span class="pin" style="--x:36.8%;--y:19%">1</span><span class="pin" style="--x:40%;--y:25.1%">2</span><span class="pin" style="--x:55.7%;--y:35.9%">3</span><span class="pin" style="--x:36%;--y:55.6%">4</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">09<small>Surfaces → Add Block Search Polyline</small></span>
+            <h3 id="tell-the-search-where-to-look"><span class="ht">Tell the search where to look</span><a class="anchor" href="#tell-the-search-where-to-look" aria-label="Link to this section">#</a></h3>
+            <p>Type the three vertices of the polyline, <code>10,-4.6</code> · <code>24,-4.6</code> · <code>36,-4.6</code>, from left to right, and press <kbd>Enter</kbd>. For each trial surface the search draws two points on the polyline and makes the surface follow the polyline between them; from each end it rises at the projection angle to the ground. The polyline sits 0.1 m below the seam, and the weak layer lifts every surface that crosses it back onto the seam.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>The left end, under the crest of the embankment.</span></li>
+              <li><b>2</b><span>The middle vertex, just beyond the toe.</span></li>
+              <li><b>3</b><span>The right end, 14 m beyond the toe.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../assets/img/shots/slip2d/slip2d-t03-09-modelo-completo.webp" alt="The finished model 2a: the embankment, the three soils, the weak seam and the Block Search polyline just below it" width="1400" height="840" loading="lazy"><span class="pin" style="--x:25.5%;--y:37.5%">1</span><span class="pin" style="--x:42.4%;--y:37.5%">2</span><span class="pin" style="--x:56.8%;--y:37.5%">3</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">10<small>Analysis → Compute · Ctrl+T</small></span>
+            <h3 id="compute"><span class="ht">Compute</span><a class="anchor" href="#compute" aria-label="Link to this section">#</a></h3>
+            <p>Choose <span class="ui">Analysis → Compute</span>. The canvas shows the valid surfaces of the first method and the critical one in red. The run also leaves two notes: the <em>Implicit Region Bands</em> setting does nothing when a Block Search object is drawn, and on a surface clipped by a weak layer in a soil with <span class="m" data-tex="\phi = 0"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\phi = 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">ϕ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span><!--/k--></span> the <span class="m" data-tex="m_\alpha"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>α</mi></msub></mrow><annotation encoding="application/x-tex">m_\alpha</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">m</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0037em;">α</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span> check limits the base angle to 78.5° (<a href="../theory/interslice.html#m-alpha">The m-alpha check</a>). Neither affects this model, whose surfaces rise at 45°.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>The critical surface of Spencer's method: down at 45° under the embankment, along the seam, and up at 45° to the ground beyond the toe.</span></li>
+              <li><b>2</b><span>The valid trial surfaces.</span></li>
+              <li><b>3</b><span>The results panel: 1322 valid surfaces out of 2000 and the critical factor, 0.991.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../assets/img/shots/slip2d/slip2d-t03-10-calcular.webp" alt="The embankment after Compute: the valid block surfaces in green along the weak seam, the critical one in red and the results table with Spencer's factor 0.991" width="1400" height="840" loading="lazy"><span class="pin" style="--x:19.5%;--y:29.3%">1</span><span class="pin" style="--x:49.6%;--y:36.1%">2</span><span class="pin" style="--x:18.5%;--y:74.5%">3</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">11<small>Analysis → Interpret</small></span>
+            <h3 id="read-the-critical-surface"><span class="ht">Read the critical surface</span><a class="anchor" href="#read-the-critical-surface" aria-label="Link to this section">#</a></h3>
+            <p><span class="ui">Interpret</span> opens the results of each method. A non-circular surface has no centre and no radius, so the summary leaves them blank. The critical surface enters the crest at <span class="m" data-tex="x = 0.41"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0.41</mn></mrow><annotation encoding="application/x-tex">x = 0.41</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.41</span></span></span></span><!--/k--></span> m, reaches the seam at <span class="m" data-tex="x = 10.9"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>10.9</mn></mrow><annotation encoding="application/x-tex">x = 10.9</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">10.9</span></span></span></span><!--/k--></span> m, runs along it for 10.1 m and comes out at <span class="m" data-tex="x = 25.6"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>25.6</mn></mrow><annotation encoding="application/x-tex">x = 25.6</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">25.6</span></span></span></span><!--/k--></span> m, 3.6 m beyond the toe.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>The method shown and its factor of safety.</span></li>
+              <li><b>2</b><span>The summary: 1322 valid surfaces out of 2000 and the factor 0.991 after 4 iterations.</span></li>
+              <li><b>3</b><span>The critical surface.</span></li>
+              <li><b>4</b><span>The surfaces in order of factor: the next four are within 0.0013 of the minimum.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../assets/img/shots/slip2d/slip2d-t03-11-interpretar.webp" alt="The Interpret window for model 2a with Spencer's critical surface along the weak seam, factor of safety 0.991, and the summary and surfaces table" width="1400" height="840" loading="lazy"><span class="pin" style="--x:56.5%;--y:5.2%">1</span><span class="pin" style="--x:96%;--y:17%">2</span><span class="pin" style="--x:16.5%;--y:26.7%">3</span><span class="pin" style="--x:88%;--y:42.9%">4</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">12<small>File → Open… · Ctrl+O</small></span>
+            <h3 id="add-the-berm-and-compute-again"><span class="ht">Add the berm and compute again</span><a class="anchor" href="#add-the-berm-and-compute-again" aria-label="Link to this section">#</a></h3>
+            <p>Model 2b adds a berm 12 m wide and 2 m high at the toe, made of the same fill. Only two lines change (<a class="xref" href="#tbl-t3-berm">Table 4</a>): the external boundary takes the berm, and the base of the embankment runs on to the new toe at (34, 0). Open the model 2b file, or edit the vertices of model 2a with <span class="ui">Boundaries → Edit</span>, and compute.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>The berm, from <span class="m" data-tex="x = 18"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>18</mn></mrow><annotation encoding="application/x-tex">x = 18</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">18</span></span></span></span><!--/k--></span> to 30 m at <span class="m" data-tex="y = 2"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">y = 2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span><!--/k--></span>.</span></li>
+              <li><b>2</b><span>The critical surface now runs along the seam for 22.9 m and comes out beyond the toe of the berm.</span></li>
+              <li><b>3</b><span>Spencer's factor: 1.184.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../assets/img/shots/slip2d/slip2d-t03-13-berma-calcular.webp" alt="Model 2b after Compute: the embankment with a toe berm, the valid surfaces along the seam and the critical one in red, with Spencer's factor 1.184" width="1400" height="840" loading="lazy"><span class="pin" style="--x:42.4%;--y:28.1%">1</span><span class="pin" style="--x:56.6%;--y:36.7%">2</span><span class="pin" style="--x:18.5%;--y:74.5%">3</span></div></figure>
+        </li>
+      </ol>
+
+      <figure class="tbl" id="tbl-t3-berm">
+        <figcaption><span class="fignum">Table 4</span> The two lines that change in model 2b. The weak seam, the Block Search polyline and the materials are those of model 2a.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Line</th><th>Vertices (x, y), m</th></tr></thead>
+            <tbody>
+              <tr><td>External boundary</td><td><code>0,-12</code> · <code>60,-12</code> · <code>60,0</code> · <code>34,0</code> · <code>30,2</code> · <code>18,2</code> · <code>10,6</code> · <code>0,6</code></td></tr>
+              <tr><td>Base of the embankment</td><td><code>0,0</code> · <code>34,0</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h2 id="results"><span class="secnum">4</span><span class="ht">The results</span><a class="anchor" href="#results" aria-label="Link to this section">#</a></h2>
+      <figure class="tbl" id="tbl-t3-result">
+        <figcaption><span class="fignum">Table 5</span> Critical factors of safety of the two models, computed with OGR Slip2D 0.1.591 from the downloadable models. The path search row uses model 2a with <em>Search Method</em> set to Path Search and its default 5000 surfaces.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Model</th><th>Search</th><th class="n">Spencer</th><th class="n">GLE</th><th class="n">Janbu corrected</th></tr></thead>
+            <tbody>
+              <tr><td>2a, no berm</td><td>Block, polyline along the seam</td><td class="n">0.991</td><td class="n">0.993</td><td class="n">0.985</td></tr>
+              <tr><td>2a, no berm</td><td>Path, 5000 surfaces</td><td class="n">0.978</td><td class="n">0.985</td><td class="n">0.967</td></tr>
+              <tr><td>2b, berm 12 × 2 m</td><td>Block, polyline along the seam</td><td class="n">1.184</td><td class="n">1.169</td><td class="n">1.180</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>Without the berm the embankment fails along the seam, with a factor below 1 by all three methods. The berm adds weight over the passive side of the mechanism and pushes the exit of the surface 12.6 m further out, so the stretch of surface along the seam more than doubles: Spencer's factor rises by 19 %, from 0.991 to 1.184. The interslice forces of Spencer's method stay nearly horizontal: <span class="m" data-tex="\lambda = 0.073"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0.073</mn></mrow><annotation encoding="application/x-tex">\lambda = 0.073</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">λ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.073</span></span></span></span><!--/k--></span> without the berm and 0.065 with it.</p>
+      <p>The path search grows its surfaces segment by segment, without being told where the seam is (<a href="../theory/search.html#path-search">Path search</a>). It finds the same mechanism, with a Spencer factor 1.3 % lower than the block search. Its sides are not fixed at 45°: the critical surface enters the crest at <span class="m" data-tex="x = 2.4"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>2.4</mn></mrow><annotation encoding="application/x-tex">x = 2.4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">2.4</span></span></span></span><!--/k--></span> m, runs 8.7 m along the seam and comes out at 26.5 m, with a steeper active side and a flatter passive one. Agreement between two searches that build their surfaces so differently suggests that the minimum has been found.</p>
+
+      <figure class="fig shot-fig" id="fig-t3-berm">
+        <div class="art"><img src="../../../assets/img/shots/slip2d/slip2d-t03-14-berma-interpretar.webp" alt="The Interpret window for model 2b: the critical surface from the crest down to the seam, along it under the berm and up beyond the berm's toe, with factor of safety 1.184" width="1400" height="840" loading="lazy"></div>
+        <figcaption><span class="fignum">Figure 1</span> Model 2b in Interpret: Spencer's critical surface leaves the seam at <span class="m" data-tex="x = 33.5"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>33.5</mn></mrow><annotation encoding="application/x-tex">x = 33.5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">33.5</span></span></span></span><!--/k--></span> m and reaches the ground at 38.1 m, 4.1 m beyond the toe of the berm.</figcaption>
+      </figure>
+
+      <div class="impl">
+        <span class="label">In OGR Slip2D</span>
+        <p>A Block Search polyline gives each trial surface two points drawn on it and every vertex of the polyline between them; the surface follows the polyline between the two points and rises to the ground from each at its projection angle. The weak layer then replaces each surface by the higher of itself and the seam. Of the 2000 surfaces of model 2a, 1322 are valid for Spencer's method, 1300 for GLE and 1576 for Janbu's corrected method. The counts differ because each method can fail to give a valid solution on a surface where another one succeeds.</p>
+        <span class="src">Source: <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/e3454f4/ogr_slip2d/search.py" target="_blank" rel="noopener">ogr_slip2d/search.py</a>, <a href="https://github.com/samuelsl27/OGR-Slip2D/blob/e3454f4/ogr_slip2d/weak_layers.py" target="_blank" rel="noopener">ogr_slip2d/weak_layers.py</a></span>
+      </div>
+
+      <h3 id="checks"><span class="ht">What to check on your own models</span><a class="anchor" href="#checks" aria-label="Link to this section">#</a></h3>
+      <ul>
+        <li>The failure direction matches the way the slope faces. With the wrong one the search looks behind the crest.</li>
+        <li>Every region has its material. A region left unpainted is made of the first material in the list, and nothing warns about it.</li>
+        <li>The weak layer has its material. A weak layer without one changes the shape of the surfaces it clips but gives them no strength of their own.</li>
+        <li>A second search of a different kind finds about the same factor. If it finds a much lower one, the objects of the block search are in the wrong place.</li>
+      </ul>
+
+      <h2 id="download"><span class="secnum">5</span><span class="ht">The models</span><a class="anchor" href="#download" aria-label="Link to this section">#</a></h2>
+      <p><a href="../../../assets/models/ej02a-embankment-no-berm.ogr" download>ej02a-embankment-no-berm.ogr</a> and <a href="../../../assets/models/ej02b-embankment-berm.ogr" download>ej02b-embankment-berm.ogr</a> are the two models of this tutorial, not yet computed: open one and press <kbd>Ctrl</kbd>+<kbd>T</kbd>. They were saved with an earlier version and give the numbers of <a class="xref" href="#tbl-t3-result">Table 5</a> in OGR Slip2D 0.1.591.</p>
+
+      <h2 id="further"><span class="secnum">6</span><span class="ht">Going further</span><a class="anchor" href="#further" aria-label="Link to this section">#</a></h2>
+      <div class="cards-doc">
+        <a href="../theory/search.html#block-search"><b>The block search</b><span>How the objects become trial surfaces.</span></a>
+        <a href="../theory/search.html#weak-layers"><b>Weak layers</b><span>How a surface is clipped to follow a seam.</span></a>
+        <a href="../theory/methods.html#spencer"><b>Spencer's method</b><span>Force and moment equilibrium with parallel interslice forces.</span></a>
+        <a href="../theory/strength.html#undrained-depth"><b>Undrained strength with depth</b><span>The three models of a strength that grows with depth.</span></a>
+      </div>
+
+      <h2 id="references"><span class="secnum">7</span><span class="ht">References</span><a class="anchor" href="#references" aria-label="Link to this section">#</a></h2>
+      <ul class="refs">
+        <li><a href="../reference/bibliography.html#spencer1967">Spencer, E. (1967)</a>. A method of analysis of the stability of embankments assuming parallel inter-slice forces. <em>Géotechnique</em>, 17(1), 11–26.</li>
+        <li><a href="../reference/bibliography.html#morgenstern1965">Morgenstern, N.R. &amp; Price, V.E. (1965)</a>. The analysis of the stability of general slip surfaces. <em>Géotechnique</em>, 15(1), 79–93.</li>
+        <li><a href="../reference/bibliography.html#ladd1974">Ladd, C.C. &amp; Foott, R. (1974)</a>. New design procedure for stability of soft clays. <em>Journal of the Geotechnical Engineering Division, ASCE</em>, 100(GT7), 763–786.</li>
+        <li><a href="../reference/bibliography.html#boutrup1980">Boutrup, E. &amp; Lovell, C.W. (1980)</a>. Searching techniques in slope stability analysis. <em>Engineering Geology</em>, 16(1–2), 51–61.</li>
+      </ul>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Pages">
+<a class="prev" href="../../../docs/slip2d/tutorials/02-probabilistic-slope.html"><span class="label">← Previous</span><b>A probabilistic slope analysis</b></a>
+<a class="next" href="../../../docs/slip2d/tutorials/04-earth-dam-seepage.html"><span class="label">Next →</span><b>An earth dam with steady seepage</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/docs/slip2d/tutorials/03-embankment-weak-seam.html" target="_blank" rel="noopener">Edit this page ↗</a><a href="https://github.com/samuelsl27/OGR-Slip2D/issues" target="_blank" rel="noopener">Report a problem ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="On this page">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">On this page</span><ul><li class="h2"><a href="#problem">1 The problem</a></li><li class="h2"><a href="#data">2 The data</a></li><li class="h2"><a href="#steps">3 Step by step</a></li><li class="h3"><a href="#set-the-failure-direction">Set the failure direction</a></li><li class="h3"><a href="#choose-the-methods-and-the-number-of-slices">Choose the methods and the number of slices</a></li><li class="h3"><a href="#draw-the-section">Draw the section</a></li><li class="h3"><a href="#separate-the-three-soils">Separate the three soils</a></li><li class="h3"><a href="#define-the-four-materials">Define the four materials</a></li><li class="h3"><a href="#give-each-region-its-soil">Give each region its soil</a></li><li class="h3"><a href="#draw-the-weak-seam">Draw the weak seam</a></li><li class="h3"><a href="#choose-a-block-search">Choose a block search</a></li><li class="h3"><a href="#tell-the-search-where-to-look">Tell the search where to look</a></li><li class="h3"><a href="#compute">Compute</a></li><li class="h3"><a href="#read-the-critical-surface">Read the critical surface</a></li><li class="h3"><a href="#add-the-berm-and-compute-again">Add the berm and compute again</a></li><li class="h2"><a href="#results">4 The results</a></li><li class="h3"><a href="#checks">What to check on your own models</a></li><li class="h2"><a href="#download">5 The models</a></li><li class="h2"><a href="#further">6 Going further</a></li><li class="h2"><a href="#references">7 References</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Print this page</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Project</div><div class="v">OpenGeoRock · open-source geotechnical software</div></div>
+      <div><div class="k">Institution</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Available</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span> · SupraBlock <span data-v="suprablock">0.1.0</span></div></div>
+      <div><div class="k">Revision</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../index.html" aria-label="OpenGeoRock, home"><img src="../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Open-source geotechnical programs developed at the Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Language"><a href="../../../docs/slip2d/tutorials/03-embankment-weak-seam.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/index.html" hreflang="es" lang="es">ES</a></span>
+      </div>
+      <div>
+        <h5 class="fam-key fam-materials"><a href="../../../products/materials.html">Materials</a></h5>
+        <ul><li><a href="../../../products/data.html">OGR Data</a></li></ul>
+        <h5 class="fam-key fam-limit-equilibrium mt-m"><a href="../../../products/limit-equilibrium.html">Limit equilibrium</a></h5>
+        <ul><li><a href="../../../products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5 class="fam-key fam-finite-elements"><a href="../../../products/finite-elements.html">Finite elements</a></h5>
+        <ul><li><a href="../../../products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="fam-key fam-blocks mt-m"><a href="../../../products/blocks.html">Wedges and blocks</a></h5>
+        <ul><li><a href="../../../products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Resources</h5>
+        <ul><li><a href="../../../docs/index.html">Documentation</a></li><li><a href="../../../download/index.html">Downloads</a></li><li><a href="../../../ai/index.html">AI &amp; MCP</a></li><li><a href="../../../examples/index.html">Examples</a></li><li><a href="../../../verification/index.html">Verification</a></li></ul>
+      </div>
+      <div>
+        <h5>Project</h5>
+        <ul><li><a href="../../../about/index.html">About</a></li><li><a href="../../../about/index.html#cite">How to cite</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Email</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · The OpenGeoRock programs are free software under AGPL-3.0-or-later, with no warranty of any kind.</span>
+      <span>Pre-release versions · revised 2026-12-08</span>
+    </div>
+  </div>
+  <div class="lang-hint" role="dialog" aria-label="Idioma" lang="es">
+    ¿Prefieres leer esta web en español?
+    <div class="row"><a class="btn sm primary go" href="../../../es/index.html">Ver en español</a><button class="btn sm" type="button" data-dismiss>No, gracias</button></div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>
