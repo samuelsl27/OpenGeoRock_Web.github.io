@@ -28,6 +28,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
 <link rel="stylesheet" href="../../../assets/css/site.css">
 <link rel="stylesheet" href="../../../assets/css/docs.css">
+<link rel="stylesheet" href="../../../assets/vendor/katex/katex.min.css">
 <script src="../../../assets/js/site.js" defer></script>
 <!-- @end head -->
 </head>
@@ -124,7 +125,7 @@
   <aside class="doc-side" id="doc-side">
 <!-- @inc docnav -->
 <div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Search the documentation  /" aria-label="Search the documentation" autocomplete="off"><div class="results" role="listbox"></div></div>
-<nav class="doc-progs" aria-label="Programs"><a href="../../../docs/data/index.html"><img src="../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../docs/slip2d/index.html"><img src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><a href="../../../docs/fem2d/index.html"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>0.0.179</small></a><span class="soon" title="In preparation"><img src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>In preparation</small></span><a href="../../../docs/infrablock/index.html" aria-current="true"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
+<nav class="doc-progs" aria-label="Programs"><a href="../../../docs/data/index.html"><img src="../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../docs/slip2d/index.html"><img src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><a href="../../../docs/fem2d/index.html"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>0.0.179</small></a><a href="../../../docs/suprablock/index.html"><img src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>0.1.0</small></a><a href="../../../docs/infrablock/index.html" aria-current="true"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
 <nav class="doc-nav" aria-label="Documentation">
 <a class="home" href="../../../docs/infrablock/index.html"><span class="mk" aria-hidden="true">IB</span> OGR InfraBlock</a>
 <span class="prog-links"><a href="https://github.com/samuelsl27/OGR-InfraBlock" target="_blank" rel="noopener">Source code on GitHub ↗</a></span>
@@ -178,7 +179,8 @@
 <details open><summary>Tutorials</summary><ul>
 <li><a class="nonum" href="../../../docs/infrablock/tutorials/01-d-shaped-tunnel.html"><span>Wedges around a D-shaped tunnel</span></a></li>
 <li><a class="nonum" href="../../../docs/infrablock/tutorials/02-tunnel-orientation.html"><span>Choosing the direction of the tunnel</span></a></li>
-<li><a class="nonum" href="../../../docs/infrablock/tutorials/03-roof-support.html"><span>Supporting the roof wedge</span></a></li>
+<li><a class="nonum" href="../../../docs/infrablock/tutorials/03-roof-support.html"><span>Supporting the wedges</span></a></li>
+<li><a class="nonum" href="../../../docs/infrablock/tutorials/04-in-situ-stress.html"><span>The clamping of in-situ stress</span></a></li>
 </ul></details>
 </nav>
 <!-- @end docnav -->
@@ -265,7 +267,7 @@
 <p><span class="ui">Joints → Import Joints...</span> takes joints from a file of a stereonet program (its project archive or its data text file, recognised by their content) or from a CSV table. A CSV table has a row per plane. With a header, in English or Spanish, its columns can be dip and dip direction, strike and dip, or the trend and plunge of the pole, with optional columns for the set and the quantity; without a header, the first two columns are the dip and the dip direction. The separator is a semicolon, a tab or a comma.</p>
 <p>Once the <span class="ui">Joint file</span> is chosen, the dialog summarises what the file holds: the sets with their poles and mean plane, the planes, the user planes, the rows left out and what is not imported. Then:</p>
 <ul>
-  <li>the group <span class="ui">Import</span> chooses what to take: <span class="ui">Sets</span> (the mean plane of each set, ticked by default), <span class="ui">Individual planes</span>, <span class="ui">User planes</span>, and <span class="ui">Weighted (Terzaghi)</span> for mean planes corrected for the bias of the orientation of the survey;</li>
+  <li>the group <span class="ui">Import</span> chooses what to take: <span class="ui">Sets</span> (the mean plane of each set, ticked by default), <span class="ui">Individual planes</span>, <span class="ui">User planes</span>, <span class="ui">Weighted (Terzaghi)</span> for mean planes corrected for the bias of the orientation of the survey, and <span class="ui">Fisher K of the sets</span>, ticked by default, with which each set takes the Fisher <span class="m" data-tex="K"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span></span></span></span><!--/k--></span> of its poles as the dispersion of its joint and the table of orientations goes to Fisher. The box is grey, with the reason, when only planes are imported or no set of the file has a <span class="m" data-tex="K"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span></span></span></span><!--/k--></span>; when it changes the statistics of joints already in the project, the dialog says how;</li>
   <li>the group <span class="ui">Joints of the project</span> chooses <span class="ui">Replace the joints</span> (the default) or <span class="ui">Append to the joints</span>, and whether to <span class="ui">Add duplicate planes</span>.</li>
 </ul>
 <p><span class="ui">Import</span> adds the joints in one step of the history. The joints imported take the first joint property of the list; replacing the joints puts the combination back to 1-2-3.</p>

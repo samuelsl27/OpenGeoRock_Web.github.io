@@ -52,3 +52,24 @@ desbordamiento horizontal, sin referencias vacías, sin imágenes rotas y sin er
 Además: la ficha `products/infrablock.html` conserva el contenido de diciembre y hay que rehacerla en el formato
 v5, como la de SupraBlock; capturas sacadas de un árbol con cambios sin confirmar (rehacerlas con la versión
 publicada); el español (fase 9).
+
+## Segundo montaje, el mismo día (decisiones de Samuel)
+
+El borrador se rehízo tras las decisiones de Samuel y se volvió a montar entero (`docs/infrablock/` borrado y
+copiado de nuevo):
+
+- **Commit fijado `221c156`** (el `main` del 2026-12-20; el repositorio ya es público): cajas de código y enlaces
+  regenerados. R01-03 y R01-33 pasan a corregidos; la guía de juntas documenta la casilla «Fisher K of the sets».
+- **Fuente del caso**: el ejemplo de Hoek (2007), *Practical rock engineering*, capítulo «Structurally controlled
+  instability in tunnels». Los tutoriales 1, 3 y el nuevo 4 (`tutorials/04-in-situ-stress.html`, añadido al árbol)
+  y `verification/benchmarks.html` comparan con sus resultados publicados. Vuelve «A published case» a primeros
+  pasos (ahora sí lo es).
+- **Se publican**, por decisión de Samuel, los nombres de bulón Swellex y Split set y el resumen de la Revisión 01,
+  sin nada de la casa comercial.
+- Los arreglos del primer montaje (nombre del tutorial 1, `h2` sin número, referencias a destinos sin número, `<q>`)
+  están ya en las fuentes del borrador.
+- Fuera del repositorio las 8 capturas `ib-*` del primer montaje que ninguna página usa (dos de ellas de la caverna,
+  un modelo de un ejemplo comercial). Los 12 `PENDIENTE` que quedan, en `../desarrollo/notas/pendientes-docs.md`.
+
+Siguen abiertas las entradas de bibliografía por cotejar y las capturas sacadas de un árbol con cambios (rehacerlas
+con la versión publicada).

@@ -1,0 +1,472 @@
+<!doctype html>
+<html class="no-js" lang="en" data-root="../../../">
+<head>
+<meta charset="utf-8">
+<title>Sensitivity analysis — OGR SupraBlock documentation</title>
+<meta name="description" content="How the sensitivity analysis of OGR SupraBlock sweeps one datum of the model over a range and recomputes the factor of safety of one block, with the values where the curve crosses the design factor of safety, checked against Miller (1988).">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/docs/suprablock/theory/sensitivity.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/suprablock/theory/sensitivity.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/suprablock/theory/sensitivity.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="Sensitivity analysis — OGR SupraBlock documentation">
+<meta property="og:description" content="How the sensitivity analysis of OGR SupraBlock sweeps one datum of the model over a range and recomputes the factor of safety of one block, with the values where the curve crosses the design factor of safety, checked against Miller (1988).">
+<meta property="og:url" content="https://opengeorock.org/docs/suprablock/theory/sensitivity.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../assets/css/docs.css">
+<link rel="stylesheet" href="../../../assets/vendor/katex/katex.min.css">
+<script src="../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../index.html" aria-label="OpenGeoRock, home">
+      <img src="../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Products <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Products · seven programs in four families</span><a class="label" href="../../../products/index.html">All products →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col fam-materials">
+              <a class="fam-label fam-key" href="../../../products/materials.html"><b>Materials</b></a>
+              <a class="mega-item" href="../../../products/data.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Available · 0.1.3</span></b><span class="d">Strength properties of rocks and soils</span></span></a>
+              <a class="mega-shot" href="../../../products/data.html" tabindex="-1"><img src="../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, laboratory fits</p>
+            </div>
+            <div class="mega-col fam-limit-equilibrium">
+              <a class="fam-label fam-key" href="../../../products/limit-equilibrium.html"><b>Limit equilibrium</b></a>
+              <a class="mega-item" href="../../../products/slip2d.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Available · 0.1.549</span></b><span class="d">2D slope stability</span></span></a>
+              <a class="mega-item" href="../../../products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planned</span></b><span class="d">3D slip surfaces</span></span></a>
+            </div>
+            <div class="mega-col fam-finite-elements">
+              <a class="fam-label fam-key" href="../../../products/finite-elements.html"><b>Finite elements</b></a>
+              <a class="mega-item" href="../../../products/fem2d.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">In development · 0.0.179</span></b><span class="d">Stress, deformation and tunnels in 2D</span></span></a>
+              <a class="mega-item" href="../../../products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planned</span></b><span class="d">3D finite elements</span></span></a>
+            </div>
+            <div class="mega-col fam-blocks">
+              <a class="fam-label fam-key" href="../../../products/blocks.html"><b>Wedges and blocks</b></a>
+              <a class="mega-item" href="../../../products/suprablock.html"><img class="mi-ic" src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="34" height="34"><span><b>OGR SupraBlock <span class="st live">Available · 0.1.0</span></b><span class="d">Planar, wedge and toppling failure in rock slopes</span></span></a>
+              <a class="mega-item" href="../../../products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">In development</span></b><span class="d">Wedges around underground excavations</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Latest versions</span>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Slip2D/releases/latest" target="_blank" rel="noopener"><span><b>OGR Slip2D</b><br><span class="num">GitHub Releases · latest</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Data/releases/latest" target="_blank" rel="noopener"><span><b>OGR Data</b><br><span class="num">GitHub Releases · latest</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-SupraBlock/releases/latest" target="_blank" rel="noopener"><span><b>OGR SupraBlock</b><br><span class="num">GitHub Releases · latest</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../download/index.html">All downloads <span>→</span></a></li>
+                <li><a href="../../../ai/index.html">AI and the MCP server <span>→</span></a></li>
+                <li><a href="../../../docs/index.html">Documentation by program <span>→</span></a></li>
+                <li><a href="../../../verification/index.html">Verification <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Code on GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../docs/index.html" data-nav="docs" aria-current="page">Documentation</a>
+      <a href="../../../download/index.html" data-nav="download">Downloads</a>
+      <a href="../../../ai/index.html" data-nav="ai">AI &amp; MCP</a>
+      <a href="../../../examples/index.html" data-nav="examples">Examples</a>
+      <a href="../../../verification/index.html" data-nav="verification">Verification</a>
+      <a href="../../../about/index.html" data-nav="about">About</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Language"><a href="../../../docs/suprablock/theory/sensitivity.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/index.html" hreflang="es" lang="es">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Main (mobile)">
+    <span class="label fam-key fam-materials">Materials</span>
+    <a href="../../../products/data.html"><img src="../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label fam-key fam-limit-equilibrium">Limit equilibrium</span>
+    <a href="../../../products/slip2d.html"><img src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label fam-key fam-finite-elements">Finite elements</span>
+    <a href="../../../products/fem2d.html"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.179</small></a>
+    <span class="label fam-key fam-blocks">Wedges and blocks</span>
+    <a href="../../../products/suprablock.html"><img src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="28" height="28">OGR SupraBlock<small>0.1.0</small></a>
+    <a href="../../../products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>In development</small></a>
+    <span class="label">Resources</span>
+    <a href="../../../products/index.html" data-nav="products">All products</a>
+    <a href="../../../docs/index.html" data-nav="docs" aria-current="page">Documentation</a>
+    <a href="../../../download/index.html" data-nav="download">Downloads</a>
+    <a href="../../../ai/index.html" data-nav="ai">AI &amp; MCP</a>
+    <a href="../../../examples/index.html" data-nav="examples">Examples</a>
+    <a href="../../../verification/index.html" data-nav="verification">Verification</a>
+    <a href="../../../about/index.html" data-nav="about">About</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Code on GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Language"><a href="../../../docs/suprablock/theory/sensitivity.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/index.html" hreflang="es" lang="es">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Search the documentation  /" aria-label="Search the documentation" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programs"><a href="../../../docs/data/index.html"><img src="../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../docs/slip2d/index.html"><img src="../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><a href="../../../docs/fem2d/index.html"><img src="../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>0.0.179</small></a><a href="../../../docs/suprablock/index.html" aria-current="true"><img src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>0.1.0</small></a><a href="../../../docs/infrablock/index.html"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
+<nav class="doc-nav" aria-label="Documentation">
+<a class="home" href="../../../docs/suprablock/index.html"><img src="../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"> OGR SupraBlock</a>
+<span class="prog-links"><a href="../../../download/index.html#suprablock">Download</a><a href="https://github.com/samuelsl27/OGR-SupraBlock" target="_blank" rel="noopener">Source code on GitHub ↗</a></span>
+<details open><summary>1 · Getting started</summary><ul>
+<li><a href="../../../docs/suprablock/getting-started/installation.html"><span class="n">1.1</span><span>Installation</span></a></li>
+<li><a href="../../../docs/suprablock/getting-started/quick-start.html"><span class="n">1.2</span><span>Quick start</span></a></li>
+<li><a href="../../../docs/suprablock/getting-started/interface.html"><span class="n">1.3</span><span>The interface</span></a></li>
+</ul></details>
+<details open><summary>2 · User guide</summary><ul>
+<li><a href="../../../docs/suprablock/user-guide/project-settings.html"><span class="n">2.1</span><span>Project settings</span></a></li>
+<li><a href="../../../docs/suprablock/user-guide/slope.html"><span class="n">2.2</span><span>The slope</span></a></li>
+<li><a href="../../../docs/suprablock/user-guide/joints.html"><span class="n">2.3</span><span>Joints</span></a></li>
+<li><a href="../../../docs/suprablock/user-guide/water.html"><span class="n">2.4</span><span>Water</span></a></li>
+<li><a href="../../../docs/suprablock/user-guide/loading.html"><span class="n">2.5</span><span>Loads and seismic loading</span></a></li>
+<li><a href="../../../docs/suprablock/user-guide/support.html"><span class="n">2.6</span><span>Rock support</span></a></li>
+<li><a href="../../../docs/suprablock/user-guide/results.html"><span class="n">2.7</span><span>Results, tables and stereonet</span></a></li>
+<li><a href="../../../docs/suprablock/user-guide/sensitivity.html"><span class="n">2.8</span><span>Sensitivity analysis</span></a></li>
+<li><a href="../../../docs/suprablock/user-guide/probabilistic.html"><span class="n">2.9</span><span>Probabilistic analysis</span></a></li>
+<li><a href="../../../docs/suprablock/user-guide/persistence-bench.html"><span class="n">2.10</span><span>Persistence and bench design</span></a></li>
+<li><a href="../../../docs/suprablock/user-guide/filters-scaling.html"><span class="n">2.11</span><span>Mode filter, minimum size and scaling</span></a></li>
+<li><a href="../../../docs/suprablock/user-guide/report-export.html"><span class="n">2.12</span><span>Report, export and batch</span></a></li>
+</ul></details>
+<details open><summary>3 · Theory manual</summary><ul>
+<li><a href="../../../docs/suprablock/theory/stereographic-projection.html"><span class="n">3.1</span><span>Stereographic projection</span></a></li>
+<li><a href="../../../docs/suprablock/theory/kinematic-analysis.html"><span class="n">3.2</span><span>Kinematic analysis</span></a></li>
+<li><a href="../../../docs/suprablock/theory/block-geometry.html"><span class="n">3.3</span><span>Geometry of wedges and blocks</span></a></li>
+<li><a href="../../../docs/suprablock/theory/rigid-block-equilibrium.html"><span class="n">3.4</span><span>Rigid-block equilibrium</span></a></li>
+<li><a href="../../../docs/suprablock/theory/planar-failure.html"><span class="n">3.5</span><span>Planar failure</span></a></li>
+<li><a href="../../../docs/suprablock/theory/block-toppling.html"><span class="n">3.6</span><span>Block toppling</span></a></li>
+<li><a href="../../../docs/suprablock/theory/flexural-toppling.html"><span class="n">3.7</span><span>Block-flexure toppling</span></a></li>
+<li><a href="../../../docs/suprablock/theory/joint-strength.html"><span class="n">3.8</span><span>Shear strength of joints</span></a></li>
+<li><a href="../../../docs/suprablock/theory/water.html"><span class="n">3.9</span><span>Water forces</span></a></li>
+<li><a href="../../../docs/suprablock/theory/loads-seismic.html"><span class="n">3.10</span><span>External loads and seismic loading</span></a></li>
+<li><a href="../../../docs/suprablock/theory/rock-support.html"><span class="n">3.11</span><span>Rock support</span></a></li>
+<li><a href="../../../docs/suprablock/theory/partial-factors.html"><span class="n">3.12</span><span>Design factor of safety and partial factors</span></a></li>
+<li><a href="../../../docs/suprablock/theory/sensitivity.html" aria-current="page"><span class="n">3.13</span><span>Sensitivity analysis</span></a><ol class="subs"><li><a href="#block-and-variables"><span class="n">3.13.1</span><span>The block and the variables</span></a></li><li><a href="#sweep"><span class="n">3.13.2</span><span>The sweep</span></a></li><li><a href="#crossings"><span class="n">3.13.3</span><span>Where the curve reaches the design factor of safety</span></a></li><li><a href="#example-miller"><span class="n">3.13.4</span><span>Example: the height of a rough planar block</span></a></li><li><a href="#references"><span class="n">3.13.5</span><span>References</span></a></li></ol></li>
+<li><a href="../../../docs/suprablock/theory/probabilistic.html"><span class="n">3.14</span><span>Probabilistic analysis</span></a></li>
+<li><a href="../../../docs/suprablock/theory/persistence-bench.html"><span class="n">3.15</span><span>Persistence and bench design</span></a></li>
+</ul></details>
+<details open><summary>4 · Verification</summary><ul>
+<li><a href="../../../docs/suprablock/verification/methodology.html"><span class="n">4.1</span><span>How OGR SupraBlock is verified</span></a></li>
+<li><a href="../../../docs/suprablock/verification/wedge-cases.html"><span class="n">4.2</span><span>Wedge failure: published cases</span></a></li>
+<li><a href="../../../docs/suprablock/verification/planar-cases.html"><span class="n">4.3</span><span>Planar failure: published cases</span></a></li>
+<li><a href="../../../docs/suprablock/verification/toppling-cases.html"><span class="n">4.4</span><span>Toppling: published cases</span></a></li>
+<li><a href="../../../docs/suprablock/verification/other-analyses.html"><span class="n">4.5</span><span>Water, loads, support and the other analyses</span></a></li>
+<li><a href="../../../docs/suprablock/verification/known-limitations.html"><span class="n">4.6</span><span>Known limitations and open findings</span></a></li>
+</ul></details>
+<details open><summary>5 · Reference</summary><ul>
+<li><a href="../../../docs/suprablock/reference/mcp.html"><span class="n">5.1</span><span>MCP server</span></a></li>
+<li><a href="../../../docs/suprablock/reference/python-api.html"><span class="n">5.2</span><span>Python API</span></a></li>
+<li><a href="../../../docs/suprablock/reference/batch.html"><span class="n">5.3</span><span>Batch calculation</span></a></li>
+<li><a href="../../../docs/suprablock/reference/file-format.html"><span class="n">5.4</span><span>The .ogrsb project file</span></a></li>
+<li><a href="../../../docs/suprablock/reference/notation.html"><span class="n">5.5</span><span>Notation</span></a></li>
+<li><a href="../../../docs/suprablock/reference/bibliography.html"><span class="n">5.6</span><span>Bibliography</span></a></li>
+</ul></details>
+<details open><summary>Tutorials</summary><ul>
+<li><a class="nonum" href="../../../docs/suprablock/tutorials/01-hoek-bray-wedge.html"><span>The wedge of Hoek and Bray</span></a></li>
+<li><a class="nonum" href="../../../docs/suprablock/tutorials/02-planar-sliding.html"><span>Planar sliding with water, loads and a bolt</span></a></li>
+<li><a class="nonum" href="../../../docs/suprablock/tutorials/03-goodman-bray-toppling.html"><span>Block toppling: the first example of Goodman and Bray</span></a></li>
+<li><a class="nonum" href="../../../docs/suprablock/tutorials/04-wedge-with-water.html"><span>A wedge with water pressure in its joints</span></a></li>
+<li><a class="nonum" href="../../../docs/suprablock/tutorials/05-probabilistic-wedge.html"><span>A probabilistic analysis of the wedge</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contents</button>
+<nav class="crumbs label" aria-label="Breadcrumb"><a href="../../../docs/index.html">Documentation</a><span aria-hidden="true">/</span><a href="../../../docs/suprablock/index.html">OGR SupraBlock</a><span aria-hidden="true">/</span><span>3 · Theory manual</span></nav>
+<div class="chapter label">3.13</div>
+<h1>Sensitivity analysis</h1>
+<div class="meta label"><span>Describes OGR SupraBlock <span data-v="suprablock">0.1.0</span></span><span class="meta-links"><a href="../../../download/index.html#suprablock">Download</a><a href="https://github.com/samuelsl27/OGR-SupraBlock" target="_blank" rel="noopener">Source code on GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <!-- h1: Sensitivity analysis -->
+      <p class="lede">A sensitivity analysis answers a simple question: how does the factor of safety of one block change when one datum changes? OGR SupraBlock takes a datum of the slope, of a joint, of the water, of the loads or of a bolt property, sweeps it from one value to another, and recomputes the same block at every point. Each curve marks its lowest point and the values at which it crosses the design factor of safety.</p>
+
+      <h2 id="block-and-variables"><span class="secnum">3.13.1</span><span class="ht">The block and the variables</span><a class="anchor" href="#block-and-variables" aria-label="Link to this section">#</a></h2>
+      <p>The analysis follows one block, identified by its combination of joints: the two joints (and the basal orientation, if any) of a wedge, the joint of a planar block or of a toppling set. The number of a block in the table can change when other blocks stop forming; its joints do not. By default the block is the critical one of its failure.</p>
+      <p>The datum swept is a variable with a stable key, written in the project file:</p>
+      <ul>
+        <li><code>slope.*</code>: the geometry and the rock of the slope, such as the dip, dip direction and height of the face, the upper face, the base of the toppling columns, the tension crack and the unit weight;</li>
+        <li><code>joint.n.*</code>: joint <span class="m" data-tex="n"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span><!--/k--></span> of the block: its dip, dip direction, waviness, any parameter of its strength model, its custom water pressure and, for toppling, the spacing of its set;</li>
+        <li><code>basal.*</code> and <code>base.*</code>: an orientation of the basal joint set, or the strength of the base of the toppling columns;</li>
+        <li><code>water.*</code> and <code>loads.*</code>: the groundwater, the ponded water, the seismic load and the point of application of the forces in toppling;</li>
+        <li><code>bolt.key.*</code>: a parameter of a bolt property that a pattern or a spot bolt uses.</li>
+      </ul>
+      <p>A variable of a joint changes only that joint. Several joints may share one joint property, so the model of each point gives the joint a copy of its property with the value changed. A bolt parameter, on the other hand, reaches every bolt of that property, since a bolt does not belong to one block. The range of each variable is the range its datum accepts in the dialogs; the program proposes one around the current value.</p>
+
+      <h2 id="sweep"><span class="secnum">3.13.2</span><span class="ht">The sweep</span><a class="anchor" href="#sweep" aria-label="Link to this section">#</a></h2>
+      <p>The range from <span class="m" data-tex="x_0"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">x_0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span> to <span class="m" data-tex="x_N"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>N</mi></msub></mrow><annotation encoding="application/x-tex">x_N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.109em;">N</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span> is divided into <span class="m" data-tex="N"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span><!--/k--></span> intervals (100 by default, from 1 to 1000), and the <span class="m" data-tex="N + 1"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">N + 1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span><!--/k--></span> values are</p>
+      <div class="eq" id="eq-sweep-values" data-tex="x_k = x_0 + \left(x_N - x_0\right)\dfrac{k}{N}, \qquad k = 0, 1, \ldots, N" data-n="3.13.1"><!--k--><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>x</mi><mi>k</mi></msub><mo>=</mo><msub><mi>x</mi><mn>0</mn></msub><mo>+</mo><mrow><mo fence="true">(</mo><msub><mi>x</mi><mi>N</mi></msub><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub><mo fence="true">)</mo></mrow><mstyle scriptlevel="0" displaystyle="true"><mfrac><mi>k</mi><mi>N</mi></mfrac></mstyle><mo separator="true">,</mo><mspace width="2em"/><mi>k</mi><mo>=</mo><mn>0</mn><mo separator="true">,</mo><mn>1</mn><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><mi>N</mi></mrow><annotation encoding="application/x-tex">x_k = x_0 + \left(x_N - x_0\right)\dfrac{k}{N}, \qquad k = 0, 1, \ldots, N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0574em;vertical-align:-0.686em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;">(</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.109em;">N</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;">)</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span></span><!--/k--></div>
+      <p>with both ends exact. At each value the whole model is computed again with that datum changed, by the same analysis as the deterministic run (with its water, loads, support, mode filter and scaling), but only for the joints of the block. The project itself never changes: each point is a new model. A bolt pattern whose spacing is optimised is optimised once, with the original model, and the same spacing is used at every point.</p>
+      <p>Each point has a state:</p>
+      <ul>
+        <li><b>ok</b>, with its factor of safety;</li>
+        <li><b>none</b>, when the block is not formed at that value;</li>
+        <li><b>invalid</b>, when the value is outside the range of its datum (a friction angle of 90°, for instance);</li>
+        <li><b>stable</b>, when the block is stable without limit or the toppling search stops at its upper limit; these points are drawn off the scale.</li>
+      </ul>
+
+      <section class="impl-code" aria-label="How it is implemented: the sweep" data-prog="suprablock" data-path="ogr_suprablock/core/sensitivity/sweep.py" data-symbol="sweep" data-sha="4a5d52c2781c" data-lines="174-192" data-from="design_fs = float(project.section(&quot;settings&quot;).design_fs)" data-to="progress(done, total)">
+        <header class="ic-head"><span class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>How it is implemented</span><span class="label ic-ver">OGR SupraBlock v0.1.0</span></header>
+        <div class="ic-body">
+          <div class="ic-step">
+            <span class="label">The algorithm</span>
+            <ol>
+              <li>The support is resolved once with <code>resolved_support</code>.</li>
+              <li>For every row and every value <span class="m" data-tex="x_k"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span>: if the datum admits it, <code>apply</code> makes a new project with the value and <code>evaluate</code> computes the block; else the point is invalid.</li>
+              <li>A bolt variable also changes the support of that point.</li>
+              <li>Cancel is checked before every point; progress is reported after it.</li>
+            </ol>
+          </div>
+<div class="ic-src">
+<div class="ic-file"><b>ogr_suprablock/core/sensitivity/sweep.py</b><span>lines 174–192</span></div>
+<pre><code><span class="n">174</span>    design_fs = float(project.section(<span class="s">"settings"</span>).design_fs)
+<span class="n">175</span>    support, _optimization = resolved_support(project, cancelled)
+<span class="n">176</span>    total, done = len(rows) * (intervals + <span class="p">1</span>), <span class="p">0</span>
+<span class="n">177</span>    curves = []
+<span class="n">178</span>    <span class="k">for</span> row, var <span class="k">in</span> zip(rows, found):
+<span class="n">179</span>        xs = values(float(row.start), float(row.stop), intervals)
+<span class="n">180</span>        fs, states = [], []
+<span class="n">181</span>        <span class="k">for</span> x <span class="k">in</span> xs:
+<span class="n">182</span>            <span class="k">if</span> cancelled():
+<span class="n">183</span>                <span class="k">raise</span> CalculationCancelled()
+<span class="n">184</span>            <span class="k">if</span> var.valid(x):
+<span class="n">185</span>                value, state = evaluate(apply(project, var.key, x), block, _support_at(support, var.key, x))
+<span class="n">186</span>            <span class="k">else</span>:
+<span class="n">187</span>                value, state = <span class="k">None</span>, INVALID
+<span class="n">188</span>            fs.append(value)
+<span class="n">189</span>            states.append(state)
+<span class="n">190</span>            done += <span class="p">1</span>
+<span class="n">191</span>            <span class="k">if</span> progress <span class="k">is</span> <span class="k">not</span> <span class="k">None</span>:
+<span class="n">192</span>                progress(done, total)</code></pre>
+</div>
+</div>
+<footer class="ic-foot"><a href="https://github.com/samuelsl27/OGR-SupraBlock/blob/4a5d52c2781ceb7fe34dd330324124ce06f28000/ogr_suprablock/core/sensitivity/sweep.py#L174-L192" target="_blank" rel="noopener">Read lines 174–192 on GitHub at v0.1.0 ↗</a><span>Pinned to tag v0.1.0 (commit 4a5d52c).</span></footer>
+
+      </section>
+
+      <h2 id="crossings"><span class="secnum">3.13.3</span><span class="ht">Where the curve reaches the design factor of safety</span><a class="anchor" href="#crossings" aria-label="Link to this section">#</a></h2>
+      <p>For every pair of consecutive points with a value, the program checks whether the curve crosses the design factor of safety <span class="m" data-tex="F_d"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>d</mi></msub></mrow><annotation encoding="application/x-tex">F_d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">d</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span> between them and, if so, interpolates linearly:</p>
+      <div class="eq" id="eq-crossing" data-tex="x^{*} = x_k + \dfrac{F_d - F_k}{F_{k+1} - F_k}\left(x_{k+1} - x_k\right), \qquad (F_k - F_d)(F_{k+1} - F_d) &lt; 0" data-n="3.13.2"><!--k--><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>x</mi><mo lspace="0em" rspace="0em">∗</mo></msup><mo>=</mo><msub><mi>x</mi><mi>k</mi></msub><mo>+</mo><mstyle scriptlevel="0" displaystyle="true"><mfrac><mrow><msub><mi>F</mi><mi>d</mi></msub><mo>−</mo><msub><mi>F</mi><mi>k</mi></msub></mrow><mrow><msub><mi>F</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>F</mi><mi>k</mi></msub></mrow></mfrac></mstyle><mrow><mo fence="true">(</mo><msub><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>x</mi><mi>k</mi></msub><mo fence="true">)</mo></mrow><mo separator="true">,</mo><mspace width="2em"/><mo stretchy="false">(</mo><msub><mi>F</mi><mi>k</mi></msub><mo>−</mo><msub><mi>F</mi><mi>d</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">(</mo><msub><mi>F</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>F</mi><mi>d</mi></msub><mo stretchy="false">)</mo><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x^{*} = x_k + \dfrac{F_d - F_k}{F_{k+1} - F_k}\left(x_{k+1} - x_k\right), \qquad (F_k - F_d)(F_{k+1} - F_d) &lt; 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7387em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7387em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">∗</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.2547em;vertical-align:-0.8943em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span><span class="mbin mtight">+</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">d</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.8943em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;">(</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span><span class="mbin mtight">+</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;">)</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">d</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span><span class="mbin mtight">+</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">d</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span></span><!--/k--></div>
+      <p>A point exactly at <span class="m" data-tex="F_d"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>d</mi></msub></mrow><annotation encoding="application/x-tex">F_d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">d</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span> counts as a crossing. The crossings are listed with the chart. The lowest point of the curve is also marked. A curve with fewer than two points with a value, or whose points all have the same factor of safety, has no lowest point.</p>
+
+      <section class="impl-code" aria-label="How it is implemented: crossings" data-prog="suprablock" data-path="ogr_suprablock/core/sensitivity/sweep.py" data-symbol="crossings" data-sha="4a5d52c2781c" data-lines="118-133" data-trim-doc="1">
+        <header class="ic-head"><span class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>How it is implemented</span><span class="label ic-ver">OGR SupraBlock v0.1.0</span></header>
+        <div class="ic-body">
+          <div class="ic-step">
+            <span class="label">Discretised form</span>
+            <p class="mb-0">A point with no value (none or invalid) breaks the curve: no crossing is interpolated across it. The sign test is strict, so a curve that only touches <span class="m" data-tex="F_d"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>d</mi></msub></mrow><annotation encoding="application/x-tex">F_d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">d</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span> at a point is caught by the equality test instead.</p>
+          </div>
+<div class="ic-src">
+<div class="ic-file"><b>ogr_suprablock/core/sensitivity/sweep.py</b><span>lines 118–133</span></div>
+<pre><code><span class="n">118</span><span class="k">def</span> <span class="f">crossings</span>(xs: Sequence[float], fs: Sequence[float | <span class="k">None</span>], level: float) -&gt; list[float]:
+<span class="n">119</span>    <span class="c">"""The values at which a curve crosses ``level``: linear between two consecutive points with a value (RF-9)."""</span>
+<span class="n">120</span>
+<span class="n">121</span>    out: list[float] = []
+<span class="n">122</span>    <span class="k">for</span> i <span class="k">in</span> range(len(xs)):
+<span class="n">123</span>        a = fs[i]
+<span class="n">124</span>        <span class="k">if</span> a <span class="k">is</span> <span class="k">None</span>:
+<span class="n">125</span>            <span class="k">continue</span>
+<span class="n">126</span>        <span class="k">if</span> a == level <span class="k">and</span> (<span class="k">not</span> out <span class="k">or</span> out[-<span class="p">1</span>] != xs[i]):
+<span class="n">127</span>            out.append(float(xs[i]))
+<span class="n">128</span>        <span class="k">if</span> i + <span class="p">1</span> &lt; len(xs) <span class="k">and</span> fs[i + <span class="p">1</span>] <span class="k">is</span> <span class="k">not</span> <span class="k">None</span>:
+<span class="n">129</span>            b = fs[i + <span class="p">1</span>]
+<span class="n">130</span>            <span class="k">if</span> (a - level) * (b - level) &lt; <span class="p">0.0</span>:
+<span class="n">131</span>                t = (level - a) / (b - a)
+<span class="n">132</span>                out.append(float(xs[i] + t * (xs[i + <span class="p">1</span>] - xs[i])))
+<span class="n">133</span>    <span class="k">return</span> out</code></pre>
+</div>
+</div>
+<footer class="ic-foot"><a href="https://github.com/samuelsl27/OGR-SupraBlock/blob/4a5d52c2781ceb7fe34dd330324124ce06f28000/ogr_suprablock/core/sensitivity/sweep.py#L118-L133" target="_blank" rel="noopener">Read lines 118–133 on GitHub at v0.1.0 ↗</a><span>Pinned to tag v0.1.0 (commit 4a5d52c).</span></footer>
+
+      </section>
+
+      <h2 id="example-miller"><span class="secnum">3.13.4</span><span class="ht">Example: the height of a rough planar block</span><a class="anchor" href="#example-miller" aria-label="Link to this section">#</a></h2>
+      <p><a class="cite" href="../reference/bibliography.html#miller1988">Miller (1988)</a> studied planar sliding on rough joints at low normal stress. One of his cases is a slope face at 64° with the upper face rising at 14°, rock of 2.7 t/m³ and a sliding plane at 50° with Barton-Bandis strength (JRC 7, JCS 10 000 t/m², residual friction angle 32°) and a waviness of 11°. He tabulates the factor of safety for four slope heights. Because the normal stress on the plane grows with the height and the Barton-Bandis envelope is curved, the factor of safety drops as the slope grows, faster at first.</p>
+      <p>The sensitivity analysis of OGR SupraBlock sweeps the height from 3 m to 30 m. <a class="xref" href="#fig-miller-sensitivity">Figure 3.13.1</a> shows the curve with 27 intervals and <a class="xref" href="#tbl-miller">Table 3.13.1</a> compares it with the published values.</p>
+
+      <figure class="fig" id="fig-miller-sensitivity">
+        <div class="art">
+<!-- svg:teoria-c-miller-sensitivity --><svg class="dg" id="fig-miller-sensitivity-art" viewBox="0 0 660 350" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="fig-miller-sensitivity-t">
+<title id="fig-miller-sensitivity-t">Factor of safety of the planar block of Miller (1988) against the slope height from 3 m to 30 m, computed by the sensitivity analysis of OGR SupraBlock 0.1.0, with the four values Miller published</title>
+<path class="thin" d="M90,30V290H610"/>
+<path class="thin" d="M90.0,290v5"/><text class="mute" x="90.0" y="310" text-anchor="middle">0</text>
+<path class="thin" d="M176.7,290v5"/><text class="mute" x="176.7" y="310" text-anchor="middle">5</text>
+<path class="thin" d="M263.3,290v5"/><text class="mute" x="263.3" y="310" text-anchor="middle">10</text>
+<path class="thin" d="M350.0,290v5"/><text class="mute" x="350.0" y="310" text-anchor="middle">15</text>
+<path class="thin" d="M436.7,290v5"/><text class="mute" x="436.7" y="310" text-anchor="middle">20</text>
+<path class="thin" d="M523.3,290v5"/><text class="mute" x="523.3" y="310" text-anchor="middle">25</text>
+<path class="thin" d="M610.0,290v5"/><text class="mute" x="610.0" y="310" text-anchor="middle">30</text>
+<path class="dash" style="opacity:.35" d="M90,290.0H610"/>
+<text class="mute" x="82" y="294.0" text-anchor="end">1.1</text>
+<path class="dash" style="opacity:.35" d="M90,238.0H610"/>
+<text class="mute" x="82" y="242.0" text-anchor="end">1.2</text>
+<path class="dash" style="opacity:.35" d="M90,186.0H610"/>
+<text class="mute" x="82" y="190.0" text-anchor="end">1.3</text>
+<path class="dash" style="opacity:.35" d="M90,134.0H610"/>
+<text class="mute" x="82" y="138.0" text-anchor="end">1.4</text>
+<path class="dash" style="opacity:.35" d="M90,82.0H610"/>
+<text class="mute" x="82" y="86.0" text-anchor="end">1.5</text>
+<path class="dash" style="opacity:.35" d="M90,30.0H610"/>
+<text class="mute" x="82" y="34.0" text-anchor="end">1.6</text>
+<path class="ln" d="M142.0,72.2L159.3,99.9L176.7,120.4L194.0,136.6L211.3,149.8L228.7,161.0L246.0,170.7L263.3,179.2L280.7,186.7L298.0,193.5L315.3,199.7L332.7,205.3L350.0,210.5L367.3,215.3L384.7,219.8L402.0,223.9L419.3,227.8L436.7,231.5L454.0,235.0L471.3,238.3L488.7,241.4L506.0,244.4L523.3,247.2L540.7,249.9L558.0,252.5L575.3,255.0L592.7,257.4L610.0,259.6"/>
+<circle class="pt" cx="142.0" cy="72.2" r="2.2"/>
+<circle class="pt" cx="159.3" cy="99.9" r="2.2"/>
+<circle class="pt" cx="176.7" cy="120.4" r="2.2"/>
+<circle class="pt" cx="194.0" cy="136.6" r="2.2"/>
+<circle class="pt" cx="211.3" cy="149.8" r="2.2"/>
+<circle class="pt" cx="228.7" cy="161.0" r="2.2"/>
+<circle class="pt" cx="246.0" cy="170.7" r="2.2"/>
+<circle class="pt" cx="263.3" cy="179.2" r="2.2"/>
+<circle class="pt" cx="280.7" cy="186.7" r="2.2"/>
+<circle class="pt" cx="298.0" cy="193.5" r="2.2"/>
+<circle class="pt" cx="315.3" cy="199.7" r="2.2"/>
+<circle class="pt" cx="332.7" cy="205.3" r="2.2"/>
+<circle class="pt" cx="350.0" cy="210.5" r="2.2"/>
+<circle class="pt" cx="367.3" cy="215.3" r="2.2"/>
+<circle class="pt" cx="384.7" cy="219.8" r="2.2"/>
+<circle class="pt" cx="402.0" cy="223.9" r="2.2"/>
+<circle class="pt" cx="419.3" cy="227.8" r="2.2"/>
+<circle class="pt" cx="436.7" cy="231.5" r="2.2"/>
+<circle class="pt" cx="454.0" cy="235.0" r="2.2"/>
+<circle class="pt" cx="471.3" cy="238.3" r="2.2"/>
+<circle class="pt" cx="488.7" cy="241.4" r="2.2"/>
+<circle class="pt" cx="506.0" cy="244.4" r="2.2"/>
+<circle class="pt" cx="523.3" cy="247.2" r="2.2"/>
+<circle class="pt" cx="540.7" cy="249.9" r="2.2"/>
+<circle class="pt" cx="558.0" cy="252.5" r="2.2"/>
+<circle class="pt" cx="575.3" cy="255.0" r="2.2"/>
+<circle class="pt" cx="592.7" cy="257.4" r="2.2"/>
+<circle class="pt" cx="610.0" cy="259.6" r="2.2"/>
+<circle cx="142.0" cy="72.1" r="6.5" style="fill:none;stroke:var(--crit);stroke-width:2"/><text class="crit-t" x="152.0" y="62.1" text-anchor="start">1.519</text>
+<circle cx="194.0" cy="136.6" r="6.5" style="fill:none;stroke:var(--crit);stroke-width:2"/><text class="crit-t" x="204.0" y="126.6" text-anchor="start">1.395</text>
+<circle cx="350.0" cy="210.4" r="6.5" style="fill:none;stroke:var(--crit);stroke-width:2"/><text class="crit-t" x="360.0" y="200.4" text-anchor="start">1.253</text>
+<circle cx="610.0" cy="259.8" r="6.5" style="fill:none;stroke:var(--crit);stroke-width:2"/><text class="crit-t" x="600.0" y="249.8" text-anchor="end">1.158</text>
+<text class="mute" x="610" y="330" text-anchor="end">slope height H, m</text>
+<text class="it" x="82" y="20" text-anchor="end">F</text>
+<text class="mute" x="610" y="40" text-anchor="end">dots: the 28 points of the sweep; circles: Miller (1988)</text>
+</svg><!-- /svg:teoria-c-miller-sensitivity -->
+        </div>
+        <figcaption><span class="fignum">Figure 3.13.1</span> Factor of safety of the planar block of <a class="cite" href="../reference/bibliography.html#miller1988">Miller (1988)</a> against the slope height, computed by the sensitivity analysis of OGR SupraBlock 0.1.0 (<code>herramientas/suprablock_figuras/teoria_c_datos.py</code>), with the four published values.</figcaption>
+      </figure>
+
+      <figure class="tbl" id="tbl-miller">
+        <figcaption><span class="fignum">Table 3.13.1</span> The factor of safety of Miller's block against its height: published and computed by OGR SupraBlock 0.1.0.</figcaption>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th class="n">Height (m)</th><th class="n">Miller (1988)</th><th class="n">OGR SupraBlock</th></tr></thead>
+          <tbody>
+            <tr><td class="n">3</td><td class="n">1.519</td><td class="n">1.519</td></tr>
+            <tr><td class="n">6</td><td class="n">1.395</td><td class="n">1.395</td></tr>
+            <tr><td class="n">15</td><td class="n">1.253</td><td class="n">1.253</td></tr>
+            <tr><td class="n">30</td><td class="n">1.158</td><td class="n">1.158</td></tr>
+          </tbody>
+        </table></div>
+      </figure>
+      <p>The test suite of the program checks these four values to ±0.001, the three decimals printed by the source. A second test sweeps the cohesion and the friction angle of the planar block of <a class="cite" href="../reference/bibliography.html#priest1993">Priest (1993)</a>, a slope at 60° on a plane at 30° with a tension crack a quarter full: from 0 to 4 t/m² of cohesion the factor of safety goes from 0.905 to 1.195, and from 28° to 36° of friction from 0.977 to 1.283, both within the ±0.02 to which the published figure can be read.</p>
+
+      <figure class="fig shot-fig" id="fig-sensitivity-dialog">
+        <div class="art"><img src="../../../assets/img/shots/sb-dialogo-sensibilidad.webp" alt="The Sensitivity Analysis dialog: the failure and the block, a table of variables with their ranges, and the number of intervals" loading="lazy" width="1470" height="960"></div>
+        <figcaption><span class="fignum">Figure 3.13.2</span> <span class="ui">Analysis → Sensitivity Analysis…</span>: the block, the variables with their ranges and the number of intervals. The analysis runs only in a deterministic project.</figcaption>
+      </figure>
+
+      <div class="note"><span class="label">In OGR SupraBlock</span><p>The chart plots every curve against the percentage of its range, so variables with different units share one axis; the table under it gives the values in the units of the project. A sweep can be saved with the project, and the window draws it again in its own language.</p></div>
+
+      <h2 id="references"><span class="secnum">3.13.5</span><span class="ht">References</span><a class="anchor" href="#references" aria-label="Link to this section">#</a></h2>
+      <ul class="refs">
+        <li><a href="../reference/bibliography.html#miller1988">Miller, S.M. (1988)</a>. Modeling shear strength at low normal stresses for enhanced rock slope engineering. In <em>Proceedings of the 39th Annual Highway Geology Symposium</em>, Salt Lake City, Utah, 346–356.</li>
+        <li><a href="../reference/bibliography.html#priest1993">Priest, S.D. (1993)</a>. <i>Discontinuity Analysis for Rock Engineering</i>. Chapman &amp; Hall, London.</li>
+      </ul>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Pages">
+<a class="prev" href="../../../docs/suprablock/theory/partial-factors.html"><span class="label">← Previous · 3.12</span><b>Design factor of safety and partial factors</b></a>
+<a class="next" href="../../../docs/suprablock/theory/probabilistic.html"><span class="label">3.14 · Next →</span><b>Probabilistic analysis</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/docs/suprablock/theory/sensitivity.html" target="_blank" rel="noopener">Edit this page ↗</a><a href="https://github.com/samuelsl27/OGR-SupraBlock/issues" target="_blank" rel="noopener">Report a problem ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="On this page">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">On this page</span><ul><li class="h2"><a href="#block-and-variables">3.13.1 The block and the variables</a></li><li class="h2"><a href="#sweep">3.13.2 The sweep</a></li><li class="h2"><a href="#crossings">3.13.3 Where the curve reaches the design factor of safety</a></li><li class="h2"><a href="#example-miller">3.13.4 Example: the height of a rough planar block</a></li><li class="h2"><a href="#references">3.13.5 References</a></li></ul><div class="cited"><span class="label">Code cited on this page</span><ul><li><a href="https://github.com/samuelsl27/OGR-SupraBlock/blob/4a5d52c2781ceb7fe34dd330324124ce06f28000/ogr_suprablock/core/sensitivity/sweep.py#L174-L192" target="_blank" rel="noopener">core/sensitivity/sweep.py</a><small>lines 174–192 · OGR SupraBlock 4a5d52c2781ceb7fe34dd330324124ce06f28000</small></li><li><a href="https://github.com/samuelsl27/OGR-SupraBlock/blob/4a5d52c2781ceb7fe34dd330324124ce06f28000/ogr_suprablock/core/sensitivity/sweep.py#L118-L133" target="_blank" rel="noopener">core/sensitivity/sweep.py</a><small>lines 118–133 · OGR SupraBlock 4a5d52c2781ceb7fe34dd330324124ce06f28000</small></li></ul></div><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Print this page</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Project</div><div class="v">OpenGeoRock · open-source geotechnical software</div></div>
+      <div><div class="k">Institution</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Available</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span> · SupraBlock <span data-v="suprablock">0.1.0</span></div></div>
+      <div><div class="k">Revision</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../index.html" aria-label="OpenGeoRock, home"><img src="../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Open-source geotechnical programs developed at the Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Language"><a href="../../../docs/suprablock/theory/sensitivity.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="../../../es/index.html" hreflang="es" lang="es">ES</a></span>
+      </div>
+      <div>
+        <h5 class="fam-key fam-materials"><a href="../../../products/materials.html">Materials</a></h5>
+        <ul><li><a href="../../../products/data.html">OGR Data</a></li></ul>
+        <h5 class="fam-key fam-limit-equilibrium mt-m"><a href="../../../products/limit-equilibrium.html">Limit equilibrium</a></h5>
+        <ul><li><a href="../../../products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5 class="fam-key fam-finite-elements"><a href="../../../products/finite-elements.html">Finite elements</a></h5>
+        <ul><li><a href="../../../products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="fam-key fam-blocks mt-m"><a href="../../../products/blocks.html">Wedges and blocks</a></h5>
+        <ul><li><a href="../../../products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Resources</h5>
+        <ul><li><a href="../../../docs/index.html">Documentation</a></li><li><a href="../../../download/index.html">Downloads</a></li><li><a href="../../../ai/index.html">AI &amp; MCP</a></li><li><a href="../../../examples/index.html">Examples</a></li><li><a href="../../../verification/index.html">Verification</a></li></ul>
+      </div>
+      <div>
+        <h5>Project</h5>
+        <ul><li><a href="../../../about/index.html">About</a></li><li><a href="../../../about/index.html#cite">How to cite</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Email</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · The OpenGeoRock programs are free software under AGPL-3.0-or-later, with no warranty of any kind.</span>
+      <span>Pre-release versions · revised 2026-12-08</span>
+    </div>
+  </div>
+  <div class="lang-hint" role="dialog" aria-label="Idioma" lang="es">
+    ¿Prefieres leer esta web en español?
+    <div class="row"><a class="btn sm primary go" href="../../../es/index.html">Ver en español</a><button class="btn sm" type="button" data-dismiss>No, gracias</button></div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>
