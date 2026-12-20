@@ -78,10 +78,10 @@ L = {
         "crumbs": "Breadcrumb", "pager": "Pages", "programs": "Programs", "soon": "In preparation",
         "download": "Download", "source": "Source code on GitHub", "os": {"windows": "Windows", "macos": "macOS", "linux": "Linux"},
         "program": "Program", "latest": "Latest", "latest_v": "Latest version", "latest_dl": "Download the latest version",
-        "first": "First release in preparation", "all_inst": "All installers and checksums",
+        "first": "No installers yet", "all_inst": "All installers and checksums",
         "from_src": "From the source code", "dev": "In development",
-        "no_inst": "No installers yet: it runs from the source code. Its first release will appear on its",
-        "rel_page": "releases page", "cited": "Code cited on this page", "lines": "lines", "empty": "In preparation.",
+        "no_inst": "It runs from its source code, the",
+        "rel_page": "development version on GitHub", "rel_tail": ", which is always the latest", "cited": "Code cited on this page", "lines": "lines", "empty": "In preparation.",
         "kind": {"setup": "Installer", "msi": "MSI package", "zip": "Portable ZIP", "pkg": "Installer package",
                  "dmg": "Disk image", "deb": "Debian · Ubuntu", "rpm": "Fedora · RHEL", "tar": "Portable archive"},
     },
@@ -94,10 +94,10 @@ L = {
         "crumbs": "Ruta de navegación", "pager": "Páginas", "programs": "Programas", "soon": "En preparación",
         "download": "Descargar", "source": "Código fuente en GitHub", "os": {"windows": "Windows", "macos": "macOS", "linux": "Linux"},
         "program": "Programa", "latest": "Última", "latest_v": "Última versión", "latest_dl": "Descargar la última versión",
-        "first": "Primera versión en preparación", "all_inst": "Todos los instaladores y sus sumas",
+        "first": "Aún sin instaladores", "all_inst": "Todos los instaladores y sus sumas",
         "from_src": "Desde el código fuente", "dev": "En desarrollo",
-        "no_inst": "Aún no tiene instaladores: funciona desde el código fuente. Su primera versión aparecerá en su",
-        "rel_page": "página de versiones", "cited": "Código citado en esta página", "lines": "líneas", "empty": "En preparación.",
+        "no_inst": "Funciona desde su código fuente, la",
+        "rel_page": "versión de desarrollo en GitHub", "rel_tail": ", que es siempre la más reciente", "cited": "Código citado en esta página", "lines": "líneas", "empty": "En preparación.",
         "kind": {"setup": "Instalador", "msi": "Paquete MSI", "zip": "ZIP portátil", "pkg": "Paquete instalador",
                  "dmg": "Imagen de disco", "deb": "Debian · Ubuntu", "rpm": "Fedora · RHEL", "tar": "Archivo portátil"},
     },
@@ -378,7 +378,7 @@ def latest_html(rel: str, key: str) -> str:
         return (ext_link(latest_url(key), f'{t["latest_dl"]} <span class="arrow">↗</span>', "btn primary") + "\n"
                 f'<a class="btn sm" href="{root}{localized("download/index.html", lang)}#{key}">{t["all_inst"]}</a>')
     return (f'<span class="btn primary locked" aria-disabled="true">{t["first"]}</span>\n'
-            f'<p>{t["no_inst"]} {ext_link(pr["repo"] + "/releases", t["rel_page"] + " ↗")}.</p>')
+            f'<p>{t["no_inst"]} {ext_link(pr["repo"], t["rel_page"] + " ↗")}{t["rel_tail"]}.</p>')
 
 
 def systems(key: str, lang: str) -> str:
@@ -432,7 +432,7 @@ def dlmatrix_html(rel: str) -> str:
                 row.append(f'<td data-os="{t["os"][o]}">{cell}</td>')
         else:
             row.append(f'<td class="latest-c" data-os="{t["latest"]}"><span class="btn sm locked" aria-disabled="true">{t["first"]}</span></td>')
-            row.append(f'<td class="none" colspan="3">{t["no_inst"]} {ext_link(pr["repo"] + "/releases", t["rel_page"] + " ↗")}.</td>')
+            row.append(f'<td class="none" colspan="3">{t["no_inst"]} {ext_link(pr["repo"], t["rel_page"] + " ↗")}{t["rel_tail"]}.</td>')
         out.append("".join(row) + "</tr>")
     out += ["</tbody>", "</table>", "</div>"]
     return "\n".join(out)
