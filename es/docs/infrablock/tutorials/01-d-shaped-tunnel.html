@@ -1,0 +1,402 @@
+<!doctype html>
+<html class="no-js" lang="es" data-root="../../../../">
+<head>
+<meta charset="utf-8">
+<title>Cuñas alrededor de un túnel en baúl — documentación de OGR InfraBlock</title>
+<meta name="description" content="Un primer análisis completo con OGR InfraBlock, construido desde un proyecto nuevo: el ejemplo resuelto de los apuntes de Hoek sobre inestabilidad estructuralmente controlada en túneles, una rampa en baúl de 7 m de ancho con un eje 180/15 en una roca con tres familias de juntas, sus seis cuñas, sus factores de seguridad y presiones de sostenimiento, comprobaciones a mano y los resultados publicados.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/es/docs/infrablock/tutorials/01-d-shaped-tunnel.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/infrablock/tutorials/01-d-shaped-tunnel.html">
+<link rel="alternate" hreflang="es" href="https://opengeorock.org/es/docs/infrablock/tutorials/01-d-shaped-tunnel.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/infrablock/tutorials/01-d-shaped-tunnel.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="Cuñas alrededor de un túnel en baúl — documentación de OGR InfraBlock">
+<meta property="og:description" content="Un primer análisis completo con OGR InfraBlock, construido desde un proyecto nuevo: el ejemplo resuelto de los apuntes de Hoek sobre inestabilidad estructuralmente controlada en túneles, una rampa en baúl de 7 m de ancho con un eje 180/15 en una roca con tres familias de juntas, sus seis cuñas, sus factores de seguridad y presiones de sostenimiento, comprobaciones a mano y los resultados publicados.">
+<meta property="og:url" content="https://opengeorock.org/es/docs/infrablock/tutorials/01-d-shaped-tunnel.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../../assets/css/docs.css">
+<link rel="stylesheet" href="../../../../assets/vendor/katex/katex.min.css">
+<script src="../../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio">
+      <img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Productos <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Productos · siete programas en cuatro familias</span><a class="label" href="../../../../es/products/index.html">Todos los productos →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col fam-materials">
+              <a class="fam-label fam-key" href="../../../../es/products/materials.html"><b>Materiales</b></a>
+              <a class="mega-item" href="../../../../es/products/data.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Disponible · 0.1.3</span></b><span class="d">Propiedades resistentes de rocas y suelos</span></span></a>
+              <a class="mega-shot" href="../../../../es/products/data.html" tabindex="-1"><img src="../../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, ajustes de laboratorio</p>
+            </div>
+            <div class="mega-col fam-limit-equilibrium">
+              <a class="fam-label fam-key" href="../../../../es/products/limit-equilibrium.html"><b>Equilibrio límite</b></a>
+              <a class="mega-item" href="../../../../es/products/slip2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Disponible · 0.1.549</span></b><span class="d">Estabilidad de taludes en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planificado</span></b><span class="d">Superficies de rotura en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-finite-elements">
+              <a class="fam-label fam-key" href="../../../../es/products/finite-elements.html"><b>Elementos finitos</b></a>
+              <a class="mega-item" href="../../../../es/products/fem2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">En desarrollo · 0.0.179</span></b><span class="d">Tensión, deformación y túneles en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planificado</span></b><span class="d">Elementos finitos en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-blocks">
+              <a class="fam-label fam-key" href="../../../../es/products/blocks.html"><b>Cuñas y bloques</b></a>
+              <a class="mega-item" href="../../../../es/products/suprablock.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="34" height="34"><span><b>OGR SupraBlock <span class="st live">Disponible · 0.1.0</span></b><span class="d">Rotura plana, en cuña y por vuelco en taludes de roca</span></span></a>
+              <a class="mega-item" href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">En desarrollo</span></b><span class="d">Cuñas alrededor de excavaciones subterráneas</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Últimas versiones</span>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Slip2D/releases/latest" target="_blank" rel="noopener"><span><b>OGR Slip2D</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Data/releases/latest" target="_blank" rel="noopener"><span><b>OGR Data</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-SupraBlock/releases/latest" target="_blank" rel="noopener"><span><b>OGR SupraBlock</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../../es/download/index.html">Todas las descargas <span>→</span></a></li>
+                <li><a href="../../../../es/ai/index.html">IA y servidor MCP <span>→</span></a></li>
+                <li><a href="../../../../es/docs/index.html">Documentación por programa <span>→</span></a></li>
+                <li><a href="../../../../es/verification/index.html">Verificación <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+      <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+      <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+      <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+      <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+      <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/infrablock/tutorials/01-d-shaped-tunnel.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/infrablock/tutorials/01-d-shaped-tunnel.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock en GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Principal (móvil)">
+    <span class="label fam-key fam-materials">Materiales</span>
+    <a href="../../../../es/products/data.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label fam-key fam-limit-equilibrium">Equilibrio límite</span>
+    <a href="../../../../es/products/slip2d.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label fam-key fam-finite-elements">Elementos finitos</span>
+    <a href="../../../../es/products/fem2d.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.179</small></a>
+    <span class="label fam-key fam-blocks">Cuñas y bloques</span>
+    <a href="../../../../es/products/suprablock.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="28" height="28">OGR SupraBlock<small>0.1.0</small></a>
+    <a href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>En desarrollo</small></a>
+    <span class="label">Recursos</span>
+    <a href="../../../../es/products/index.html" data-nav="products">Todos los productos</a>
+    <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+    <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+    <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+    <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+    <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+    <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/infrablock/tutorials/01-d-shaped-tunnel.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/infrablock/tutorials/01-d-shaped-tunnel.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Buscar en la documentación  /" aria-label="Buscar en la documentación" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programas"><a href="../../../../es/docs/data/index.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../../es/docs/slip2d/index.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><span class="soon" title="En preparación"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>En preparación</small></span><a href="../../../../es/docs/suprablock/index.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>0.1.0</small></a><a href="../../../../es/docs/infrablock/index.html" aria-current="true"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
+<nav class="doc-nav" aria-label="Documentación">
+<a class="home" href="../../../../es/docs/infrablock/index.html"><span class="mk" aria-hidden="true">IB</span> OGR InfraBlock</a>
+<span class="prog-links"><a href="https://github.com/samuelsl27/OGR-InfraBlock" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span>
+<details open><summary>1 · Primeros pasos</summary><ul>
+<li><a href="../../../../es/docs/infrablock/getting-started/installation.html"><span class="n">1.1</span><span>Instalación</span></a></li>
+<li><a href="../../../../es/docs/infrablock/getting-started/quick-start.html"><span class="n">1.2</span><span>Inicio rápido</span></a></li>
+<li><a href="../../../../es/docs/infrablock/getting-started/interface.html"><span class="n">1.3</span><span>La interfaz</span></a></li>
+</ul></details>
+<details open><summary>2 · Guía de usuario</summary><ul>
+<li><a href="../../../../es/docs/infrablock/user-guide/project-settings.html"><span class="n">2.1</span><span>Ajustes del proyecto</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/section.html"><span class="n">2.2</span><span>La sección de la excavación</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/excavation.html"><span class="n">2.3</span><span>La excavación</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/joints.html"><span class="n">2.4</span><span>Juntas</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/wedges.html"><span class="n">2.5</span><span>Calcular y leer las cuñas</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/scaling-filters.html"><span class="n">2.6</span><span>Escalado y filtros</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/water.html"><span class="n">2.7</span><span>Presión de agua</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/field-stress.html"><span class="n">2.8</span><span>Tensiones in situ</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/support.html"><span class="n">2.9</span><span>Sostenimiento</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/probabilistic.html"><span class="n">2.10</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/tunnel-orientation.html"><span class="n">2.11</span><span>Orientación del túnel</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/report-export.html"><span class="n">2.12</span><span>Informe y exportación</span></a></li>
+</ul></details>
+<details open><summary>3 · Manual de teoría</summary><ul>
+<li><a href="../../../../es/docs/infrablock/theory/orientation.html"><span class="n">3.1</span><span>Orientaciones, ejes y proyección estereográfica</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/block-theory.html"><span class="n">3.2</span><span>Teoría de bloques: códigos y pirámides de juntas</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/perimeter-wedges.html"><span class="n">3.3</span><span>Cuñas de perímetro</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/end-wedges.html"><span class="n">3.4</span><span>Cuñas de frente</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/truncation-scaling.html"><span class="n">3.5</span><span>Tamaño de la cuña: truncamiento y escalado</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/equilibrium.html"><span class="n">3.6</span><span>Equilibrio, modos de rotura y factor de seguridad</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/joint-strength.html"><span class="n">3.7</span><span>Resistencia al corte de las juntas</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/water.html"><span class="n">3.8</span><span>Presión de agua en las juntas</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/field-stress.html"><span class="n">3.9</span><span>Tensiones in situ</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/support.html"><span class="n">3.10</span><span>Sostenimiento: bulones, gunita y presiones</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/partial-factors.html"><span class="n">3.11</span><span>Coeficientes parciales y normas de diseño</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/probabilistic.html"><span class="n">3.12</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/tunnel-orientation.html"><span class="n">3.13</span><span>Orientación del eje del túnel</span></a></li>
+</ul></details>
+<details open><summary>4 · Verificación</summary><ul>
+<li><a href="../../../../es/docs/infrablock/verification/methodology.html"><span class="n">4.1</span><span>Cómo se verifica OGR InfraBlock</span></a></li>
+<li><a href="../../../../es/docs/infrablock/verification/benchmarks.html"><span class="n">4.2</span><span>Casos de verificación</span></a></li>
+<li><a href="../../../../es/docs/infrablock/verification/independent-review.html"><span class="n">4.3</span><span>Revisión independiente (Revisión 01)</span></a></li>
+<li><a href="../../../../es/docs/infrablock/verification/known-limitations.html"><span class="n">4.4</span><span>Limitaciones conocidas</span></a></li>
+</ul></details>
+<details open><summary>5 · Referencia</summary><ul>
+<li><a href="../../../../es/docs/infrablock/reference/mcp.html"><span class="n">5.1</span><span>Servidor MCP</span></a></li>
+<li><a href="../../../../es/docs/infrablock/reference/python-api.html"><span class="n">5.2</span><span>API de Python</span></a></li>
+<li><a href="../../../../es/docs/infrablock/reference/file-format.html"><span class="n">5.3</span><span>El archivo de proyecto (.ogrib)</span></a></li>
+<li><a href="../../../../es/docs/infrablock/reference/notation.html"><span class="n">5.4</span><span>Notación</span></a></li>
+<li><a href="../../../../es/docs/infrablock/reference/bibliography.html"><span class="n">5.5</span><span>Bibliografía</span></a></li>
+</ul></details>
+<details open><summary>Tutoriales</summary><ul>
+<li><a class="nonum" href="../../../../es/docs/infrablock/tutorials/01-d-shaped-tunnel.html" aria-current="page"><span>Cuñas alrededor de un túnel en baúl</span></a><ol class="subs"><li><a href="#problem"><span class="n">1</span><span>El problema</span></a></li><li><a href="#new-project"><span class="n">2</span><span>Un proyecto nuevo</span></a></li><li><a href="#section"><span class="n">3</span><span>La sección</span></a></li><li><a href="#axis"><span class="n">4</span><span>El eje y los pesos específicos</span></a></li><li><a href="#joints"><span class="n">5</span><span>Las juntas</span></a></li><li><a href="#results"><span class="n">6</span><span>Las cuñas</span></a></li><li><a href="#wedge-information"><span class="n">7</span><span>Todos los datos de todas las cuñas</span></a></li><li><a href="#checks"><span class="n">8</span><span>Comprobación a mano de los resultados</span></a></li><li><a href="#published"><span class="n">9</span><span>Comparación con los resultados publicados</span></a></li><li><a href="#design"><span class="n">10</span><span>Un factor de seguridad de diseño</span></a></li><li><a href="#what-next"><span class="n">11</span><span>Qué dicen los resultados</span></a></li><li><a href="#references"><span class="n">12</span><span>Referencias</span></a></li></ol></li>
+<li><a class="nonum" href="../../../../es/docs/infrablock/tutorials/02-tunnel-orientation.html"><span>Elegir la dirección del túnel</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/infrablock/tutorials/03-roof-support.html"><span>Sostener las cuñas</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/infrablock/tutorials/04-in-situ-stress.html"><span>La sujeción de las cuñas por las tensiones in situ</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contenido</button>
+<nav class="crumbs label" aria-label="Ruta de navegación"><a href="../../../../es/docs/index.html">Documentación</a><span aria-hidden="true">/</span><a href="../../../../es/docs/infrablock/index.html">OGR InfraBlock</a><span aria-hidden="true">/</span><span>Tutoriales</span></nav>
+<div class="chapter label">Tutoriales</div>
+<h1>Cuñas alrededor de un túnel en baúl</h1>
+<div class="meta label"><span>Válido para OGR InfraBlock <span data-v="infrablock"></span></span><span class="meta-links"><a href="https://github.com/samuelsl27/OGR-InfraBlock" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <!-- h1: Wedges around a D-shaped tunnel -->
+      <p class="lede">En este tutorial se construye un modelo a partir de un proyecto vacío y se leen todos los resultados que da el programa. El caso es el ejemplo resuelto del capítulo sobre inestabilidad estructuralmente controlada en túneles de <a class="cite" href="../reference/bibliography.html#hoek2007">Hoek (2007)</a>: una rampa en baúl de 7 m de ancho y 6.7 m de alto, con el eje inclinado 15° hacia el sur, en una roca cortada por tres familias de juntas. Tres de las seis cuñas se pueden comprobar a mano, y las cuatro cuñas de perímetro se pueden comparar con los resultados que publica Hoek. Lleva unos quince minutos. El <a href="04-in-situ-stress.html">tutorial 4</a> y el <a href="03-roof-support.html">tutorial 3</a> continúan con las tensiones in situ y el sostenimiento del mismo ejemplo.</p>
+
+      <h2 id="problem"><span class="secnum">1</span><span class="ht">El problema</span><a class="anchor" href="#problem" aria-label="Enlace a esta sección">#</a></h2>
+      <figure class="tbl" id="tbl-data">
+        <figcaption><span class="fignum">Tabla 1</span> Datos del modelo, tal como los da <a class="cite" href="../reference/bibliography.html#hoek2007">Hoek (2007)</a>. El libro da cada familia de juntas con la dispersión de su buzamiento y su dirección de buzamiento (±4°/±12°, ±8°/±10°, ±6°/±15°); el análisis determinista usa los valores medios.</figcaption>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>Elemento</th><th>Valor</th></tr></thead>
+          <tbody>
+            <tr><td>Sección</td><td>En baúl: 7 m de ancho, hastiales verticales de 3.2 m de alto, bóveda semicircular de 3.5 m de radio (altura 6.7 m)</td></tr>
+            <tr><td>Eje</td><td>dirección 180°, inmersión 15°</td></tr>
+            <tr><td>Junta 1</td><td>buzamiento 70°, dirección de buzamiento 036°</td></tr>
+            <tr><td>Junta 2</td><td>buzamiento 85°, dirección de buzamiento 144°</td></tr>
+            <tr><td>Junta 3</td><td>buzamiento 55°, dirección de buzamiento 262°</td></tr>
+            <tr><td>Resistencia de las juntas</td><td>Mohr-Coulomb, <span class="m" data-tex="c = 0"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">c = 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span><!--/k--></span>, <span class="m" data-tex="\phi = 30^\circ"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mo>=</mo><msup><mn>30</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">\phi = 30^\circ</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">ϕ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6741em;"></span><span class="mord">3</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6741em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span></span><!--/k--></span>, sin resistencia a tracción, sin agua</td></tr>
+            <tr><td>Roca</td><td>2.7 t/m³, es decir, 26.478 kN/m³</td></tr>
+          </tbody>
+        </table></div>
+      </figure>
+      <p>El modelo, tal como queda guardado al final del tutorial: <a href="../../../../assets/models/infrablock-01-d-shaped-tunnel.ogrib" download>01-d-shaped-tunnel.ogrib</a>.</p>
+
+      <h2 id="new-project"><span class="secnum">2</span><span class="ht">Un proyecto nuevo</span><a class="anchor" href="#new-project" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Arranca OGR InfraBlock, o elige <span class="ui">File → New</span> (<kbd>Ctrl</kbd>+<kbd>N</kbd>). Se abre un proyecto nuevo con una sección circular, tres juntas de 45° y una propiedad de junta por defecto, y el programa calcula sus cuñas en el acto. Los pasos siguientes sustituyen todo eso.</p>
+      <figure class="fig shot-fig" id="fig-step-1">
+        <div class="art"><img src="../../../../assets/img/shots/ib-paso-01-proyecto-nuevo.webp" alt="La ventana principal de OGR InfraBlock con un proyecto nuevo: una sección circular en la vista Opening Section, el panel Tunnel Axis y, a la derecha, el panel Wedges" width="1600" height="960" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 1</span> Un proyecto nuevo: la sección circular de la plantilla por defecto, el panel Tunnel Axis y el panel Wedges.</figcaption>
+      </figure>
+
+      <h2 id="section"><span class="secnum">3</span><span class="ht">La sección</span><a class="anchor" href="#section" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Elige <span class="ui">Geometry → Section Template...</span>. En <span class="ui">Template</span> escoge <span class="ui">D-shaped</span> y pon <span class="ui">Width</span> 7 m y <span class="ui">Height of the walls</span> 3.2 m, con el centro en el origen. La plantilla dibuja la bóveda con el número de <span class="ui">Segments of a full circle</span> (40 por defecto), así que la sección tiene 23 vértices; su área es de 41.56 m² y su perímetro, de 24.38 m.</p>
+      <figure class="fig shot-fig" id="fig-step-2a">
+        <div class="art"><img src="../../../../assets/img/shots/ib-paso-02-dialogo-plantilla-de-seccion.webp" alt="El diálogo Section Template con su lista de plantillas y sus dimensiones" width="596" height="489" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2</span> El diálogo <span class="ui">Section Template</span>.</figcaption>
+      </figure>
+      <figure class="fig shot-fig" id="fig-step-2b">
+        <div class="art"><img src="../../../../assets/img/shots/ib-paso-02-seccion-en-d.webp" alt="La sección en baúl, de 7 m de ancho, en la vista Opening Section" width="1600" height="960" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 3</span> La sección en baúl en la vista <span class="ui">Opening Section</span>. Sus ejes locales son <span class="m" data-tex="X"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi></mrow><annotation encoding="application/x-tex">X</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span></span></span></span><!--/k--></span> hacia la derecha e <span class="m" data-tex="Y"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi></mrow><annotation encoding="application/x-tex">Y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">Y</span></span></span></span><!--/k--></span> hacia arriba, vistos desde el frente cercano del túnel.</figcaption>
+      </figure>
+
+      <h2 id="axis"><span class="secnum">4</span><span class="ht">El eje y los pesos específicos</span><a class="anchor" href="#axis" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Abre <span class="ui">Analysis → Input Data...</span> (<kbd>Ctrl</kbd>+<kbd>D</kbd>). En la pestaña <span class="ui">General</span> pon <span class="ui">Trend</span> 180° y <span class="ui">Plunge</span> 15°, y el peso específico de la roca (<span class="ui">Rock</span>) en 26.477955 kN/m³ (2.7 t/m³ por 9.80665 m/s²). Deja desmarcados la longitud, la fuerza sísmica y el tamaño mínimo de cuña: el túnel es infinitamente largo y cuentan todas las cuñas. La dirección y la inmersión también se pueden escribir en el panel <span class="ui">Tunnel Axis</span>.</p>
+      <figure class="fig shot-fig" id="fig-step-3">
+        <div class="art"><img src="../../../../assets/img/shots/ib-paso-03-datos-eje-y-pesos.webp" alt="La pestaña General de Input Data: dirección 180°, inmersión 15°, longitud del túnel desmarcada, roca 26.477955 kN/m³, agua 9.81 kN/m³, fuerza sísmica y tamaño mínimo de cuña desmarcados" width="1600" height="673" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 4</span> <span class="ui">Input Data › General</span> con el eje y los pesos específicos del tutorial.</figcaption>
+      </figure>
+
+      <h2 id="joints"><span class="secnum">5</span><span class="ht">Las juntas</span><a class="anchor" href="#joints" aria-label="Enlace a esta sección">#</a></h2>
+      <p>En la pestaña <span class="ui">Joint Orientations</span> escribe las tres juntas de la <a class="xref" href="#tbl-data">Tabla 1</a>. La red estereográfica que hay junto a la tabla se actualiza mientras escribes: tres círculos máximos y el eje del túnel. Con tres juntas exactamente hay una sola terna, 1–2–3.</p>
+      <figure class="fig shot-fig" id="fig-step-4">
+        <div class="art"><img src="../../../../assets/img/shots/ib-paso-04-juntas-y-estereografica.webp" alt="La pestaña Joint Orientations con las tres juntas en la tabla y, en la red estereográfica, sus círculos máximos y el eje del túnel" width="1600" height="669" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 5</span> <span class="ui">Input Data › Joint Orientations</span>: la tabla de juntas y la red estereográfica.</figcaption>
+      </figure>
+      <p>Después, en <span class="ui">Joint Properties</span>, pon la propiedad por defecto en Mohr-Coulomb con <span class="ui">Cohesion</span> 0, <span class="ui">Friction Angle</span> 30° y <span class="ui">Tensile Strength</span> 0. Las tres juntas la usan.</p>
+      <figure class="fig shot-fig" id="fig-step-5">
+        <div class="art"><img src="../../../../assets/img/shots/ib-paso-05-propiedades-de-junta.webp" alt="La pestaña Joint Properties con Mohr-Coulomb, cohesión 0 y ángulo de rozamiento 30°" width="1600" height="669" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 6</span> <span class="ui">Input Data › Joint Properties</span>.</figcaption>
+      </figure>
+      <p>Pulsa <span class="ui">OK</span>. Con <span class="ui">Analysis → Auto Compute</span> activado (la opción por defecto), las cuñas se vuelven a calcular en el acto; si no, pulsa <kbd>F9</kbd>.</p>
+
+      <h2 id="results"><span class="secnum">6</span><span class="ht">Las cuñas</span><a class="anchor" href="#results" aria-label="Enlace a esta sección">#</a></h2>
+      <p>La <span class="ui">3D Wedge View</span> (<kbd>Ctrl</kbd>+<kbd>3</kbd>) muestra la excavación y sus cuñas en planta, perspectiva, alzado y perfil; el panel <span class="ui">Wedges</span> las lista con su factor de seguridad, su peso, la presión necesaria y el modo de rotura.</p>
+      <figure class="fig shot-fig" id="fig-step-6">
+        <div class="art"><img src="../../../../assets/img/shots/ib-paso-06-calcular-cunas-3d.webp" alt="La 3D Wedge View en cuatro paneles con el túnel en baúl y sus cuñas en color, y el panel Wedges con su lista" width="1600" height="960" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 7</span> Las cuñas del tutorial en los cuatro paneles de la <span class="ui">3D Wedge View</span>.</figcaption>
+      </figure>
+      <p>Cuatro de los ocho códigos de juntas forman una cuña de perímetro, y cada uno de los dos extremos tiene la suya; la <a class="xref" href="../theory/block-theory.html#tbl-hoek-pyramids">Tabla 3.2.1</a> explica qué pasa con los otros cuatro códigos. Los resultados, con el factor de seguridad de diseño por defecto, 1.0:</p>
+      <figure class="tbl" id="tbl-results">
+        <figcaption><span class="fignum">Tabla 2</span> Las cuñas del tutorial calculadas con OGR InfraBlock en el commit 221c156.</figcaption>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>Cuña</th><th>Modo de rotura</th><th class="n">FS</th><th class="n">Volumen (m³)</th><th class="n">Peso (kN)</th><th class="n">Presión para FS 1 (kPa)</th><th class="n">Altura del vértice (m)</th></tr></thead>
+          <tbody>
+            <tr><td>[1] Solera</td><td>Estable sin condiciones</td><td class="n">Estable</td><td class="n">67.356</td><td class="n">1783.5</td><td class="n">0</td><td class="n">6.109</td></tr>
+            <tr><td>[2] Hastial inferior derecho</td><td>Desliza por la intersección de las juntas 1 y 2</td><td class="n">0.363</td><td class="n">1.930</td><td class="n">51.1</td><td class="n">3.53</td><td class="n">1.051</td></tr>
+            <tr><td>[7] Hastial inferior izquierdo</td><td>Desliza sobre la junta 3</td><td class="n">0.404</td><td class="n">1.221</td><td class="n">32.3</td><td class="n">3.86</td><td class="n">0.939</td></tr>
+            <tr><td>[8] Techo</td><td>Cae</td><td class="n">0.000</td><td class="n">16.455</td><td class="n">435.7</td><td class="n">28.30</td><td class="n">3.685</td></tr>
+            <tr><td>[9] Frente cercano</td><td>Desliza sobre la junta 2</td><td class="n">0.051</td><td class="n">0.824</td><td class="n">21.8</td><td class="n">5.93</td><td class="n">0.542</td></tr>
+            <tr><td>[10] Frente lejano</td><td>Desliza por la intersección de las juntas 1 y 3</td><td class="n">1.358</td><td class="n">0.824</td><td class="n">21.8</td><td class="n">0</td><td class="n">0.542</td></tr>
+          </tbody>
+        </table></div>
+      </figure>
+      <p>El <span class="ui">Perimeter Support Designer</span> (<kbd>Ctrl</kbd>+<kbd>7</kbd>) dibuja las cuñas de perímetro sobre la sección, y la <span class="ui">Stereonet</span> (<kbd>Ctrl</kbd>+<kbd>2</kbd>) muestra las juntas con el eje. La vista <span class="ui">Opening Section</span> no dibuja cuñas: es la vista para editar la sección.</p>
+      <figure class="fig shot-fig" id="fig-step-7">
+        <div class="art"><img src="../../../../assets/img/shots/ib-paso-07-cunas-en-la-seccion.webp" alt="El Perimeter Support Designer con la sección en baúl y el contorno de las cuñas del techo, de la solera y de los dos hastiales inferiores" width="1600" height="960" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 8</span> Las cuñas de perímetro sobre la sección, en el <span class="ui">Perimeter Support Designer</span>.</figcaption>
+      </figure>
+      <figure class="fig shot-fig" id="fig-step-8">
+        <div class="art"><img src="../../../../assets/img/shots/ib-paso-08-estereografica-del-resultado.webp" alt="La vista Stereonet con los círculos máximos de las tres juntas, sus polos y el eje del túnel" width="1600" height="960" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 9</span> La vista <span class="ui">Stereonet</span> del modelo. La misma red, dibujada a partir de los datos del programa, es la <a class="xref" href="../theory/orientation.html#fig-stereonet">Figura 3.1.2</a>.</figcaption>
+      </figure>
+
+      <h2 id="wedge-information"><span class="secnum">7</span><span class="ht">Todos los datos de todas las cuñas</span><a class="anchor" href="#wedge-information" aria-label="Enlace a esta sección">#</a></h2>
+      <p><span class="ui">Analysis → Wedge Information...</span> abre una tabla con los datos de todas las cuñas: los cuatro del panel y, tras <span class="ui">Filter Wedge Info...</span>, cualquiera de los 24 campos, entre ellos las fuerzas, la dirección de deslizamiento y, para cada junta, su área, su persistencia, su longitud de traza, la fuerza normal y la resistencia al corte. <span class="ui">Copy</span> copia la tabla en el portapapeles para pegarla en una hoja de cálculo. El <span class="ui">Info Viewer</span> (<kbd>Ctrl</kbd>+<kbd>I</kbd>) muestra el informe del proyecto con sus datos de entrada y la misma tabla.</p>
+      <figure class="fig shot-fig" id="fig-step-9">
+        <div class="art"><img src="../../../../assets/img/shots/ib-paso-09-informacion-de-cunas.webp" alt="La ventana Wedge Information con todos los campos de las seis cuñas del tutorial" width="1600" height="1164" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 10</span> <span class="ui">Wedge Information</span> con todos sus campos.</figcaption>
+      </figure>
+      <figure class="fig shot-fig" id="fig-step-10">
+        <div class="art"><img src="../../../../assets/img/shots/ib-paso-10-info-viewer.webp" alt="El Info Viewer con el informe del proyecto: resumen, datos generales y tablas" width="1600" height="960" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 11</span> El informe en el <span class="ui">Info Viewer</span>.</figcaption>
+      </figure>
+
+      <h2 id="checks"><span class="secnum">8</span><span class="ht">Comprobación a mano de los resultados</span><a class="anchor" href="#checks" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Tres de las cuñas tienen un factor de seguridad en forma cerrada, lo que permite comprobar rápidamente el modelo y el programa.</p>
+      <p><strong>Deslizamiento sobre una junta.</strong> Una cuña que desliza sobre una sola junta de buzamiento <span class="m" data-tex="\psi"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ψ</mi></mrow><annotation encoding="application/x-tex">\psi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">ψ</span></span></span></span><!--/k--></span> solo por su peso, con <span class="m" data-tex="c = 0"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">c = 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span><!--/k--></span>, tiene <span class="m" data-tex="F = \tan\phi/\tan\psi"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mi>tan</mi><mo>⁡</mo><mi>ϕ</mi><mi mathvariant="normal">/</mi><mi>tan</mi><mo>⁡</mo><mi>ψ</mi></mrow><annotation encoding="application/x-tex">F = \tan\phi/\tan\psi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">tan</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">ϕ</span><span class="mord">/</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">tan</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">ψ</span></span></span></span><!--/k--></span> <a class="cite" href="../reference/bibliography.html#hoek1981">(Hoek y Bray, 1981)</a>, sea cual sea su tamaño. Para la [7], sobre la junta 3, <span class="m" data-tex="\tan 30^\circ/\tan 55^\circ = 0.5774/1.4281 = 0.4043"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>tan</mi><mo>⁡</mo><msup><mn>30</mn><mo>∘</mo></msup><mi mathvariant="normal">/</mi><mi>tan</mi><mo>⁡</mo><msup><mn>55</mn><mo>∘</mo></msup><mo>=</mo><mn>0.5774</mn><mi mathvariant="normal">/</mi><mn>1.4281</mn><mo>=</mo><mn>0.4043</mn></mrow><annotation encoding="application/x-tex">\tan 30^\circ/\tan 55^\circ = 0.5774/1.4281 = 0.4043</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">tan</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6741em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span><span class="mord">/</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">tan</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">5</span><span class="mord"><span class="mord">5</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6741em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.5774/1.4281</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.4043</span></span></span></span><!--/k--></span>; para la [9], sobre la junta 2, <span class="m" data-tex="\tan 30^\circ/\tan 85^\circ = 0.5774/11.430 = 0.0505"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>tan</mi><mo>⁡</mo><msup><mn>30</mn><mo>∘</mo></msup><mi mathvariant="normal">/</mi><mi>tan</mi><mo>⁡</mo><msup><mn>85</mn><mo>∘</mo></msup><mo>=</mo><mn>0.5774</mn><mi mathvariant="normal">/</mi><mn>11.430</mn><mo>=</mo><mn>0.0505</mn></mrow><annotation encoding="application/x-tex">\tan 30^\circ/\tan 85^\circ = 0.5774/11.430 = 0.0505</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">tan</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6741em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span><span class="mord">/</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">tan</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">8</span><span class="mord"><span class="mord">5</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6741em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.5774/11.430</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.0505</span></span></span></span><!--/k--></span>. Las dos coinciden con la <a class="xref" href="#tbl-results">Tabla 2</a>, y las direcciones de deslizamiento que da el programa, 262/55 y 144/85, son los vectores de buzamiento de esas juntas.</p>
+      <p><strong>Caída.</strong> La cuña del techo se separa de las tres juntas, así que, sin resistencia a tracción, nada la sujeta y <span class="m" data-tex="F = 0"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F = 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span><!--/k--></span>. La presión que la sostiene con <span class="m" data-tex="F_d"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>d</mi></msub></mrow><annotation encoding="application/x-tex">F_d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">d</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span> es su peso dividido por la proyección horizontal de su cara expuesta, multiplicado por <span class="m" data-tex="F_d"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>d</mi></msub></mrow><annotation encoding="application/x-tex">F_d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">d</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span>: <span class="m" data-tex="435.7/15.40 = 28.30"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>435.7</mn><mi mathvariant="normal">/</mi><mn>15.40</mn><mo>=</mo><mn>28.30</mn></mrow><annotation encoding="application/x-tex">435.7/15.40 = 28.30</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">435.7/15.40</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">28.30</span></span></span></span><!--/k--></span> kPa (<a class="xref" href="../theory/equilibrium.html#required-pressure">Sección 3.6.5</a>).</p>
+      <p>Las dos cuñas que deslizan sobre dos juntas necesitan el análisis de cuñas de la <a class="xref" href="../theory/equilibrium.html#normal-forces">Sección 3.6.3</a>. Sus factores de seguridad, como todos los demás resultados de la tabla, los reprodujo una implementación independiente en la revisión del programa, con diferencias del orden de 10⁻¹³ en las cuñas de perímetro y de menos de 8 × 10⁻⁴ en el volumen de las cuñas de frente, cuyo triángulo OGR InfraBlock encuentra algo mayor (<a href="../verification/benchmarks.html">Casos de referencia</a>).</p>
+
+      <h2 id="published"><span class="secnum">9</span><span class="ht">Comparación con los resultados publicados</span><a class="anchor" href="#published" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Hoek da las cuatro cuñas de perímetro del ejemplo en una tabla y en su figura 2, calculadas con un programa de la época. El libro no considera las cuñas de frente.</p>
+      <figure class="tbl" id="tbl-published">
+        <figcaption><span class="fignum">Tabla 3</span> Las cuñas de perímetro del ejemplo: los valores publicados por <a class="cite" href="../reference/bibliography.html#hoek2007">Hoek (2007)</a> y los de OGR InfraBlock en el commit 221c156. Pesos en toneladas (kN divididos por 9.80665). La tabla y la figura 2 del libro dan pesos algo distintos; se muestran los dos.</figcaption>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>Cuña</th><th>Modo de rotura (libro)</th><th class="n">Peso, tabla del libro (t)</th><th class="n">Peso, figura del libro (t)</th><th class="n">Peso, programa (t)</th><th class="n">FS, libro</th><th class="n">FS, programa</th></tr></thead>
+          <tbody>
+            <tr><td>Techo [8]</td><td>Cae</td><td class="n">44.2</td><td class="n">44.4</td><td class="n">44.43</td><td class="n">0</td><td class="n">0.000</td></tr>
+            <tr><td>Hastial derecho [2]</td><td>Desliza sobre J1/J2</td><td class="n">5.2</td><td class="n">5.2</td><td class="n">5.21</td><td class="n">0.36 (figura: 0.37)</td><td class="n">0.363</td></tr>
+            <tr><td>Hastial izquierdo [7]</td><td>Desliza sobre J3</td><td class="n">3.6</td><td class="n">3.3</td><td class="n">3.30</td><td class="n">0.40</td><td class="n">0.404</td></tr>
+            <tr><td>Solera [1]</td><td>Estable</td><td class="n">182</td><td class="n">181</td><td class="n">181.86</td><td class="n">∞</td><td class="n">Estable</td></tr>
+          </tbody>
+        </table></div>
+      </figure>
+      <p>Los modos de rotura y los factores de seguridad coinciden, y también los pesos de la figura 2 del libro, hasta la cifra que da; la tabla del libro redondea de otra manera la cuña del techo y da 3.6 t para la cuña izquierda, donde su propia figura da 3.3 t.</p>
+
+      <h2 id="design"><span class="secnum">10</span><span class="ht">Un factor de seguridad de diseño</span><a class="anchor" href="#design" aria-label="Enlace a esta sección">#</a></h2>
+      <p>En <span class="ui">Analysis → Project Settings...</span> (<kbd>Ctrl</kbd>+<kbd>J</kbd>), en la página <span class="ui">Design</span>, pon <span class="ui">Design factor of safety</span> en 1.5. Las presiones necesarias pasan a ser 42.45 kPa para la cuña del techo, 9.05 kPa para la del frente cercano, 7.10 kPa y 6.31 kPa para las de los hastiales inferiores y 0.33 kPa para la del frente lejano, cuyo factor de seguridad de 1.358 queda ahora por debajo del valor de diseño. Los factores de seguridad no cambian, porque no dependen del valor de diseño. El <a href="03-roof-support.html">tutorial 3</a> diseña los bulones y la gunita para estas presiones.</p>
+
+      <h2 id="what-next"><span class="secnum">11</span><span class="ht">Qué dicen los resultados</span><a class="anchor" href="#what-next" aria-label="Enlace a esta sección">#</a></h2>
+      <p>La cuña que importa es la del techo: 16.5 m³ y 436 kN que caen en cuanto la excavación los deja al descubierto, con el vértice 3.7 m por encima de la clave. Las cuñas de los hastiales son pequeñas y deslizan, y la del frente cercano es pequeña, pero desliza sobre una junta que buza 85° y apenas se sostiene. La cuña de la solera está encajada en su alojamiento y es estable. El <a href="02-tunnel-orientation.html">tutorial 2</a> estudia si otra dirección del túnel formaría cuñas más pequeñas.</p>
+
+      <div class="note warn"><span class="label">Criterio de ingeniería</span><p>El análisis supone juntas continuas y roca rígida; las cuñas reales suelen ser más pequeñas (<a class="xref" href="../theory/truncation-scaling.html">Sección 3.5</a>). Los resultados son los de un bloque posible, y hay que contrastarlos con la geología y con un cálculo independiente antes de basar en ellos un diseño.</p></div>
+
+      <h2 id="references"><span class="secnum">12</span><span class="ht">Referencias</span><a class="anchor" href="#references" aria-label="Enlace a esta sección">#</a></h2>
+      <ul class="refs">
+        <li><a href="../reference/bibliography.html#hoek1981">Hoek, E. and Bray, J. W. (1981)</a>. <i>Rock slope engineering</i>, 3rd ed.</li>
+        <li><a href="../reference/bibliography.html#hoek2007">Hoek, E. (2007)</a>. <i>Practical rock engineering</i>, chapter "Structurally controlled instability in tunnels".</li>
+      </ul>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Páginas">
+<a class="prev" href="../../../../es/docs/infrablock/reference/bibliography.html"><span class="label">← Anterior · 5.5</span><b>Bibliografía</b></a>
+<a class="next" href="../../../../es/docs/infrablock/tutorials/02-tunnel-orientation.html"><span class="label">Siguiente →</span><b>Elegir la dirección del túnel</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/es/docs/infrablock/tutorials/01-d-shaped-tunnel.html" target="_blank" rel="noopener">Editar esta página ↗</a><a href="https://github.com/samuelsl27/OGR-InfraBlock/issues" target="_blank" rel="noopener">Informar de un problema ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="En esta página">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">En esta página</span><ul><li class="h2"><a href="#problem">1 El problema</a></li><li class="h2"><a href="#new-project">2 Un proyecto nuevo</a></li><li class="h2"><a href="#section">3 La sección</a></li><li class="h2"><a href="#axis">4 El eje y los pesos específicos</a></li><li class="h2"><a href="#joints">5 Las juntas</a></li><li class="h2"><a href="#results">6 Las cuñas</a></li><li class="h2"><a href="#wedge-information">7 Todos los datos de todas las cuñas</a></li><li class="h2"><a href="#checks">8 Comprobación a mano de los resultados</a></li><li class="h2"><a href="#published">9 Comparación con los resultados publicados</a></li><li class="h2"><a href="#design">10 Un factor de seguridad de diseño</a></li><li class="h2"><a href="#what-next">11 Qué dicen los resultados</a></li><li class="h2"><a href="#references">12 Referencias</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Imprimir esta página</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Proyecto</div><div class="v">OpenGeoRock · software geotécnico de código abierto</div></div>
+      <div><div class="k">Institución</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Disponibles</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span> · SupraBlock <span data-v="suprablock">0.1.0</span></div></div>
+      <div><div class="k">Revisión</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio"><img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Programas de geotecnia de código abierto, desarrollados en la Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/infrablock/tutorials/01-d-shaped-tunnel.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/infrablock/tutorials/01-d-shaped-tunnel.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      </div>
+      <div>
+        <h5 class="fam-key fam-materials"><a href="../../../../es/products/materials.html">Materiales</a></h5>
+        <ul><li><a href="../../../../es/products/data.html">OGR Data</a></li></ul>
+        <h5 class="fam-key fam-limit-equilibrium mt-m"><a href="../../../../es/products/limit-equilibrium.html">Equilibrio límite</a></h5>
+        <ul><li><a href="../../../../es/products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5 class="fam-key fam-finite-elements"><a href="../../../../es/products/finite-elements.html">Elementos finitos</a></h5>
+        <ul><li><a href="../../../../es/products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="fam-key fam-blocks mt-m"><a href="../../../../es/products/blocks.html">Cuñas y bloques</a></h5>
+        <ul><li><a href="../../../../es/products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../../es/products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Recursos</h5>
+        <ul><li><a href="../../../../es/docs/index.html">Documentación</a></li><li><a href="../../../../es/download/index.html">Descargas</a></li><li><a href="../../../../es/ai/index.html">IA y MCP</a></li><li><a href="../../../../es/examples/index.html">Ejemplos</a></li><li><a href="../../../../es/verification/index.html">Verificación</a></li></ul>
+      </div>
+      <div>
+        <h5>Proyecto</h5>
+        <ul><li><a href="../../../../es/about/index.html">El proyecto</a></li><li><a href="../../../../es/about/index.html#cite">Cómo citar</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Correo</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · Los programas de OpenGeoRock son software libre (licencia AGPL-3.0 o posterior) y se distribuyen sin ninguna garantía.</span>
+      <span>Versiones preliminares · revisión del 2026-12-08</span>
+    </div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>

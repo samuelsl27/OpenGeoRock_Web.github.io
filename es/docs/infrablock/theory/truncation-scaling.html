@@ -1,0 +1,388 @@
+<!doctype html>
+<html class="no-js" lang="es" data-root="../../../../">
+<head>
+<meta charset="utf-8">
+<title>Tamaño de las cuñas: truncamiento y escalado — documentación de OGR InfraBlock</title>
+<meta name="description" content="Cómo limita OGR InfraBlock el tamaño de las cuñas mayores: las superficies del terreno y de truncamiento y los planos de frente que las cortan, el escalado de una cuña a las longitudes de traza, persistencias, volumen, peso, área, altura de vértice o longitud observados en el terreno, los casos homotético y de cara curva, y la longitud finita del túnel.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/es/docs/infrablock/theory/truncation-scaling.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/infrablock/theory/truncation-scaling.html">
+<link rel="alternate" hreflang="es" href="https://opengeorock.org/es/docs/infrablock/theory/truncation-scaling.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/infrablock/theory/truncation-scaling.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="Tamaño de las cuñas: truncamiento y escalado — documentación de OGR InfraBlock">
+<meta property="og:description" content="Cómo limita OGR InfraBlock el tamaño de las cuñas mayores: las superficies del terreno y de truncamiento y los planos de frente que las cortan, el escalado de una cuña a las longitudes de traza, persistencias, volumen, peso, área, altura de vértice o longitud observados en el terreno, los casos homotético y de cara curva, y la longitud finita del túnel.">
+<meta property="og:url" content="https://opengeorock.org/es/docs/infrablock/theory/truncation-scaling.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../../assets/css/docs.css">
+<link rel="stylesheet" href="../../../../assets/vendor/katex/katex.min.css">
+<script src="../../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio">
+      <img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Productos <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Productos · siete programas en cuatro familias</span><a class="label" href="../../../../es/products/index.html">Todos los productos →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col fam-materials">
+              <a class="fam-label fam-key" href="../../../../es/products/materials.html"><b>Materiales</b></a>
+              <a class="mega-item" href="../../../../es/products/data.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Disponible · 0.1.3</span></b><span class="d">Propiedades resistentes de rocas y suelos</span></span></a>
+              <a class="mega-shot" href="../../../../es/products/data.html" tabindex="-1"><img src="../../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, ajustes de laboratorio</p>
+            </div>
+            <div class="mega-col fam-limit-equilibrium">
+              <a class="fam-label fam-key" href="../../../../es/products/limit-equilibrium.html"><b>Equilibrio límite</b></a>
+              <a class="mega-item" href="../../../../es/products/slip2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Disponible · 0.1.549</span></b><span class="d">Estabilidad de taludes en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planificado</span></b><span class="d">Superficies de rotura en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-finite-elements">
+              <a class="fam-label fam-key" href="../../../../es/products/finite-elements.html"><b>Elementos finitos</b></a>
+              <a class="mega-item" href="../../../../es/products/fem2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">En desarrollo · 0.0.179</span></b><span class="d">Tensión, deformación y túneles en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planificado</span></b><span class="d">Elementos finitos en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-blocks">
+              <a class="fam-label fam-key" href="../../../../es/products/blocks.html"><b>Cuñas y bloques</b></a>
+              <a class="mega-item" href="../../../../es/products/suprablock.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="34" height="34"><span><b>OGR SupraBlock <span class="st live">Disponible · 0.1.0</span></b><span class="d">Rotura plana, en cuña y por vuelco en taludes de roca</span></span></a>
+              <a class="mega-item" href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">En desarrollo</span></b><span class="d">Cuñas alrededor de excavaciones subterráneas</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Últimas versiones</span>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Slip2D/releases/latest" target="_blank" rel="noopener"><span><b>OGR Slip2D</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Data/releases/latest" target="_blank" rel="noopener"><span><b>OGR Data</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-SupraBlock/releases/latest" target="_blank" rel="noopener"><span><b>OGR SupraBlock</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../../es/download/index.html">Todas las descargas <span>→</span></a></li>
+                <li><a href="../../../../es/ai/index.html">IA y servidor MCP <span>→</span></a></li>
+                <li><a href="../../../../es/docs/index.html">Documentación por programa <span>→</span></a></li>
+                <li><a href="../../../../es/verification/index.html">Verificación <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+      <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+      <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+      <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+      <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+      <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/infrablock/theory/truncation-scaling.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/infrablock/theory/truncation-scaling.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock en GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Principal (móvil)">
+    <span class="label fam-key fam-materials">Materiales</span>
+    <a href="../../../../es/products/data.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label fam-key fam-limit-equilibrium">Equilibrio límite</span>
+    <a href="../../../../es/products/slip2d.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label fam-key fam-finite-elements">Elementos finitos</span>
+    <a href="../../../../es/products/fem2d.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.179</small></a>
+    <span class="label fam-key fam-blocks">Cuñas y bloques</span>
+    <a href="../../../../es/products/suprablock.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="28" height="28">OGR SupraBlock<small>0.1.0</small></a>
+    <a href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>En desarrollo</small></a>
+    <span class="label">Recursos</span>
+    <a href="../../../../es/products/index.html" data-nav="products">Todos los productos</a>
+    <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+    <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+    <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+    <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+    <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+    <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/infrablock/theory/truncation-scaling.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/infrablock/theory/truncation-scaling.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Buscar en la documentación  /" aria-label="Buscar en la documentación" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programas"><a href="../../../../es/docs/data/index.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../../es/docs/slip2d/index.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><span class="soon" title="En preparación"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>En preparación</small></span><a href="../../../../es/docs/suprablock/index.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>0.1.0</small></a><a href="../../../../es/docs/infrablock/index.html" aria-current="true"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
+<nav class="doc-nav" aria-label="Documentación">
+<a class="home" href="../../../../es/docs/infrablock/index.html"><span class="mk" aria-hidden="true">IB</span> OGR InfraBlock</a>
+<span class="prog-links"><a href="https://github.com/samuelsl27/OGR-InfraBlock" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span>
+<details open><summary>1 · Primeros pasos</summary><ul>
+<li><a href="../../../../es/docs/infrablock/getting-started/installation.html"><span class="n">1.1</span><span>Instalación</span></a></li>
+<li><a href="../../../../es/docs/infrablock/getting-started/quick-start.html"><span class="n">1.2</span><span>Inicio rápido</span></a></li>
+<li><a href="../../../../es/docs/infrablock/getting-started/interface.html"><span class="n">1.3</span><span>La interfaz</span></a></li>
+</ul></details>
+<details open><summary>2 · Guía de usuario</summary><ul>
+<li><a href="../../../../es/docs/infrablock/user-guide/project-settings.html"><span class="n">2.1</span><span>Ajustes del proyecto</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/section.html"><span class="n">2.2</span><span>La sección de la excavación</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/excavation.html"><span class="n">2.3</span><span>La excavación</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/joints.html"><span class="n">2.4</span><span>Juntas</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/wedges.html"><span class="n">2.5</span><span>Calcular y leer las cuñas</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/scaling-filters.html"><span class="n">2.6</span><span>Escalado y filtros</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/water.html"><span class="n">2.7</span><span>Presión de agua</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/field-stress.html"><span class="n">2.8</span><span>Tensiones in situ</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/support.html"><span class="n">2.9</span><span>Sostenimiento</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/probabilistic.html"><span class="n">2.10</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/tunnel-orientation.html"><span class="n">2.11</span><span>Orientación del túnel</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/report-export.html"><span class="n">2.12</span><span>Informe y exportación</span></a></li>
+</ul></details>
+<details open><summary>3 · Manual de teoría</summary><ul>
+<li><a href="../../../../es/docs/infrablock/theory/orientation.html"><span class="n">3.1</span><span>Orientaciones, ejes y proyección estereográfica</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/block-theory.html"><span class="n">3.2</span><span>Teoría de bloques: códigos y pirámides de juntas</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/perimeter-wedges.html"><span class="n">3.3</span><span>Cuñas de perímetro</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/end-wedges.html"><span class="n">3.4</span><span>Cuñas de frente</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/truncation-scaling.html" aria-current="page"><span class="n">3.5</span><span>Tamaño de la cuña: truncamiento y escalado</span></a><ol class="subs"><li><a href="#surfaces"><span class="n">3.5.1</span><span>Superficies del terreno y de truncamiento</span></a></li><li><a href="#scaling"><span class="n">3.5.2</span><span>Escalado de una cuña a los límites observados en el terreno</span></a></li><li><a href="#location"><span class="n">3.5.3</span><span>Escalado según la posición</span></a></li><li><a href="#filters"><span class="n">3.5.4</span><span>Filtros</span></a></li><li><a href="#references"><span class="n">3.5.5</span><span>Referencias</span></a></li></ol></li>
+<li><a href="../../../../es/docs/infrablock/theory/equilibrium.html"><span class="n">3.6</span><span>Equilibrio, modos de rotura y factor de seguridad</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/joint-strength.html"><span class="n">3.7</span><span>Resistencia al corte de las juntas</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/water.html"><span class="n">3.8</span><span>Presión de agua en las juntas</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/field-stress.html"><span class="n">3.9</span><span>Tensiones in situ</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/support.html"><span class="n">3.10</span><span>Sostenimiento: bulones, gunita y presiones</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/partial-factors.html"><span class="n">3.11</span><span>Coeficientes parciales y normas de diseño</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/probabilistic.html"><span class="n">3.12</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/tunnel-orientation.html"><span class="n">3.13</span><span>Orientación del eje del túnel</span></a></li>
+</ul></details>
+<details open><summary>4 · Verificación</summary><ul>
+<li><a href="../../../../es/docs/infrablock/verification/methodology.html"><span class="n">4.1</span><span>Cómo se verifica OGR InfraBlock</span></a></li>
+<li><a href="../../../../es/docs/infrablock/verification/benchmarks.html"><span class="n">4.2</span><span>Casos de verificación</span></a></li>
+<li><a href="../../../../es/docs/infrablock/verification/independent-review.html"><span class="n">4.3</span><span>Revisión independiente (Revisión 01)</span></a></li>
+<li><a href="../../../../es/docs/infrablock/verification/known-limitations.html"><span class="n">4.4</span><span>Limitaciones conocidas</span></a></li>
+</ul></details>
+<details open><summary>5 · Referencia</summary><ul>
+<li><a href="../../../../es/docs/infrablock/reference/mcp.html"><span class="n">5.1</span><span>Servidor MCP</span></a></li>
+<li><a href="../../../../es/docs/infrablock/reference/python-api.html"><span class="n">5.2</span><span>API de Python</span></a></li>
+<li><a href="../../../../es/docs/infrablock/reference/file-format.html"><span class="n">5.3</span><span>El archivo de proyecto (.ogrib)</span></a></li>
+<li><a href="../../../../es/docs/infrablock/reference/notation.html"><span class="n">5.4</span><span>Notación</span></a></li>
+<li><a href="../../../../es/docs/infrablock/reference/bibliography.html"><span class="n">5.5</span><span>Bibliografía</span></a></li>
+</ul></details>
+<details open><summary>Tutoriales</summary><ul>
+<li><a class="nonum" href="../../../../es/docs/infrablock/tutorials/01-d-shaped-tunnel.html"><span>Cuñas alrededor de un túnel en baúl</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/infrablock/tutorials/02-tunnel-orientation.html"><span>Elegir la dirección del túnel</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/infrablock/tutorials/03-roof-support.html"><span>Sostener las cuñas</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/infrablock/tutorials/04-in-situ-stress.html"><span>La sujeción de las cuñas por las tensiones in situ</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contenido</button>
+<nav class="crumbs label" aria-label="Ruta de navegación"><a href="../../../../es/docs/index.html">Documentación</a><span aria-hidden="true">/</span><a href="../../../../es/docs/infrablock/index.html">OGR InfraBlock</a><span aria-hidden="true">/</span><span>3 · Manual de teoría</span></nav>
+<div class="chapter label">3.5</div>
+<h1>Tamaño de la cuña: truncamiento y escalado</h1>
+<div class="meta label"><span>Válido para OGR InfraBlock <span data-v="infrablock"></span></span><span class="meta-links"><a href="https://github.com/samuelsl27/OGR-InfraBlock" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <!-- h1: Wedge size: truncation and scaling -->
+      <p class="lede">Las cuñas de la <a class="xref" href="perimeter-wedges.html">Sección 3.3</a> y de la <a class="xref" href="end-wedges.html">Sección 3.4</a> son las mayores que permiten las juntas y la excavación. En el terreno las cuñas suelen ser más pequeñas: las juntas terminan, la roca por encima de un túnel somero acaba en la superficie, o las trazas cartografiadas en los hastiales son cortas. OGR InfraBlock ofrece dos formas de ajustar las cuñas a lo que se observa: superficies y planos que las cortan, y límites a los que se escalan. Primero se escala, sobre la cuña mayor, y después se aplican los cortes.</p>
+
+      <h2 id="surfaces"><span class="secnum">3.5.1</span><span class="ht">Superficies del terreno y de truncamiento</span><a class="anchor" href="#surfaces" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Una superficie es una polilínea de la sección extruida a lo largo del eje. La <em>superficie del terreno</em> marca dónde acaba la roca por encima de una excavación somera; una <em>superficie de truncamiento</em> representa cualquier otra cosa que limite las cuñas, como una zona débil o la extensión de una junta cartografiada, y puede ser abierta o cerrada. Cortar una cuña de perímetro con una superficie equivale a cortar su región en el plano de la sección: las polilíneas dividen la región en piezas y solo se conservan las que tocan la excavación, porque el resto es roca situada más allá de la superficie, vista desde el hueco. Una superficie que no atraviesa la región de lado a lado no corta nada. Si hay dos superficies, la cuña es lo que queda dentro de ambas.</p>
+      <p>El corte es una subdivisión plana: cada lado de la región y de las polilíneas se divide donde se encuentra con otro, se podan los extremos sueltos de las polilíneas y se recorren las caras con el tipo de cada lado (en la excavación, en una junta o en una superficie). Las caras que crea una superficie pasan a ser caras de recorte del bloque: no son juntas ni caras expuestas, no intervienen en el equilibrio (solo resisten las tres caras de junta) y los bulones pueden atravesarlas. Una cuña cortada conserva su número y el nombre que tenía antes del corte.</p>
+      <p>Las cuñas de frente se cortan con <em>planos de truncamiento de frente</em>, paralelos a cada frente a una distancia dada, y la cuña de techo de un pozo, con un <em>plano del terreno</em> por encima del frente de techo. Un plano situado a una distancia <span class="m" data-tex="d"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span><!--/k--></span> del frente conserva, de una cuña de altura de vértice <span class="m" data-tex="h"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi></mrow><annotation encoding="application/x-tex">h</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">h</span></span></span></span><!--/k--></span>, la fracción <span class="m" data-tex="1 - (1 - d/h)^3"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>d</mi><mi mathvariant="normal">/</mi><mi>h</mi><msup><mo stretchy="false">)</mo><mn>3</mn></msup></mrow><annotation encoding="application/x-tex">1 - (1 - d/h)^3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord mathnormal">d</span><span class="mord">/</span><span class="mord mathnormal">h</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span></span></span></span></span></span></span></span><!--/k--></span> de su volumen; los tests comprueban esta expresión cerrada con una precisión de 10⁻¹².</p>
+
+<section class="impl-code" data-prog="infrablock" data-path="ogr_infrablock/core/wedges/truncation.py" data-symbol="cut_region" data-sha="221c15615a31" data-lines="311-334" data-from="# the faces, each on the left of its sides" data-to="return pieces" aria-label="Cómo está implementado: el corte de una cuña por las superficies">
+<header class="ic-head"><span class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>Cómo está implementado</span><span class="label ic-ver">OGR InfraBlock 221c156</span></header>
+<div class="ic-body">
+<div class="ic-step">
+<span class="label">El algoritmo</span>
+<ol>
+<li>Antes de las líneas mostradas, la región de la cuña y las polilíneas de las superficies activas se dividen en cada cruce (con una tolerancia de 10⁻⁹ del tamaño de la región); se descartan los trozos de polilínea con un extremo suelto y los lazos que no llegan al contorno.</li>
+<li>Se recorren las caras de la subdivisión, cada una a la izquierda de sus lados: en cada vértice, el lado siguiente es el inmediato en sentido horario respecto al camino de vuelta.</li>
+<li>Una cara de área negativa es el exterior de la región; una cara sin ningún lado en la excavación es roca situada más allá de una superficie. Las demás son las piezas de la cuña cortada, con cada lado marcado como excavación, junta o superficie.</li>
+</ol>
+</div>
+<div class="ic-src">
+<div class="ic-file"><b>ogr_infrablock/core/wedges/truncation.py</b><span>líneas 311–334</span></div>
+<pre><code><span class="n">311</span>    <span class="c"># the faces, each on the left of its sides: from u → v, the next side at v is the one just clockwise of</span>
+<span class="n">312</span>    <span class="c"># v → u</span>
+<span class="n">313</span>    walked: set[tuple[int, int]] = set()
+<span class="n">314</span>    pieces: list[Piece] = []
+<span class="n">315</span>    <span class="k">for</span> start, ends <span class="k">in</span> around.items():
+<span class="n">316</span>        <span class="k">for</span> first <span class="k">in</span> ends:
+<span class="n">317</span>            <span class="k">if</span> (start, first) <span class="k">in</span> walked:
+<span class="n">318</span>                <span class="k">continue</span>
+<span class="n">319</span>            cycle = []
+<span class="n">320</span>            u, v = start, first
+<span class="n">321</span>            <span class="k">while</span> (u, v) <span class="k">not</span> <span class="k">in</span> walked:
+<span class="n">322</span>                walked.add((u, v))
+<span class="n">323</span>                cycle.append((u, v))
+<span class="n">324</span>                ring = around[v]
+<span class="n">325</span>                u, v = v, ring[ring.index(u) - <span class="p">1</span>]
+<span class="n">326</span>            points = [vertices[a] <span class="k">for</span> a, _ <span class="k">in</span> cycle]
+<span class="n">327</span>            <span class="k">if</span> _signed_area(points) &lt;= <span class="p">0.0</span>:
+<span class="n">328</span>                <span class="k">continue</span>  <span class="c"># the outside of the region</span>
+<span class="n">329</span>            piece_sides = [edges[(min(a, b), max(a, b))] <span class="k">for</span> a, b <span class="k">in</span> cycle]
+<span class="n">330</span>            <span class="k">if</span> <span class="k">not</span> any(side.kind == EXCAVATION <span class="k">for</span> side <span class="k">in</span> piece_sides):
+<span class="n">331</span>                <span class="k">continue</span>  <span class="c"># rock beyond a surface</span>
+<span class="n">332</span>            points, piece_sides = _merged(points, piece_sides)
+<span class="n">333</span>            pieces.append(Piece(tuple((float(p[<span class="p">0</span>]), float(p[<span class="p">1</span>])) <span class="k">for</span> p <span class="k">in</span> points), tuple(piece_sides)))
+<span class="n">334</span>    <span class="k">return</span> pieces</code></pre>
+</div>
+</div>
+<footer class="ic-foot"><a href="https://github.com/samuelsl27/OGR-InfraBlock/blob/221c15615a31e3ed2deb159596a1f234523c6270/ogr_infrablock/core/wedges/truncation.py#L311-L334" target="_blank" rel="noopener">Ver las líneas 311–334 en GitHub (221c156) ↗</a><span>Fijado en el commit 221c156.</span></footer>
+</section>
+
+      <h2 id="scaling"><span class="secnum">3.5.2</span><span class="ht">Escalado de una cuña a los límites observados en el terreno</span><a class="anchor" href="#scaling" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Una cuña se puede limitar con cualquiera de estas medidas, para todas las cuñas o para una sola: la longitud de traza de cada junta a lo largo de la excavación, la persistencia de cada cara de junta, el volumen, el peso, el área de la cara expuesta, la altura de vértice y la longitud de la cara expuesta a lo largo del eje. La continuidad de una propiedad de junta, sea una persistencia o una longitud de traza, es un límite para todas las cuñas que la usan, y la longitud de un túnel finito limita las cuñas de perímetro a lo largo del eje.</p>
+      <p>Cada medida crece con una potencia del tamaño de la cuña: las longitudes con <span class="m" data-tex="s"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span><!--/k--></span>, las áreas con <span class="m" data-tex="s^2"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>s</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">s^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span><!--/k--></span> y el volumen y el peso con <span class="m" data-tex="s^3"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>s</mi><mn>3</mn></msup></mrow><annotation encoding="application/x-tex">s^3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span></span></span></span></span></span></span></span><!--/k--></span>. El <em>factor de escala</em> de una cuña es el mayor <span class="m" data-tex="s \in (0, 1]"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>∈</mo><mo stretchy="false">(</mo><mn>0</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">s \in (0, 1]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">s</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mclose">]</span></span></span></span><!--/k--></span> con el que ninguna medida supera su límite, y del límite que lo fija se dice que gobierna; en caso de empate gobierna el primero en un orden fijo (longitud de traza, persistencia, volumen, peso, área expuesta, altura de vértice, longitud a lo largo del eje, longitud del túnel). La cuña escalada es la de la misma pirámide con el vértice desplazado hacia la excavación,</p>
+      <div class="eq" id="eq-scaled-apex" data-tex="\mathbf q = \mathbf c + s\,(\mathbf p - \mathbf c)" data-n="3.5.1"><!--k--><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="bold">q</mi><mo>=</mo><mi mathvariant="bold">c</mi><mo>+</mo><mi>s</mi><mtext> </mtext><mo stretchy="false">(</mo><mi mathvariant="bold">p</mi><mo>−</mo><mi mathvariant="bold">c</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\mathbf q = \mathbf c + s\,(\mathbf p - \mathbf c)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6389em;vertical-align:-0.1944em;"></span><span class="mord mathbf">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathbf">c</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">s</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">(</span><span class="mord mathbf">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathbf">c</span><span class="mclose">)</span></span></span></span></span><!--/k--></div>
+      <p>respecto a un centro <span class="m" data-tex="\mathbf c"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold">c</mi></mrow><annotation encoding="application/x-tex">\mathbf c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4444em;"></span><span class="mord mathbf">c</span></span></span></span><!--/k--></span> situado en su cara expuesta. Las juntas se desplazan con el vértice, <span class="m" data-tex="\mathbf a_i\cdot\mathbf x \le \mathbf a_i\cdot\mathbf c + s\,(d_i - \mathbf a_i\cdot\mathbf c)"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold">a</mi><mi>i</mi></msub><mo>⋅</mo><mi mathvariant="bold">x</mi><mo>≤</mo><msub><mi mathvariant="bold">a</mi><mi>i</mi></msub><mo>⋅</mo><mi mathvariant="bold">c</mi><mo>+</mo><mi>s</mi><mtext> </mtext><mo stretchy="false">(</mo><msub><mi>d</mi><mi>i</mi></msub><mo>−</mo><msub><mi mathvariant="bold">a</mi><mi>i</mi></msub><mo>⋅</mo><mi mathvariant="bold">c</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\mathbf a_i\cdot\mathbf x \le \mathbf a_i\cdot\mathbf c + s\,(d_i - \mathbf a_i\cdot\mathbf c)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5945em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbf">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathbf">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.5945em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbf">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathbf">c</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">s</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.5945em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbf">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathbf">c</span><span class="mclose">)</span></span></span></span><!--/k--></span>, y la excavación se queda donde está.</p>
+      <ul>
+        <li>Una cuña sobre una sola cara plana de la excavación, y cualquier cuña de frente, se escala de forma <em>homotética</em>: el centro es el punto medio de la cara (el centroide del triángulo en una cuña de frente), todas las dimensiones lineales se multiplican por <span class="m" data-tex="s"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span><!--/k--></span> y OGR CoreBlock calcula <span class="m" data-tex="s"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span><!--/k--></span> directamente. Los tests comprueban la homotecia con <span class="m" data-tex="s"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span><!--/k--></span> = 0.5, 0.25 y 0.125 con una precisión de 10⁻¹².</li>
+        <li>Una cuña sobre una cara curva, como la bóveda de un túnel, cambia de forma al desplazarse el vértice, porque cambia la parte de la cara en la que se apoya. Para cada centro a lo largo de la cara, el programa busca el mayor <span class="m" data-tex="s"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span><!--/k--></span> que cabe, con la regula falsi de Illinois combinada con bisección sobre <span class="m" data-tex="\log s"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>log</mi><mo>⁡</mo><mi>s</mi></mrow><annotation encoding="application/x-tex">\log s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">s</span></span></span></span><!--/k--></span>, y se queda con la cuña escalada de mayor volumen o, si hay empate, con la más cercana al centro de su cara. El volumen a lo largo de la cara tiene varios máximos, así que la búsqueda prueba 13 centros y las cuñas situadas en los vértices de la cara, refina alrededor de los tres mejores máximos y después del mejor, y vuelve a medir con exactitud sus mejores candidatas.</li>
+      </ul>
+
+      <figure class="fig" id="fig-scaling">
+        <div class="art"><!-- svg:fig-ib-scaling --><svg class="dg" viewBox="0 0 620 440" role="img" aria-labelledby="fig-ib-scaling-t" xmlns="http://www.w3.org/2000/svg"><title id="fig-ib-scaling-t">La cuña de techo del ejemplo de Hoek escalada a una longitud de traza de 3 m en cada junta: la cuña mayor y la cuña escalada en la sección</title>
+<polygon class="s0" points="276.4,22.96 202.14,218.3 208.95,201.85 218.24,186.68 229.8,173.15 243.34,161.59 258.51,152.29 274.95,145.48 292.26,141.32 310,139.93 327.74,141.32 345.05,145.48 361.49,152.29 376.66,161.59 390.2,173.15 401.76,186.68"/>
+<polygon class="dash" points="276.4,22.96 202.14,218.3 208.95,201.85 218.24,186.68 229.8,173.15 243.34,161.59 258.51,152.29 274.95,145.48 292.26,141.32 310,139.93 327.74,141.32 345.05,145.48 361.49,152.29 376.66,161.59 390.2,173.15 401.76,186.68"/>
+<polygon class="hl" points="274.46,80.19 243.57,161.45 258.51,152.29 274.95,145.48 292.26,141.32 310,139.93 320.86,140.78"/>
+<polygon class="crit" points="274.46,80.19 243.57,161.45 258.51,152.29 274.95,145.48 292.26,141.32 310,139.93 320.86,140.78"/>
+<polygon class="ln" points="196.58,357.04 423.42,357.04 423.42,253.34 422.02,235.6 417.86,218.3 411.05,201.85 401.76,186.68 390.2,173.15 376.66,161.59 361.49,152.29 345.05,145.48 327.74,141.32 310,139.93 292.26,141.32 274.95,145.48 258.51,152.29 243.34,161.59 229.8,173.15 218.24,186.68 208.95,201.85 202.14,218.3 197.98,235.6 196.58,253.34"/>
+<circle class="pt" cx="276.4" cy="22.96" r="3.5"/>
+<circle class="pt" cx="274.46" cy="80.19" r="3.5"/>
+<text class="mute" x="20" y="400">mayor: V = 16.46 m³, altura de vértice 3.69 m</text>
+<text class="crit-t" x="20" y="420">escalada (s = 0.537, por la traza de J2): V = 2.09 m³, altura de vértice 1.96 m</text>
+</svg><!-- /svg:fig-ib-scaling --></div>
+        <figcaption><span class="fignum">Figura 3.5.1</span> La cuña de techo del tutorial 1 escalada a una longitud de traza de 3 m en cada junta, calculada con el programa: la cuña mayor (a trazos) y la escalada (en rojo). Gobierna la traza de J2, con <span class="m" data-tex="s"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span><!--/k--></span> = 0.537; el volumen baja de 16.46 a 2.09 m³. Sobre el techo curvo, la cuña escalada no es una copia reducida de la mayor.</figcaption>
+      </figure>
+
+<section class="impl-code" data-prog="infrablock" data-path="ogr_infrablock/core/wedges/scaling.py" data-symbol="scale_end" data-sha="221c15615a31" data-lines="282-298" aria-label="Cómo está implementado: el escalado homotético de una cuña de frente">
+<header class="ic-head"><span class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>Cómo está implementado</span><span class="label ic-ver">OGR InfraBlock 221c156</span></header>
+<div class="ic-body">
+<div class="ic-step">
+<span class="label">El algoritmo</span>
+<ol>
+<li>No hay nada que hacer si no se aplica ningún límite o si la cuña ya los cumple.</li>
+<li>El centro es el centroide del triángulo de la cara; <code>scale_block</code>, de OGR CoreBlock, da el factor y el límite que gobierna (<code>_homothetic</code>).</li>
+<li>El vértice escalado sale de la <a class="xref" href="#eq-scaled-apex">Ec. (3.5.1)</a>, y el triángulo se reduce por <span class="m" data-tex="s"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span><!--/k--></span> respecto a su centroide; lo mismo ocurre con su distancia <span class="m" data-tex="h"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi></mrow><annotation encoding="application/x-tex">h</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">h</span></span></span></span><!--/k--></span> al frente.</li>
+</ol>
+</div>
+<div class="ic-src">
+<div class="ic-file"><b>ogr_infrablock/core/wedges/scaling.py</b><span>líneas 282–298</span></div>
+<pre><code><span class="n">282</span><span class="k">def</span> <span class="f">scale_end</span>(solid: Solid, triangle: Triangle, frame, candidates: list[Candidate], sizes: Sizes,
+<span class="n">283</span>              unit_weight: float) -&gt; Scaled | <span class="k">None</span>:
+<span class="n">284</span>    <span class="c">"""RF-6 to RF-8: an end wedge scaled about the centroid of its face (decision 4); None when nothing limits it</span>
+<span class="n">285</span><span class="c">    or it complies."""</span>
+<span class="n">286</span>
+<span class="n">287</span>    <span class="k">if</span> <span class="k">not</span> candidates <span class="k">or</span> <span class="k">not</span> _exceeded(candidates, sizes):
+<span class="n">288</span>        <span class="k">return</span> <span class="k">None</span>
+<span class="n">289</span>    vertices = np.asarray(triangle.vertices, dtype=float)
+<span class="n">290</span>    middle = vertices.mean(axis=<span class="p">0</span>)
+<span class="n">291</span>    found = _homothetic(solid, to_global(frame, *middle)[<span class="k">None</span>], candidates, sizes, frame, unit_weight)
+<span class="n">292</span>    <span class="k">if</span> found <span class="k">is</span> <span class="k">None</span>:
+<span class="n">293</span>        <span class="k">return</span> <span class="k">None</span>
+<span class="n">294</span>    s, parameter, joint = found
+<span class="n">295</span>    apex = middle + s * (np.asarray(triangle.apex) - middle)
+<span class="n">296</span>    scaled = Triangle((float(apex[<span class="p">0</span>]), float(apex[<span class="p">1</span>])), s * triangle.h,
+<span class="n">297</span>                      tuple(tuple(map(float, middle + s * (v - middle))) <span class="k">for</span> v <span class="k">in</span> vertices))
+<span class="n">298</span>    <span class="k">return</span> Scaled(s, parameter, joint, triangle=scaled)</code></pre>
+</div>
+</div>
+<footer class="ic-foot"><a href="https://github.com/samuelsl27/OGR-InfraBlock/blob/221c15615a31e3ed2deb159596a1f234523c6270/ogr_infrablock/core/wedges/scaling.py#L282-L298" target="_blank" rel="noopener">Ver las líneas 282–298 en GitHub (221c156) ↗</a><span>Fijado en el commit 221c156.</span></footer>
+</section>
+
+      <div class="note warn"><span class="label">Nota de versión</span><p>En una cara curva, la búsqueda de la mayor cuña escalada podía no dar con la mejor posición: en 43 de 951 casos aleatorios, la revisión independiente encontró un volumen más de un 0.5 % por debajo del mayor, un 18 % en el peor caso (R01-36). La búsqueda con varios máximos y medidas exactas es del 2026-12-18, pero no cumplió dos de sus criterios de validación: en comprobaciones aleatorias, entre el 0.4 % y el 2.1 % de las cuñas escaladas sobre caras curvas siguen siendo más de un 0.5 % menores que la mayor, un 60.9 % en el peor caso, lo que queda del lado de la inseguridad (<a href="../verification/known-limitations.html#scaling">Limitaciones conocidas</a>). La revisión señaló también que las cuñas escaladas de OGR InfraBlock cumplen los límites exactamente, mientras que una implementación de referencia los supera hasta en un 14 % con uno de sus métodos.</p></div>
+
+      <h2 id="location"><span class="secnum">3.5.3</span><span class="ht">Escalado según la posición</span><a class="anchor" href="#location" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Una cuña escalada sobre una cara curva puede quedar en varios puntos de la cara. Para el análisis determinista, el programa se queda con la mayor. El análisis probabilístico, que da resultados por tramo del contorno, necesita más: con la opción «Location dependent scaling» (escalado según la posición), cada tramo toma la más desfavorable de las cuñas escaladas que se apoyan en él, estén donde estén a lo largo de la cara. Las posiciones que se prueban son 30 centros equidistantes a lo largo de la cara, las cuñas situadas en cada vértice, un refinamiento alrededor de la mayor de cada tramo y la cuña del análisis determinista (<a class="xref" href="probabilistic.html">Sección 3.12</a>).</p>
+
+      <h2 id="filters"><span class="secnum">3.5.4</span><span class="ht">Filtros</span><a class="anchor" href="#filters" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Después del equilibrio, dos filtros pueden dejar cuñas fuera: por modo de rotura (deslizamiento por cada junta o par de juntas, caída, levantamiento, estable) y por código de juntas. Una cuña filtrada conserva sus datos, pero se marca como no válida, con el motivo, y queda fuera de las cuñas críticas y de los resultados probabilísticos. Un tamaño mínimo de cuña, dado por un peso y un ángulo de vértice, funciona del mismo modo.</p>
+
+      <h2 id="references"><span class="secnum">3.5.5</span><span class="ht">Referencias</span><a class="anchor" href="#references" aria-label="Enlace a esta sección">#</a></h2>
+      <ul class="refs">
+        <li><a href="../reference/bibliography.html#goodman1985">Goodman, R. E. and Shi, G.-H. (1985)</a>. <i>Block theory and its application to rock engineering</i>.</li>
+      </ul>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Páginas">
+<a class="prev" href="../../../../es/docs/infrablock/theory/end-wedges.html"><span class="label">← Anterior · 3.4</span><b>Cuñas de frente</b></a>
+<a class="next" href="../../../../es/docs/infrablock/theory/equilibrium.html"><span class="label">3.6 · Siguiente →</span><b>Equilibrio, modos de rotura y factor de seguridad</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/es/docs/infrablock/theory/truncation-scaling.html" target="_blank" rel="noopener">Editar esta página ↗</a><a href="https://github.com/samuelsl27/OGR-InfraBlock/issues" target="_blank" rel="noopener">Informar de un problema ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="En esta página">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">En esta página</span><ul><li class="h2"><a href="#surfaces">3.5.1 Superficies del terreno y de truncamiento</a></li><li class="h2"><a href="#scaling">3.5.2 Escalado de una cuña a los límites observados en el terreno</a></li><li class="h2"><a href="#location">3.5.3 Escalado según la posición</a></li><li class="h2"><a href="#filters">3.5.4 Filtros</a></li><li class="h2"><a href="#references">3.5.5 Referencias</a></li></ul><div class="cited"><span class="label">Código citado en esta página</span><ul><li><a href="https://github.com/samuelsl27/OGR-InfraBlock/blob/221c15615a31e3ed2deb159596a1f234523c6270/ogr_infrablock/core/wedges/truncation.py#L311-L334" target="_blank" rel="noopener">core/wedges/truncation.py</a><small>líneas 311–334 · OGR InfraBlock 221c15615a31e3ed2deb159596a1f234523c6270</small></li><li><a href="https://github.com/samuelsl27/OGR-InfraBlock/blob/221c15615a31e3ed2deb159596a1f234523c6270/ogr_infrablock/core/wedges/scaling.py#L282-L298" target="_blank" rel="noopener">core/wedges/scaling.py</a><small>líneas 282–298 · OGR InfraBlock 221c15615a31e3ed2deb159596a1f234523c6270</small></li></ul></div><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Imprimir esta página</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Proyecto</div><div class="v">OpenGeoRock · software geotécnico de código abierto</div></div>
+      <div><div class="k">Institución</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Disponibles</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span> · SupraBlock <span data-v="suprablock">0.1.0</span></div></div>
+      <div><div class="k">Revisión</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio"><img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Programas de geotecnia de código abierto, desarrollados en la Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/infrablock/theory/truncation-scaling.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/infrablock/theory/truncation-scaling.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      </div>
+      <div>
+        <h5 class="fam-key fam-materials"><a href="../../../../es/products/materials.html">Materiales</a></h5>
+        <ul><li><a href="../../../../es/products/data.html">OGR Data</a></li></ul>
+        <h5 class="fam-key fam-limit-equilibrium mt-m"><a href="../../../../es/products/limit-equilibrium.html">Equilibrio límite</a></h5>
+        <ul><li><a href="../../../../es/products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5 class="fam-key fam-finite-elements"><a href="../../../../es/products/finite-elements.html">Elementos finitos</a></h5>
+        <ul><li><a href="../../../../es/products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="fam-key fam-blocks mt-m"><a href="../../../../es/products/blocks.html">Cuñas y bloques</a></h5>
+        <ul><li><a href="../../../../es/products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../../es/products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Recursos</h5>
+        <ul><li><a href="../../../../es/docs/index.html">Documentación</a></li><li><a href="../../../../es/download/index.html">Descargas</a></li><li><a href="../../../../es/ai/index.html">IA y MCP</a></li><li><a href="../../../../es/examples/index.html">Ejemplos</a></li><li><a href="../../../../es/verification/index.html">Verificación</a></li></ul>
+      </div>
+      <div>
+        <h5>Proyecto</h5>
+        <ul><li><a href="../../../../es/about/index.html">El proyecto</a></li><li><a href="../../../../es/about/index.html#cite">Cómo citar</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Correo</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · Los programas de OpenGeoRock son software libre (licencia AGPL-3.0 o posterior) y se distribuyen sin ninguna garantía.</span>
+      <span>Versiones preliminares · revisión del 2026-12-08</span>
+    </div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>

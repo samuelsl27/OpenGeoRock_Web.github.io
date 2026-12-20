@@ -1,0 +1,362 @@
+<!doctype html>
+<html class="no-js" lang="es" data-root="../../../../">
+<head>
+<meta charset="utf-8">
+<title>Tensiones in situ — documentación de OGR InfraBlock</title>
+<meta name="description" content="Cómo se definen en OGR InfraBlock las tensiones in situ alrededor de la excavación: el diálogo Field Stress, los campos constante y gravitacional, los ajustes del cálculo de tensiones y cómo se dan los factores de seguridad con tensiones y sin ellas.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/es/docs/infrablock/user-guide/field-stress.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/infrablock/user-guide/field-stress.html">
+<link rel="alternate" hreflang="es" href="https://opengeorock.org/es/docs/infrablock/user-guide/field-stress.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/infrablock/user-guide/field-stress.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="Tensiones in situ — documentación de OGR InfraBlock">
+<meta property="og:description" content="Cómo se definen en OGR InfraBlock las tensiones in situ alrededor de la excavación: el diálogo Field Stress, los campos constante y gravitacional, los ajustes del cálculo de tensiones y cómo se dan los factores de seguridad con tensiones y sin ellas.">
+<meta property="og:url" content="https://opengeorock.org/es/docs/infrablock/user-guide/field-stress.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../../assets/css/docs.css">
+<script src="../../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio">
+      <img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Productos <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Productos · siete programas en cuatro familias</span><a class="label" href="../../../../es/products/index.html">Todos los productos →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col fam-materials">
+              <a class="fam-label fam-key" href="../../../../es/products/materials.html"><b>Materiales</b></a>
+              <a class="mega-item" href="../../../../es/products/data.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Disponible · 0.1.3</span></b><span class="d">Propiedades resistentes de rocas y suelos</span></span></a>
+              <a class="mega-shot" href="../../../../es/products/data.html" tabindex="-1"><img src="../../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, ajustes de laboratorio</p>
+            </div>
+            <div class="mega-col fam-limit-equilibrium">
+              <a class="fam-label fam-key" href="../../../../es/products/limit-equilibrium.html"><b>Equilibrio límite</b></a>
+              <a class="mega-item" href="../../../../es/products/slip2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Disponible · 0.1.549</span></b><span class="d">Estabilidad de taludes en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planificado</span></b><span class="d">Superficies de rotura en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-finite-elements">
+              <a class="fam-label fam-key" href="../../../../es/products/finite-elements.html"><b>Elementos finitos</b></a>
+              <a class="mega-item" href="../../../../es/products/fem2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">En desarrollo · 0.0.179</span></b><span class="d">Tensión, deformación y túneles en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planificado</span></b><span class="d">Elementos finitos en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-blocks">
+              <a class="fam-label fam-key" href="../../../../es/products/blocks.html"><b>Cuñas y bloques</b></a>
+              <a class="mega-item" href="../../../../es/products/suprablock.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="34" height="34"><span><b>OGR SupraBlock <span class="st live">Disponible · 0.1.0</span></b><span class="d">Rotura plana, en cuña y por vuelco en taludes de roca</span></span></a>
+              <a class="mega-item" href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">En desarrollo</span></b><span class="d">Cuñas alrededor de excavaciones subterráneas</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Últimas versiones</span>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Slip2D/releases/latest" target="_blank" rel="noopener"><span><b>OGR Slip2D</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Data/releases/latest" target="_blank" rel="noopener"><span><b>OGR Data</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-SupraBlock/releases/latest" target="_blank" rel="noopener"><span><b>OGR SupraBlock</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../../es/download/index.html">Todas las descargas <span>→</span></a></li>
+                <li><a href="../../../../es/ai/index.html">IA y servidor MCP <span>→</span></a></li>
+                <li><a href="../../../../es/docs/index.html">Documentación por programa <span>→</span></a></li>
+                <li><a href="../../../../es/verification/index.html">Verificación <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+      <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+      <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+      <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+      <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+      <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/infrablock/user-guide/field-stress.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/infrablock/user-guide/field-stress.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock en GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Principal (móvil)">
+    <span class="label fam-key fam-materials">Materiales</span>
+    <a href="../../../../es/products/data.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label fam-key fam-limit-equilibrium">Equilibrio límite</span>
+    <a href="../../../../es/products/slip2d.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label fam-key fam-finite-elements">Elementos finitos</span>
+    <a href="../../../../es/products/fem2d.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.179</small></a>
+    <span class="label fam-key fam-blocks">Cuñas y bloques</span>
+    <a href="../../../../es/products/suprablock.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="28" height="28">OGR SupraBlock<small>0.1.0</small></a>
+    <a href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>En desarrollo</small></a>
+    <span class="label">Recursos</span>
+    <a href="../../../../es/products/index.html" data-nav="products">Todos los productos</a>
+    <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+    <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+    <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+    <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+    <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+    <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/infrablock/user-guide/field-stress.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/infrablock/user-guide/field-stress.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Buscar en la documentación  /" aria-label="Buscar en la documentación" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programas"><a href="../../../../es/docs/data/index.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../../es/docs/slip2d/index.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><span class="soon" title="En preparación"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>En preparación</small></span><a href="../../../../es/docs/suprablock/index.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>0.1.0</small></a><a href="../../../../es/docs/infrablock/index.html" aria-current="true"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
+<nav class="doc-nav" aria-label="Documentación">
+<a class="home" href="../../../../es/docs/infrablock/index.html"><span class="mk" aria-hidden="true">IB</span> OGR InfraBlock</a>
+<span class="prog-links"><a href="https://github.com/samuelsl27/OGR-InfraBlock" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span>
+<details open><summary>1 · Primeros pasos</summary><ul>
+<li><a href="../../../../es/docs/infrablock/getting-started/installation.html"><span class="n">1.1</span><span>Instalación</span></a></li>
+<li><a href="../../../../es/docs/infrablock/getting-started/quick-start.html"><span class="n">1.2</span><span>Inicio rápido</span></a></li>
+<li><a href="../../../../es/docs/infrablock/getting-started/interface.html"><span class="n">1.3</span><span>La interfaz</span></a></li>
+</ul></details>
+<details open><summary>2 · Guía de usuario</summary><ul>
+<li><a href="../../../../es/docs/infrablock/user-guide/project-settings.html"><span class="n">2.1</span><span>Ajustes del proyecto</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/section.html"><span class="n">2.2</span><span>La sección de la excavación</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/excavation.html"><span class="n">2.3</span><span>La excavación</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/joints.html"><span class="n">2.4</span><span>Juntas</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/wedges.html"><span class="n">2.5</span><span>Calcular y leer las cuñas</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/scaling-filters.html"><span class="n">2.6</span><span>Escalado y filtros</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/water.html"><span class="n">2.7</span><span>Presión de agua</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/field-stress.html" aria-current="page"><span class="n">2.8</span><span>Tensiones in situ</span></a><ol class="subs"><li><a href="#warning"><span class="n">2.8.1</span><span>Antes de usarlas</span></a></li><li><a href="#dialog"><span class="n">2.8.2</span><span>El diálogo Field Stress</span></a></li><li><a href="#results"><span class="n">2.8.3</span><span>Cómo se dan los resultados</span></a></li><li><a href="#contours"><span class="n">2.8.4</span><span>Tensiones sobre las caras de junta en 3D</span></a></li></ol></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/support.html"><span class="n">2.9</span><span>Sostenimiento</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/probabilistic.html"><span class="n">2.10</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/tunnel-orientation.html"><span class="n">2.11</span><span>Orientación del túnel</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/report-export.html"><span class="n">2.12</span><span>Informe y exportación</span></a></li>
+</ul></details>
+<details open><summary>3 · Manual de teoría</summary><ul>
+<li><a href="../../../../es/docs/infrablock/theory/orientation.html"><span class="n">3.1</span><span>Orientaciones, ejes y proyección estereográfica</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/block-theory.html"><span class="n">3.2</span><span>Teoría de bloques: códigos y pirámides de juntas</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/perimeter-wedges.html"><span class="n">3.3</span><span>Cuñas de perímetro</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/end-wedges.html"><span class="n">3.4</span><span>Cuñas de frente</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/truncation-scaling.html"><span class="n">3.5</span><span>Tamaño de la cuña: truncamiento y escalado</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/equilibrium.html"><span class="n">3.6</span><span>Equilibrio, modos de rotura y factor de seguridad</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/joint-strength.html"><span class="n">3.7</span><span>Resistencia al corte de las juntas</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/water.html"><span class="n">3.8</span><span>Presión de agua en las juntas</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/field-stress.html"><span class="n">3.9</span><span>Tensiones in situ</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/support.html"><span class="n">3.10</span><span>Sostenimiento: bulones, gunita y presiones</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/partial-factors.html"><span class="n">3.11</span><span>Coeficientes parciales y normas de diseño</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/probabilistic.html"><span class="n">3.12</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/tunnel-orientation.html"><span class="n">3.13</span><span>Orientación del eje del túnel</span></a></li>
+</ul></details>
+<details open><summary>4 · Verificación</summary><ul>
+<li><a href="../../../../es/docs/infrablock/verification/methodology.html"><span class="n">4.1</span><span>Cómo se verifica OGR InfraBlock</span></a></li>
+<li><a href="../../../../es/docs/infrablock/verification/benchmarks.html"><span class="n">4.2</span><span>Casos de verificación</span></a></li>
+<li><a href="../../../../es/docs/infrablock/verification/independent-review.html"><span class="n">4.3</span><span>Revisión independiente (Revisión 01)</span></a></li>
+<li><a href="../../../../es/docs/infrablock/verification/known-limitations.html"><span class="n">4.4</span><span>Limitaciones conocidas</span></a></li>
+</ul></details>
+<details open><summary>5 · Referencia</summary><ul>
+<li><a href="../../../../es/docs/infrablock/reference/mcp.html"><span class="n">5.1</span><span>Servidor MCP</span></a></li>
+<li><a href="../../../../es/docs/infrablock/reference/python-api.html"><span class="n">5.2</span><span>API de Python</span></a></li>
+<li><a href="../../../../es/docs/infrablock/reference/file-format.html"><span class="n">5.3</span><span>El archivo de proyecto (.ogrib)</span></a></li>
+<li><a href="../../../../es/docs/infrablock/reference/notation.html"><span class="n">5.4</span><span>Notación</span></a></li>
+<li><a href="../../../../es/docs/infrablock/reference/bibliography.html"><span class="n">5.5</span><span>Bibliografía</span></a></li>
+</ul></details>
+<details open><summary>Tutoriales</summary><ul>
+<li><a class="nonum" href="../../../../es/docs/infrablock/tutorials/01-d-shaped-tunnel.html"><span>Cuñas alrededor de un túnel en baúl</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/infrablock/tutorials/02-tunnel-orientation.html"><span>Elegir la dirección del túnel</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/infrablock/tutorials/03-roof-support.html"><span>Sostener las cuñas</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/infrablock/tutorials/04-in-situ-stress.html"><span>La sujeción de las cuñas por las tensiones in situ</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contenido</button>
+<nav class="crumbs label" aria-label="Ruta de navegación"><a href="../../../../es/docs/index.html">Documentación</a><span aria-hidden="true">/</span><a href="../../../../es/docs/infrablock/index.html">OGR InfraBlock</a><span aria-hidden="true">/</span><span>2 · Guía de usuario</span></nav>
+<div class="chapter label">2.8</div>
+<h1>Tensiones in situ</h1>
+<div class="meta label"><span>Válido para OGR InfraBlock <span data-v="infrablock"></span></span><span class="meta-links"><a href="https://github.com/samuelsl27/OGR-InfraBlock" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <!-- h1: Field stress -->
+<p class="lede">Las tensiones de la roca alrededor de una excavación aprietan las caras de junta de una cuña de perímetro y aumentan su resistencia al corte. OGR InfraBlock calcula estas tensiones con un análisis de la sección por elementos de contorno y repite con ellas el equilibrio de cada cuña de perímetro. Aquí se describen el diálogo <span class="ui">Field Stress</span> y la forma en que se dan los resultados; el cálculo en sí está en la <a class="xref" href="../theory/field-stress.html">Sección 3.9</a>.</p>
+
+<h2 id="warning"><span class="secnum">2.8.1</span><span class="ht">Antes de usarlas</span><a class="anchor" href="#warning" aria-label="Enlace a esta sección">#</a></h2>
+<p>La primera vez que eliges <span class="ui">Analysis → Field Stress...</span>, antes del diálogo sale un aviso: <em>The field stress clamps the wedge in its socket: it can only raise its factor of safety. Do not use it for the long-term factor of safety: any movement of the wedge loses the effect of the stress.</em> Dice que las tensiones in situ sujetan la cuña en su hueco y solo pueden aumentar su factor de seguridad, y que no se usen para el factor de seguridad a largo plazo, porque cualquier movimiento de la cuña hace perder su efecto. Si marcas <span class="ui">Do not show this warning again</span>, deja de aparecer; es una preferencia del usuario y no forma parte del proyecto.</p>
+<div class="note warn">
+  <span class="label">Criterio de ingeniería</span>
+  <p>La sujeción de una cuña por las tensiones depende de que la roca no se mueva y de que las tensiones se mantengan. Los daños de la voladura, la relajación o un pequeño desplazamiento de la cuña pueden hacerla desaparecer. El programa guarda el factor de seguridad sin tensiones junto al factor con tensiones (<a class="xref" href="#results">Sección 2.8.3</a>), y con el primero es con el que hay que proyectar el sostenimiento.</p>
+</div>
+
+<h2 id="dialog"><span class="secnum">2.8.2</span><span class="ht">El diálogo Field Stress</span><a class="anchor" href="#dialog" aria-label="Enlace a esta sección">#</a></h2>
+<p><span class="ui">Use stresses in analysis</span> activa las tensiones in situ y está desmarcado por defecto; sin él, las cuñas solo soportan su peso y las fuerzas aplicadas. <span class="ui">Field stress type</span> elige entre <span class="ui">Constant</span> (el predeterminado) y <span class="ui">Gravitational</span>. El grupo del tipo no elegido queda en gris y conserva sus valores. Las tensiones van en la unidad de tensión del proyecto, con la compresión positiva. OK queda en gris, con el motivo a la vista, mientras un valor no sea un número o el campo no sea válido.</p>
+<figure class="fig shot-fig" id="fig-stress-dialog">
+  <div class="art"><img src="../../../../assets/img/shots/ib-dialogo-tension-de-campo.webp" alt="El diálogo Field Stress: Use stresses in analysis marcado, el campo constante con la magnitud, la dirección y la inmersión de las tensiones principales, el campo gravitacional en gris y los ajustes avanzados" width="1350" height="1221" loading="lazy"></div>
+  <figcaption><span class="fignum">Figura 2.8.1</span> El diálogo <span class="ui">Field Stress</span> con un campo constante. El grupo <span class="ui">Gravitational field</span> está en gris porque se ha elegido el tipo constante; la unidad de tensión de este proyecto es el MPa.</figcaption>
+</figure>
+
+<h3 id="constant"><span class="ht">Campo constante</span><a class="anchor" href="#constant" aria-label="Enlace a esta sección">#</a></h3>
+<p>Un campo constante es igual en todos los puntos. Se da por sus tres tensiones principales, que deben cumplir σ1 ≥ σ2 ≥ σ3. σ1 y σ3 tienen cada una su dirección y su inmersión; σ2 es perpendicular a las dos, como recuerda la nota del grupo. Las direcciones de σ1 y σ3 deben ser perpendiculares con una tolerancia de 0.5°, salvo que las tres tensiones sean iguales.</p>
+<figure class="tbl" id="tbl-constant">
+  <figcaption><span class="fignum">Tabla 2.8.1</span> El grupo <span class="ui">Constant field (compression +)</span>.</figcaption>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Campo</th><th>Por defecto</th><th>Intervalo</th></tr></thead>
+      <tbody>
+        <tr><td>Magnitud de σ1</td><td class="n">1000 kPa</td><td>≥ σ2</td></tr>
+        <tr><td>Dirección de σ1</td><td class="n">0°</td><td></td></tr>
+        <tr><td>Inmersión de σ1</td><td class="n">90°</td><td>de −90° a 90°</td></tr>
+        <tr><td>Magnitud de σ2</td><td class="n">1000 kPa</td><td>≥ σ3</td></tr>
+        <tr><td>Magnitud de σ3</td><td class="n">1000 kPa</td><td></td></tr>
+        <tr><td>Dirección de σ3</td><td class="n">90°</td><td></td></tr>
+        <tr><td>Inmersión de σ3</td><td class="n">0°</td><td>de −90° a 90°</td></tr>
+      </tbody>
+    </table>
+  </div>
+</figure>
+
+<h3 id="gravitational"><span class="ht">Campo gravitacional</span><a class="anchor" href="#gravitational" aria-label="Enlace a esta sección">#</a></h3>
+<p>En un campo gravitacional, la tensión vertical es el peso específico de la roca (<span class="ui">Input Data → General</span>) por la profundidad bajo el terreno, y una de las tensiones principales es vertical. Las dos tensiones horizontales se dan como razones respecto a ella.</p>
+<figure class="tbl" id="tbl-gravitational">
+  <figcaption><span class="fignum">Tabla 2.8.2</span> El grupo <span class="ui">Gravitational field</span>.</figcaption>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Campo</th><th>Por defecto</th><th>Notas</th></tr></thead>
+      <tbody>
+        <tr><td>Cota del terreno (Y)</td><td class="n">0 m</td><td>En gris cuando el proyecto tiene una superficie del terreno que abarca la sección: entonces se toma la altura de esa superficie en cada X</td></tr>
+        <tr><td>Dirección de la tensión horizontal mayor</td><td class="n">0°</td><td></td></tr>
+        <tr><td>Razón de la tensión horizontal mayor σH/σv</td><td class="n">1</td><td>≥ 0</td></tr>
+        <tr><td>Razón de la tensión horizontal menor σh/σv</td><td class="n">1</td><td>≥ 0, y no mayor que la razón mayor</td></tr>
+      </tbody>
+    </table>
+  </div>
+</figure>
+<p>El tipo gravitacional está en gris en un pozo vertical, cuya sección es horizontal y no da profundidad. Un proyecto que pasa a pozo con un campo gravitacional lo conserva, pero las notas del resultado dicen que las cuñas no tienen tensiones in situ. Cuando el eje tiene inmersión, la profundidad se toma en la sección como en una excavación horizontal, y una nota advierte de que no se representa su variación a lo largo del eje.</p>
+
+<h3 id="advanced"><span class="ht">Ajustes avanzados</span><a class="anchor" href="#advanced" aria-label="Enlace a esta sección">#</a></h3>
+<figure class="tbl" id="tbl-advanced">
+  <figcaption><span class="fignum">Tabla 2.8.3</span> El grupo <span class="ui">Advanced</span>.</figcaption>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Campo</th><th>Por defecto</th><th>Qué hace</th></tr></thead>
+      <tbody>
+        <tr><td>Coeficiente de Poisson del macizo</td><td class="n">0.25</td><td>Desde 0 hasta menos de 0.5.</td></tr>
+        <tr><td>Número de elementos de contorno</td><td class="n">200</td><td>De 20 a 1000. Los elementos de la sección, repartidos según la longitud; con más elementos la solución es más precisa y más lenta. Si la sección tiene más segmentos que este número, el cálculo usa un elemento por segmento y lo indica.</td></tr>
+        <tr><td>Número de puntos de muestreo por junta</td><td class="n">200</td><td>De 10 a 5000. Los triángulos en que se divide cada cara de junta; la tensión de cada uno se toma en su centroide.</td></tr>
+        <tr><td>Dar solo el FS con tensiones</td><td>desactivado</td><td>Da el factor de seguridad con tensiones incluso donde es menor que sin ellas. La ayuda emergente añade <em>not for design</em> (no para el diseño).</td></tr>
+        <tr><td>Aplicar las presiones como condiciones de contorno</td><td>activado</td><td>Las presiones de sostenimiento del perímetro (<a class="xref" href="support.html">Sección 2.9</a>) empujan sobre el contorno del cálculo de tensiones en lugar de dejarlo libre.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</figure>
+
+<h2 id="results"><span class="secnum">2.8.3</span><span class="ht">Cómo se dan los resultados</span><a class="anchor" href="#results" aria-label="Enlace a esta sección">#</a></h2>
+<p>Con las tensiones activadas, el programa calcula primero todas las cuñas sin ellas. Después vuelve a calcular cada cuña de perímetro válida con las tensiones actuando sobre sus caras de junta. Cada cuña se da con el mayor de los dos factores de seguridad, y el resto de sus datos (modo de rotura, fuerzas, dirección de deslizamiento) salen del cálculo que da ese valor. Con <span class="ui">Report only the stressed factor of safety</span> marcado, se da siempre el valor con tensiones.</p>
+<div class="impl">
+  <span class="label">En OGR InfraBlock</span>
+  <p>Las tensiones in situ solo actúan sobre las cuñas de perímetro. El cálculo de tensiones es el de la sección, como si la excavación fuera infinitamente larga, así que las cuñas de frente se calculan sin ellas. La presión de sostenimiento necesaria se calcula siempre sin las tensiones in situ. Las notas del resultado dicen las dos cosas, y aparecen en el panel <span class="ui">Wedges</span> de la <a class="xref" href="#fig-stress-3d">Figura 2.8.2</a>.</p>
+  <span class="src">Código: <a href="https://github.com/samuelsl27/OGR-InfraBlock/blob/221c15615a31e3ed2deb159596a1f234523c6270/ogr_infrablock/core/wedges/compute.py" target="_blank" rel="noopener">ogr_infrablock/core/wedges/compute.py</a></span>
+</div>
+<p>Los dos valores se guardan y se muestran:</p>
+<ul>
+  <li>el panel <span class="ui">Wedges</span> añade una línea <em>Field stress: FS … with it, … without it</em> bajo cada cuña de perímetro, y <em>No field stress: end wedge</em> bajo las cuñas de frente;</li>
+  <li><span class="ui">Wedge Information</span> añade una fila <span class="ui">Field Stress</span> con esos dos valores, o <em>Not applied: end wedge</em>;</li>
+  <li>el informe añade una fila <em>FS without field stress</em> a la tabla de las cuñas cuando las tensiones son las que deciden, y marca con † los factores de seguridad que las tensiones aumentan.</li>
+</ul>
+<p>Las notas del resultado avisan también cuando el modelo se aparta de las hipótesis del cálculo. Si el terreno está más cerca de la sección que el tamaño de la propia sección, el cálculo, que es el de un medio infinito, no representa la superficie del terreno. Si la excavación mide menos de tres veces su anchura, los efectos de los extremos, que no se calculan, modifican las tensiones a su alrededor.</p>
+<div class="note warn">
+  <span class="label">Hallazgo abierto R01-22</span>
+  <p>Con <span class="ui">Report only the stressed factor of safety</span> marcado, el factor de seguridad sale del cálculo con tensiones, pero la presión de sostenimiento necesaria sale del cálculo sin ellas. Por eso una cuña puede mostrar un factor de seguridad inferior al de diseño junto a una presión necesaria de cero. Mientras no se corrija, la presión necesaria debe leerse con la casilla desmarcada.</p>
+</div>
+
+<h2 id="contours"><span class="secnum">2.8.4</span><span class="ht">Tensiones sobre las caras de junta en 3D</span><a class="anchor" href="#contours" aria-label="Enlace a esta sección">#</a></h2>
+<p>En las vistas 3D, las tensiones sobre las caras de junta de las cuñas de perímetro se pueden dibujar como contornos. En el <span class="ui">View Panel</span>, el grupo <span class="ui">Contours</span> (también <span class="ui">View → Contours</span>) ofrece <span class="ui">Normal Stress</span>, <span class="ui">Shear Stress</span>, <span class="ui">Sigma 1</span>, <span class="ui">Sigma 3</span>, <span class="ui">Sigma X</span>, <span class="ui">Sigma Y</span> y <span class="ui">Tau XY</span>, además de <span class="ui">Water Pressure</span> y <span class="ui">No Contours</span>. Cada cara de junta se divide en los triángulos de los puntos de muestreo, con un valor en cada uno. <span class="ui">Show triangles</span> dibuja sus aristas, y <span class="ui">Contour Options...</span> fija el intervalo, las bandas y la paleta. Los contornos de tensiones necesitan <span class="ui">Use stresses in analysis</span> marcado, y una cuña de frente no los tiene; en los dos casos la vista explica el motivo.</p>
+<figure class="fig shot-fig" id="fig-stress-3d">
+  <div class="art"><img src="../../../../assets/img/shots/ib-tension-de-campo-cunas-3d.webp" alt="La vista 3D Wedge View en cuatro paneles (planta, perspectiva, frente y lateral) de un proyecto que usa las tensiones in situ; el panel Wedges, abajo a la derecha, lista los avisos de que las tensiones in situ no actúan sobre las cuñas de frente y de que la presión de sostenimiento necesaria se calcula sin ellas" width="1600" height="960" loading="lazy"></div>
+  <figcaption><span class="fignum">Figura 2.8.2</span> La vista <span class="ui">3D Wedge View</span> de un proyecto que usa las tensiones in situ, con el grupo <span class="ui">Contours</span> del <span class="ui">View Panel</span> en <span class="ui">No Contours</span>. El panel <span class="ui">Wedges</span>, abajo a la derecha, muestra las dos notas del cálculo de tensiones.</figcaption>
+</figure>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Páginas">
+<a class="prev" href="../../../../es/docs/infrablock/user-guide/water.html"><span class="label">← Anterior · 2.7</span><b>Presión de agua</b></a>
+<a class="next" href="../../../../es/docs/infrablock/user-guide/support.html"><span class="label">2.9 · Siguiente →</span><b>Sostenimiento</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/es/docs/infrablock/user-guide/field-stress.html" target="_blank" rel="noopener">Editar esta página ↗</a><a href="https://github.com/samuelsl27/OGR-InfraBlock/issues" target="_blank" rel="noopener">Informar de un problema ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="En esta página">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">En esta página</span><ul><li class="h2"><a href="#warning">2.8.1 Antes de usarlas</a></li><li class="h2"><a href="#dialog">2.8.2 El diálogo Field Stress</a></li><li class="h3"><a href="#constant">Campo constante</a></li><li class="h3"><a href="#gravitational">Campo gravitacional</a></li><li class="h3"><a href="#advanced">Ajustes avanzados</a></li><li class="h2"><a href="#results">2.8.3 Cómo se dan los resultados</a></li><li class="h2"><a href="#contours">2.8.4 Tensiones sobre las caras de junta en 3D</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Imprimir esta página</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Proyecto</div><div class="v">OpenGeoRock · software geotécnico de código abierto</div></div>
+      <div><div class="k">Institución</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Disponibles</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span> · SupraBlock <span data-v="suprablock">0.1.0</span></div></div>
+      <div><div class="k">Revisión</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio"><img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Programas de geotecnia de código abierto, desarrollados en la Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/infrablock/user-guide/field-stress.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/infrablock/user-guide/field-stress.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      </div>
+      <div>
+        <h5 class="fam-key fam-materials"><a href="../../../../es/products/materials.html">Materiales</a></h5>
+        <ul><li><a href="../../../../es/products/data.html">OGR Data</a></li></ul>
+        <h5 class="fam-key fam-limit-equilibrium mt-m"><a href="../../../../es/products/limit-equilibrium.html">Equilibrio límite</a></h5>
+        <ul><li><a href="../../../../es/products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5 class="fam-key fam-finite-elements"><a href="../../../../es/products/finite-elements.html">Elementos finitos</a></h5>
+        <ul><li><a href="../../../../es/products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="fam-key fam-blocks mt-m"><a href="../../../../es/products/blocks.html">Cuñas y bloques</a></h5>
+        <ul><li><a href="../../../../es/products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../../es/products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Recursos</h5>
+        <ul><li><a href="../../../../es/docs/index.html">Documentación</a></li><li><a href="../../../../es/download/index.html">Descargas</a></li><li><a href="../../../../es/ai/index.html">IA y MCP</a></li><li><a href="../../../../es/examples/index.html">Ejemplos</a></li><li><a href="../../../../es/verification/index.html">Verificación</a></li></ul>
+      </div>
+      <div>
+        <h5>Proyecto</h5>
+        <ul><li><a href="../../../../es/about/index.html">El proyecto</a></li><li><a href="../../../../es/about/index.html#cite">Cómo citar</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Correo</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · Los programas de OpenGeoRock son software libre (licencia AGPL-3.0 o posterior) y se distribuyen sin ninguna garantía.</span>
+      <span>Versiones preliminares · revisión del 2026-12-08</span>
+    </div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>

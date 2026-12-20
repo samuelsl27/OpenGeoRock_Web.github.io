@@ -1,0 +1,725 @@
+<!doctype html>
+<html class="no-js" lang="es" data-root="../../../../">
+<head>
+<meta charset="utf-8">
+<title>Cuñas de perímetro — documentación de OGR InfraBlock</title>
+<meta name="description" content="Cómo encuentra OGR InfraBlock la mayor cuña de cada código de juntas en el perímetro de un túnel: la proyección de la pirámide de juntas sobre la sección, el vértice del menor cono que contiene la sección, la región de la cuña en la sección, su sólido, sus medidas y su nombre.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/es/docs/infrablock/theory/perimeter-wedges.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/infrablock/theory/perimeter-wedges.html">
+<link rel="alternate" hreflang="es" href="https://opengeorock.org/es/docs/infrablock/theory/perimeter-wedges.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/infrablock/theory/perimeter-wedges.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="Cuñas de perímetro — documentación de OGR InfraBlock">
+<meta property="og:description" content="Cómo encuentra OGR InfraBlock la mayor cuña de cada código de juntas en el perímetro de un túnel: la proyección de la pirámide de juntas sobre la sección, el vértice del menor cono que contiene la sección, la región de la cuña en la sección, su sólido, sus medidas y su nombre.">
+<meta property="og:url" content="https://opengeorock.org/es/docs/infrablock/theory/perimeter-wedges.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../../assets/css/docs.css">
+<link rel="stylesheet" href="../../../../assets/vendor/katex/katex.min.css">
+<script src="../../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio">
+      <img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Productos <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Productos · siete programas en cuatro familias</span><a class="label" href="../../../../es/products/index.html">Todos los productos →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col fam-materials">
+              <a class="fam-label fam-key" href="../../../../es/products/materials.html"><b>Materiales</b></a>
+              <a class="mega-item" href="../../../../es/products/data.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Disponible · 0.1.3</span></b><span class="d">Propiedades resistentes de rocas y suelos</span></span></a>
+              <a class="mega-shot" href="../../../../es/products/data.html" tabindex="-1"><img src="../../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, ajustes de laboratorio</p>
+            </div>
+            <div class="mega-col fam-limit-equilibrium">
+              <a class="fam-label fam-key" href="../../../../es/products/limit-equilibrium.html"><b>Equilibrio límite</b></a>
+              <a class="mega-item" href="../../../../es/products/slip2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Disponible · 0.1.549</span></b><span class="d">Estabilidad de taludes en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planificado</span></b><span class="d">Superficies de rotura en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-finite-elements">
+              <a class="fam-label fam-key" href="../../../../es/products/finite-elements.html"><b>Elementos finitos</b></a>
+              <a class="mega-item" href="../../../../es/products/fem2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">En desarrollo · 0.0.179</span></b><span class="d">Tensión, deformación y túneles en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planificado</span></b><span class="d">Elementos finitos en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-blocks">
+              <a class="fam-label fam-key" href="../../../../es/products/blocks.html"><b>Cuñas y bloques</b></a>
+              <a class="mega-item" href="../../../../es/products/suprablock.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="34" height="34"><span><b>OGR SupraBlock <span class="st live">Disponible · 0.1.0</span></b><span class="d">Rotura plana, en cuña y por vuelco en taludes de roca</span></span></a>
+              <a class="mega-item" href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">En desarrollo</span></b><span class="d">Cuñas alrededor de excavaciones subterráneas</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Últimas versiones</span>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Slip2D/releases/latest" target="_blank" rel="noopener"><span><b>OGR Slip2D</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Data/releases/latest" target="_blank" rel="noopener"><span><b>OGR Data</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-SupraBlock/releases/latest" target="_blank" rel="noopener"><span><b>OGR SupraBlock</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../../es/download/index.html">Todas las descargas <span>→</span></a></li>
+                <li><a href="../../../../es/ai/index.html">IA y servidor MCP <span>→</span></a></li>
+                <li><a href="../../../../es/docs/index.html">Documentación por programa <span>→</span></a></li>
+                <li><a href="../../../../es/verification/index.html">Verificación <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+      <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+      <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+      <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+      <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+      <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/infrablock/theory/perimeter-wedges.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/infrablock/theory/perimeter-wedges.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock en GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Principal (móvil)">
+    <span class="label fam-key fam-materials">Materiales</span>
+    <a href="../../../../es/products/data.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label fam-key fam-limit-equilibrium">Equilibrio límite</span>
+    <a href="../../../../es/products/slip2d.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label fam-key fam-finite-elements">Elementos finitos</span>
+    <a href="../../../../es/products/fem2d.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.179</small></a>
+    <span class="label fam-key fam-blocks">Cuñas y bloques</span>
+    <a href="../../../../es/products/suprablock.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="28" height="28">OGR SupraBlock<small>0.1.0</small></a>
+    <a href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>En desarrollo</small></a>
+    <span class="label">Recursos</span>
+    <a href="../../../../es/products/index.html" data-nav="products">Todos los productos</a>
+    <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+    <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+    <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+    <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+    <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+    <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/infrablock/theory/perimeter-wedges.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/infrablock/theory/perimeter-wedges.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Buscar en la documentación  /" aria-label="Buscar en la documentación" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programas"><a href="../../../../es/docs/data/index.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../../es/docs/slip2d/index.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><span class="soon" title="En preparación"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>En preparación</small></span><a href="../../../../es/docs/suprablock/index.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>0.1.0</small></a><a href="../../../../es/docs/infrablock/index.html" aria-current="true"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
+<nav class="doc-nav" aria-label="Documentación">
+<a class="home" href="../../../../es/docs/infrablock/index.html"><span class="mk" aria-hidden="true">IB</span> OGR InfraBlock</a>
+<span class="prog-links"><a href="https://github.com/samuelsl27/OGR-InfraBlock" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span>
+<details open><summary>1 · Primeros pasos</summary><ul>
+<li><a href="../../../../es/docs/infrablock/getting-started/installation.html"><span class="n">1.1</span><span>Instalación</span></a></li>
+<li><a href="../../../../es/docs/infrablock/getting-started/quick-start.html"><span class="n">1.2</span><span>Inicio rápido</span></a></li>
+<li><a href="../../../../es/docs/infrablock/getting-started/interface.html"><span class="n">1.3</span><span>La interfaz</span></a></li>
+</ul></details>
+<details open><summary>2 · Guía de usuario</summary><ul>
+<li><a href="../../../../es/docs/infrablock/user-guide/project-settings.html"><span class="n">2.1</span><span>Ajustes del proyecto</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/section.html"><span class="n">2.2</span><span>La sección de la excavación</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/excavation.html"><span class="n">2.3</span><span>La excavación</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/joints.html"><span class="n">2.4</span><span>Juntas</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/wedges.html"><span class="n">2.5</span><span>Calcular y leer las cuñas</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/scaling-filters.html"><span class="n">2.6</span><span>Escalado y filtros</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/water.html"><span class="n">2.7</span><span>Presión de agua</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/field-stress.html"><span class="n">2.8</span><span>Tensiones in situ</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/support.html"><span class="n">2.9</span><span>Sostenimiento</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/probabilistic.html"><span class="n">2.10</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/tunnel-orientation.html"><span class="n">2.11</span><span>Orientación del túnel</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/report-export.html"><span class="n">2.12</span><span>Informe y exportación</span></a></li>
+</ul></details>
+<details open><summary>3 · Manual de teoría</summary><ul>
+<li><a href="../../../../es/docs/infrablock/theory/orientation.html"><span class="n">3.1</span><span>Orientaciones, ejes y proyección estereográfica</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/block-theory.html"><span class="n">3.2</span><span>Teoría de bloques: códigos y pirámides de juntas</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/perimeter-wedges.html" aria-current="page"><span class="n">3.3</span><span>Cuñas de perímetro</span></a><ol class="subs"><li><a href="#plane-cone"><span class="n">3.3.1</span><span>La pirámide de juntas vista según el eje</span></a></li><li><a href="#apex"><span class="n">3.3.2</span><span>El vértice de la mayor cuña</span></a></li><li><a href="#region"><span class="n">3.3.3</span><span>La región de la cuña</span></a></li><li><a href="#solid"><span class="n">3.3.4</span><span>De la región a la cuña</span></a></li><li><a href="#naming"><span class="n">3.3.5</span><span>Nombres de las cuñas</span></a></li><li><a href="#limits"><span class="n">3.3.6</span><span>Qué supone la construcción</span></a></li><li><a href="#references"><span class="n">3.3.7</span><span>Referencias</span></a></li></ol></li>
+<li><a href="../../../../es/docs/infrablock/theory/end-wedges.html"><span class="n">3.4</span><span>Cuñas de frente</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/truncation-scaling.html"><span class="n">3.5</span><span>Tamaño de la cuña: truncamiento y escalado</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/equilibrium.html"><span class="n">3.6</span><span>Equilibrio, modos de rotura y factor de seguridad</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/joint-strength.html"><span class="n">3.7</span><span>Resistencia al corte de las juntas</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/water.html"><span class="n">3.8</span><span>Presión de agua en las juntas</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/field-stress.html"><span class="n">3.9</span><span>Tensiones in situ</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/support.html"><span class="n">3.10</span><span>Sostenimiento: bulones, gunita y presiones</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/partial-factors.html"><span class="n">3.11</span><span>Coeficientes parciales y normas de diseño</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/probabilistic.html"><span class="n">3.12</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/tunnel-orientation.html"><span class="n">3.13</span><span>Orientación del eje del túnel</span></a></li>
+</ul></details>
+<details open><summary>4 · Verificación</summary><ul>
+<li><a href="../../../../es/docs/infrablock/verification/methodology.html"><span class="n">4.1</span><span>Cómo se verifica OGR InfraBlock</span></a></li>
+<li><a href="../../../../es/docs/infrablock/verification/benchmarks.html"><span class="n">4.2</span><span>Casos de verificación</span></a></li>
+<li><a href="../../../../es/docs/infrablock/verification/independent-review.html"><span class="n">4.3</span><span>Revisión independiente (Revisión 01)</span></a></li>
+<li><a href="../../../../es/docs/infrablock/verification/known-limitations.html"><span class="n">4.4</span><span>Limitaciones conocidas</span></a></li>
+</ul></details>
+<details open><summary>5 · Referencia</summary><ul>
+<li><a href="../../../../es/docs/infrablock/reference/mcp.html"><span class="n">5.1</span><span>Servidor MCP</span></a></li>
+<li><a href="../../../../es/docs/infrablock/reference/python-api.html"><span class="n">5.2</span><span>API de Python</span></a></li>
+<li><a href="../../../../es/docs/infrablock/reference/file-format.html"><span class="n">5.3</span><span>El archivo de proyecto (.ogrib)</span></a></li>
+<li><a href="../../../../es/docs/infrablock/reference/notation.html"><span class="n">5.4</span><span>Notación</span></a></li>
+<li><a href="../../../../es/docs/infrablock/reference/bibliography.html"><span class="n">5.5</span><span>Bibliografía</span></a></li>
+</ul></details>
+<details open><summary>Tutoriales</summary><ul>
+<li><a class="nonum" href="../../../../es/docs/infrablock/tutorials/01-d-shaped-tunnel.html"><span>Cuñas alrededor de un túnel en baúl</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/infrablock/tutorials/02-tunnel-orientation.html"><span>Elegir la dirección del túnel</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/infrablock/tutorials/03-roof-support.html"><span>Sostener las cuñas</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/infrablock/tutorials/04-in-situ-stress.html"><span>La sujeción de las cuñas por las tensiones in situ</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contenido</button>
+<nav class="crumbs label" aria-label="Ruta de navegación"><a href="../../../../es/docs/index.html">Documentación</a><span aria-hidden="true">/</span><a href="../../../../es/docs/infrablock/index.html">OGR InfraBlock</a><span aria-hidden="true">/</span><span>3 · Manual de teoría</span></nav>
+<div class="chapter label">3.3</div>
+<h1>Cuñas de perímetro</h1>
+<div class="meta label"><span>Válido para OGR InfraBlock <span data-v="infrablock"></span></span><span class="meta-links"><a href="https://github.com/samuelsl27/OGR-InfraBlock" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <!-- h1: Perimeter wedges -->
+      <p class="lede">Una excavación larga es un prisma, la sección extruida a lo largo del eje, así que las cuñas de sus hastiales, techo y solera se pueden buscar en el plano de la sección. Para cada código de juntas, OGR InfraBlock proyecta la pirámide de juntas sobre ese plano, coloca su vértice donde la cuña es mayor, recorta la región de roca entre el vértice y el hueco y construye con ella la cuña tridimensional. Esta página recorre esos pasos con el túnel del <a href="../tutorials/01-d-shaped-tunnel.html">tutorial 1</a>.</p>
+
+      <h2 id="plane-cone"><span class="secnum">3.3.1</span><span class="ht">La pirámide de juntas vista según el eje</span><a class="anchor" href="#plane-cone" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Vista según el eje, la pirámide de juntas de un código (<a class="xref" href="block-theory.html#eq-joint-pyramid">Ec. (3.2.1)</a>) se convierte en un cono plano: las proyecciones de sus tres aristas sobre el plano de la sección, <span class="m" data-tex="\mathbf e^{\perp} = (\hat{\mathbf e}\cdot\mathbf X,\ \hat{\mathbf e}\cdot\mathbf Y)"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi mathvariant="bold">e</mi><mo lspace="0em" rspace="0em">⊥</mo></msup><mo>=</mo><mo stretchy="false">(</mo><mover accent="true"><mi mathvariant="bold">e</mi><mo>^</mo></mover><mo>⋅</mo><mi mathvariant="bold">X</mi><mo separator="true">,</mo><mtext> </mtext><mover accent="true"><mi mathvariant="bold">e</mi><mo>^</mo></mover><mo>⋅</mo><mi mathvariant="bold">Y</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\mathbf e^{\perp} = (\hat{\mathbf e}\cdot\mathbf X,\ \hat{\mathbf e}\cdot\mathbf Y)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8491em;"></span><span class="mord"><span class="mord mathbf">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mrel mtight">⊥</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord katex-accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7079em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathbf">e</span></span><span style="top:-3.0134em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.25em;"><span class="mord">^</span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.9023em;vertical-align:-0.1944em;"></span><span class="mord mathbf">X</span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord katex-accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7079em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathbf">e</span></span><span style="top:-3.0134em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.25em;"><span class="mord">^</span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathbf" style="margin-right:0.0288em;">Y</span><span class="mclose">)</span></span></span></span><!--/k--></span>. El cono abarca las dos aristas proyectadas más separadas entre sí, y la tercera queda entre ellas. Hay dos casos que no dan cuña en el perímetro:</p>
+      <ul>
+        <li>una arista va según el eje (su proyección no tiene longitud), o</li>
+        <li>las aristas proyectadas se abren 180° o más, de modo que el cono contiene todo el semiplano y la pirámide contiene la dirección del eje.</li>
+      </ul>
+      <p>En ambos casos la pirámide contiene una dirección paralela al túnel; el bloque puede deslizar a lo largo de la excavación sin salir de la roca, y es un prisma que nunca se cierra (<a class="xref" href="block-theory.html#tunnel">Sección 3.2.4</a>). El programa indica que el código es prismático y no lo calcula. En los demás casos, el cono plano tiene dos lados, <span class="m" data-tex="\hat{\mathbf s}_A"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover accent="true"><mi mathvariant="bold">s</mi><mo>^</mo></mover><mi>A</mi></msub></mrow><annotation encoding="application/x-tex">\hat{\mathbf s}_A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8579em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord katex-accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7079em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathbf">s</span></span><span style="top:-3.0134em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.25em;"><span class="mord">^</span></span></span></span></span></span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">A</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span> y <span class="m" data-tex="\hat{\mathbf s}_B"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover accent="true"><mi mathvariant="bold">s</mi><mo>^</mo></mover><mi>B</mi></msub></mrow><annotation encoding="application/x-tex">\hat{\mathbf s}_B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8579em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord katex-accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7079em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathbf">s</span></span><span style="top:-3.0134em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.25em;"><span class="mord">^</span></span></span></span></span></span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span>, separados menos de 180°, con normales interiores <span class="m" data-tex="\mathbf m_A"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold">m</mi><mi>A</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf m_A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5944em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbf">m</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">A</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span> y <span class="m" data-tex="\mathbf m_B"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold">m</mi><mi>B</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf m_B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5944em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbf">m</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span> que apuntan hacia dentro del cono.</p>
+
+<section class="impl-code" data-prog="infrablock" data-path="ogr_infrablock/core/wedges/perimeter.py" data-symbol="plane_cone" data-sha="221c15615a31" data-lines="114-133" aria-label="Cómo está implementado: el cono plano de una pirámide">
+<header class="ic-head"><span class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>Cómo está implementado</span><span class="label ic-ver">OGR InfraBlock 221c156</span></header>
+<div class="ic-body">
+<div class="ic-step">
+<span class="label">El algoritmo</span>
+<ol>
+<li>Las tres aristas se proyectan sobre <span class="m" data-tex="\mathbf X, \mathbf Y"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold">X</mi><mo separator="true">,</mo><mi mathvariant="bold">Y</mi></mrow><annotation encoding="application/x-tex">\mathbf X, \mathbf Y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8805em;vertical-align:-0.1944em;"></span><span class="mord mathbf">X</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathbf" style="margin-right:0.0288em;">Y</span></span></span></span><!--/k--></span> con los ejes locales como filas de <span class="m" data-tex="F"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi></mrow><annotation encoding="application/x-tex">F</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span></span></span></span><!--/k--></span>.</li>
+<li>Una arista cuya proyección es más corta que <span class="m" data-tex="\sin 10^{-4}{}^\circ"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>sin</mi><mo>⁡</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup><msup><mrow></mrow><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">\sin 10^{-4}{}^\circ</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mop">sin</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">4</span></span></span></span></span></span></span></span></span><span class="mord"><span class="mord"></span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6741em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span></span><!--/k--></span> va según el eje: prismática.</li>
+<li>Se ordenan los ángulos polares de las proyecciones y se busca el mayor hueco entre dos consecutivos. Si no supera los 180°, las aristas rodean el eje: prismática.</li>
+<li>Si no, el cono va en sentido antihorario desde la arista que sigue al mayor hueco hasta la que lo precede.</li>
+</ol>
+</div>
+<div class="ic-src">
+<div class="ic-file"><b>ogr_infrablock/core/wedges/perimeter.py</b><span>líneas 114–133</span></div>
+<pre><code><span class="n">114</span><span class="k">def</span> <span class="f">plane_cone</span>(pyramid_: Pyramid, frame: np.ndarray) -&gt; PlaneCone | <span class="k">None</span>:
+<span class="n">115</span>    <span class="c">"""The projection of the pyramid on the plane of the section of ``frame`` (the local axes X, Y, Z as</span>
+<span class="n">116</span><span class="c">    rows), or None when the wedge is prismatic: an edge along the axis, or a cone 180° or more wide (RF-3)."""</span>
+<span class="n">117</span>
+<span class="n">118</span>    frame = np.asarray(frame, dtype=float)
+<span class="n">119</span>    flat = pyramid_.edges @ frame[:<span class="p">2</span>].T  <span class="c"># (3, 2): the local x, y of each edge</span>
+<span class="n">120</span>    size = np.linalg.norm(flat, axis=<span class="p">1</span>)
+<span class="n">121</span>    <span class="k">if</span> (size &lt;= math.sin(math.radians(ANGLE_TOL))).any():
+<span class="n">122</span>        <span class="k">return</span> <span class="k">None</span>
+<span class="n">123</span>    angles = np.degrees(np.arctan2(flat[:, <span class="p">1</span>], flat[:, <span class="p">0</span>])) % <span class="p">360.0</span>
+<span class="n">124</span>    order = np.argsort(angles)
+<span class="n">125</span>    ordered = angles[order]
+<span class="n">126</span>    gaps = [(ordered[(i + <span class="p">1</span>) % <span class="p">3</span>] - ordered[i]) % <span class="p">360.0</span> <span class="k">for</span> i <span class="k">in</span> range(<span class="p">3</span>)]
+<span class="n">127</span>    widest = int(np.argmax(gaps))
+<span class="n">128</span>    <span class="k">if</span> gaps[widest] &lt;= <span class="p">180.0</span> + ANGLE_TOL:
+<span class="n">129</span>        <span class="k">return</span> <span class="k">None</span>
+<span class="n">130</span>    <span class="c"># the cone goes anticlockwise from the edge after the widest gap to the one before it</span>
+<span class="n">131</span>    side_a = flat[order[(widest + <span class="p">1</span>) % <span class="p">3</span>]] / size[order[(widest + <span class="p">1</span>) % <span class="p">3</span>]]
+<span class="n">132</span>    side_b = flat[order[widest]] / size[order[widest]]
+<span class="n">133</span>    <span class="k">return</span> PlaneCone(side_a, side_b)</code></pre>
+</div>
+</div>
+<footer class="ic-foot"><a href="https://github.com/samuelsl27/OGR-InfraBlock/blob/221c15615a31e3ed2deb159596a1f234523c6270/ogr_infrablock/core/wedges/perimeter.py#L114-L133" target="_blank" rel="noopener">Ver las líneas 114–133 en GitHub (221c156) ↗</a><span>Fijado en el commit 221c156.</span></footer>
+</section>
+
+      <figure class="fig" id="fig-plane-cones">
+        <div class="art"><!-- svg:fig-ib-plane-cones --><svg class="dg" viewBox="0 0 720 400" role="img" aria-labelledby="fig-ib-plane-cones-t" xmlns="http://www.w3.org/2000/svg"><title id="fig-ib-plane-cones-t">Las ocho pirámides de juntas del ejemplo de Hoek proyectadas sobre el plano de la sección: cuatro se cierran en una cuña, dos son prismáticas y dos tocan la sección en un punto</title>
+<defs><clipPath id="fig-ib-plane-cones-c0"><rect x="10" y="10" width="170" height="168"/></clipPath><clipPath id="fig-ib-plane-cones-c1"><rect x="188" y="10" width="170" height="168"/></clipPath><clipPath id="fig-ib-plane-cones-c2"><rect x="366" y="10" width="170" height="168"/></clipPath><clipPath id="fig-ib-plane-cones-c3"><rect x="544" y="10" width="170" height="168"/></clipPath><clipPath id="fig-ib-plane-cones-c4"><rect x="10" y="205" width="170" height="168"/></clipPath><clipPath id="fig-ib-plane-cones-c5"><rect x="188" y="205" width="170" height="168"/></clipPath><clipPath id="fig-ib-plane-cones-c6"><rect x="366" y="205" width="170" height="168"/></clipPath><clipPath id="fig-ib-plane-cones-c7"><rect x="544" y="205" width="170" height="168"/></clipPath></defs>
+<rect class="thin" x="10" y="10" width="170" height="188" fill="none"/>
+<text x="16" y="25">000</text>
+<polygon class="ln" points="64,132.57 124,132.57 124,105.14 123.63,100.45 122.53,95.87 120.73,91.52 118.27,87.51 115.21,83.93 111.63,80.87 107.62,78.41 103.27,76.61 98.69,75.51 94,75.14 89.31,75.51 84.73,76.61 80.38,78.41 76.37,80.87 72.79,83.93 69.73,87.51 67.27,91.52 65.47,95.87 64.37,100.45 64,105.14"/>
+<polygon class="s3" points="104.09,184.93 124,132.57 64,132.57" opacity="0.85"/>
+<polygon class="thin" points="104.09,184.93 124,132.57 64,132.57"/>
+<line class="dash" x1="104.09" y1="184.93" x2="195.47" y2="-55.43" clip-path="url(#fig-ib-plane-cones-c0)"/>
+<line class="dash" x1="104.09" y1="184.93" x2="-52.24" y2="-19.23" clip-path="url(#fig-ib-plane-cones-c0)"/>
+<circle class="pt" cx="104.09" cy="184.93" r="3"/>
+<text class="mute" x="95" y="192" text-anchor="middle">[1] Solera</text>
+<rect class="thin" x="188" y="10" width="170" height="188" fill="none"/>
+<text x="194" y="25">001</text>
+<polygon class="ln" points="242,132.57 302,132.57 302,105.14 301.63,100.45 300.53,95.87 298.73,91.52 296.27,87.51 293.21,83.93 289.63,80.87 285.62,78.41 281.27,76.61 276.69,75.51 272,75.14 267.31,75.51 262.73,76.61 258.38,78.41 254.37,80.87 250.79,83.93 247.73,87.51 245.27,91.52 243.47,95.87 242.37,100.45 242,105.14"/>
+<polygon class="s3" points="311.01,108.87 296.27,87.51 298.73,91.52 300.53,95.87 301.63,100.45 302,105.14 302,132.57" opacity="0.85"/>
+<polygon class="thin" points="311.01,108.87 296.27,87.51 298.73,91.52 300.53,95.87 301.63,100.45 302,105.14 302,132.57"/>
+<line class="dash" x1="311.01" y1="108.87" x2="165" y2="-102.79" clip-path="url(#fig-ib-plane-cones-c1)"/>
+<line class="dash" x1="311.01" y1="108.87" x2="219.63" y2="349.23" clip-path="url(#fig-ib-plane-cones-c1)"/>
+<circle class="pt" cx="311.01" cy="108.87" r="3"/>
+<text class="mute" x="273" y="192" text-anchor="middle">[2] Hastial inferior derecho</text>
+<rect class="thin" x="366" y="10" width="170" height="188" fill="none"/>
+<text x="372" y="25">010</text>
+<polygon class="ln" points="420,132.57 480,132.57 480,105.14 479.63,100.45 478.53,95.87 476.73,91.52 474.27,87.51 471.21,83.93 467.63,80.87 463.62,78.41 459.27,76.61 454.69,75.51 450,75.14 445.31,75.51 440.73,76.61 436.38,78.41 432.37,80.87 428.79,83.93 425.73,87.51 423.27,91.52 421.47,95.87 420.37,100.45 420,105.14"/>
+<text class="mute" x="451" y="192" text-anchor="middle">prismática</text>
+<rect class="thin" x="544" y="10" width="170" height="188" fill="none"/>
+<text x="550" y="25">011</text>
+<polygon class="ln" points="598,132.57 658,132.57 658,105.14 657.63,100.45 656.53,95.87 654.73,91.52 652.27,87.51 649.21,83.93 645.63,80.87 641.62,78.41 637.27,76.61 632.69,75.51 628,75.14 623.31,75.51 618.73,76.61 614.38,78.41 610.37,80.87 606.79,83.93 603.73,87.51 601.27,91.52 599.47,95.87 598.37,100.45 598,105.14"/>
+<line class="dash" x1="652.27" y1="87.51" x2="495.94" y2="-116.66" clip-path="url(#fig-ib-plane-cones-c3)"/>
+<line class="dash" x1="652.27" y1="87.51" x2="798.28" y2="299.18" clip-path="url(#fig-ib-plane-cones-c3)"/>
+<circle class="pt" cx="652.27" cy="87.51" r="3"/>
+<text class="mute" x="629" y="192" text-anchor="middle">toca en un punto</text>
+<rect class="thin" x="10" y="205" width="170" height="188" fill="none"/>
+<text x="16" y="220">100</text>
+<polygon class="ln" points="64,327.57 124,327.57 124,300.14 123.63,295.45 122.53,290.87 120.73,286.52 118.27,282.51 115.21,278.93 111.63,275.87 107.62,273.41 103.27,271.61 98.69,270.51 94,270.14 89.31,270.51 84.73,271.61 80.38,273.41 76.37,275.87 72.79,278.93 69.73,282.51 67.27,286.52 65.47,290.87 64.37,295.45 64,300.14"/>
+<line class="dash" x1="64" y1="327.57" x2="220.33" y2="531.74" clip-path="url(#fig-ib-plane-cones-c4)"/>
+<line class="dash" x1="64" y1="327.57" x2="-82.01" y2="115.9" clip-path="url(#fig-ib-plane-cones-c4)"/>
+<circle class="pt" cx="64" cy="327.57" r="3"/>
+<text class="mute" x="95" y="387" text-anchor="middle">toca en un punto</text>
+<rect class="thin" x="188" y="205" width="170" height="188" fill="none"/>
+<text x="194" y="220">101</text>
+<polygon class="ln" points="242,327.57 302,327.57 302,300.14 301.63,295.45 300.53,290.87 298.73,286.52 296.27,282.51 293.21,278.93 289.63,275.87 285.62,273.41 281.27,271.61 276.69,270.51 272,270.14 267.31,270.51 262.73,271.61 258.38,273.41 254.37,275.87 250.79,278.93 247.73,282.51 245.27,286.52 243.47,290.87 242.37,295.45 242,300.14"/>
+<text class="mute" x="273" y="387" text-anchor="middle">prismática</text>
+<rect class="thin" x="366" y="205" width="170" height="188" fill="none"/>
+<text x="372" y="220">110</text>
+<polygon class="ln" points="420,327.57 480,327.57 480,300.14 479.63,295.45 478.53,290.87 476.73,286.52 474.27,282.51 471.21,278.93 467.63,275.87 463.62,273.41 459.27,271.61 454.69,270.51 450,270.14 445.31,270.51 440.73,271.61 436.38,273.41 432.37,275.87 428.79,278.93 425.73,282.51 423.27,286.52 421.47,290.87 420.37,295.45 420,300.14"/>
+<polygon class="s3" points="411.95,315.9 420,327.57 420,300.14 420.37,295.45 421.47,290.87" opacity="0.85"/>
+<polygon class="thin" points="411.95,315.9 420,327.57 420,300.14 420.37,295.45 421.47,290.87"/>
+<line class="dash" x1="411.95" y1="315.9" x2="557.96" y2="527.57" clip-path="url(#fig-ib-plane-cones-c6)"/>
+<line class="dash" x1="411.95" y1="315.9" x2="503.33" y2="75.55" clip-path="url(#fig-ib-plane-cones-c6)"/>
+<circle class="pt" cx="411.95" cy="315.9" r="3"/>
+<text class="mute" x="451" y="387" text-anchor="middle">[7] Hastial inferior izquierdo</text>
+<rect class="thin" x="544" y="205" width="170" height="188" fill="none"/>
+<text x="550" y="220">111</text>
+<polygon class="ln" points="598,327.57 658,327.57 658,300.14 657.63,295.45 656.53,290.87 654.73,286.52 652.27,282.51 649.21,278.93 645.63,275.87 641.62,273.41 637.27,271.61 632.69,270.51 628,270.14 623.31,270.51 618.73,271.61 614.38,273.41 610.37,275.87 606.79,278.93 603.73,282.51 601.27,286.52 599.47,290.87 598.37,295.45 598,300.14"/>
+<polygon class="s3" points="619.11,239.2 599.47,290.87 601.27,286.52 603.73,282.51 606.79,278.93 610.37,275.87 614.38,273.41 618.73,271.61 623.31,270.51 628,270.14 632.69,270.51 637.27,271.61 641.62,273.41 645.63,275.87 649.21,278.93 652.27,282.51" opacity="0.85"/>
+<polygon class="thin" points="619.11,239.2 599.47,290.87 601.27,286.52 603.73,282.51 606.79,278.93 610.37,275.87 614.38,273.41 618.73,271.61 623.31,270.51 628,270.14 632.69,270.51 637.27,271.61 641.62,273.41 645.63,275.87 649.21,278.93 652.27,282.51"/>
+<line class="dash" x1="619.11" y1="239.2" x2="527.73" y2="479.56" clip-path="url(#fig-ib-plane-cones-c7)"/>
+<line class="dash" x1="619.11" y1="239.2" x2="775.44" y2="443.37" clip-path="url(#fig-ib-plane-cones-c7)"/>
+<circle class="pt" cx="619.11" cy="239.2" r="3"/>
+<text class="mute" x="629" y="387" text-anchor="middle">[8] Techo</text>
+<rect x="0" y="0" width="720" height="400" fill="none" class="thin" opacity="0"/>
+</svg><!-- /svg:fig-ib-plane-cones --></div>
+        <figcaption><span class="fignum">Figura 3.3.1</span> Las ocho pirámides de juntas del tutorial 1 proyectadas sobre el plano de la sección, tal como las calcula el programa. Cuatro se cierran en una cuña (sombreadas), dos son prismáticas y dos tocan la sección en baúl en un solo punto. A trazos, los lados de cada cono plano desde su vértice.</figcaption>
+      </figure>
+
+      <h2 id="apex"><span class="secnum">3.3.2</span><span class="ht">El vértice de la mayor cuña</span><a class="anchor" href="#apex" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Para que la cuña salga hacia el hueco, todos los rayos del cono plano que parten de su vértice <span class="m" data-tex="\mathbf p"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold">p</mi></mrow><annotation encoding="application/x-tex">\mathbf p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6389em;vertical-align:-0.1944em;"></span><span class="mord mathbf">p</span></span></span></span><!--/k--></span> tienen que llegar a él. La cuña es máxima cuando el cono está lo más cerca posible de la sección sin dejar de contenerla, es decir, en la menor traslación del cono que contiene la sección. Entonces cada uno de sus lados toca la sección en un vértice de esta, y el vértice del cono cumple</p>
+      <div class="eq" id="eq-apex" data-tex="\mathbf m_A\cdot\mathbf p = \min_k\ \mathbf m_A\cdot\mathbf v_k,\qquad \mathbf m_B\cdot\mathbf p = \min_k\ \mathbf m_B\cdot\mathbf v_k" data-n="3.3.1"><!--k--><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi mathvariant="bold">m</mi><mi>A</mi></msub><mo>⋅</mo><mi mathvariant="bold">p</mi><mo>=</mo><munder><mrow><mi>min</mi><mo>⁡</mo></mrow><mi>k</mi></munder><mtext> </mtext><msub><mi mathvariant="bold">m</mi><mi>A</mi></msub><mo>⋅</mo><msub><mi mathvariant="bold">v</mi><mi>k</mi></msub><mo separator="true">,</mo><mspace width="2em"/><msub><mi mathvariant="bold">m</mi><mi>B</mi></msub><mo>⋅</mo><mi mathvariant="bold">p</mi><mo>=</mo><munder><mrow><mi>min</mi><mo>⁡</mo></mrow><mi>k</mi></munder><mtext> </mtext><msub><mi mathvariant="bold">m</mi><mi>B</mi></msub><mo>⋅</mo><msub><mi mathvariant="bold">v</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf m_A\cdot\mathbf p = \min_k\ \mathbf m_A\cdot\mathbf v_k,\qquad \mathbf m_B\cdot\mathbf p = \min_k\ \mathbf m_B\cdot\mathbf v_k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5945em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbf">m</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">A</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6389em;vertical-align:-0.1944em;"></span><span class="mord mathbf">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.42em;vertical-align:-0.7521em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6679em;"><span style="top:-2.3479em;margin-left:0em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span><span class="mop">min</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7521em;"><span></span></span></span></span></span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathbf">m</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">A</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6389em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathbf" style="margin-right:0.016em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.016em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathbf">m</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6389em;vertical-align:-0.1944em;"></span><span class="mord mathbf">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.42em;vertical-align:-0.7521em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6679em;"><span style="top:-2.3479em;margin-left:0em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span><span class="mop">min</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7521em;"><span></span></span></span></span></span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathbf">m</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.5944em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbf" style="margin-right:0.016em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.016em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span><!--/k--></div>
+      <p>con <span class="m" data-tex="\mathbf v_k"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold">v</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf v_k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5944em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbf" style="margin-right:0.016em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.016em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span> los vértices de la sección. Es el bloque clave máximo de la teoría de bloques <a class="cite" href="../reference/bibliography.html#goodman1985">(Goodman y Shi, 1985, cap. 8)</a> escrito para una excavación prismática: un cono colocado más cerca dejaría fuera parte de la sección, y la roca entre sus lados y el hueco ya no quedaría aislada; colocado más lejos, la cuña sería más pequeña. Los vértices <span class="m" data-tex="A"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span><!--/k--></span> y <span class="m" data-tex="B"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span><!--/k--></span> en los que se alcanzan los mínimos son los puntos por los que las juntas salen a la excavación.</p>
+
+      <figure class="fig" id="fig-apex-construction">
+        <div class="art"><!-- svg:fig-ib-apex-construction --><svg class="dg" viewBox="0 0 600 440" role="img" aria-labelledby="fig-ib-apex-construction-t" xmlns="http://www.w3.org/2000/svg"><title id="fig-ib-apex-construction-t">Cómo se halla el vértice de la mayor cuña del techo del ejemplo de Hoek: la menor traslación del cono plano que contiene la sección la toca en A y en B</title>
+<defs><marker id="fig-ib-apex-construction-arrow-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrowhead ink" d="M0,0L10,5L0,10z"/></marker></defs>
+<polygon class="hl" points="263.64,41.03 183.3,252.37 190.67,234.58 200.73,218.16 213.24,203.52 227.88,191.01 244.29,180.95 262.08,173.59 280.8,169.09 300,167.58 319.2,169.09 337.92,173.59 355.71,180.95 372.12,191.01 386.76,203.52 399.27,218.16"/>
+<polygon class="ln" points="177.3,402.47 422.7,402.47 422.7,290.28 421.19,271.09 416.7,252.37 409.33,234.58 399.27,218.16 386.76,203.52 372.12,191.01 355.71,180.95 337.92,173.59 319.2,169.09 300,167.58 280.8,169.09 262.08,173.59 244.29,180.95 227.88,191.01 213.24,203.52 200.73,218.16 190.67,234.58 183.3,252.37 178.81,271.09 177.3,290.28"/>
+<line class="crit" x1="263.64" y1="41.03" x2="132.83" y2="385.12"/>
+<line class="crit" x1="263.64" y1="41.03" x2="487.44" y2="333.31"/>
+<circle class="pt" cx="183.3" cy="252.37" r="4"/>
+<text class="it" x="167.3" y="256.37">A</text>
+<circle class="pt" cx="399.27" cy="218.16" r="4"/>
+<text class="it" x="409.27" y="222.16">B</text>
+<circle class="pt" cx="263.64" cy="41.03" r="4.5"/>
+<text class="it" x="273.64" y="35.03">p</text>
+<line class="frc ink" x1="246.2" y1="86.91" x2="282.25" y2="100.62" marker-end="url(#fig-ib-apex-construction-arrow-ink)"/>
+<text class="it" x="292.8" y="103.11">nA</text>
+<line class="frc ink" x1="331.85" y1="130.11" x2="301.23" y2="153.55" marker-end="url(#fig-ib-apex-construction-arrow-ink)"/>
+<text class="it" x="299.66" y="157.82">nB</text>
+</svg><!-- /svg:fig-ib-apex-construction --></div>
+        <figcaption><span class="fignum">Figura 3.3.2</span> El vértice de la cuña del techo [8] del tutorial 1. Su cono plano (lados en rojo) se desplaza hacia abajo hasta que cada lado se apoya en la sección, en <span class="m" data-tex="A"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span><!--/k--></span> y <span class="m" data-tex="B"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span><!--/k--></span>; <span class="m" data-tex="\mathbf m_A"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold">m</mi><mi>A</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf m_A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5944em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbf">m</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">A</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span> y <span class="m" data-tex="\mathbf m_B"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold">m</mi><mi>B</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf m_B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5944em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbf">m</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span> son las normales interiores de la <a class="xref" href="#eq-apex">Ec. (3.3.1)</a>. La región sombreada es la cuña en la sección.</figcaption>
+      </figure>
+
+<section class="impl-code" data-prog="infrablock" data-path="ogr_infrablock/core/wedges/perimeter.py" data-symbol="apex_of" data-sha="221c15615a31" data-lines="166-177" aria-label="Cómo está implementado: el vértice de la mayor cuña">
+<header class="ic-head"><span class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>Cómo está implementado</span><span class="label ic-ver">OGR InfraBlock 221c156</span></header>
+<div class="ic-body">
+<div class="ic-step">
+<span class="label">El algoritmo</span>
+<ol>
+<li><span class="m" data-tex="\mathbf m_A\cdot\mathbf v_k"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold">m</mi><mi>A</mi></msub><mo>⋅</mo><msub><mi mathvariant="bold">v</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf m_A\cdot\mathbf v_k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5945em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbf">m</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">A</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.5944em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbf" style="margin-right:0.016em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.016em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span> y <span class="m" data-tex="\mathbf m_B\cdot\mathbf v_k"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold">m</mi><mi>B</mi></msub><mo>⋅</mo><msub><mi mathvariant="bold">v</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf m_B\cdot\mathbf v_k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5945em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbf">m</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.5944em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbf" style="margin-right:0.016em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.016em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span> para cada vértice de la sección: cuánto penetra cada vértice en cada lado.</li>
+<li>El vértice de la cuña resuelve el sistema lineal de 2 × 2 de la <a class="xref" href="#eq-apex">Ec. (3.3.1)</a>.</li>
+<li>Cuando varios vértices alcanzan el mínimo (un tramo recto de la sección a lo largo de un lado), el punto de contacto es el más próximo al vértice de la cuña.</li>
+</ol>
+</div>
+<div class="ic-src">
+<div class="ic-file"><b>ogr_infrablock/core/wedges/perimeter.py</b><span>líneas 166–177</span></div>
+<pre><code><span class="n">166</span><span class="k">def</span> <span class="f">apex_of</span>(vertices: np.ndarray, cone: PlaneCone) -&gt; tuple[np.ndarray, int, int]:
+<span class="n">167</span>    <span class="c">"""RF-2: the apex p of the smallest translate of ``cone`` that holds the section, and the vertices A and</span>
+<span class="n">168</span><span class="c">    B (indices) its sides touch; of several on a side, the nearest to p."""</span>
+<span class="n">169</span>
+<span class="n">170</span>    reach_a, reach_b = vertices @ cone.normal_a, vertices @ cone.normal_b
+<span class="n">171</span>    apex = np.linalg.solve(np.array([cone.normal_a, cone.normal_b]), np.array([reach_a.min(), reach_b.min()]))
+<span class="n">172</span>    tol = CONTACT_TOL * float(np.ptp(vertices, axis=<span class="p">0</span>).max())
+<span class="n">173</span>    on_a = np.flatnonzero(reach_a &lt;= reach_a.min() + tol)
+<span class="n">174</span>    on_b = np.flatnonzero(reach_b &lt;= reach_b.min() + tol)
+<span class="n">175</span>    touch_a = int(min(on_a, key=<span class="k">lambda</span> i: float((vertices[i] - apex) @ cone.side_a)))
+<span class="n">176</span>    touch_b = int(min(on_b, key=<span class="k">lambda</span> i: float((vertices[i] - apex) @ cone.side_b)))
+<span class="n">177</span>    <span class="k">return</span> apex, touch_a, touch_b</code></pre>
+</div>
+</div>
+<footer class="ic-foot"><a href="https://github.com/samuelsl27/OGR-InfraBlock/blob/221c15615a31e3ed2deb159596a1f234523c6270/ogr_infrablock/core/wedges/perimeter.py#L166-L177" target="_blank" rel="noopener">Ver las líneas 166–177 en GitHub (221c156) ↗</a><span>Fijado en el commit 221c156.</span></footer>
+</section>
+
+      <p>Cuando <span class="m" data-tex="A"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span><!--/k--></span> y <span class="m" data-tex="B"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span><!--/k--></span> son el mismo vértice, el cono se apoya en una esquina de la sección más aguda que el propio cono: la cuña no tiene área y el programa indica que la pirámide toca la sección en un solo punto. Así acaban los códigos 011 y 100 del tutorial 1, en las esquinas de la solera de la sección en baúl (<a class="xref" href="#fig-plane-cones">Figura 3.3.1</a>).</p>
+
+      <h2 id="region"><span class="secnum">3.3.3</span><span class="ht">La región de la cuña</span><a class="anchor" href="#region" aria-label="Enlace a esta sección">#</a></h2>
+      <p>La cuña en la sección es el polígono <span class="m" data-tex="\mathbf p \to A \to \dots \to B \to \mathbf p"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold">p</mi><mo>→</mo><mi>A</mi><mo>→</mo><mo>⋯</mo><mo>→</mo><mi>B</mi><mo>→</mo><mi mathvariant="bold">p</mi></mrow><annotation encoding="application/x-tex">\mathbf p \to A \to \dots \to B \to \mathbf p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6389em;vertical-align:-0.1944em;"></span><span class="mord mathbf">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.3669em;"></span><span class="minner">⋯</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6389em;vertical-align:-0.1944em;"></span><span class="mord mathbf">p</span></span></span></span><!--/k--></span>, donde los puntos suspensivos son los vértices de la sección entre <span class="m" data-tex="A"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span><!--/k--></span> y <span class="m" data-tex="B"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span><!--/k--></span> del lado que mira al vértice de la cuña. De las dos cadenas de la sección que van de <span class="m" data-tex="A"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span><!--/k--></span> a <span class="m" data-tex="B"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span><!--/k--></span>, esa es la que da el polígono más pequeño, y así la elige el programa.</p>
+      <p>Una sección no tiene por qué ser convexa. Un rayo desde el vértice que entra en la envolvente convexa de la sección también llega a la sección, directamente o después de cruzar la boca de un entrante, así que el vértice de la <a class="xref" href="#eq-apex">Ec. (3.3.1)</a> calculado con los vértices de la sección es el mismo que con la envolvente, y la cuña incluye la roca de cualquier entrante que quede entre el vértice y el hueco. Se eliminan los vértices alineados y la región se divide en triángulos por recorte de orejas <a class="cite" href="../reference/bibliography.html#meisters1975">(Meisters, 1975)</a>, piezas convexas que OGR CoreBlock puede ensamblar en un único bloque.</p>
+
+<section class="impl-code" data-prog="infrablock" data-path="ogr_infrablock/core/wedges/perimeter.py" data-symbol="region" data-sha="221c15615a31" data-lines="187-199" data-from="apex, touch_a, touch_b = apex_of" data-to="chain = min(chains" aria-label="Cómo está implementado: la región de la cuña">
+<header class="ic-head"><span class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>Cómo está implementado</span><span class="label ic-ver">OGR InfraBlock 221c156</span></header>
+<div class="ic-body">
+<div class="ic-step">
+<span class="label">El algoritmo</span>
+<ol>
+<li>El vértice de la cuña y los vértices de contacto salen de <code>apex_of</code>; si los dos lados tocan en el mismo vértice, no hay cuña.</li>
+<li>Se recorren las dos cadenas de la sección de <span class="m" data-tex="A"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span><!--/k--></span> a <span class="m" data-tex="B"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span><!--/k--></span>; la que mira al vértice de la cuña es aquella cuyo polígono con el vértice tiene menor área.</li>
+<li>Después de las líneas mostradas, cada arista del contorno guarda el segmento de la sección sobre el que está, lo que indica en qué segmentos se apoya una cuña y dónde actúa su sostenimiento.</li>
+<li>Una región sin área no es una cuña, y el contorno se orienta en sentido antihorario, con el vértice primero, y se limpia de vértices alineados.</li>
+</ol>
+</div>
+<div class="ic-src">
+<div class="ic-file"><b>ogr_infrablock/core/wedges/perimeter.py</b><span>líneas 187–199</span></div>
+<pre><code><span class="n">187</span>    apex, touch_a, touch_b = apex_of(vertices, cone)
+<span class="n">188</span>    <span class="k">if</span> touch_a == touch_b:
+<span class="n">189</span>        <span class="k">return</span> <span class="k">None</span>
+<span class="n">190</span>    <span class="c"># the two chains of the section from A to B: the one that faces p gives the smaller region</span>
+<span class="n">191</span>    chains = []
+<span class="n">192</span>    <span class="k">for</span> step <span class="k">in</span> (-<span class="p">1</span>, <span class="p">1</span>):
+<span class="n">193</span>        chain, i = [touch_a], touch_a
+<span class="n">194</span>        <span class="k">while</span> i != touch_b:
+<span class="n">195</span>            i = (i + step) % n
+<span class="n">196</span>            chain.append(i)
+<span class="n">197</span>        polygon = [apex] + [vertices[i] <span class="k">for</span> i <span class="k">in</span> chain]
+<span class="n">198</span>        chains.append((abs(_area(polygon)), chain))
+<span class="n">199</span>    chain = min(chains, key=<span class="k">lambda</span> item: item[<span class="p">0</span>])[<span class="p">1</span>]</code></pre>
+</div>
+</div>
+<footer class="ic-foot"><a href="https://github.com/samuelsl27/OGR-InfraBlock/blob/221c15615a31e3ed2deb159596a1f234523c6270/ogr_infrablock/core/wedges/perimeter.py#L187-L199" target="_blank" rel="noopener">Ver las líneas 187–199 en GitHub (221c156) ↗</a><span>Fijado en el commit 221c156.</span></footer>
+</section>
+
+      <h2 id="solid"><span class="secnum">3.3.4</span><span class="ht">De la región a la cuña</span><a class="anchor" href="#solid" aria-label="Enlace a esta sección">#</a></h2>
+      <p>En tres dimensiones, la cuña es la intersección de semiespacios: las tres juntas de su código que pasan por el vértice, <span class="m" data-tex="\mathbf a_i\cdot\mathbf x \le \mathbf a_i\cdot\mathbf p"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold">a</mi><mi>i</mi></msub><mo>⋅</mo><mi mathvariant="bold">x</mi><mo>≤</mo><msub><mi mathvariant="bold">a</mi><mi>i</mi></msub><mo>⋅</mo><mi mathvariant="bold">p</mi></mrow><annotation encoding="application/x-tex">\mathbf a_i\cdot\mathbf x \le \mathbf a_i\cdot\mathbf p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5945em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbf">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathbf">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.5945em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbf">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6389em;vertical-align:-0.1944em;"></span><span class="mord mathbf">p</span></span></span></span><!--/k--></span>, y el prisma de cada triángulo de la región extruido según el eje. Los lados de los triángulos que están sobre la sección pasan a ser <em>caras libres</em>, la superficie de la excavación, con su normal hacia el hueco; las diagonales entre dos triángulos son particiones internas que ambos comparten. OGR CoreBlock construye el bloque con estos semiespacios y devuelve sus vértices, caras, volumen y áreas, exactamente igual que con las cuñas de un talud en OGR SupraBlock.</p>
+      <p>Del bloque, el programa lee las medidas de la cuña:</p>
+      <ul>
+        <li>el volumen <span class="m" data-tex="V"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi></mrow><annotation encoding="application/x-tex">V</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span></span></span></span><!--/k--></span> y el peso <span class="m" data-tex="W = \gamma V"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>=</mo><mi>γ</mi><mi>V</mi></mrow><annotation encoding="application/x-tex">W = \gamma V</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0556em;">γ</span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span></span></span></span><!--/k--></span>, con <span class="m" data-tex="\gamma"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi></mrow><annotation encoding="application/x-tex">\gamma</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0556em;">γ</span></span></span></span><!--/k--></span> el peso específico de la roca;</li>
+        <li>el área de cada cara de junta, su <em>persistencia</em> (la mayor distancia entre dos puntos de la cara) y su <em>longitud de traza</em> (la suma de sus aristas sobre la superficie de la excavación);</li>
+        <li>el <em>área expuesta</em>, el área de las caras libres, y <span class="m" data-tex="\sum_k a_k\hat{\mathbf n}_k"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>k</mi></msub><msub><mi>a</mi><mi>k</mi></msub><msub><mover accent="true"><mi mathvariant="bold">n</mi><mo>^</mo></mover><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\sum_k a_k\hat{\mathbf n}_k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.0497em;vertical-align:-0.2997em;"></span><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1864em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2997em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord katex-accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7079em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathbf">n</span></span><span style="top:-3.0134em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.25em;"><span class="mord">^</span></span></span></span></span></span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span> sobre ellas, que necesita la presión de sostenimiento (<a class="xref" href="equilibrium.html#required-pressure">Sección 3.6.5</a>);</li>
+        <li>la <em>longitud z</em>, la extensión de la cara expuesta según el eje;</li>
+        <li>la <em>altura de vértice</em>, la menor distancia, en el plano de la sección, del vértice al contorno de la excavación.</li>
+      </ul>
+      <p>La altura de vértice sirve de orientación para la longitud de los bulones: un bulón más corto que la altura de vértice puede terminar dentro de la cuña. Para la cuña del techo [8] del tutorial 1 es de 3.69 m, en una cuña de 16.46 m³ y 435.7 kN.</p>
+
+<section class="impl-code" data-prog="infrablock" data-path="ogr_infrablock/core/wedges/perimeter.py" data-symbol="apex_height" data-sha="221c15615a31" data-lines="216-225" data-trim-doc="1" aria-label="Cómo está implementado: la altura de vértice">
+<header class="ic-head"><span class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>Cómo está implementado</span><span class="label ic-ver">OGR InfraBlock 221c156</span></header>
+<div class="ic-body">
+<div class="ic-step">
+<span class="label">El algoritmo</span>
+<ol>
+<li>Cada lado de la sección es un segmento del vértice <span class="m" data-tex="\mathbf a"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold">a</mi></mrow><annotation encoding="application/x-tex">\mathbf a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4444em;"></span><span class="mord mathbf">a</span></span></span></span><!--/k--></span> al <span class="m" data-tex="\mathbf b"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold">b</mi></mrow><annotation encoding="application/x-tex">\mathbf b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathbf">b</span></span></span></span><!--/k--></span>; el vértice de la cuña se proyecta sobre él con un parámetro recortado a [0, 1].</li>
+<li>La altura de vértice es la menor de esas distancias.</li>
+</ol>
+</div>
+<div class="ic-src">
+<div class="ic-file"><b>ogr_infrablock/core/wedges/perimeter.py</b><span>líneas 216–225</span></div>
+<pre><code><span class="n">216</span><span class="k">def</span> <span class="f">apex_height</span>(section: Sequence[Sequence[float]], apex: Sequence[float]) -&gt; float:
+<span class="n">217</span>    <span class="c">"""RF-12: the shortest distance, in the plane of the section, from the apex to the contour of the ..."""</span>
+<span class="n">219</span>
+<span class="n">220</span>    a = np.asarray(section, dtype=float)
+<span class="n">221</span>    b = np.roll(a, -<span class="p">1</span>, axis=<span class="p">0</span>)
+<span class="n">222</span>    p = np.asarray(apex, dtype=float)
+<span class="n">223</span>    step = b - a
+<span class="n">224</span>    t = np.clip(np.einsum(<span class="s">"ij,ij-&gt;i"</span>, p - a, step) / np.einsum(<span class="s">"ij,ij-&gt;i"</span>, step, step), <span class="p">0.0</span>, <span class="p">1.0</span>)
+<span class="n">225</span>    <span class="k">return</span> float(np.linalg.norm(p - (a + t[:, <span class="k">None</span>] * step), axis=<span class="p">1</span>).min())</code></pre>
+</div>
+</div>
+<footer class="ic-foot"><a href="https://github.com/samuelsl27/OGR-InfraBlock/blob/221c15615a31e3ed2deb159596a1f234523c6270/ogr_infrablock/core/wedges/perimeter.py#L216-L225" target="_blank" rel="noopener">Ver las líneas 216–225 en GitHub (221c156) ↗</a><span>Fijado en el commit 221c156. Aquí el docstring va abreviado.</span></footer>
+</section>
+
+      <figure class="fig" id="fig-section-wedges">
+        <div class="art"><!-- svg:fig-ib-section-wedges --><svg class="dg" viewBox="0 0 640 470" role="img" aria-labelledby="fig-ib-section-wedges-t" xmlns="http://www.w3.org/2000/svg"><title id="fig-ib-section-wedges-t">Las cuñas de perímetro del ejemplo de Hoek dibujadas sobre la sección, cada una con su vértice, número, modo de rotura y factor de seguridad tal como los calcula el programa</title>
+<polygon class="s0" points="347.69,437.66 405.02,286.85 232.21,286.85" opacity="0.9"/>
+<polygon class="thin" points="347.69,437.66 405.02,286.85 232.21,286.85"/>
+<polygon class="hl" points="293.02,32.34 236.44,181.15 241.63,168.63 248.72,157.07 257.52,146.76 267.83,137.95 279.39,130.87 291.92,125.68 305.1,122.51 318.62,121.45 332.13,122.51 345.32,125.68 357.84,130.87 369.4,137.95 379.71,146.76 388.52,157.07" opacity="0.9"/>
+<polygon class="thin" points="293.02,32.34 236.44,181.15 241.63,168.63 248.72,157.07 257.52,146.76 267.83,137.95 279.39,130.87 291.92,125.68 305.1,122.51 318.62,121.45 332.13,122.51 345.32,125.68 357.84,130.87 369.4,137.95 379.71,146.76 388.52,157.07"/>
+<polygon class="s2" points="430.97,218.6 388.52,157.07 395.6,168.63 400.79,181.15 403.96,194.34 405.02,207.85 405.02,286.85" opacity="0.9"/>
+<polygon class="thin" points="430.97,218.6 388.52,157.07 395.6,168.63 400.79,181.15 403.96,194.34 405.02,207.85 405.02,286.85"/>
+<polygon class="s3" points="209.03,253.25 232.21,286.85 232.21,207.85 233.28,194.34 236.44,181.15" opacity="0.9"/>
+<polygon class="thin" points="209.03,253.25 232.21,286.85 232.21,207.85 233.28,194.34 236.44,181.15"/>
+<circle class="pt" cx="347.69" cy="437.66" r="3.5"/>
+<text x="328.31" y="335.12" text-anchor="middle">[1] Solera</text>
+<text class="mute" x="328.31" y="351.12" text-anchor="middle">estable · estable</text>
+<circle class="pt" cx="430.97" cy="218.6" r="3.5"/>
+<text x="446.18" y="229.15">[2] Hastial inf. der.</text>
+<text class="mute" x="446.18" y="245.15">desl. 2 juntas · FS 0.363</text>
+<circle class="pt" cx="209.03" cy="253.25" r="3.5"/>
+<text x="193.45" y="251.57" text-anchor="end">[7] Hastial inf. izq.</text>
+<text class="mute" x="193.45" y="267.57" text-anchor="end">desl. 1 junta · FS 0.404</text>
+<circle class="pt" cx="293.02" cy="32.34" r="3.5"/>
+<text x="302.73" y="96.58" text-anchor="middle">[8] Techo</text>
+<text class="mute" x="302.73" y="112.58" text-anchor="middle">cae · FS 0.000</text>
+<polygon class="ln" points="232.21,286.85 405.02,286.85 405.02,207.85 403.96,194.34 400.79,181.15 395.6,168.63 388.52,157.07 379.71,146.76 369.4,137.95 357.84,130.87 345.32,125.68 332.13,122.51 318.62,121.45 305.1,122.51 291.92,125.68 279.39,130.87 267.83,137.95 257.52,146.76 248.72,157.07 241.63,168.63 236.44,181.15 233.28,194.34 232.21,207.85"/>
+<circle class="pt" cx="318.62" cy="212.27" r="2.5"/>
+</svg><!-- /svg:fig-ib-section-wedges --></div>
+        <figcaption><span class="fignum">Figura 3.3.3</span> Las cuatro cuñas de perímetro del tutorial 1 sobre la sección en baúl, con su vértice (punto), número, modo de rotura y factor de seguridad. La cuña del techo [8] cae; la [2] y la [7] deslizan; la cuña de la solera [1] es estable.</figcaption>
+      </figure>
+
+      <figure class="fig" id="fig-wedges-3d">
+        <div class="art"><!-- svg:fig-ib-wedges-3d --><svg class="dg" viewBox="0 0 720 470" role="img" aria-labelledby="fig-ib-wedges-3d-t" xmlns="http://www.w3.org/2000/svg"><title id="fig-ib-wedges-3d-t">Vista axonométrica del ejemplo de Hoek: el túnel en baúl y sus cuñas de perímetro y de frente, dibujadas a partir de las caras que calcula el programa</title>
+<polygon class="dash" points="428.18,214.01 563.31,246.63 563.31,172.08 562.48,159.12 560.01,146.08 555.95,133.28 550.41,121.03 543.52,109.63 535.46,99.38 526.42,90.51 516.63,83.25 506.32,77.77 495.75,74.21 485.18,72.67 474.87,73.16 465.07,75.7 456.03,80.2 447.97,86.56 441.08,94.63 435.54,104.21 431.48,115.05 429.01,126.89 428.18,139.45"/>
+<line class="dash" x1="428.18" y1="214.01" x2="156.69" y2="321.39"/>
+<line class="dash" x1="562.48" y1="159.12" x2="290.99" y2="266.5"/>
+<line class="dash" x1="550.41" y1="121.03" x2="278.92" y2="228.41"/>
+<line class="dash" x1="526.42" y1="90.51" x2="254.93" y2="197.89"/>
+<line class="dash" x1="495.75" y1="74.21" x2="224.25" y2="181.6"/>
+<line class="dash" x1="465.07" y1="75.7" x2="193.58" y2="183.08"/>
+<line class="dash" x1="441.08" y1="94.63" x2="169.59" y2="202.01"/>
+<line class="dash" x1="429.01" y1="126.89" x2="157.52" y2="234.28"/>
+<polygon class="s2" points="464.46,222.77 444.76,184.97 461.1,196.58" opacity="0.92"/>
+<polygon class="thin" points="464.46,222.77 444.76,184.97 461.1,196.58" opacity="0.35"/>
+<polygon class="s2" points="461.1,196.58 444.76,184.97 495.75,74.21" opacity="0.92"/>
+<polygon class="thin" points="461.1,196.58 444.76,184.97 495.75,74.21" opacity="0.35"/>
+<polygon class="s2" points="464.46,222.77 461.1,196.58 495.75,74.21" opacity="0.92"/>
+<polygon class="thin" points="464.46,222.77 461.1,196.58 495.75,74.21" opacity="0.35"/>
+<polygon class="s3" points="295.3,256.57 264.33,271.96 259.04,230.79" opacity="0.92"/>
+<polygon class="thin" points="295.3,256.57 264.33,271.96 259.04,230.79" opacity="0.35"/>
+<polygon class="s3" points="295.3,256.57 259.04,230.79 277.4,192.23" opacity="0.92"/>
+<polygon class="thin" points="295.3,256.57 259.04,230.79 277.4,192.23" opacity="0.35"/>
+<polygon class="s3" points="259.04,230.79 264.33,271.96 272.17,194.3" opacity="0.92"/>
+<polygon class="thin" points="259.04,230.79 264.33,271.96 272.17,194.3" opacity="0.35"/>
+<polygon class="s3" points="259.04,230.79 275.54,180.74 277.4,192.23" opacity="0.92"/>
+<polygon class="thin" points="259.04,230.79 275.54,180.74 277.4,192.23" opacity="0.35"/>
+<polygon class="s3" points="259.04,230.79 272.17,194.3 273.9,181.39" opacity="0.92"/>
+<polygon class="thin" points="259.04,230.79 272.17,194.3 273.9,181.39" opacity="0.35"/>
+<polygon class="s3" points="259.04,230.79 276.39,169.54 275.54,180.74" opacity="0.92"/>
+<polygon class="thin" points="259.04,230.79 276.39,169.54 275.54,180.74" opacity="0.35"/>
+<polygon class="s3" points="259.04,230.79 273.9,181.39 276.39,169.54" opacity="0.92"/>
+<polygon class="thin" points="259.04,230.79 273.9,181.39 276.39,169.54" opacity="0.35"/>
+<polygon class="s1" points="381.16,450 200.52,321.59 357.44,265.23" opacity="0.92"/>
+<polygon class="thin" points="381.16,450 200.52,321.59 357.44,265.23" opacity="0.35"/>
+<polygon class="s1" points="381.16,450 357.44,265.23 417.45,321.87" opacity="0.92"/>
+<polygon class="thin" points="381.16,450 357.44,265.23 417.45,321.87" opacity="0.35"/>
+<polygon class="hl" points="305.68,135.79 302.13,146.43 337.93,20" opacity="0.92"/>
+<polygon class="thin" points="305.68,135.79 302.13,146.43 337.93,20" opacity="0.35"/>
+<polygon class="hl" points="302.13,146.43 305.3,135.94 337.93,20" opacity="0.92"/>
+<polygon class="thin" points="302.13,146.43 305.3,135.94 337.93,20" opacity="0.35"/>
+<polygon class="hl" points="311.83,125.97 305.68,135.79 337.93,20" opacity="0.92"/>
+<polygon class="thin" points="311.83,125.97 305.68,135.79 337.93,20" opacity="0.35"/>
+<polygon class="hl" points="305.3,135.94 309.08,127.06 337.93,20" opacity="0.92"/>
+<polygon class="thin" points="305.3,135.94 309.08,127.06 337.93,20" opacity="0.35"/>
+<polygon class="hl" points="320.45,117.22 311.83,125.97 337.93,20" opacity="0.92"/>
+<polygon class="thin" points="320.45,117.22 311.83,125.97 337.93,20" opacity="0.35"/>
+<polygon class="hl" points="487.33,126.2 473.83,117.42 337.93,20" opacity="0.92"/>
+<polygon class="thin" points="487.33,126.2 473.83,117.42 337.93,20" opacity="0.35"/>
+<polygon class="s1" points="381.16,450 417.45,321.87 200.52,321.59" opacity="0.92"/>
+<polygon class="thin" points="381.16,450 417.45,321.87 200.52,321.59" opacity="0.35"/>
+<polygon class="hl" points="331.31,109.75 320.45,117.22 337.93,20" opacity="0.92"/>
+<polygon class="thin" points="331.31,109.75 320.45,117.22 337.93,20" opacity="0.35"/>
+<polygon class="hl" points="309.08,127.06 313.38,120.02 337.93,20" opacity="0.92"/>
+<polygon class="thin" points="309.08,127.06 313.38,120.02 337.93,20" opacity="0.35"/>
+<polygon class="hl" points="473.83,117.42 458.81,109.91 337.93,20" opacity="0.92"/>
+<polygon class="thin" points="473.83,117.42 458.81,109.91 337.93,20" opacity="0.35"/>
+<polygon class="hl" points="462.48,121.91 487.33,126.2 337.93,20" opacity="0.92"/>
+<polygon class="thin" points="462.48,121.91 487.33,126.2 337.93,20" opacity="0.35"/>
+<polygon class="hl" points="344.14,103.75 331.31,109.75 337.93,20" opacity="0.92"/>
+<polygon class="thin" points="344.14,103.75 331.31,109.75 337.93,20" opacity="0.35"/>
+<polygon class="hl" points="458.81,109.91 442.62,103.87 337.93,20" opacity="0.92"/>
+<polygon class="thin" points="458.81,109.91 442.62,103.87 337.93,20" opacity="0.35"/>
+<polygon class="hl" points="358.64,99.36 344.14,103.75 337.93,20" opacity="0.92"/>
+<polygon class="thin" points="358.64,99.36 344.14,103.75 337.93,20" opacity="0.35"/>
+<polygon class="hl" points="442.62,103.87 425.67,99.44 337.93,20" opacity="0.92"/>
+<polygon class="thin" points="442.62,103.87 425.67,99.44 337.93,20" opacity="0.35"/>
+<polygon class="hl" points="374.44,96.69 358.64,99.36 337.93,20" opacity="0.92"/>
+<polygon class="thin" points="374.44,96.69 358.64,99.36 337.93,20" opacity="0.35"/>
+<polygon class="hl" points="425.67,99.44 408.37,96.73 337.93,20" opacity="0.92"/>
+<polygon class="thin" points="425.67,99.44 408.37,96.73 337.93,20" opacity="0.35"/>
+<polygon class="hl" points="313.38,120.02 318.09,114.98 337.93,20" opacity="0.92"/>
+<polygon class="thin" points="313.38,120.02 318.09,114.98 337.93,20" opacity="0.35"/>
+<polygon class="hl" points="391.15,95.8 374.44,96.69 337.93,20" opacity="0.92"/>
+<polygon class="thin" points="391.15,95.8 374.44,96.69 337.93,20" opacity="0.35"/>
+<polygon class="hl" points="408.37,96.73 391.15,95.8 337.93,20" opacity="0.92"/>
+<polygon class="thin" points="408.37,96.73 391.15,95.8 337.93,20" opacity="0.35"/>
+<polygon class="hl" points="318.09,114.98 323.09,112.07 337.93,20" opacity="0.92"/>
+<polygon class="thin" points="318.09,114.98 323.09,112.07 337.93,20" opacity="0.35"/>
+<polygon class="hl" points="323.09,112.07 328.26,111.37 337.93,20" opacity="0.92"/>
+<polygon class="thin" points="323.09,112.07 328.26,111.37 337.93,20" opacity="0.35"/>
+<polygon class="hl" points="403.02,131.98 462.48,121.91 337.93,20" opacity="0.92"/>
+<polygon class="thin" points="403.02,131.98 462.48,121.91 337.93,20" opacity="0.35"/>
+<polygon class="hl" points="328.26,111.37 333.48,112.89 337.93,20" opacity="0.92"/>
+<polygon class="thin" points="328.26,111.37 333.48,112.89 337.93,20" opacity="0.35"/>
+<polygon class="hl" points="333.48,112.89 338.61,116.58 337.93,20" opacity="0.92"/>
+<polygon class="thin" points="333.48,112.89 338.61,116.58 337.93,20" opacity="0.35"/>
+<polygon class="s2" points="446.68,299.45 454.52,221.79 463.1,241.47" opacity="0.92"/>
+<polygon class="thin" points="446.68,299.45 454.52,221.79 463.1,241.47" opacity="0.35"/>
+<polygon class="s2" points="463.1,241.47 454.9,179.92 453.42,166.07" opacity="0.92"/>
+<polygon class="thin" points="463.1,241.47 454.9,179.92 453.42,166.07" opacity="0.35"/>
+<polygon class="hl" points="338.61,116.58 343.53,122.37 337.93,20" opacity="0.92"/>
+<polygon class="thin" points="338.61,116.58 343.53,122.37 337.93,20" opacity="0.35"/>
+<polygon class="s2" points="463.1,241.47 455.59,194.06 454.9,179.92" opacity="0.92"/>
+<polygon class="thin" points="463.1,241.47 455.59,194.06 454.9,179.92" opacity="0.35"/>
+<polygon class="s2" points="463.1,241.47 454.52,221.79 455.46,208.13" opacity="0.92"/>
+<polygon class="thin" points="463.1,241.47 454.52,221.79 455.46,208.13" opacity="0.35"/>
+<polygon class="s2" points="463.1,241.47 455.46,208.13 455.59,194.06" opacity="0.92"/>
+<polygon class="thin" points="463.1,241.47 455.46,208.13 455.59,194.06" opacity="0.35"/>
+<polygon class="s2" points="463.1,241.47 453.42,166.07 443.03,184.62" opacity="0.92"/>
+<polygon class="thin" points="463.1,241.47 453.42,166.07 443.03,184.62" opacity="0.35"/>
+<polygon class="s2" points="446.68,299.45 463.1,241.47 427.98,232.29" opacity="0.92"/>
+<polygon class="thin" points="446.68,299.45 463.1,241.47 427.98,232.29" opacity="0.35"/>
+<polygon class="hl" points="353.96,144.79 403.02,131.98 337.93,20" opacity="0.92"/>
+<polygon class="thin" points="353.96,144.79 403.02,131.98 337.93,20" opacity="0.35"/>
+<polygon class="hl" points="343.53,122.37 348.12,130.11 337.93,20" opacity="0.92"/>
+<polygon class="thin" points="343.53,122.37 348.12,130.11 337.93,20" opacity="0.35"/>
+<polygon class="hl" points="348.12,130.11 352.26,139.61 337.93,20" opacity="0.92"/>
+<polygon class="thin" points="348.12,130.11 352.26,139.61 337.93,20" opacity="0.35"/>
+<polygon class="s2" points="463.1,241.47 443.03,184.62 413.13,205.94" opacity="0.92"/>
+<polygon class="thin" points="463.1,241.47 443.03,184.62 413.13,205.94" opacity="0.35"/>
+<polygon class="hl" points="352.26,139.61 353.96,144.79 337.93,20" opacity="0.92"/>
+<polygon class="thin" points="352.26,139.61 353.96,144.79 337.93,20" opacity="0.35"/>
+<polygon class="s2" points="463.1,241.47 423.45,220.79 427.98,232.29" opacity="0.92"/>
+<polygon class="thin" points="463.1,241.47 423.45,220.79 427.98,232.29" opacity="0.35"/>
+<polygon class="s2" points="463.1,241.47 416.36,209.58 423.45,220.79" opacity="0.92"/>
+<polygon class="thin" points="463.1,241.47 416.36,209.58 423.45,220.79" opacity="0.35"/>
+<polygon class="s2" points="463.1,241.47 413.13,205.94 416.36,209.58" opacity="0.92"/>
+<polygon class="thin" points="463.1,241.47 413.13,205.94 416.36,209.58" opacity="0.35"/>
+<polygon class="s1" points="192.97,330.15 227.62,207.79 224.25,181.6" opacity="0.92"/>
+<polygon class="thin" points="192.97,330.15 227.62,207.79 224.25,181.6" opacity="0.35"/>
+<polygon class="s1" points="192.97,330.15 243.95,219.4 227.62,207.79" opacity="0.92"/>
+<polygon class="thin" points="192.97,330.15 243.95,219.4 227.62,207.79" opacity="0.35"/>
+<polygon class="s1" points="227.62,207.79 243.95,219.4 224.25,181.6" opacity="0.92"/>
+<polygon class="thin" points="227.62,207.79 243.95,219.4 224.25,181.6" opacity="0.35"/>
+<polygon class="ln" points="156.69,321.39 291.82,354.02 291.82,279.46 290.99,266.5 288.52,253.46 284.46,240.66 278.92,228.41 272.03,217.02 263.97,206.76 254.93,197.89 245.13,190.63 234.82,185.15 224.25,181.6 213.68,180.05 203.37,180.55 193.58,183.08 184.54,187.58 176.48,193.95 169.59,202.01 164.05,211.59 159.99,222.43 157.52,234.28 156.69,246.83"/>
+<text x="340.71" y="321.51" text-anchor="middle">[1]</text>
+<text x="430.12" y="216.18" text-anchor="middle">[2]</text>
+<text x="287.68" y="210.33" text-anchor="middle">[7]</text>
+<text x="360.73" y="116.62" text-anchor="middle">[8]</text>
+<text x="222.2" y="234.73" text-anchor="middle">[9]</text>
+<text x="466.52" y="169.63" text-anchor="middle">[10]</text>
+</svg><!-- /svg:fig-ib-wedges-3d --></div>
+        <figcaption><span class="fignum">Figura 3.3.4</span> Las cuñas del tutorial 1 en una vista axonométrica dibujada a partir de las caras que calcula el programa. Las cuñas de perímetro se desplazan 0.8 m fuera de la roca, y las cuñas de frente [9] y [10] se colocan en los extremos de un tramo de túnel de 18 m, como hacen las vistas 3D del programa con su control deslizante.</figcaption>
+      </figure>
+
+      <h2 id="naming"><span class="secnum">3.3.5</span><span class="ht">Nombres de las cuñas</span><a class="anchor" href="#naming" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Cada cuña de perímetro recibe el nombre de su posición. Con una inmersión del eje menor de 70°, la dirección que va del centroide de la sección al centroide de la cuña cae en uno de seis sectores de 60°, medidos en sentido horario desde el eje <span class="m" data-tex="\mathbf Y"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold">Y</mi></mrow><annotation encoding="application/x-tex">\mathbf Y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6861em;"></span><span class="mord mathbf" style="margin-right:0.0288em;">Y</span></span></span></span><!--/k--></span>: Techo (de 330° a 30°), Hastial superior derecho, Hastial inferior derecho, Solera (de 150° a 210°), Hastial inferior izquierdo y Hastial superior izquierdo. Una dirección que cae justo en un límite va al sector que empieza en él. A partir de 70° de inmersión la excavación es casi vertical, y las cuñas toman el punto cardinal de esa dirección en ejes globales, en ocho sectores de 45°. Las cuñas de frente son Frente cercano [9] y Frente lejano [10]; a partir de 70° de inmersión, Techo y Fondo.</p>
+
+      <figure class="fig" id="fig-wedge-naming">
+        <div class="art"><!-- svg:fig-ib-wedge-naming --><svg class="dg" viewBox="0 0 520 400" role="img" aria-labelledby="fig-ib-wedge-naming-t" xmlns="http://www.w3.org/2000/svg"><title id="fig-ib-wedge-naming-t">Cómo se nombra una cuña de perímetro: seis sectores de 60° medidos en sentido horario desde el eje Y de la sección, desde el centroide de la sección hasta el de la cuña</title>
+<defs><marker id="fig-ib-wedge-naming-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrowhead" d="M0,0L10,5L0,10z"/></marker><marker id="fig-ib-wedge-naming-arrow-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrowhead ink" d="M0,0L10,5L0,10z"/></marker></defs>
+<polygon class="ln" points="172.5,290 347.5,290 347.5,210 346.42,196.31 343.22,182.96 337.96,170.28 330.79,158.57 321.87,148.13 311.43,139.21 299.72,132.04 287.04,126.78 273.69,123.58 260,122.5 246.31,123.58 232.96,126.78 220.28,132.04 208.57,139.21 198.13,148.13 189.21,158.57 182.04,170.28 176.78,182.96 173.58,196.31 172.5,210"/>
+<line class="dash" x1="260" y1="214.47" x2="172.5" y2="62.92"/>
+<text x="260" y="70.97" text-anchor="middle">Techo</text>
+<line class="dash" x1="260" y1="214.47" x2="347.5" y2="62.92"/>
+<text x="384.27" y="142.72" text-anchor="middle">Hastial sup. der.</text>
+<line class="dash" x1="260" y1="214.47" x2="435" y2="214.47"/>
+<text x="384.27" y="286.22" text-anchor="middle">Hastial inf. der.</text>
+<line class="dash" x1="260" y1="214.47" x2="347.5" y2="366.03"/>
+<text x="260" y="357.97" text-anchor="middle">Solera</text>
+<line class="dash" x1="260" y1="214.47" x2="172.5" y2="366.03"/>
+<text x="135.73" y="286.22" text-anchor="middle">Hastial inf. izq.</text>
+<line class="dash" x1="260" y1="214.47" x2="85" y2="214.47"/>
+<text x="135.73" y="142.72" text-anchor="middle">Hastial sup. izq.</text>
+<line class="frc" x1="260" y1="214.47" x2="269.81" y2="340.91" marker-end="url(#fig-ib-wedge-naming-arrow)"/>
+<circle class="pt" cx="269.81" cy="340.91" r="3"/>
+<text class="crit-t" x="277.81" y="334.91">[1]</text>
+<line class="frc" x1="260" y1="214.47" x2="355.59" y2="228.62" marker-end="url(#fig-ib-wedge-naming-arrow)"/>
+<circle class="pt" cx="355.59" cy="228.62" r="3"/>
+<text class="crit-t" x="363.59" y="222.62">[2]</text>
+<line class="frc" x1="260" y1="214.47" x2="164.82" y2="245.87" marker-end="url(#fig-ib-wedge-naming-arrow)"/>
+<circle class="pt" cx="164.82" cy="245.87" r="3"/>
+<text class="crit-t" x="172.82" y="239.87">[7]</text>
+<line class="frc" x1="260" y1="214.47" x2="243.91" y2="99.34" marker-end="url(#fig-ib-wedge-naming-arrow)"/>
+<circle class="pt" cx="243.91" cy="99.34" r="3"/>
+<text class="crit-t" x="251.91" y="93.34">[8]</text>
+<circle class="pt" cx="260" cy="214.47" r="3"/>
+<line class="frc ink" x1="260" y1="214.47" x2="260" y2="154.47" marker-end="url(#fig-ib-wedge-naming-arrow-ink)"/>
+<text class="it" x="266.25" y="159.47">Y</text>
+</svg><!-- /svg:fig-ib-wedge-naming --></div>
+        <figcaption><span class="fignum">Figura 3.3.5</span> Los seis sectores que dan nombre a las cuñas de perímetro, con la dirección desde el centroide de la sección hasta cada cuña del tutorial 1.</figcaption>
+      </figure>
+
+      <div class="note"><span class="label">Nota</span><p>El nombre indica dónde está la cuña, no qué código tiene. El mismo código puede ser una cuña del techo para una orientación del eje y una del hastial superior izquierdo para otra; por eso el número, de [1] a [8], ligado al código, es la etiqueta que se mantiene cuando cambia el eje (<a class="xref" href="tunnel-orientation.html">Sección 3.13</a>).</p></div>
+
+      <h2 id="limits"><span class="secnum">3.3.6</span><span class="ht">Qué supone la construcción</span><a class="anchor" href="#limits" aria-label="Enlace a esta sección">#</a></h2>
+      <p>La construcción supone que las juntas son planos que se extienden tanto como necesite la excavación, que la excavación es infinitamente larga y que la roca es rígida. Cada una de estas hipótesis se puede relajar: una continuidad o un límite de tamaño escalan la cuña, una longitud finita del túnel la limita según el eje, y las superficies del terreno y de truncamiento la cortan (<a class="xref" href="truncation-scaling.html">Sección 3.5</a>).</p>
+      <div class="note"><span class="label">Nota de versión</span><p>Una junta casi paralela al eje da una cuña con colas largas y finas a lo largo de él. Hasta el 20 de diciembre de 2026 el programa podía perder esas colas, y con ellas la mayor parte de la longitud según el eje y de las trazas (R01-03). Desde el commit <code>66ce14f</code>, una parte fina que el núcleo da como vacía o plana se vuelve a medir con una tolerancia más estricta, y una parte que sigue fallando solo se deja fuera cuando es fina, con una nota. Qué cuñas diminutas deben contar sigue siendo un hallazgo abierto (R01-04, <a href="../verification/known-limitations.html">Limitaciones conocidas</a>).</p></div>
+
+      <h2 id="references"><span class="secnum">3.3.7</span><span class="ht">Referencias</span><a class="anchor" href="#references" aria-label="Enlace a esta sección">#</a></h2>
+      <ul class="refs">
+        <li><a href="../reference/bibliography.html#goodman1985">Goodman, R. E. and Shi, G.-H. (1985)</a>. <i>Block theory and its application to rock engineering</i>.</li>
+        <li><a href="../reference/bibliography.html#meisters1975">Meisters, G. H. (1975)</a>. Polygons have ears.</li>
+      </ul>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Páginas">
+<a class="prev" href="../../../../es/docs/infrablock/theory/block-theory.html"><span class="label">← Anterior · 3.2</span><b>Teoría de bloques: códigos y pirámides de juntas</b></a>
+<a class="next" href="../../../../es/docs/infrablock/theory/end-wedges.html"><span class="label">3.4 · Siguiente →</span><b>Cuñas de frente</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/es/docs/infrablock/theory/perimeter-wedges.html" target="_blank" rel="noopener">Editar esta página ↗</a><a href="https://github.com/samuelsl27/OGR-InfraBlock/issues" target="_blank" rel="noopener">Informar de un problema ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="En esta página">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">En esta página</span><ul><li class="h2"><a href="#plane-cone">3.3.1 La pirámide de juntas vista según el eje</a></li><li class="h2"><a href="#apex">3.3.2 El vértice de la mayor cuña</a></li><li class="h2"><a href="#region">3.3.3 La región de la cuña</a></li><li class="h2"><a href="#solid">3.3.4 De la región a la cuña</a></li><li class="h2"><a href="#naming">3.3.5 Nombres de las cuñas</a></li><li class="h2"><a href="#limits">3.3.6 Qué supone la construcción</a></li><li class="h2"><a href="#references">3.3.7 Referencias</a></li></ul><div class="cited"><span class="label">Código citado en esta página</span><ul><li><a href="https://github.com/samuelsl27/OGR-InfraBlock/blob/221c15615a31e3ed2deb159596a1f234523c6270/ogr_infrablock/core/wedges/perimeter.py#L114-L133" target="_blank" rel="noopener">core/wedges/perimeter.py</a><small>líneas 114–133 · OGR InfraBlock 221c15615a31e3ed2deb159596a1f234523c6270</small></li><li><a href="https://github.com/samuelsl27/OGR-InfraBlock/blob/221c15615a31e3ed2deb159596a1f234523c6270/ogr_infrablock/core/wedges/perimeter.py#L166-L177" target="_blank" rel="noopener">core/wedges/perimeter.py</a><small>líneas 166–177 · OGR InfraBlock 221c15615a31e3ed2deb159596a1f234523c6270</small></li><li><a href="https://github.com/samuelsl27/OGR-InfraBlock/blob/221c15615a31e3ed2deb159596a1f234523c6270/ogr_infrablock/core/wedges/perimeter.py#L187-L199" target="_blank" rel="noopener">core/wedges/perimeter.py</a><small>líneas 187–199 · OGR InfraBlock 221c15615a31e3ed2deb159596a1f234523c6270</small></li><li><a href="https://github.com/samuelsl27/OGR-InfraBlock/blob/221c15615a31e3ed2deb159596a1f234523c6270/ogr_infrablock/core/wedges/perimeter.py#L216-L225" target="_blank" rel="noopener">core/wedges/perimeter.py</a><small>líneas 216–225 · OGR InfraBlock 221c15615a31e3ed2deb159596a1f234523c6270</small></li></ul></div><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Imprimir esta página</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Proyecto</div><div class="v">OpenGeoRock · software geotécnico de código abierto</div></div>
+      <div><div class="k">Institución</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Disponibles</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span> · SupraBlock <span data-v="suprablock">0.1.0</span></div></div>
+      <div><div class="k">Revisión</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio"><img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Programas de geotecnia de código abierto, desarrollados en la Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/infrablock/theory/perimeter-wedges.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/infrablock/theory/perimeter-wedges.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      </div>
+      <div>
+        <h5 class="fam-key fam-materials"><a href="../../../../es/products/materials.html">Materiales</a></h5>
+        <ul><li><a href="../../../../es/products/data.html">OGR Data</a></li></ul>
+        <h5 class="fam-key fam-limit-equilibrium mt-m"><a href="../../../../es/products/limit-equilibrium.html">Equilibrio límite</a></h5>
+        <ul><li><a href="../../../../es/products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5 class="fam-key fam-finite-elements"><a href="../../../../es/products/finite-elements.html">Elementos finitos</a></h5>
+        <ul><li><a href="../../../../es/products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="fam-key fam-blocks mt-m"><a href="../../../../es/products/blocks.html">Cuñas y bloques</a></h5>
+        <ul><li><a href="../../../../es/products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../../es/products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Recursos</h5>
+        <ul><li><a href="../../../../es/docs/index.html">Documentación</a></li><li><a href="../../../../es/download/index.html">Descargas</a></li><li><a href="../../../../es/ai/index.html">IA y MCP</a></li><li><a href="../../../../es/examples/index.html">Ejemplos</a></li><li><a href="../../../../es/verification/index.html">Verificación</a></li></ul>
+      </div>
+      <div>
+        <h5>Proyecto</h5>
+        <ul><li><a href="../../../../es/about/index.html">El proyecto</a></li><li><a href="../../../../es/about/index.html#cite">Cómo citar</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Correo</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · Los programas de OpenGeoRock son software libre (licencia AGPL-3.0 o posterior) y se distribuyen sin ninguna garantía.</span>
+      <span>Versiones preliminares · revisión del 2026-12-08</span>
+    </div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>

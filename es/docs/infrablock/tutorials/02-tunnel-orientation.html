@@ -1,0 +1,432 @@
+<!doctype html>
+<html class="no-js" lang="es" data-root="../../../../">
+<head>
+<meta charset="utf-8">
+<title>Elegir la dirección del túnel — documentación de OGR InfraBlock</title>
+<meta name="description" content="Un tutorial sobre las herramientas de orientación del túnel de OGR InfraBlock: barrido de la dirección del eje del túnel en baúl del tutorial 1, gráfico de la mayor presión de sostenimiento frente a la dirección y búsqueda de las direcciones que forman las cuñas más pequeñas.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/es/docs/infrablock/tutorials/02-tunnel-orientation.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/infrablock/tutorials/02-tunnel-orientation.html">
+<link rel="alternate" hreflang="es" href="https://opengeorock.org/es/docs/infrablock/tutorials/02-tunnel-orientation.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/infrablock/tutorials/02-tunnel-orientation.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="Elegir la dirección del túnel — documentación de OGR InfraBlock">
+<meta property="og:description" content="Un tutorial sobre las herramientas de orientación del túnel de OGR InfraBlock: barrido de la dirección del eje del túnel en baúl del tutorial 1, gráfico de la mayor presión de sostenimiento frente a la dirección y búsqueda de las direcciones que forman las cuñas más pequeñas.">
+<meta property="og:url" content="https://opengeorock.org/es/docs/infrablock/tutorials/02-tunnel-orientation.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../../assets/css/docs.css">
+<script src="../../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio">
+      <img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Productos <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Productos · siete programas en cuatro familias</span><a class="label" href="../../../../es/products/index.html">Todos los productos →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col fam-materials">
+              <a class="fam-label fam-key" href="../../../../es/products/materials.html"><b>Materiales</b></a>
+              <a class="mega-item" href="../../../../es/products/data.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Disponible · 0.1.3</span></b><span class="d">Propiedades resistentes de rocas y suelos</span></span></a>
+              <a class="mega-shot" href="../../../../es/products/data.html" tabindex="-1"><img src="../../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, ajustes de laboratorio</p>
+            </div>
+            <div class="mega-col fam-limit-equilibrium">
+              <a class="fam-label fam-key" href="../../../../es/products/limit-equilibrium.html"><b>Equilibrio límite</b></a>
+              <a class="mega-item" href="../../../../es/products/slip2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Disponible · 0.1.549</span></b><span class="d">Estabilidad de taludes en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planificado</span></b><span class="d">Superficies de rotura en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-finite-elements">
+              <a class="fam-label fam-key" href="../../../../es/products/finite-elements.html"><b>Elementos finitos</b></a>
+              <a class="mega-item" href="../../../../es/products/fem2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">En desarrollo · 0.0.179</span></b><span class="d">Tensión, deformación y túneles en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planificado</span></b><span class="d">Elementos finitos en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-blocks">
+              <a class="fam-label fam-key" href="../../../../es/products/blocks.html"><b>Cuñas y bloques</b></a>
+              <a class="mega-item" href="../../../../es/products/suprablock.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="34" height="34"><span><b>OGR SupraBlock <span class="st live">Disponible · 0.1.0</span></b><span class="d">Rotura plana, en cuña y por vuelco en taludes de roca</span></span></a>
+              <a class="mega-item" href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">En desarrollo</span></b><span class="d">Cuñas alrededor de excavaciones subterráneas</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Últimas versiones</span>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Slip2D/releases/latest" target="_blank" rel="noopener"><span><b>OGR Slip2D</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Data/releases/latest" target="_blank" rel="noopener"><span><b>OGR Data</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-SupraBlock/releases/latest" target="_blank" rel="noopener"><span><b>OGR SupraBlock</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../../es/download/index.html">Todas las descargas <span>→</span></a></li>
+                <li><a href="../../../../es/ai/index.html">IA y servidor MCP <span>→</span></a></li>
+                <li><a href="../../../../es/docs/index.html">Documentación por programa <span>→</span></a></li>
+                <li><a href="../../../../es/verification/index.html">Verificación <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+      <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+      <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+      <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+      <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+      <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/infrablock/tutorials/02-tunnel-orientation.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/infrablock/tutorials/02-tunnel-orientation.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock en GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Principal (móvil)">
+    <span class="label fam-key fam-materials">Materiales</span>
+    <a href="../../../../es/products/data.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label fam-key fam-limit-equilibrium">Equilibrio límite</span>
+    <a href="../../../../es/products/slip2d.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label fam-key fam-finite-elements">Elementos finitos</span>
+    <a href="../../../../es/products/fem2d.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.179</small></a>
+    <span class="label fam-key fam-blocks">Cuñas y bloques</span>
+    <a href="../../../../es/products/suprablock.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="28" height="28">OGR SupraBlock<small>0.1.0</small></a>
+    <a href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>En desarrollo</small></a>
+    <span class="label">Recursos</span>
+    <a href="../../../../es/products/index.html" data-nav="products">Todos los productos</a>
+    <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+    <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+    <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+    <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+    <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+    <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/infrablock/tutorials/02-tunnel-orientation.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/infrablock/tutorials/02-tunnel-orientation.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Buscar en la documentación  /" aria-label="Buscar en la documentación" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programas"><a href="../../../../es/docs/data/index.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../../es/docs/slip2d/index.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><span class="soon" title="En preparación"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>En preparación</small></span><a href="../../../../es/docs/suprablock/index.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>0.1.0</small></a><a href="../../../../es/docs/infrablock/index.html" aria-current="true"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
+<nav class="doc-nav" aria-label="Documentación">
+<a class="home" href="../../../../es/docs/infrablock/index.html"><span class="mk" aria-hidden="true">IB</span> OGR InfraBlock</a>
+<span class="prog-links"><a href="https://github.com/samuelsl27/OGR-InfraBlock" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span>
+<details open><summary>1 · Primeros pasos</summary><ul>
+<li><a href="../../../../es/docs/infrablock/getting-started/installation.html"><span class="n">1.1</span><span>Instalación</span></a></li>
+<li><a href="../../../../es/docs/infrablock/getting-started/quick-start.html"><span class="n">1.2</span><span>Inicio rápido</span></a></li>
+<li><a href="../../../../es/docs/infrablock/getting-started/interface.html"><span class="n">1.3</span><span>La interfaz</span></a></li>
+</ul></details>
+<details open><summary>2 · Guía de usuario</summary><ul>
+<li><a href="../../../../es/docs/infrablock/user-guide/project-settings.html"><span class="n">2.1</span><span>Ajustes del proyecto</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/section.html"><span class="n">2.2</span><span>La sección de la excavación</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/excavation.html"><span class="n">2.3</span><span>La excavación</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/joints.html"><span class="n">2.4</span><span>Juntas</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/wedges.html"><span class="n">2.5</span><span>Calcular y leer las cuñas</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/scaling-filters.html"><span class="n">2.6</span><span>Escalado y filtros</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/water.html"><span class="n">2.7</span><span>Presión de agua</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/field-stress.html"><span class="n">2.8</span><span>Tensiones in situ</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/support.html"><span class="n">2.9</span><span>Sostenimiento</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/probabilistic.html"><span class="n">2.10</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/tunnel-orientation.html"><span class="n">2.11</span><span>Orientación del túnel</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/report-export.html"><span class="n">2.12</span><span>Informe y exportación</span></a></li>
+</ul></details>
+<details open><summary>3 · Manual de teoría</summary><ul>
+<li><a href="../../../../es/docs/infrablock/theory/orientation.html"><span class="n">3.1</span><span>Orientaciones, ejes y proyección estereográfica</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/block-theory.html"><span class="n">3.2</span><span>Teoría de bloques: códigos y pirámides de juntas</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/perimeter-wedges.html"><span class="n">3.3</span><span>Cuñas de perímetro</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/end-wedges.html"><span class="n">3.4</span><span>Cuñas de frente</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/truncation-scaling.html"><span class="n">3.5</span><span>Tamaño de la cuña: truncamiento y escalado</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/equilibrium.html"><span class="n">3.6</span><span>Equilibrio, modos de rotura y factor de seguridad</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/joint-strength.html"><span class="n">3.7</span><span>Resistencia al corte de las juntas</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/water.html"><span class="n">3.8</span><span>Presión de agua en las juntas</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/field-stress.html"><span class="n">3.9</span><span>Tensiones in situ</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/support.html"><span class="n">3.10</span><span>Sostenimiento: bulones, gunita y presiones</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/partial-factors.html"><span class="n">3.11</span><span>Coeficientes parciales y normas de diseño</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/probabilistic.html"><span class="n">3.12</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/tunnel-orientation.html"><span class="n">3.13</span><span>Orientación del eje del túnel</span></a></li>
+</ul></details>
+<details open><summary>4 · Verificación</summary><ul>
+<li><a href="../../../../es/docs/infrablock/verification/methodology.html"><span class="n">4.1</span><span>Cómo se verifica OGR InfraBlock</span></a></li>
+<li><a href="../../../../es/docs/infrablock/verification/benchmarks.html"><span class="n">4.2</span><span>Casos de verificación</span></a></li>
+<li><a href="../../../../es/docs/infrablock/verification/independent-review.html"><span class="n">4.3</span><span>Revisión independiente (Revisión 01)</span></a></li>
+<li><a href="../../../../es/docs/infrablock/verification/known-limitations.html"><span class="n">4.4</span><span>Limitaciones conocidas</span></a></li>
+</ul></details>
+<details open><summary>5 · Referencia</summary><ul>
+<li><a href="../../../../es/docs/infrablock/reference/mcp.html"><span class="n">5.1</span><span>Servidor MCP</span></a></li>
+<li><a href="../../../../es/docs/infrablock/reference/python-api.html"><span class="n">5.2</span><span>API de Python</span></a></li>
+<li><a href="../../../../es/docs/infrablock/reference/file-format.html"><span class="n">5.3</span><span>El archivo de proyecto (.ogrib)</span></a></li>
+<li><a href="../../../../es/docs/infrablock/reference/notation.html"><span class="n">5.4</span><span>Notación</span></a></li>
+<li><a href="../../../../es/docs/infrablock/reference/bibliography.html"><span class="n">5.5</span><span>Bibliografía</span></a></li>
+</ul></details>
+<details open><summary>Tutoriales</summary><ul>
+<li><a class="nonum" href="../../../../es/docs/infrablock/tutorials/01-d-shaped-tunnel.html"><span>Cuñas alrededor de un túnel en baúl</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/infrablock/tutorials/02-tunnel-orientation.html" aria-current="page"><span>Elegir la dirección del túnel</span></a><ol class="subs"><li><a href="#problem"><span class="n">1</span><span>El problema</span></a></li><li><a href="#settings"><span class="n">2</span><span>Las orientaciones del barrido</span></a></li><li><a href="#compute"><span class="n">3</span><span>El barrido</span></a></li><li><a href="#reading"><span class="n">4</span><span>Lectura del gráfico</span></a></li><li><a href="#critical"><span class="n">5</span><span>Las orientaciones críticas</span></a></li><li><a href="#conclusion"><span class="n">6</span><span>Qué dice el barrido</span></a></li></ol></li>
+<li><a class="nonum" href="../../../../es/docs/infrablock/tutorials/03-roof-support.html"><span>Sostener las cuñas</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/infrablock/tutorials/04-in-situ-stress.html"><span>La sujeción de las cuñas por las tensiones in situ</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contenido</button>
+<nav class="crumbs label" aria-label="Ruta de navegación"><a href="../../../../es/docs/index.html">Documentación</a><span aria-hidden="true">/</span><a href="../../../../es/docs/infrablock/index.html">OGR InfraBlock</a><span aria-hidden="true">/</span><span>Tutoriales</span></nav>
+<div class="chapter label">Tutoriales</div>
+<h1>Elegir la dirección del túnel</h1>
+<div class="meta label"><span>Válido para OGR InfraBlock <span data-v="infrablock"></span></span><span class="meta-links"><a href="https://github.com/samuelsl27/OGR-InfraBlock" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <!-- h1: Choosing the direction of the tunnel -->
+      <p class="lede">Las cuñas del ejemplo resuelto de <a class="cite" href="../reference/bibliography.html#hoek2007">Hoek (2007)</a> en el <a href="01-d-shaped-tunnel.html">tutorial 1</a> dependen tanto de la dirección del túnel como de las juntas. Aquí se barre la dirección del eje en toda la rosa de los vientos, manteniendo su inmersión de 15°, para ver cómo cambia con la dirección el sostenimiento que necesitan las cuñas y qué direcciones son las mejores. Se parte del modelo del tutorial 1.</p>
+
+      <h2 id="problem"><span class="secnum">1</span><span class="ht">El problema</span><a class="anchor" href="#problem" aria-label="Enlace a esta sección">#</a></h2>
+      <p>El modelo del tutorial 1 (<a href="../../../../assets/models/infrablock-01-d-shaped-tunnel.ogrib" download>01-d-shaped-tunnel.ogrib</a>) con un factor de seguridad de diseño de 1.5, fijado en <span class="ui">Analysis → Project Settings... › Design</span>. El dato que se compara es la mayor presión de sostenimiento que necesita alguna cuña para alcanzar ese factor de seguridad. En la dirección del modelo, 180°, es de 42.45 kPa, para la cuña del techo. El modelo con el barrido ya calculado: <a href="../../../../assets/models/infrablock-02-tunnel-orientation.ogrib" download>infrablock-02-tunnel-orientation.ogrib</a>.</p>
+
+      <h2 id="settings"><span class="secnum">2</span><span class="ht">Las orientaciones del barrido</span><a class="anchor" href="#settings" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Abre <span class="ui">Analysis → Tunnel Axis Plot Settings...</span>. En <span class="ui">Tunnel Axis</span> elige <span class="ui">Trend only (constant Plunge)</span>, para que la inmersión se quede en los 15° del modelo. En la fila <span class="ui">Trend (°)</span> pon <span class="ui">Min.</span> 0, <span class="ui">Max.</span> 360 y <span class="ui">Num. Intervals</span> 72: una orientación cada 5°. Deja <span class="ui">Wedge Selection</span> en <span class="ui">All Wedges</span>. El diálogo estima el coste del barrido; aquí son 72 cálculos de las cuñas, porque 360° y 0° son el mismo eje.</p>
+
+      <h2 id="compute"><span class="secnum">3</span><span class="ht">El barrido</span><a class="anchor" href="#compute" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Elige <span class="ui">Analysis → Compute Orientations</span>. El programa calcula las cuñas en cada orientación con el modelo completo (sección, juntas, resistencia, factor de seguridad de diseño) y guarda el resultado con el proyecto. Después abre la vista <span class="ui">Tunnel Axis Plot</span> (<kbd>Ctrl</kbd>+<kbd>9</kbd>). Como solo se barre la dirección, el gráfico es una curva; su dato por defecto es <span class="ui">Max. Pressure for FS=1.500</span>, el que necesita este tutorial. El eje actual del modelo está marcado sobre la curva.</p>
+      <figure class="fig" id="fig-axis-sweep">
+        <div class="art"><!-- svg:fig-ib-axis-sweep --><svg class="dg" viewBox="0 0 640 330" role="img" aria-labelledby="fig-ib-axis-sweep-t" xmlns="http://www.w3.org/2000/svg"><title id="fig-ib-axis-sweep-t">Mayor presión de sostenimiento para un factor de seguridad de diseño de 1.5 frente a la dirección del eje del ejemplo de Hoek, con su inmersión de 15°</title>
+<line class="ln" x1="70" y1="270" x2="590" y2="270"/>
+<line class="ln" x1="70" y1="20" x2="70" y2="270"/>
+<line class="thin" x1="70" y1="270" x2="70" y2="275"/>
+<line class="dash" x1="70" y1="20" x2="70" y2="270" opacity="0.35"/>
+<text class="mute" x="70" y="289" text-anchor="middle">0</text>
+<line class="thin" x1="135" y1="270" x2="135" y2="275"/>
+<line class="dash" x1="135" y1="20" x2="135" y2="270" opacity="0.35"/>
+<text class="mute" x="135" y="289" text-anchor="middle">45</text>
+<line class="thin" x1="200" y1="270" x2="200" y2="275"/>
+<line class="dash" x1="200" y1="20" x2="200" y2="270" opacity="0.35"/>
+<text class="mute" x="200" y="289" text-anchor="middle">90</text>
+<line class="thin" x1="265" y1="270" x2="265" y2="275"/>
+<line class="dash" x1="265" y1="20" x2="265" y2="270" opacity="0.35"/>
+<text class="mute" x="265" y="289" text-anchor="middle">135</text>
+<line class="thin" x1="330" y1="270" x2="330" y2="275"/>
+<line class="dash" x1="330" y1="20" x2="330" y2="270" opacity="0.35"/>
+<text class="mute" x="330" y="289" text-anchor="middle">180</text>
+<line class="thin" x1="395" y1="270" x2="395" y2="275"/>
+<line class="dash" x1="395" y1="20" x2="395" y2="270" opacity="0.35"/>
+<text class="mute" x="395" y="289" text-anchor="middle">225</text>
+<line class="thin" x1="460" y1="270" x2="460" y2="275"/>
+<line class="dash" x1="460" y1="20" x2="460" y2="270" opacity="0.35"/>
+<text class="mute" x="460" y="289" text-anchor="middle">270</text>
+<line class="thin" x1="525" y1="270" x2="525" y2="275"/>
+<line class="dash" x1="525" y1="20" x2="525" y2="270" opacity="0.35"/>
+<text class="mute" x="525" y="289" text-anchor="middle">315</text>
+<line class="thin" x1="590" y1="270" x2="590" y2="275"/>
+<line class="dash" x1="590" y1="20" x2="590" y2="270" opacity="0.35"/>
+<text class="mute" x="590" y="289" text-anchor="middle">360</text>
+<line class="thin" x1="65" y1="270" x2="70" y2="270"/>
+<line class="dash" x1="70" y1="270" x2="590" y2="270" opacity="0.35"/>
+<text class="mute" x="61" y="274" text-anchor="end">0</text>
+<line class="thin" x1="65" y1="228.33" x2="70" y2="228.33"/>
+<line class="dash" x1="70" y1="228.33" x2="590" y2="228.33" opacity="0.35"/>
+<text class="mute" x="61" y="232.33" text-anchor="end">10</text>
+<line class="thin" x1="65" y1="186.67" x2="70" y2="186.67"/>
+<line class="dash" x1="70" y1="186.67" x2="590" y2="186.67" opacity="0.35"/>
+<text class="mute" x="61" y="190.67" text-anchor="end">20</text>
+<line class="thin" x1="65" y1="145" x2="70" y2="145"/>
+<line class="dash" x1="70" y1="145" x2="590" y2="145" opacity="0.35"/>
+<text class="mute" x="61" y="149" text-anchor="end">30</text>
+<line class="thin" x1="65" y1="103.33" x2="70" y2="103.33"/>
+<line class="dash" x1="70" y1="103.33" x2="590" y2="103.33" opacity="0.35"/>
+<text class="mute" x="61" y="107.33" text-anchor="end">40</text>
+<line class="thin" x1="65" y1="61.67" x2="70" y2="61.67"/>
+<line class="dash" x1="70" y1="61.67" x2="590" y2="61.67" opacity="0.35"/>
+<text class="mute" x="61" y="65.67" text-anchor="end">50</text>
+<line class="thin" x1="65" y1="20" x2="70" y2="20"/>
+<line class="dash" x1="70" y1="20" x2="590" y2="20" opacity="0.35"/>
+<text class="mute" x="61" y="24" text-anchor="end">60</text>
+<text x="330" y="310" text-anchor="middle">dirección del eje (°)</text>
+<text x="24" y="145" text-anchor="middle" transform="rotate(-90 24 145)">mayor presión (kPa)</text>
+<polyline class="ln" points="70,146.5 77.22,149.26 84.44,149.54 91.67,147.75 98.89,143.96 106.11,138.22 113.33,130.42 120.56,120.33 127.78,106.76 135,89.46 142.22,67.85 149.44,42.18 156.67,63.11 163.89,83.42 171.11,98.45 178.33,109.34 185.56,117.32 192.78,122.2 200,124.49 207.22,124.52 214.44,121.89 221.67,116.19 228.89,107.47 236.11,95.7 243.33,88.05 250.56,85.5 257.78,92.71 265,99.17 272.22,104.07 279.44,107.42 286.67,109.25 293.89,109.55 301.11,108.32 308.33,105.59 315.56,101.38 322.78,96.09 330,93.12 337.22,92.04 344.44,89.74 351.67,91.27 358.89,91.87 366.11,91.01 373.33,88.31 380.56,82.86 387.78,75.26 395,65.22 402.22,52.3 409.44,69.67 416.67,110.51 423.89,137.9 431.11,158.04 438.33,171.72 445.56,181.88 452.78,188.79 460,193.05 467.22,195.34 474.44,195.65 481.67,193.89 488.89,189.35 496.11,181.16 503.33,168.04 510.56,146.82 517.78,113.57 525,94.69 532.22,47.69 539.44,71.28 546.67,96.79 553.89,98.26 561.11,107.9 568.33,118.35 575.56,131.56 582.78,140.82 590,146.5"/>
+<circle class="pt" cx="70" cy="146.5" r="2.2"/>
+<circle class="pt" cx="77.22" cy="149.26" r="2.2"/>
+<circle class="pt" cx="84.44" cy="149.54" r="2.2"/>
+<circle class="pt" cx="91.67" cy="147.75" r="2.2"/>
+<circle class="pt" cx="98.89" cy="143.96" r="2.2"/>
+<circle class="pt" cx="106.11" cy="138.22" r="2.2"/>
+<circle class="pt" cx="113.33" cy="130.42" r="2.2"/>
+<circle class="pt" cx="120.56" cy="120.33" r="2.2"/>
+<circle class="pt" cx="127.78" cy="106.76" r="2.2"/>
+<circle class="pt" cx="135" cy="89.46" r="2.2"/>
+<circle class="pt" cx="142.22" cy="67.85" r="2.2"/>
+<circle class="pt" cx="149.44" cy="42.18" r="2.2"/>
+<circle class="pt" cx="156.67" cy="63.11" r="2.2"/>
+<circle class="pt" cx="163.89" cy="83.42" r="2.2"/>
+<circle class="pt" cx="171.11" cy="98.45" r="2.2"/>
+<circle class="pt" cx="178.33" cy="109.34" r="2.2"/>
+<circle class="pt" cx="185.56" cy="117.32" r="2.2"/>
+<circle class="pt" cx="192.78" cy="122.2" r="2.2"/>
+<circle class="pt" cx="200" cy="124.49" r="2.2"/>
+<circle class="pt" cx="207.22" cy="124.52" r="2.2"/>
+<circle class="pt" cx="214.44" cy="121.89" r="2.2"/>
+<circle class="pt" cx="221.67" cy="116.19" r="2.2"/>
+<circle class="pt" cx="228.89" cy="107.47" r="2.2"/>
+<circle class="pt" cx="236.11" cy="95.7" r="2.2"/>
+<circle class="pt" cx="243.33" cy="88.05" r="2.2"/>
+<circle class="pt" cx="250.56" cy="85.5" r="2.2"/>
+<circle class="pt" cx="257.78" cy="92.71" r="2.2"/>
+<circle class="pt" cx="265" cy="99.17" r="2.2"/>
+<circle class="pt" cx="272.22" cy="104.07" r="2.2"/>
+<circle class="pt" cx="279.44" cy="107.42" r="2.2"/>
+<circle class="pt" cx="286.67" cy="109.25" r="2.2"/>
+<circle class="pt" cx="293.89" cy="109.55" r="2.2"/>
+<circle class="pt" cx="301.11" cy="108.32" r="2.2"/>
+<circle class="pt" cx="308.33" cy="105.59" r="2.2"/>
+<circle class="pt" cx="315.56" cy="101.38" r="2.2"/>
+<circle class="pt" cx="322.78" cy="96.09" r="2.2"/>
+<circle class="pt" cx="330" cy="93.12" r="2.2"/>
+<circle class="pt" cx="337.22" cy="92.04" r="2.2"/>
+<circle class="pt" cx="344.44" cy="89.74" r="2.2"/>
+<circle class="pt" cx="351.67" cy="91.27" r="2.2"/>
+<circle class="pt" cx="358.89" cy="91.87" r="2.2"/>
+<circle class="pt" cx="366.11" cy="91.01" r="2.2"/>
+<circle class="pt" cx="373.33" cy="88.31" r="2.2"/>
+<circle class="pt" cx="380.56" cy="82.86" r="2.2"/>
+<circle class="pt" cx="387.78" cy="75.26" r="2.2"/>
+<circle class="pt" cx="395" cy="65.22" r="2.2"/>
+<circle class="pt" cx="402.22" cy="52.3" r="2.2"/>
+<circle class="pt" cx="409.44" cy="69.67" r="2.2"/>
+<circle class="pt" cx="416.67" cy="110.51" r="2.2"/>
+<circle class="pt" cx="423.89" cy="137.9" r="2.2"/>
+<circle class="pt" cx="431.11" cy="158.04" r="2.2"/>
+<circle class="pt" cx="438.33" cy="171.72" r="2.2"/>
+<circle class="pt" cx="445.56" cy="181.88" r="2.2"/>
+<circle class="pt" cx="452.78" cy="188.79" r="2.2"/>
+<circle class="pt" cx="460" cy="193.05" r="2.2"/>
+<circle class="pt" cx="467.22" cy="195.34" r="2.2"/>
+<circle class="pt" cx="474.44" cy="195.65" r="2.2"/>
+<circle class="pt" cx="481.67" cy="193.89" r="2.2"/>
+<circle class="pt" cx="488.89" cy="189.35" r="2.2"/>
+<circle class="pt" cx="496.11" cy="181.16" r="2.2"/>
+<circle class="pt" cx="503.33" cy="168.04" r="2.2"/>
+<circle class="pt" cx="510.56" cy="146.82" r="2.2"/>
+<circle class="pt" cx="517.78" cy="113.57" r="2.2"/>
+<circle class="pt" cx="525" cy="94.69" r="2.2"/>
+<circle class="pt" cx="532.22" cy="47.69" r="2.2"/>
+<circle class="pt" cx="539.44" cy="71.28" r="2.2"/>
+<circle class="pt" cx="546.67" cy="96.79" r="2.2"/>
+<circle class="pt" cx="553.89" cy="98.26" r="2.2"/>
+<circle class="pt" cx="561.11" cy="107.9" r="2.2"/>
+<circle class="pt" cx="568.33" cy="118.35" r="2.2"/>
+<circle class="pt" cx="575.56" cy="131.56" r="2.2"/>
+<circle class="pt" cx="582.78" cy="140.82" r="2.2"/>
+<line class="crit" x1="330" y1="270" x2="330" y2="20"/>
+<text class="crit-t" x="336" y="32.5">modelo: 180° → 42.5 kPa</text>
+<text class="mute" x="474.44" y="213.65" text-anchor="middle">280°: 17.8</text>
+</svg><!-- /svg:fig-ib-axis-sweep --></div>
+        <figcaption><span class="fignum">Figura 1</span> La mayor presión de sostenimiento frente a la dirección del eje, con inmersión de 15° y factor de seguridad de diseño de 1.5, dibujada a partir de los valores que calcula el programa para cada orientación.</figcaption>
+      </figure>
+
+      <h2 id="reading"><span class="secnum">4</span><span class="ht">Lectura del gráfico</span><a class="anchor" href="#reading" aria-label="Enlace a esta sección">#</a></h2>
+      <p>La presión varía hasta el triple según la dirección. Es máxima, 54.68 kPa, con una dirección de 55°, y mínima, 17.84 kPa, a 280°. La dirección del modelo, 180°, necesita 42.45 kPa. Entre 270° y 290°, más o menos, la curva tiene un mínimo amplio, que es el que interesa, porque un pequeño cambio de trazado no echa a perder la mejora.</p>
+      <p>El menor factor de seguridad no serviría de guía en este caso: la cuña del techo cae con cualquier dirección, así que su factor de seguridad es cero en todas partes. La presión necesaria crece con el peso de la cuña que cae y sí distingue unas orientaciones de otras.</p>
+
+      <h2 id="critical"><span class="secnum">5</span><span class="ht">Las orientaciones críticas</span><a class="anchor" href="#critical" aria-label="Enlace a esta sección">#</a></h2>
+      <p><span class="ui">Analysis → Tunnel Orientation Analyzer...</span> lista las orientaciones con el valor crítico de un dato. Con <span class="ui">Data Type</span> <span class="ui">Max. Pressure for FS=1.500</span>, <span class="ui">Critical Value</span> <span class="ui">Minimum</span> y <span class="ui">Also the next</span> 3, da:</p>
+      <figure class="tbl" id="tbl-critical">
+        <figcaption><span class="fignum">Tabla 1</span> Las orientaciones con la menor presión máxima de sostenimiento, tal como las lista el programa.</figcaption>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>Dirección / inmersión</th><th class="n">Mayor presión (kPa)</th></tr></thead>
+          <tbody>
+            <tr><td>280 / 15 (crítica)</td><td class="n">17.84</td></tr>
+            <tr><td>275 / 15</td><td class="n">17.92</td></tr>
+            <tr><td>285 / 15</td><td class="n">18.27</td></tr>
+            <tr><td>270 / 15</td><td class="n">18.47</td></tr>
+          </tbody>
+        </table></div>
+      </figure>
+      <p><span class="ui">Use</span> aplica al modelo la orientación seleccionada, y el modelo se vuelve a calcular con ella. Arrastrar sobre el gráfico la marca del eje actual hace lo mismo.</p>
+
+      <h2 id="conclusion"><span class="secnum">6</span><span class="ht">Qué dice el barrido</span><a class="anchor" href="#conclusion" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Con estas juntas, un túnel con una dirección de unos 280° necesitaría alrededor del 40 % de la presión de sostenimiento del trazado actual para el mismo factor de seguridad de diseño. Que eso importe o no depende de lo que condicione el trazado de un túnel real, algo que un análisis de cuñas no sabe. El barrido también puede hacerse sobre la dirección y la inmersión a la vez, sobre todas las ternas de juntas cuando hay más de tres, y con datos propios del usuario escritos como expresiones (<a href="../user-guide/tunnel-orientation.html">Orientación del túnel</a>, <a class="xref" href="../theory/tunnel-orientation.html">Sección 3.13</a>).</p>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Páginas">
+<a class="prev" href="../../../../es/docs/infrablock/tutorials/01-d-shaped-tunnel.html"><span class="label">← Anterior</span><b>Cuñas alrededor de un túnel en baúl</b></a>
+<a class="next" href="../../../../es/docs/infrablock/tutorials/03-roof-support.html"><span class="label">Siguiente →</span><b>Sostener las cuñas</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/es/docs/infrablock/tutorials/02-tunnel-orientation.html" target="_blank" rel="noopener">Editar esta página ↗</a><a href="https://github.com/samuelsl27/OGR-InfraBlock/issues" target="_blank" rel="noopener">Informar de un problema ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="En esta página">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">En esta página</span><ul><li class="h2"><a href="#problem">1 El problema</a></li><li class="h2"><a href="#settings">2 Las orientaciones del barrido</a></li><li class="h2"><a href="#compute">3 El barrido</a></li><li class="h2"><a href="#reading">4 Lectura del gráfico</a></li><li class="h2"><a href="#critical">5 Las orientaciones críticas</a></li><li class="h2"><a href="#conclusion">6 Qué dice el barrido</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Imprimir esta página</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Proyecto</div><div class="v">OpenGeoRock · software geotécnico de código abierto</div></div>
+      <div><div class="k">Institución</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Disponibles</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span> · SupraBlock <span data-v="suprablock">0.1.0</span></div></div>
+      <div><div class="k">Revisión</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio"><img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Programas de geotecnia de código abierto, desarrollados en la Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/infrablock/tutorials/02-tunnel-orientation.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/infrablock/tutorials/02-tunnel-orientation.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      </div>
+      <div>
+        <h5 class="fam-key fam-materials"><a href="../../../../es/products/materials.html">Materiales</a></h5>
+        <ul><li><a href="../../../../es/products/data.html">OGR Data</a></li></ul>
+        <h5 class="fam-key fam-limit-equilibrium mt-m"><a href="../../../../es/products/limit-equilibrium.html">Equilibrio límite</a></h5>
+        <ul><li><a href="../../../../es/products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5 class="fam-key fam-finite-elements"><a href="../../../../es/products/finite-elements.html">Elementos finitos</a></h5>
+        <ul><li><a href="../../../../es/products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="fam-key fam-blocks mt-m"><a href="../../../../es/products/blocks.html">Cuñas y bloques</a></h5>
+        <ul><li><a href="../../../../es/products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../../es/products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Recursos</h5>
+        <ul><li><a href="../../../../es/docs/index.html">Documentación</a></li><li><a href="../../../../es/download/index.html">Descargas</a></li><li><a href="../../../../es/ai/index.html">IA y MCP</a></li><li><a href="../../../../es/examples/index.html">Ejemplos</a></li><li><a href="../../../../es/verification/index.html">Verificación</a></li></ul>
+      </div>
+      <div>
+        <h5>Proyecto</h5>
+        <ul><li><a href="../../../../es/about/index.html">El proyecto</a></li><li><a href="../../../../es/about/index.html#cite">Cómo citar</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Correo</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · Los programas de OpenGeoRock son software libre (licencia AGPL-3.0 o posterior) y se distribuyen sin ninguna garantía.</span>
+      <span>Versiones preliminares · revisión del 2026-12-08</span>
+    </div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>

@@ -1,0 +1,396 @@
+<!doctype html>
+<html class="no-js" lang="es" data-root="../../../../">
+<head>
+<meta charset="utf-8">
+<title>Revisión independiente (Revisión 01) — documentación de OGR InfraBlock</title>
+<meta name="description" content="La comparación campo a campo de OGR InfraBlock con un programa comercial que resuelve el mismo problema, hecha en diciembre de 2026: qué se comparó y cuánto coincidió, en qué difieren los dos programas y por qué, la velocidad del análisis probabilístico y el estado de cada hallazgo en el commit documentado.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/es/docs/infrablock/verification/independent-review.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/infrablock/verification/independent-review.html">
+<link rel="alternate" hreflang="es" href="https://opengeorock.org/es/docs/infrablock/verification/independent-review.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/infrablock/verification/independent-review.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="Revisión independiente (Revisión 01) — documentación de OGR InfraBlock">
+<meta property="og:description" content="La comparación campo a campo de OGR InfraBlock con un programa comercial que resuelve el mismo problema, hecha en diciembre de 2026: qué se comparó y cuánto coincidió, en qué difieren los dos programas y por qué, la velocidad del análisis probabilístico y el estado de cada hallazgo en el commit documentado.">
+<meta property="og:url" content="https://opengeorock.org/es/docs/infrablock/verification/independent-review.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../../assets/css/docs.css">
+<link rel="stylesheet" href="../../../../assets/vendor/katex/katex.min.css">
+<script src="../../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio">
+      <img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Productos <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Productos · siete programas en cuatro familias</span><a class="label" href="../../../../es/products/index.html">Todos los productos →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col fam-materials">
+              <a class="fam-label fam-key" href="../../../../es/products/materials.html"><b>Materiales</b></a>
+              <a class="mega-item" href="../../../../es/products/data.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Disponible · 0.1.3</span></b><span class="d">Propiedades resistentes de rocas y suelos</span></span></a>
+              <a class="mega-shot" href="../../../../es/products/data.html" tabindex="-1"><img src="../../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, ajustes de laboratorio</p>
+            </div>
+            <div class="mega-col fam-limit-equilibrium">
+              <a class="fam-label fam-key" href="../../../../es/products/limit-equilibrium.html"><b>Equilibrio límite</b></a>
+              <a class="mega-item" href="../../../../es/products/slip2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Disponible · 0.1.549</span></b><span class="d">Estabilidad de taludes en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planificado</span></b><span class="d">Superficies de rotura en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-finite-elements">
+              <a class="fam-label fam-key" href="../../../../es/products/finite-elements.html"><b>Elementos finitos</b></a>
+              <a class="mega-item" href="../../../../es/products/fem2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">En desarrollo · 0.0.179</span></b><span class="d">Tensión, deformación y túneles en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planificado</span></b><span class="d">Elementos finitos en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-blocks">
+              <a class="fam-label fam-key" href="../../../../es/products/blocks.html"><b>Cuñas y bloques</b></a>
+              <a class="mega-item" href="../../../../es/products/suprablock.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="34" height="34"><span><b>OGR SupraBlock <span class="st live">Disponible · 0.1.0</span></b><span class="d">Rotura plana, en cuña y por vuelco en taludes de roca</span></span></a>
+              <a class="mega-item" href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">En desarrollo</span></b><span class="d">Cuñas alrededor de excavaciones subterráneas</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Últimas versiones</span>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Slip2D/releases/latest" target="_blank" rel="noopener"><span><b>OGR Slip2D</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Data/releases/latest" target="_blank" rel="noopener"><span><b>OGR Data</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-SupraBlock/releases/latest" target="_blank" rel="noopener"><span><b>OGR SupraBlock</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../../es/download/index.html">Todas las descargas <span>→</span></a></li>
+                <li><a href="../../../../es/ai/index.html">IA y servidor MCP <span>→</span></a></li>
+                <li><a href="../../../../es/docs/index.html">Documentación por programa <span>→</span></a></li>
+                <li><a href="../../../../es/verification/index.html">Verificación <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+      <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+      <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+      <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+      <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+      <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/infrablock/verification/independent-review.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/infrablock/verification/independent-review.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock en GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Principal (móvil)">
+    <span class="label fam-key fam-materials">Materiales</span>
+    <a href="../../../../es/products/data.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label fam-key fam-limit-equilibrium">Equilibrio límite</span>
+    <a href="../../../../es/products/slip2d.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label fam-key fam-finite-elements">Elementos finitos</span>
+    <a href="../../../../es/products/fem2d.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.179</small></a>
+    <span class="label fam-key fam-blocks">Cuñas y bloques</span>
+    <a href="../../../../es/products/suprablock.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="28" height="28">OGR SupraBlock<small>0.1.0</small></a>
+    <a href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>En desarrollo</small></a>
+    <span class="label">Recursos</span>
+    <a href="../../../../es/products/index.html" data-nav="products">Todos los productos</a>
+    <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+    <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+    <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+    <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+    <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+    <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/infrablock/verification/independent-review.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/infrablock/verification/independent-review.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Buscar en la documentación  /" aria-label="Buscar en la documentación" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programas"><a href="../../../../es/docs/data/index.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../../es/docs/slip2d/index.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><span class="soon" title="En preparación"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>En preparación</small></span><a href="../../../../es/docs/suprablock/index.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>0.1.0</small></a><a href="../../../../es/docs/infrablock/index.html" aria-current="true"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
+<nav class="doc-nav" aria-label="Documentación">
+<a class="home" href="../../../../es/docs/infrablock/index.html"><span class="mk" aria-hidden="true">IB</span> OGR InfraBlock</a>
+<span class="prog-links"><a href="https://github.com/samuelsl27/OGR-InfraBlock" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span>
+<details open><summary>1 · Primeros pasos</summary><ul>
+<li><a href="../../../../es/docs/infrablock/getting-started/installation.html"><span class="n">1.1</span><span>Instalación</span></a></li>
+<li><a href="../../../../es/docs/infrablock/getting-started/quick-start.html"><span class="n">1.2</span><span>Inicio rápido</span></a></li>
+<li><a href="../../../../es/docs/infrablock/getting-started/interface.html"><span class="n">1.3</span><span>La interfaz</span></a></li>
+</ul></details>
+<details open><summary>2 · Guía de usuario</summary><ul>
+<li><a href="../../../../es/docs/infrablock/user-guide/project-settings.html"><span class="n">2.1</span><span>Ajustes del proyecto</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/section.html"><span class="n">2.2</span><span>La sección de la excavación</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/excavation.html"><span class="n">2.3</span><span>La excavación</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/joints.html"><span class="n">2.4</span><span>Juntas</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/wedges.html"><span class="n">2.5</span><span>Calcular y leer las cuñas</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/scaling-filters.html"><span class="n">2.6</span><span>Escalado y filtros</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/water.html"><span class="n">2.7</span><span>Presión de agua</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/field-stress.html"><span class="n">2.8</span><span>Tensiones in situ</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/support.html"><span class="n">2.9</span><span>Sostenimiento</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/probabilistic.html"><span class="n">2.10</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/tunnel-orientation.html"><span class="n">2.11</span><span>Orientación del túnel</span></a></li>
+<li><a href="../../../../es/docs/infrablock/user-guide/report-export.html"><span class="n">2.12</span><span>Informe y exportación</span></a></li>
+</ul></details>
+<details open><summary>3 · Manual de teoría</summary><ul>
+<li><a href="../../../../es/docs/infrablock/theory/orientation.html"><span class="n">3.1</span><span>Orientaciones, ejes y proyección estereográfica</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/block-theory.html"><span class="n">3.2</span><span>Teoría de bloques: códigos y pirámides de juntas</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/perimeter-wedges.html"><span class="n">3.3</span><span>Cuñas de perímetro</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/end-wedges.html"><span class="n">3.4</span><span>Cuñas de frente</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/truncation-scaling.html"><span class="n">3.5</span><span>Tamaño de la cuña: truncamiento y escalado</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/equilibrium.html"><span class="n">3.6</span><span>Equilibrio, modos de rotura y factor de seguridad</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/joint-strength.html"><span class="n">3.7</span><span>Resistencia al corte de las juntas</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/water.html"><span class="n">3.8</span><span>Presión de agua en las juntas</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/field-stress.html"><span class="n">3.9</span><span>Tensiones in situ</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/support.html"><span class="n">3.10</span><span>Sostenimiento: bulones, gunita y presiones</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/partial-factors.html"><span class="n">3.11</span><span>Coeficientes parciales y normas de diseño</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/probabilistic.html"><span class="n">3.12</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/infrablock/theory/tunnel-orientation.html"><span class="n">3.13</span><span>Orientación del eje del túnel</span></a></li>
+</ul></details>
+<details open><summary>4 · Verificación</summary><ul>
+<li><a href="../../../../es/docs/infrablock/verification/methodology.html"><span class="n">4.1</span><span>Cómo se verifica OGR InfraBlock</span></a></li>
+<li><a href="../../../../es/docs/infrablock/verification/benchmarks.html"><span class="n">4.2</span><span>Casos de verificación</span></a></li>
+<li><a href="../../../../es/docs/infrablock/verification/independent-review.html" aria-current="page"><span class="n">4.3</span><span>Revisión independiente (Revisión 01)</span></a><ol class="subs"><li><a href="#scope"><span class="n">4.3.1</span><span>Qué se comparó</span></a></li><li><a href="#agreement"><span class="n">4.3.2</span><span>Cuánto coincidió</span></a></li><li><a href="#differences"><span class="n">4.3.3</span><span>En qué difieren los programas y por qué</span></a></li><li><a href="#speed"><span class="n">4.3.4</span><span>La velocidad del análisis probabilístico</span></a></li><li><a href="#findings"><span class="n">4.3.5</span><span>Los hallazgos y su estado en el commit documentado</span></a></li></ol></li>
+<li><a href="../../../../es/docs/infrablock/verification/known-limitations.html"><span class="n">4.4</span><span>Limitaciones conocidas</span></a></li>
+</ul></details>
+<details open><summary>5 · Referencia</summary><ul>
+<li><a href="../../../../es/docs/infrablock/reference/mcp.html"><span class="n">5.1</span><span>Servidor MCP</span></a></li>
+<li><a href="../../../../es/docs/infrablock/reference/python-api.html"><span class="n">5.2</span><span>API de Python</span></a></li>
+<li><a href="../../../../es/docs/infrablock/reference/file-format.html"><span class="n">5.3</span><span>El archivo de proyecto (.ogrib)</span></a></li>
+<li><a href="../../../../es/docs/infrablock/reference/notation.html"><span class="n">5.4</span><span>Notación</span></a></li>
+<li><a href="../../../../es/docs/infrablock/reference/bibliography.html"><span class="n">5.5</span><span>Bibliografía</span></a></li>
+</ul></details>
+<details open><summary>Tutoriales</summary><ul>
+<li><a class="nonum" href="../../../../es/docs/infrablock/tutorials/01-d-shaped-tunnel.html"><span>Cuñas alrededor de un túnel en baúl</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/infrablock/tutorials/02-tunnel-orientation.html"><span>Elegir la dirección del túnel</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/infrablock/tutorials/03-roof-support.html"><span>Sostener las cuñas</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/infrablock/tutorials/04-in-situ-stress.html"><span>La sujeción de las cuñas por las tensiones in situ</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contenido</button>
+<nav class="crumbs label" aria-label="Ruta de navegación"><a href="../../../../es/docs/index.html">Documentación</a><span aria-hidden="true">/</span><a href="../../../../es/docs/infrablock/index.html">OGR InfraBlock</a><span aria-hidden="true">/</span><span>4 · Verificación</span></nav>
+<div class="chapter label">4.3</div>
+<h1>Revisión independiente (Revisión 01)</h1>
+<div class="meta label"><span>Válido para OGR InfraBlock <span data-v="infrablock"></span></span><span class="meta-links"><a href="https://github.com/samuelsl27/OGR-InfraBlock" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <!-- h1: Independent review (Revision 01) -->
+      <p class="lede">En diciembre de 2026 se comparó OGR InfraBlock, campo a campo, con un programa comercial que resuelve el mismo problema. La revisión, Revisión 01, encontró que la mayoría de los resultados coinciden con diferencias inferiores al 0.1 %, explicó la mayor parte de las discrepancias y registró 36 hallazgos. Esta página resume qué se comparó, dónde y por qué difieren los dos programas, y qué ha sido de cada hallazgo en el commit <code>221c156</code>.</p>
+
+      <h2 id="scope"><span class="secnum">4.3.1</span><span class="ht">Qué se comparó</span><a class="anchor" href="#scope" aria-label="Enlace a esta sección">#</a></h2>
+      <p>La Revisión 01 está fechada el 13 de diciembre de 2026. Revisó OGR InfraBlock 0.0.0 en el commit <code>3583e74</code>, con OGR CoreBlock v0.1.6, y mientras duró no se modificó el código de OGR InfraBlock. El otro programa no se nombra aquí, por una regla del proyecto. La comparación abarcó:</p>
+      <ul>
+        <li>los 21 modelos de ejemplo que se instalan con el otro programa, cada uno con todas las ternas de sus juntas;</li>
+        <li>208 variantes construidas para la revisión, elegidas para poner a prueba opciones que no usa ningún ejemplo y para provocar diferencias;</li>
+        <li>las cuatro combinaciones del Eurocódigo 7 y normas de diseño definidas por el usuario;</li>
+        <li>el escalado, la automatización desde una hoja de cálculo, el análisis probabilístico y el barrido de orientaciones del túnel;</li>
+        <li>los tutoriales publicados, rehechos a mano en los dos programas (todos salvo tres, que tratan de cálculos por lotes y hojas de cálculo y se ejecutaron desde sus cuadros de diálogo o con la API).</li>
+      </ul>
+      <p>La revisión comparó además, una por una, las funciones de los dos programas. Ese inventario, y las especificaciones que salieron de él, se guardan fuera del repositorio porque nombran el otro programa.</p>
+
+      <h2 id="agreement"><span class="secnum">4.3.2</span><span class="ht">Cuánto coincidió</span><a class="anchor" href="#agreement" aria-label="Enlace a esta sección">#</a></h2>
+      <p>La <a class="xref" href="#tbl-agreement">Tabla 4.3.1</a> cuenta los campos que coincidieron con diferencias inferiores al 0.1 %. Dos magnitudes quedan fuera del recuento: el ángulo de vértice, que los programas definen de forma distinta (R01-14), y la resistencia al corte de cada junta, porque el otro programa escribe otra magnitud en esa columna de su exportación.</p>
+      <figure class="tbl" id="tbl-agreement">
+        <figcaption><span class="fignum">Tabla 4.3.1</span> Campos comparados en la Revisión 01 (commit <code>3583e74</code>) y campos que coincidieron con diferencias inferiores al 0.1 %.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Qué</th><th class="n">Comparados</th><th class="n">Coincidentes</th></tr></thead>
+            <tbody>
+              <tr><td>Cuñas de perímetro, 21 modelos de ejemplo, todas las ternas</td><td class="n">5368 campos</td><td class="n">5052 (94 %)</td></tr>
+              <tr><td>Cuñas de frente, los mismos modelos</td><td class="n">2244 campos</td><td class="n">2075 (92 %)</td></tr>
+              <tr><td>Variantes construidas para provocar diferencias (82 modelos)</td><td class="n">12 066 campos</td><td class="n">11 332 (94 %)</td></tr>
+              <tr><td>Eurocódigo 7, cuatro combinaciones (31 modelos)</td><td class="n">4650 campos</td><td class="n">4487 (96 %)</td></tr>
+              <tr><td>Normas de diseño definidas por el usuario (18 modelos)</td><td class="n">2706 campos</td><td class="n">2531 (94 %)</td></tr>
+              <tr><td>Escalado, 16 modelos</td><td class="n">64 volúmenes de cuña</td><td class="n">62 con diferencias inferiores al 1 %</td></tr>
+              <tr><td>Automatización de tres túneles, y lo mismo con su hoja de cálculo</td><td class="n">132 campos; 44 FS y presiones</td><td class="n">132; 44</td></tr>
+              <tr><td>Automatización de diez direcciones del eje, 60 muestras cada una</td><td class="n">4678 FS</td><td class="n">4678</td></tr>
+              <tr><td>Tutorial probabilístico, 500 muestras: FS de perímetro</td><td class="n">2638</td><td class="n">2636</td></tr>
+              <tr><td>El mismo: FS de las cuñas de frente</td><td class="n">1000</td><td class="n">579</td></tr>
+              <tr><td>Barrido de orientaciones del túnel: presión crítica</td><td class="n">268.510 kPa, terna 1-2-5 en 330/50</td><td class="n">la misma</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>Las variantes se eligieron para encontrar diferencias, así que su porcentaje no mide la calidad general. La mayor parte de la diferencia en las cuñas de frente, incluida la de los factores de seguridad probabilísticos de esas cuñas, venía del hallazgo R01-01, ya corregido. La presión máxima media del tutorial probabilístico fue de 11.37 kPa en el otro programa y de 11.34 kPa en OGR InfraBlock, a 0.2 errores estándar de distancia.</p>
+      <p>No hubo ninguna diferencia en los bulones definidos mediante una tabla, las unidades imperiales, la ondulación, la curva potencial con <span class="m" data-tex="d = 0"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">d = 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span><!--/k--></span>, la presión de agua constante, la fuerza sísmica en sus cuatro formas, los filtros, el tamaño mínimo de cuña, los seis tipos de bulón con y sin cortante, la presión de sostenimiento activa y pasiva, y el factor de seguridad de diseño. Los tutoriales publicados de primeros pasos, sostenimiento del perímetro y pozo vertical coincidieron en todos los campos salvo el ángulo de vértice y elementos de la interfaz, y lo mismo ocurrió con el tutorial de tensiones in situ calculado sin tensiones.</p>
+
+      <h2 id="differences"><span class="secnum">4.3.3</span><span class="ht">En qué difieren los programas y por qué</span><a class="anchor" href="#differences" aria-label="Enlace a esta sección">#</a></h2>
+      <p>La revisión atribuyó a una causa cada diferencia restante. En los casos siguientes, la causa está en el otro programa, o los dos programas toman decisiones distintas pero defendibles; OGR InfraBlock no se modificó.</p>
+      <ul>
+        <li><strong>Factor de seguridad con tensiones in situ.</strong> En la versión comparada, el otro programa deja fuera del factor de seguridad con tensiones in situ el peso de la cuña y el agua. En el tutorial publicado de tensiones in situ da 1.202 para la cuña del techo, mientras que el propio tutorial imprime 1.165. OGR InfraBlock da 1.166, y 1.203 si se suprime el peso, de modo que la diferencia es el peso y no las tensiones. El resultado cambia menos de un 0.5 % entre 50 y 1000 elementos, y converge a 1.165 con 800.</li>
+        <li><strong>Juntas semisumergidas.</strong> OGR InfraBlock integra exactamente la presión del agua sobre la parte de una cara de junta que queda por debajo del nivel freático (<a class="xref" href="../theory/water.html">Sección 3.8</a>); el otro programa sobrestima esa fuerza, en una junta a más del doble (R01-21).</li>
+        <li><strong>Resistencia a tracción.</strong> En una cara que se abre, OGR InfraBlock suma solo la resistencia a tracción, que es lo que describe el manual de teoría del otro programa; el otro programa suma también la cohesión (R01-23). En las variantes probadas esto cambia un factor de seguridad de 0.487 a 0.314, y el menor es el de OGR InfraBlock.</li>
+        <li><strong>Coeficientes parciales.</strong> Con una norma de diseño, OGR InfraBlock mayora también el peso de la gunita, divide el término de ondulación <span class="m" data-tex="\tan i"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>tan</mi><mo>⁡</mo><mi>i</mi></mrow><annotation encoding="application/x-tex">\tan i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6595em;"></span><span class="mop">tan</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">i</span></span></span></span><!--/k--></span> y la resistencia a tracción por el coeficiente de la resistencia, y muestra el peso característico de la cuña. De estos cambios, los tres que afectan a un factor de seguridad lo reducen, entre un 2 % y un 20 % en las variantes probadas (R01-24).</li>
+        <li><strong>Escalado.</strong> OGR InfraBlock cumple exactamente el límite pedido. El método equivalente del otro programa se detiene hasta un 1 % por encima, y su segundo método, que OGR InfraBlock no ofrece, supera el límite hasta en un 14 % (R01-32). En una cuña de la solera con el túnel horizontal, el otro programa da 862.8 m³, OGR InfraBlock 830.3 m³ y una integración independiente 831.9 m³.</li>
+        <li><strong>Orientaciones de junta con dispersión.</strong> Con orientaciones muestreadas a partir de su dispersión, el otro programa arrastra valores de una muestra a la siguiente: 740 de sus 1000 muestras no coinciden con su propia tabla de datos de entrada. OGR InfraBlock coincide con esa tabla.</li>
+        <li><strong>Cuñas de frente.</strong> El triángulo de las cuñas de frente de OGR InfraBlock es el mayor exacto; el del otro programa es hasta 3 × 10⁻⁴ más pequeño (<a href="benchmarks.html#oracle">El mayor triángulo de las cuñas de frente, comprobado con un oráculo exacto</a>).</li>
+      </ul>
+      <p>La revisión enumeró también funciones que tiene OGR InfraBlock y no el otro programa, como copiar valores entre propiedades de juntas, gráficos de las distribuciones de entrada, estadísticas en los datos de entrada, automatización de cualquier dato del modelo, la API y el servidor MCP, un historial de deshacer, una interfaz en español y un tema oscuro. Esta página trata solo de los resultados.</p>
+
+      <h2 id="speed"><span class="secnum">4.3.4</span><span class="ht">La velocidad del análisis probabilístico</span><a class="anchor" href="#speed" aria-label="Enlace a esta sección">#</a></h2>
+      <p>El único aspecto en el que el otro programa iba muy por delante es la velocidad del análisis probabilístico (R01-13). Cada muestra de OGR InfraBlock es un cálculo completo en Python y, con escalado, repite la búsqueda de la cuña. La <a class="xref" href="#tbl-speed">Tabla 4.3.2</a> da los tiempos medidos el 13 de diciembre de 2026 con el ordenador sin otra carga; los del otro programa se leyeron en su barra de progreso.</p>
+      <figure class="tbl" id="tbl-speed">
+        <figcaption><span class="fignum">Tabla 4.3.2</span> Tiempo del análisis probabilístico medido en la Revisión 01.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Caso</th><th class="n">Muestras</th><th class="n">OGR InfraBlock</th><th class="n">Otro programa</th></tr></thead>
+            <tbody>
+              <tr><td>Tutorial probabilístico, sin escalado</td><td class="n">1000</td><td class="n">12.4 s</td><td class="n">10 000 muestras en menos de 3 s</td></tr>
+              <tr><td>Tutorial con orientaciones de junta con dispersión</td><td class="n">1000</td><td class="n">87.3 s</td><td class="n">menos de 4 s</td></tr>
+              <tr><td>Tutorial con cuatro ternas de juntas</td><td class="n">4000</td><td class="n">104.1 s</td><td class="n">menos de 1 s</td></tr>
+              <tr><td>Tutorial con bulones</td><td class="n">10 000</td><td class="n">181.4 s</td><td class="n">unos 2 s</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>La revisión comprobó que la diferencia, de 20 a 100 veces, no se debe a la carga de la máquina. Sigue pendiente en el commit documentado (<a href="known-limitations.html#speed">Velocidad del análisis probabilístico</a>).</p>
+
+      <h2 id="findings"><span class="secnum">4.3.5</span><span class="ht">Los hallazgos y su estado en el commit documentado</span><a class="anchor" href="#findings" aria-label="Enlace a esta sección">#</a></h2>
+      <p>La revisión terminó con 36 hallazgos, de R01-01 a R01-36, cada uno redactado como una especificación con su prioridad. Señaló cinco defectos principales, todos del lado de la inseguridad: cuñas de frente demasiado pequeñas en secciones con entrantes (R01-01), el escalado según la posición en el análisis probabilístico (R01-02), la falta del límite de 70° de Barton–Bandis (R01-17), la referencia de la eficiencia lineal de los bulones (R01-18) y un coeficiente del agua de las normas del usuario que no tenía efecto (R01-31). Un sexto, también del lado de la inseguridad, apareció al investigar el escalado (R01-36). Los seis están corregidos en el commit <code>221c156</code>, igual que otros seis. La <a class="xref" href="#tbl-fixed">Tabla 4.3.3</a> recoge los hallazgos corregidos con los commits que los corrigieron, y la <a class="xref" href="#tbl-open">Tabla 4.3.4</a>, el resto.</p>
+      <figure class="tbl" id="tbl-fixed">
+        <figcaption><span class="fignum">Tabla 4.3.3</span> Hallazgos de la Revisión 01 corregidos en el commit <code>221c156</code>.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Hallazgo</th><th>Qué fallaba</th><th>Prioridad</th><th>Corregido en</th></tr></thead>
+            <tbody>
+              <tr><td>R01-01</td><td>Cuña de frente demasiado pequeña en secciones con entrantes: 372 m³ donde cabían 1038 m³</td><td>crítica</td><td><code>a6fd20e</code></td></tr>
+              <tr><td>R01-03</td><td>Las cuñas largas y delgadas con una junta casi paralela al eje perdían la cola: una longitud según el eje de 42.6 m cuando lo correcto eran 358 m, y una traza de 0 m en lugar de 4.95 m, de modo que no actuaban los límites de traza y de persistencia</td><td>alta</td><td><code>66ce14f</code></td></tr>
+              <tr><td>R01-02</td><td>El escalado según la posición en el análisis probabilístico no situaba la cuña en cada segmento: 23 kPa donde hacían falta 75 kPa; cuñas sueltas entre bulones en el 1 % de las muestras en lugar del 35 %</td><td>crítica</td><td><code>de65cb7</code>, <code>464b04e</code></td></tr>
+              <tr><td>R01-17</td><td>El ángulo de Barton–Bandis no se limitaba a 70°: FS 13.8 en lugar de 4.8</td><td>crítica</td><td><code>5d9aa71</code>, <code>61a73aa</code> (con tensiones in situ y en el informe)</td></tr>
+              <tr><td>R01-18</td><td>La eficiencia lineal de los bulones tomaba la vertical en lugar del eje del túnel: FS 0.79 en lugar de 0.47; y un bulón que se acorta</td><td>alta</td><td><code>64c8b9b</code> (OGR CoreBlock v0.1.19)</td></tr>
+              <tr><td>R01-26</td><td>La vista 3D no se redibujaba después de un nuevo cálculo</td><td>alta</td><td><code>f81ec84</code></td></tr>
+              <tr><td>R01-27</td><td>Se perdía la primera cifra tecleada en la tabla de juntas (65 se convertía en 5)</td><td>alta</td><td><code>16b2112</code></td></tr>
+              <tr><td>R01-29</td><td>La automatización ignoraba un valor que no podía aplicar y no informaba de ningún error</td><td>alta</td><td><code>d9d0e3b</code></td></tr>
+              <tr><td>R01-30</td><td>El análisis probabilístico reservaba 48 GB de memoria y podía colgarse al agotarla</td><td>alta</td><td><code>f13766c</code></td></tr>
+              <tr><td>R01-31</td><td>El coeficiente del agua de una norma de diseño definida por el usuario no tenía efecto: FS 12.2 en lugar de 10.2</td><td>alta</td><td><code>5d9aa71</code>, <code>cd98edf</code> (todas las vías)</td></tr>
+              <tr><td>R01-36</td><td>El escalado a veces no encontraba la mayor cuña: en 43 de 951 casos aleatorios el volumen se quedaba corto en más de un 0.5 %, un 18 % en el peor</td><td>alta</td><td><code>9ce0afa</code>, sin cumplir dos criterios de su validación (<a href="known-limitations.html#scaling">Cuñas escaladas en caras curvas (tras R01-36)</a>)</td></tr>
+              <tr><td>R01-33</td><td>La constante de Fisher de cada familia se perdía al importar juntas desde la ventana, sin ningún aviso</td><td>alta</td><td><code>a68cd62</code>, <code>221c156</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <figure class="tbl" id="tbl-open">
+        <figcaption><span class="fignum">Tabla 4.3.4</span> Hallazgos de la Revisión 01 que siguen pendientes en el commit <code>221c156</code>.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Hallazgo</th><th>Asunto</th><th>Prioridad</th><th>¿Puede cambiar un resultado?</th></tr></thead>
+            <tbody>
+              <tr><td>R01-04</td><td>Cuñas despreciables contadas como válidas</td><td>media</td><td>Sí, cuál es la cuña crítica</td></tr>
+              <tr><td>R01-05</td><td>Número de decimales que se muestra para cada unidad</td><td>alta</td><td>No, solo la presentación</td></tr>
+              <tr><td>R01-06</td><td>Posición de una cuña cuando varias posiciones dan el mismo tamaño</td><td>media</td><td>Sí, con bulones sueltos</td></tr>
+              <tr><td>R01-07</td><td>La lista de cuñas muestra dos líneas; panel lateral</td><td>alta (interfaz)</td><td>No</td></tr>
+              <tr><td>R01-08</td><td>Editar el sostenimiento sobre el propio bulón; gunita en la vista 3D</td><td>alta (función)</td><td>No</td></tr>
+              <tr><td>R01-09</td><td>Coordenadas tecleadas con un espacio; seguimiento del dibujo</td><td>media</td><td>No</td></tr>
+              <tr><td>R01-10</td><td>Etiquetas, colores y contornos en la vista 3D</td><td>alta (interfaz)</td><td>No</td></tr>
+              <tr><td>R01-11</td><td>Pestañas, el botón Apply y el menú View</td><td>media</td><td>No</td></tr>
+              <tr><td>R01-12</td><td>Analizador de combinaciones y gráficos</td><td>media</td><td>No</td></tr>
+              <tr><td>R01-13</td><td>Velocidad del análisis probabilístico</td><td>alta</td><td>No, solo el tiempo</td></tr>
+              <tr><td>R01-14</td><td>Ángulo de vértice: un solo valor para las ocho cuñas de una terna</td><td>baja</td><td>Sí, a través del ángulo de vértice mínimo</td></tr>
+              <tr><td>R01-15</td><td>Fuerza normal negativa mostrada con presión pasiva</td><td>baja</td><td>No, el FS coincide</td></tr>
+              <tr><td>R01-19</td><td>Sentido de la dirección e inmersión locales de los bulones</td><td>media</td><td>Sí, si un bulón se introduce con el otro convenio</td></tr>
+              <tr><td>R01-20</td><td>Malla de presiones de agua alrededor de una excavación que drena</td><td>media (función)</td><td>Sí, en esa situación</td></tr>
+              <tr><td>R01-21</td><td>Distribución de la presión con contorno drenado (por documentar)</td><td>baja</td><td>No está previsto cambiarla</td></tr>
+              <tr><td>R01-22</td><td>Presión de sostenimiento necesaria cuando solo se da el factor de seguridad con tensiones</td><td>media</td><td>Sí</td></tr>
+              <tr><td>R01-23</td><td>Resistencia a tracción en una cara que se abre (por documentar)</td><td>baja</td><td>No está previsto cambiarla</td></tr>
+              <tr><td>R01-24</td><td>Coeficientes parciales: peso mostrado y tres matices (por documentar)</td><td>baja</td><td>No está previsto cambiarlos</td></tr>
+              <tr><td>R01-25</td><td>Desplazamiento aleatorio de los bulones, por comprobar tras R01-02</td><td>media</td><td>Posiblemente</td></tr>
+              <tr><td>R01-28</td><td>Tema oscuro, español y flechas de la interfaz compartida</td><td>media</td><td>No</td></tr>
+              <tr><td>R01-32</td><td>Segundo método de escalado, no implementado por decisión propia</td><td>baja</td><td>No</td></tr>
+              <tr><td>R01-34</td><td>Importar propiedades de otro proyecto</td><td>media (función)</td><td>No</td></tr>
+              <tr><td>R01-35</td><td>Calcar una imagen a escala; guías DXF</td><td>baja (función)</td><td>No</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>Un hallazgo, R01-16, pedía abrir los archivos de proyecto del otro programa. Se resolvió fuera de OGR InfraBlock con una herramienta de conversión privada que solo se usó para la revisión; el programa no lee esos archivos. </p>
+      <div class="note"><span class="label">Nota</span><p>Las precauciones que aconsejaba la Revisión 01 (evitar las cuñas de frente en secciones no convexas, desmarcar el escalado según la posición, no usar Barton–Bandis por encima de 70°, mantener la eficiencia de los bulones según el coseno, desconfiar de una norma del usuario con un coeficiente del agua distinto de 1) ya no son necesarias en el commit documentado. Los hallazgos pendientes que pueden cambiar un resultado se explican, con lo que conviene hacer en su lugar, en la <a class="xref" href="known-limitations.html">Sección 4.4</a>.</p></div>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Páginas">
+<a class="prev" href="../../../../es/docs/infrablock/verification/benchmarks.html"><span class="label">← Anterior · 4.2</span><b>Casos de verificación</b></a>
+<a class="next" href="../../../../es/docs/infrablock/verification/known-limitations.html"><span class="label">4.4 · Siguiente →</span><b>Limitaciones conocidas</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/es/docs/infrablock/verification/independent-review.html" target="_blank" rel="noopener">Editar esta página ↗</a><a href="https://github.com/samuelsl27/OGR-InfraBlock/issues" target="_blank" rel="noopener">Informar de un problema ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="En esta página">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">En esta página</span><ul><li class="h2"><a href="#scope">4.3.1 Qué se comparó</a></li><li class="h2"><a href="#agreement">4.3.2 Cuánto coincidió</a></li><li class="h2"><a href="#differences">4.3.3 En qué difieren los programas y por qué</a></li><li class="h2"><a href="#speed">4.3.4 La velocidad del análisis probabilístico</a></li><li class="h2"><a href="#findings">4.3.5 Los hallazgos y su estado en el commit documentado</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Imprimir esta página</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Proyecto</div><div class="v">OpenGeoRock · software geotécnico de código abierto</div></div>
+      <div><div class="k">Institución</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Disponibles</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span> · SupraBlock <span data-v="suprablock">0.1.0</span></div></div>
+      <div><div class="k">Revisión</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio"><img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Programas de geotecnia de código abierto, desarrollados en la Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/infrablock/verification/independent-review.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/infrablock/verification/independent-review.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      </div>
+      <div>
+        <h5 class="fam-key fam-materials"><a href="../../../../es/products/materials.html">Materiales</a></h5>
+        <ul><li><a href="../../../../es/products/data.html">OGR Data</a></li></ul>
+        <h5 class="fam-key fam-limit-equilibrium mt-m"><a href="../../../../es/products/limit-equilibrium.html">Equilibrio límite</a></h5>
+        <ul><li><a href="../../../../es/products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5 class="fam-key fam-finite-elements"><a href="../../../../es/products/finite-elements.html">Elementos finitos</a></h5>
+        <ul><li><a href="../../../../es/products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="fam-key fam-blocks mt-m"><a href="../../../../es/products/blocks.html">Cuñas y bloques</a></h5>
+        <ul><li><a href="../../../../es/products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../../es/products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Recursos</h5>
+        <ul><li><a href="../../../../es/docs/index.html">Documentación</a></li><li><a href="../../../../es/download/index.html">Descargas</a></li><li><a href="../../../../es/ai/index.html">IA y MCP</a></li><li><a href="../../../../es/examples/index.html">Ejemplos</a></li><li><a href="../../../../es/verification/index.html">Verificación</a></li></ul>
+      </div>
+      <div>
+        <h5>Proyecto</h5>
+        <ul><li><a href="../../../../es/about/index.html">El proyecto</a></li><li><a href="../../../../es/about/index.html#cite">Cómo citar</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Correo</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · Los programas de OpenGeoRock son software libre (licencia AGPL-3.0 o posterior) y se distribuyen sin ninguna garantía.</span>
+      <span>Versiones preliminares · revisión del 2026-12-08</span>
+    </div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>
