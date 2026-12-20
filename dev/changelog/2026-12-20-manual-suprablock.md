@@ -39,3 +39,13 @@ páginas a 375, 768 y 1440 px.
 - Las decisiones que Samuel puede revisar y lo que queda para otras fases: `pendientes.md` del borrador, § 3, y
   `../desarrollo/notas/pendientes-docs.md`.
 - El español (fase 9).
+
+## Segundo montaje: dudas de la traducción, corregidas en la fuente
+
+Montado de nuevo entero desde el borrador, con los tres retoques del primer montaje (sin comentarios internos,
+`dl.symbols` de campos en `.table-wrap`, `suprablock-joints-example.csv`). Cambia: los pares de juntas que se
+prueban como cuña (todos los de una familia sola; con varias, solo entre familias distintas); el histograma con el
+eje limitado es de otro modelo, y lo dicen su pie y su `alt` en la guía y en la teoría; «Use default length» se
+aplica a todos los análisis; vuelco: «by 4.5 % on average (−3.8 % is the signed mean of all fifteen)» y «Five
+verification problems»; R02-16 fuera de la lista de 4.6.3; raya corta en Barton–Bandis, Mohr–Coulomb y
+Kolmogorov–Smirnov fuera de las etiquetas de la interfaz; `reference/mcp.html` ya corregida en la fuente.
