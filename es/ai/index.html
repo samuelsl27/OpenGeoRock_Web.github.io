@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Agentes de IA y MCP — OpenGeoRock</title>
-<meta name="description" content="OGR Slip2D y OGR Data incluyen servidores oficiales del Model Context Protocol (MCP) con los que Claude o un modelo local pueden construir y calcular modelos de taludes, preparar los parámetros de los materiales y leer los resultados. Cómo funcionan y cómo se configuran en cada cliente.">
+<meta name="description" content="Cada programa de OpenGeoRock incluye un servidor oficial del Model Context Protocol (MCP), con el que Claude, ChatGPT o un modelo local pueden construir modelos, lanzar análisis y leer los resultados. Qué hacen los servidores, una sesión real y qué pasa con tus datos.">
 <!-- @inc head -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>document.documentElement.classList.replace("no-js", "js")</script>
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="OpenGeoRock">
 <meta property="og:title" content="Agentes de IA y MCP — OpenGeoRock">
-<meta property="og:description" content="OGR Slip2D y OGR Data incluyen servidores oficiales del Model Context Protocol (MCP) con los que Claude o un modelo local pueden construir y calcular modelos de taludes, preparar los parámetros de los materiales y leer los resultados. Cómo funcionan y cómo se configuran en cada cliente.">
+<meta property="og:description" content="Cada programa de OpenGeoRock incluye un servidor oficial del Model Context Protocol (MCP), con el que Claude, ChatGPT o un modelo local pueden construir modelos, lanzar análisis y leer los resultados. Qué hacen los servidores, una sesión real y qué pasa con tus datos.">
 <meta property="og:url" content="https://opengeorock.org/es/ai/">
 <meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
 <meta property="og:locale" content="es_ES">
@@ -122,357 +122,256 @@
 <!-- @end header -->
 
 <main id="main">
-
 <!-- ====== HERO ====== -->
 <section class="page-hero">
   <div class="wrap">
-    <div class="grid-2" style="align-items:end">
+    <div class="grid-2">
       <div>
         <nav class="crumbs label" aria-label="Ruta de navegación"><a href="../index.html">Inicio</a><span aria-hidden="true">/</span><span>IA y MCP</span></nav>
-        <h1 class="mt-m">Los programas de OpenGeoRock con un <em>agente de IA</em></h1>
-        <p class="lede">OGR Slip2D y OGR Data incluyen un servidor oficial del Model Context Protocol, desarrollado en el mismo repositorio que cada programa. Con el de Slip2D, un agente puede construir un modelo en la ventana abierta, calcularlo y revisar los resultados dovela a dovela; con el de Data, crea materiales, estima y ajusta sus parámetros y redacta el informe. Los dos se ejecutan en tu ordenador.</p>
+        <h1 class="mt-m">Cinco programas que puede manejar <em>un agente de IA</em></h1>
+        <p class="lede">Cada programa de OpenGeoRock tiene su propio servidor del Model Context Protocol (MCP), escrito y probado en el repositorio del programa y publicado con él. Si lo conectas a Claude, a ChatGPT o a un modelo que se ejecute en tu ordenador, el agente puede construir un modelo, lanzar el análisis y leer los resultados con el motor de cálculo del propio programa. Entre los cinco servidores publican 458 herramientas.</p>
         <div class="cta-row">
-          <a class="btn primary lg" href="#install">Instalar un servidor <span class="arrow">→</span></a>
-          <a class="btn lg" href="../docs/slip2d/reference/mcp.html">Referencia de herramientas de Slip2D</a>
+          <a class="btn primary lg" href="install.html">Guía de instalación</a>
+          <a class="btn lg" href="#servers">Comparar los servidores</a>
         </div>
       </div>
-      <div class="note" style="margin:0">
-        <span class="label">Situación actual</span>
-        <p>OGR Slip2D es uno de los primeros programas geotécnicos con servidor MCP oficial. Hasta donde sabemos (diciembre de 2026), es además el primer programa de código abierto de estabilidad de taludes que lo tiene. Lo puede usar cualquier cliente MCP, y con un modelo local no sale nada de tu ordenador.</p>
-        <p class="mb-0 label" style="margin-top:10px">Slip2D: servidor desde la 0.1.195 · puente con la ventana desde la 0.1.207 · Data: servidor desde la 0.1.0</p>
+      <div class="note">
+        <span class="label">Comprobado en diciembre de 2026</span>
+        <p>Hasta donde sabemos, están entre los primeros programas geotécnicos con servidor MCP oficial, y son los primeros de código abierto que lo incluyen. Algunos programas comerciales tienen servidores MCP escritos por sus usuarios, que las empresas que los desarrollan no mantienen.</p>
+        <p class="mb-0 label">Slip2D: servidor desde la 0.1.195 · Data: desde la 0.1.0 · SupraBlock: desde su primera versión, la 0.1.0</p>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ====== DOS SERVIDORES ====== -->
-<section class="section tight">
-  <div class="wrap">
-    <div class="sec-bar"><span class="label">Dos servidores</span></div>
-    <div class="table-wrap">
-      <table class="data">
-        <thead><tr><th></th><th>OGR Slip2D</th><th>OGR Data</th></tr></thead>
-        <tbody>
-          <tr><td>Comando</td><td><code>ogr-slip2d-mcp</code> (o <code>python -m ogr_mcp</code>)</td><td><code>ogr-data-mcp</code></td></tr>
-          <tr><td>Herramientas</td><td>75 en el perfil completo y 14 en el compacto</td><td>40: una por cada operación de su API de Python, más <code>server_info</code></td></tr>
-          <tr><td>Dónde trabaja</td><td>En la ventana abierta del programa, si la hay; si no, en modelos que guarda el propio servidor</td><td>En los proyectos <code>.ogrdata</code> de su carpeta de trabajo</td></tr>
-          <tr><td>Transporte</td><td>stdio, o HTTP con token</td><td>stdio</td></tr>
-          <tr><td>Opciones</td><td><code>--workdir</code>, <code>--profile compact</code>, <code>--transport http</code>, <code>--public-url</code></td><td><code>--workdir</code>, <code>--database</code>, <code>--log-file</code></td></tr>
-          <tr><td>Guía para el modelo</td><td>recurso <code>ogr://guide</code></td><td>recurso <code>ogr-data://guide</code></td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="muted mt-s">Los instaladores de los dos programas solo contienen la aplicación de escritorio. Los servidores MCP se instalan desde el código fuente, como se explica más abajo.</p>
-  </div>
-</section>
-
-<!-- ====== WHAT ====== -->
+<!-- ====== QUÉ ES MCP ====== -->
 <section class="section">
   <div class="wrap">
+    <div class="sec-bar"><span class="label">Qué es MCP</span></div>
     <div class="sec-head">
-      <div><div class="sec-num label">La idea</div><h2>Las operaciones del programa como <em>herramientas MCP</em></h2></div>
-      <p>El <a href="https://modelcontextprotocol.io" target="_blank" rel="noopener">Model Context Protocol</a> es un estándar abierto para conectar las aplicaciones basadas en modelos de lenguaje con otros programas. OGR Slip2D y OGR Data publican sus operaciones como herramientas MCP que puede usar cualquier cliente compatible, y el criterio de ingeniería sigue siendo tuyo. En OGR Slip2D, las herramientas cubren todo el modelo:</p>
-    </div>
-    <div class="grid-3">
-      <div class="card">
-        <span class="label">Modelo</span>
-        <h3>Un modelo completo en una sola llamada</h3>
-        <p>La geometría, los materiales, la región que ocupa cada uno y el nivel freático se pueden definir a partir de una descripción o tomar de un plano DXF. Cualquier cambio se puede deshacer en un solo paso.</p>
-      </div>
-      <div class="card">
-        <span class="label">Cálculo</span>
-        <h3>El mismo motor que el programa de escritorio</h3>
-        <p>Equilibrio límite con cualquiera de los diez métodos y las siete búsquedas, agua subterránea por elementos finitos, análisis probabilístico, retroanálisis y optimización. Los cálculos se ejecutan como tareas en segundo plano, y cualquiera de ellas se puede cancelar.</p>
-      </div>
-      <div class="card">
-        <span class="label">Resultados</span>
-        <h3>Números e imágenes</h3>
-        <p>Superficies críticas con sus dovelas, las consultas de la ventana de interpretación, códigos de error y campos de agua subterránea. El agente también puede pedir un PNG del modelo, o del área de dibujo tal como se ve en pantalla, y mirarlo.</p>
+      <h2>Las operaciones de un programa, <em>como herramientas de un modelo de lenguaje</em></h2>
+      <div>
+        <p>El <a href="https://modelcontextprotocol.io" target="_blank" rel="noopener">Model Context Protocol</a> es un estándar abierto para conectar las aplicaciones de IA con otros programas. Un programa con servidor MCP describe cada una de sus operaciones como una herramienta, con sus parámetros y lo que devuelve. El cliente (Claude Desktop, Claude Code, ChatGPT, LM Studio y muchos otros) presenta esas herramientas al modelo de lenguaje y, cuando el modelo decide llamar a una, la ejecuta a través del servidor y le devuelve la respuesta.</p>
+        <p>En OpenGeoRock, las herramientas son las operaciones del propio programa: las mismas a las que llaman sus menús, con la misma validación y el mismo motor de cálculo. Si un agente pide a OGR Slip2D un factor de seguridad, recibe la cifra que daría el programa de escritorio para ese modelo.</p>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ====== DEMO ====== -->
+<!-- ====== QUÉ GANA EL INGENIERO ====== -->
 <section class="section alt">
-  <div class="wrap grid-2" style="align-items:start">
-    <div>
-      <div class="sec-num label">Una sesión real</div>
-      <h2 class="mt-s">Un agente modela y calcula <em>un talud de 16 m</em></h2>
-      <p class="lede mt-m">El talud de la portada se construyó en esta conversación. El agente hizo cinco llamadas, la primera a <code>server_info</code>, y las cifras de sus respuestas salen de OGR Slip2D.</p>
-      <ul class="ticks">
-        <li><code>model_define</code> construyó el talud de 16 m: tres materiales, dos contactos y un nivel freático asignado a los tres.</li>
-        <li><code>analysis_configure</code> fijó los métodos, la búsqueda por rejilla, 30 dovelas y la dirección de rotura.</li>
-        <li>En una tarea en segundo plano, <code>analysis_run</code> calculó 1 859 círculos con cada método.</li>
-        <li><code>results_get</code> devolvió las superficies críticas con sus tablas de dovelas.</li>
-      </ul>
+  <div class="wrap">
+    <div class="sec-bar"><span class="label">Para el ingeniero</span></div>
+    <div class="sec-head">
+      <h2>Qué cambia en el <em>trabajo diario</em></h2>
+      <p>El agente se encarga de los clics y de llevar las cuentas. Elegir los parámetros, revisar el modelo y firmar el resultado sigue siendo cosa tuya.</p>
     </div>
-    <div class="chat">
-      <div class="bar label"><i></i><i></i><i></i>&nbsp; sesión con un agente · ogr-slip2d</div>
-      <div class="body">
-        <div class="msg user">Modela un talud de 16 m con una berma a media altura: arena limosa sobre arcilla y, debajo, grava densa; nivel freático a 6 m bajo la coronación. Compruébalo con Bishop, Spencer y Morgenstern-Price.</div>
-        <div class="tool"><b>server_info</b><span>próxima llamada: la ventana abierta</span></div>
-        <div class="tool"><b>model_define</b><span>3 materiales · 2 contactos · nivel freático</span></div>
-        <div class="tool"><b>analysis_configure</b><span>bishop · spencer · gle · rejilla · 30 dovelas</span></div>
-        <div class="tool"><b>analysis_run</b><span>tarea terminada</span></div>
-        <div class="tool"><b>results_get</b><span>view: critical · spencer</span></div>
-        <div class="msg agent">Factores de seguridad críticos: Bishop <strong>1.300</strong>, Spencer <strong>1.290</strong> (λ = 0.343) y Morgenstern-Price <strong>1.292</strong>, los tres en el mismo círculo, de centro (60.0, 47.6) y radio 31.2 m. Atraviesa la arcilla, va por debajo del nivel freático en la mayor parte de su recorrido y sale 3.8 m más allá del pie.</div>
-        <div class="msg user">¿En qué dovela es mayor la presión intersticial?</div>
-        <div class="msg agent">En las dovelas que quedan bajo la berma, hacia x = 48–50 m, con unos 48.6 kPa en la base. Hacia los dos extremos del círculo, por encima del nivel freático, la presión intersticial es nula.</div>
+    <div class="grid-2">
+      <div class="card">
+        <span class="label">Modelado</span>
+        <h3>Describir el modelo con palabras</h3>
+        <p>Dale la geometría, los estratos, las resistencias y el nivel del agua tal como los escribirías en un informe, y el agente los convierte en un modelo. Si el programa está abierto, ves cómo aparece en la ventana y puedes deshacer cualquier paso.</p>
+      </div>
+      <div class="card">
+        <span class="label">Preguntas de tipo «¿y si…?»</span>
+        <h3>Una pregunta, varios cálculos</h3>
+        <p>«¿Y si el nivel freático sube 2 m?» o «¿Qué longitud de bulón lleva la cuña a 1.5?» se convierten en una edición y un análisis nuevo. El agente compara los resultados y deja el modelo, que puedes abrir después.</p>
+      </div>
+      <div class="card">
+        <span class="label">Lectura de resultados</span>
+        <h3>Preguntar por el resultado</h3>
+        <p>Superficies críticas con sus dovelas, la tabla de cuñas, tensiones a lo largo de una línea, la probabilidad de rotura: el agente las lee del programa y contesta con las cifras, así que puedes preguntar qué dovela, qué junta o qué fase es la determinante.</p>
+      </div>
+      <div class="card">
+        <span class="label">Entre programas</span>
+        <h3>Varios servidores en una conversación</h3>
+        <p>Un cliente puede cargar más de un servidor. El agente puede así obtener los parámetros de Hoek-Brown en OGR Data, usarlos en un talud de OGR Slip2D y comprobar las cuñas de roca del mismo desmonte en OGR SupraBlock.</p>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ====== INSTALL ====== -->
-<section class="section" id="install">
+<!-- ====== LOS CINCO SERVIDORES ====== -->
+<section class="section" id="servers">
   <div class="wrap">
+    <div class="sec-bar"><span class="label">Los cinco servidores</span></div>
     <div class="sec-head">
-      <div><div class="sec-num label">Instalación</div><h2>Instalar el servidor y <em>conectar un cliente</em></h2></div>
-      <p>Necesitas Python 3.11 o posterior y un cliente MCP. Cada servidor forma parte del paquete de su programa y se instala desde el código fuente con el extra <code>[mcp]</code>; los instaladores de Windows, macOS y Linux no lo incluyen. En los ejemplos, sustituye <code>C:\path\to\projects</code> por la carpeta donde guardas tus modelos.</p>
-    </div>
-
-    <ol class="steps">
-      <li>
-        <h4>Instala el programa con el extra MCP</h4>
-        <p>El extra <code>[mcp]</code> añade el SDK oficial de MCP para Python (licencia MIT), que necesita el servidor pero no el programa de escritorio.</p>
-        <div class="code"><pre><code>git clone https://github.com/samuelsl27/OGR-Slip2D.git
-cd OGR-Slip2D
-python -m venv .venv
-.venv\Scripts\activate          # macOS / Linux: source .venv/bin/activate
-pip install -e ".[mcp]"
-ogr-slip2d-mcp --version</code></pre></div>
-        <p class="muted">Si <code>ogr-slip2d-mcp</code> no está en el <code>PATH</code> del cliente, indica la ruta completa del ejecutable o ejecuta <code>python -m ogr_mcp</code>, que arranca el mismo servidor.</p>
-        <p>OGR Data se instala igual, desde su propio repositorio:</p>
-        <div class="code"><pre><code>git clone https://github.com/samuelsl27/OGR-Data.git
-cd OGR-Data
-python -m venv .venv
-.venv\Scripts\activate
-pip install -e ".[mcp]"
-ogr-data-mcp --version</code></pre></div>
-      </li>
-      <li>
-        <h4>Registra el servidor en tu cliente</h4>
-        <p class="muted">En la revisión de diciembre de 2026 probamos los servidores desde Claude Desktop, Claude Code y LM Studio. Las demás pestañas siguen la documentación del servidor de Slip2D y no se han vuelto a probar con esta versión.</p>
-        <div class="tabs" data-group="mcp-client">
-          <div class="tablist" role="tablist" aria-label="Cliente MCP">
-            <button role="tab" id="t-desktop" aria-controls="p-desktop" data-key="desktop">Claude Desktop</button>
-            <button role="tab" id="t-code" aria-controls="p-code" data-key="code">Claude Code</button>
-            <button role="tab" id="t-lmstudio" aria-controls="p-lmstudio" data-key="lmstudio">LM Studio</button>
-            <button role="tab" id="t-ollama" aria-controls="p-ollama" data-key="ollama">Ollama</button>
-            <button role="tab" id="t-openwebui" aria-controls="p-openwebui" data-key="openwebui">Open WebUI</button>
-            <button role="tab" id="t-chatgpt" aria-controls="p-chatgpt" data-key="chatgpt">ChatGPT</button>
-            <button role="tab" id="t-agents" aria-controls="p-agents" data-key="agents">OpenAI Agents SDK</button>
-            <button role="tab" id="t-openapi" aria-controls="p-openapi" data-key="openapi">Clientes OpenAPI</button>
-          </div>
-
-          <div class="tabpanel" role="tabpanel" id="p-desktop" aria-labelledby="t-desktop">
-            <p>Edita <code>claude_desktop_config.json</code>, que está en <code>%APPDATA%\Claude\</code> en Windows y en <code>~/Library/Application Support/Claude/</code> en macOS; la versión de Microsoft Store lo guarda en <code>%LOCALAPPDATA%\Packages\Claude_&lt;id&gt;\LocalCache\Roaming\Claude\</code>. Después, reinicia Claude.</p>
-            <div class="code"><pre><code>{
-  "mcpServers": {
-    "ogr-slip2d": {
-      "command": "ogr-slip2d-mcp",
-      "args": ["--workdir", "C:\\path\\to\\projects"]
-    },
-    "ogr-data": {
-      "command": "C:\\path\\to\\OGR-Data\\.venv\\Scripts\\ogr-data-mcp.exe",
-      "args": ["--workdir", "C:\\path\\to\\projects"]
-    }
-  }
-}</code></pre></div>
-            <p class="muted mb-0">Si Claude no encuentra el comando, escribe en <code>command</code> la ruta completa de <code>ogr-slip2d-mcp.exe</code> (dentro de la carpeta <code>Scripts</code> de tu entorno virtual).</p>
-          </div>
-
-          <div class="tabpanel" role="tabpanel" id="p-code" aria-labelledby="t-code" hidden>
-            <p>En Claude Code, cada servidor se registra con un solo comando:</p>
-            <div class="code"><pre><code>claude mcp add ogr-slip2d -- ogr-slip2d-mcp --workdir "C:\path\to\projects"
-claude mcp add ogr-data -- ogr-data-mcp --workdir "C:\path\to\projects"</code></pre></div>
-            <p class="muted mb-0">Claude Code pide confirmación antes de cada llamada a una herramienta. Mantenla activada para <code>python_exec</code> (ver <a href="#security">Seguridad</a>).</p>
-          </div>
-
-          <div class="tabpanel" role="tabpanel" id="p-lmstudio" aria-labelledby="t-lmstudio" hidden>
-            <p>LM Studio lee los servidores MCP de sus modelos locales en <code>%USERPROFILE%\.lmstudio\mcp.json</code> en Windows, o en <code>~/.lmstudio/mcp.json</code> en macOS y Linux:</p>
-            <div class="code"><pre><code>{
-  "mcpServers": {
-    "ogr-slip2d": {
-      "command": "ogr-slip2d-mcp",
-      "args": ["--profile", "compact", "--workdir", "C:\\path\\to\\projects"]
-    }
-  }
-}</code></pre></div>
-            <p class="muted mb-0"><strong>Con modelos pequeños, usa <code>--profile compact</code>.</strong> Este perfil publica 14 herramientas en lugar de 75: <code>model_define</code> construye la geometría en una sola llamada y <code>python_exec</code> cubre el resto. Un modelo pequeño se pierde entre muchas herramientas, y la descripción de cada una ocupa contexto en todas las peticiones.</p>
-          </div>
-
-          <div class="tabpanel" role="tabpanel" id="p-ollama" aria-labelledby="t-ollama" hidden>
-            <p>Ollama sirve modelos, pero no habla MCP: de eso se encarga el cliente que usa el modelo. Con <a href="https://github.com/jonigl/mcp-client-for-ollama" target="_blank" rel="noopener">mcp-client-for-ollama</a>, o con cualquier cliente MCP que acepte el formato <code>mcpServers</code>, la entrada es la misma que en LM Studio:</p>
-            <div class="code"><pre><code>{
-  "mcpServers": {
-    "ogr-slip2d": {
-      "command": "ogr-slip2d-mcp",
-      "args": ["--profile", "compact", "--workdir", "C:\\path\\to\\projects"]
-    }
-  }
-}</code></pre></div>
-          </div>
-
-          <div class="tabpanel" role="tabpanel" id="p-openwebui" aria-labelledby="t-openwebui" hidden>
-            <p>Open WebUI solo se conecta a servidores MCP por HTTP (Streamable HTTP, Open WebUI 0.6.31 o posterior). Arranca el servidor con un token:</p>
-            <div class="code"><pre><code>ogr-slip2d-mcp --transport http --port 8765 --token-file token.txt --workdir "C:\path\to\projects"</code></pre></div>
-            <p>Después, en Open WebUI, ve a <span class="ui">Settings → Admin → Integrations → External Tool Servers → + Add Connection</span> y elige el tipo <strong>MCP (Streamable HTTP)</strong>, la URL <code>http://127.0.0.1:8765/mcp</code> y la autenticación <strong>Bearer</strong>, con el token como clave.</p>
-            <p class="muted mb-0">Sin <code>--token-file</code> ni <code>OGR_MCP_TOKEN</code>, el servidor genera un token y lo muestra al arrancar. Si Open WebUI se ejecuta en Docker, usa <code>http://host.docker.internal:8765/mcp</code> y arranca el servidor con <code>--host 0.0.0.0</code> y un token explícito; con ese host y sin token, el servidor no arranca.</p>
-          </div>
-
-          <div class="tabpanel" role="tabpanel" id="p-chatgpt" aria-labelledby="t-chatgpt" hidden>
-            <div class="note warn"><span class="label">Lee esto primero</span><p>ChatGPT solo se conecta a servidores HTTPS públicos, mediante OAuth. Si expones el servidor a Internet, expones también <code>python_exec</code> y, con él, tu equipo, así que hazlo solo cuando lo necesites y cierra el túnel al terminar.</p></div>
-            <p>1. Arranca el servidor en la interfaz local (loopback) con un token de al menos 32 caracteres y la dirección pública de tu túnel:</p>
-            <div class="code"><pre><code>ogr-slip2d-mcp --transport http --port 8765 --token-file token.txt --public-url https://YOUR-TUNNEL.example --workdir "C:\path\to\projects"</code></pre></div>
-            <p>2. Pon delante de <code>http://127.0.0.1:8765</code> un túnel que termine la conexión HTTPS. Por ejemplo, <code>cloudflared tunnel --url http://127.0.0.1:8765</code> te da la dirección para <code>--public-url</code> (reinicia el servidor con ella).</p>
-            <p>3. En ChatGPT, activa el <strong>modo desarrollador</strong> y crea un conector con la dirección <code>https://YOUR-TUNNEL.example/mcp</code> y autenticación <strong>OAuth</strong>.</p>
-            <p class="mb-0">4. ChatGPT te lleva a la página <code>/approve</code> del servidor, donde compruebas que el cliente es el que esperas y escribes el token de <code>token.txt</code>. El servidor hace de su propio servidor de autorización OAuth 2.1 (PKCE, registro dinámico). Los tokens de acceso duran una hora y solo se guardan en memoria.</p>
-          </div>
-
-          <div class="tabpanel" role="tabpanel" id="p-agents" aria-labelledby="t-agents" hidden>
-            <p>Con el Agents SDK de OpenAI para Python, el servidor se usa como servidor MCP por stdio:</p>
-            <div class="code"><pre><code>from agents import Agent, Runner
-from agents.mcp import MCPServerStdio
-
-async with MCPServerStdio(
-    params={"command": "ogr-slip2d-mcp",
-            "args": ["--workdir", r"C:\path\to\projects"]},
-    client_session_timeout_seconds=60,   # an analysis can take a while
-) as ogr:
-    agent = Agent(name="geotechnics", mcp_servers=[ogr],
-                  instructions="Analyse slopes with OGR Slip2D.")
-    result = await Runner.run(agent, "Build and analyse the slope ...")</code></pre></div>
-            <p class="muted mb-0">Fija <code>client_session_timeout_seconds</code> de forma explícita. El SDK espera por defecto unos pocos segundos, mientras que <code>analysis_run</code> espera hasta 30 s (su valor por defecto) antes de devolver una tarea cuyo estado se consulta con <code>job_get</code>.</p>
-          </div>
-
-          <div class="tabpanel" role="tabpanel" id="p-openapi" aria-labelledby="t-openapi" hidden>
-            <p>Los clientes que integran herramientas mediante OpenAPI (por ejemplo, BionicGPT) pueden usar <a href="https://github.com/open-webui/mcpo" target="_blank" rel="noopener">mcpo</a>, que convierte un servidor MCP en un servicio OpenAPI. Instálalo en un entorno aparte, con la versión 1.x del SDK de MCP, que es para la que está hecho:</p>
-            <div class="code"><pre><code>python -m venv mcpo-env
-mcpo-env\Scripts\pip install mcpo "mcp&lt;2"
-mcpo-env\Scripts\mcpo --port 8000 --api-key "your-key" -- ogr-slip2d-mcp --workdir "C:\path\to\projects"</code></pre></div>
-            <p class="muted mb-0">La especificación queda entonces en <code>http://localhost:8000/openapi.json</code> y la documentación interactiva, en <code>/docs</code>. <code>model_render</code> devuelve la imagen como URI de datos; pasa <code>save_path</code> si además quieres el PNG en disco.</p>
-          </div>
-        </div>
-      </li>
-      <li>
-        <h4>Comprueba la conexión</h4>
-        <p>Pide al agente que llame a <code>server_info</code>. La respuesta da la versión, las unidades y las herramientas publicadas; la de Slip2D indica además si la próxima llamada irá a una ventana abierta de OGR Slip2D o a un modelo que guarda el servidor. Parte de la respuesta de OGR Slip2D <span data-v>0.1.549</span>:</p>
-        <div class="code"><pre><code>{"server": "ogr-slip2d", "units": "SI: m, kN, kPa, kN/m3, degrees", "profile": "full",
- "attached_to_window": {"window_open": true, "next_call_goes_to": "the open window"},
- "program_coverage": {"mapped": 121, "ui_only": 24, "pending": 0, "pending_by_phase": {}}, "licence": "AGPL-3.0-or-later", …}</code></pre></div>
-      </li>
-    </ol>
-  </div>
-</section>
-
-<!-- ====== WINDOW ====== -->
-<section class="section alt">
-  <div class="wrap grid-2">
-    <div>
-      <div class="sec-num label">La misma ventana, el mismo modelo · OGR Slip2D</div>
-      <h2 class="mt-s">El agente trabaja <em>en tu ventana</em></h2>
-      <p class="lede mt-m">Si OGR Slip2D está abierto, lo que pidas al agente se hace en esa ventana, uses el cliente que uses y abras primero el programa o el cliente. El programa activa su puente para agentes al arrancar, así que no hace falta configurar nada más.</p>
-      <ul class="ticks">
-        <li>Cada cambio del agente es un paso de <span class="ui">Edit → Undo</span>, y el área de dibujo se actualiza después de cada uno.</li>
-        <li>Un cálculo lanzado por el agente aparece en el panel de resultados y en el área de dibujo, igual que cuando pulsas <span class="ui">Compute</span>.</li>
-        <li><code>project_new</code> y <code>project_open</code> no se ejecutan si hay cambios sin guardar, de modo que el agente no puede descartar tu trabajo.</li>
-        <li>El puente solo escucha en 127.0.0.1, con un token aleatorio nuevo cada vez que arranca. Puedes desactivarlo en <span class="ui">Tools → Agent bridge (MCP)</span> o arrancar el programa con <code>--no-agent-bridge</code>.</li>
-      </ul>
-    </div>
-    <figure class="shot">
-      <div class="bar label"><i></i><i></i><i></i>&nbsp; OGR Slip2D · controlado por MCP</div>
-      <img src="../../assets/img/shots/main-window.webp" alt="El modelador de OGR Slip2D con un modelo que un agente ha construido y calculado mediante MCP: círculos candidatos, el círculo crítico en rojo y la tabla de resultados" width="1600" height="1000" loading="lazy">
-      <figcaption><span class="label">Fig.</span>La ventana del modelador mientras un agente trabaja en el modelo. Los cambios llegan como ediciones normales, que puedes deshacer.</figcaption>
-    </figure>
-  </div>
-</section>
-
-<!-- ====== TOOLS ====== -->
-<section class="section">
-  <div class="wrap">
-    <div class="sec-head">
-      <div><div class="sec-num label">Qué puede hacer el agente</div><h2>75 herramientas que cubren <em>121 acciones de menú</em></h2></div>
-      <p>El servidor da acceso a todas las acciones de modelado y análisis de los menús del programa. Solo quedan fuera las que afectan únicamente a la vista (zoom, desplazamiento, impresión). Para modelos locales pequeños, el perfil compact publica 14 de las 75 herramientas.</p>
+      <h2>Los servidores, <em>comparados</em></h2>
+      <p>El número de herramientas es el que publica cada servidor en la versión de la tabla. Ningún instalador incluye su servidor: se instala desde el código fuente con el extra <code>[mcp]</code>, como explica la <a href="install.html">guía de instalación</a>.</p>
     </div>
     <div class="table-wrap">
       <table class="data">
-        <thead><tr><th>Grupo</th><th>Qué abarca</th><th>Ejemplos</th></tr></thead>
+        <thead><tr><th></th><th>OGR Data</th><th>OGR Slip2D</th><th>OGR FEM2D</th><th>OGR SupraBlock</th><th>OGR InfraBlock</th></tr></thead>
         <tbody>
-          <tr><td>Proyecto</td><td>Crear, abrir, guardar, describir y validar modelos</td><td><code>project_new</code> · <code>project_summary</code> · <code>project_validate</code></td></tr>
-          <tr><td>Modelo</td><td>El modelo completo en una llamada; contornos, materiales y regiones; modificar el contorno o cambiar el ángulo del talud; limpieza de la geometría</td><td><code>model_define</code> · <code>boundary_edit</code> · <code>slope_angle_change</code></td></tr>
-          <tr><td>Cargas</td><td>Cargas distribuidas y lineales, carga sísmica pseudoestática, acelerogramas</td><td><code>load_set</code> · <code>seismic_set</code></td></tr>
-          <tr><td>Soportes</td><td>Tipos de soporte, soportes individuales y patrones de soportes</td><td><code>support_type_set</code> · <code>support_pattern_add</code></td></tr>
-          <tr><td>Búsqueda</td><td>Agua en la grieta de tracción, objetos de foco, superficies definidas por el usuario (círculos y polilíneas, con los datos de Sarma por vértice)</td><td><code>focus_set</code> · <code>user_surface_add</code> · <code>user_surface_edit</code></td></tr>
-          <tr><td>Agua subterránea</td><td>Propiedades hidráulicas, malla, condiciones de contorno, etapas transitorias, rejillas de presión, cálculo, lectura del campo de agua, barrido de desembalse</td><td><code>mesh_generate</code> · <code>groundwater_run</code></td></tr>
-          <tr><td>Estadística</td><td>Variables aleatorias, análisis probabilísticos y de sensibilidad, retroanálisis, optimización</td><td><code>statistics_run</code> · <code>back_analysis_run</code></td></tr>
-          <tr><td>Análisis</td><td>Ajustes, cálculos en segundo plano, tareas, resultados, consultas de la ventana de interpretación, cálculo de una superficie concreta</td><td><code>analysis_run</code> · <code>results_query</code> · <code>surface_evaluate</code></td></tr>
-          <tr><td>Archivos</td><td>Importación y exportación de DXF, informe en PDF, importación de propiedades de otro modelo</td><td><code>dxf_import</code> · <code>report_generate</code></td></tr>
-          <tr><td>Vista y Python</td><td>PNG del modelo o del área de dibujo tal como se ve, historial de deshacer, Python para todo lo demás</td><td><code>model_render</code> · <code>project_history</code> · <code>python_exec</code></td></tr>
+          <tr><td>Qué analiza</td><td>Resistencia de rocas y suelos</td><td>Estabilidad de taludes por equilibrio límite</td><td>Tensiones y deformaciones por elementos finitos</td><td>Rotura plana, en cuña y por vuelco en taludes de roca</td><td>Cuñas alrededor de túneles y pozos</td></tr>
+          <tr><td>Comando</td><td><code>ogr-data-mcp</code></td><td><code>ogr-slip2d-mcp</code></td><td><code>ogr-fem2d-mcp</code></td><td><code>ogr-suprablock-mcp</code></td><td><code>ogr-infrablock-mcp</code></td></tr>
+          <tr><td>Herramientas</td><td>40</td><td>75 (14 en el perfil compacto)</td><td>149</td><td>86</td><td>108</td></tr>
+          <tr><td>De ellas, de solo lectura</td><td>15</td><td>15</td><td>39</td><td>39</td><td>43</td></tr>
+          <tr><td>Trabaja en la ventana abierta</td><td>No: en sus propios proyectos <code>.ogrdata</code></td><td>Sí, por defecto</td><td>Sí, después de activar <span class="ui">Tools &gt; Agent Bridge (MCP)</span></td><td>Sí, por defecto</td><td>Sí, por defecto</td></tr>
+          <tr><td>Transporte</td><td>stdio</td><td>stdio, o HTTP con token (OAuth 2.1 detrás de HTTPS)</td><td>stdio</td><td>stdio</td><td>stdio</td></tr>
+          <tr><td>Guía para el modelo</td><td><code>ogr-data://guide</code></td><td><code>ogr://guide</code></td><td>en las instrucciones del servidor</td><td><code>ogr-suprablock://guide</code></td><td><code>ogr-infrablock://guide</code></td></tr>
+          <tr><td>Ejecuta código Python</td><td>No</td><td>Sí: <code>python_exec</code></td><td>No</td><td>No</td><td>No</td></tr>
+          <tr><td>Versión del programa</td><td>0.1.3</td><td>0.1.549</td><td>0.0.179</td><td>0.1.0</td><td>0.0.0</td></tr>
+          <tr><td>Estado</td><td class="st live">Publicado</td><td class="st live">Publicado</td><td class="st">Sin versión publicada</td><td class="st live">Publicado</td><td class="st">Sin versión publicada</td></tr>
+          <tr><td>Referencia</td><td><a href="../docs/data/reference/mcp.html">Herramientas</a></td><td><a href="../docs/slip2d/reference/mcp.html">Herramientas</a></td><td><a href="../docs/fem2d/reference/mcp.html">Herramientas</a></td><td><a href="../docs/suprablock/reference/mcp.html">Herramientas</a></td><td><a href="../docs/infrablock/reference/mcp.html">Herramientas</a></td></tr>
         </tbody>
       </table>
     </div>
-    <div class="cta-row"><a class="btn" href="../docs/slip2d/reference/mcp.html">Referencia completa de herramientas <span class="arrow">→</span></a></div>
+    <p class="muted mt-s">FEM2D e InfraBlock todavía no tienen versión publicada: sus servidores funcionan desde el código fuente, y sus herramientas pueden cambiar antes de la primera versión.</p>
   </div>
 </section>
 
-<!-- ====== SECURITY ====== -->
-<section class="section ink" id="security">
-  <div class="wrap grid-2" style="align-items:start">
-    <div>
-      <div class="label">Seguridad</div>
-      <h2 class="mt-s" style="color:var(--paper)">Seguridad y <em style="color:#9bd8a8">acceso por red</em></h2>
-      <p class="lede mt-m">El servidor publica siempre <code style="background:#ffffff14;border-color:#ffffff22;color:var(--paper)">python_exec</code>, que ejecuta Python con los permisos de tu usuario y cubre lo que todavía no tiene herramienta propia. Quien pueda comunicarse con el servidor puede ejecutar código en tu equipo, así que, por defecto, solo tienes acceso tú.</p>
-    </div>
-    <ul class="ticks">
-      <li><strong>stdio</strong> (Claude, LM Studio, el Agents SDK): el servidor se ejecuta como proceso hijo del cliente y no abre ningún puerto. El riesgo que queda es la inyección de instrucciones (prompt injection), así que mantén activada la confirmación del cliente antes de cada llamada a una herramienta.</li>
-      <li><strong>HTTP</strong>: siempre hace falta un token, también en 127.0.0.1, y se compara en tiempo constante. Las cabeceras Host y Origin se comprueban para evitar el DNS rebinding. Sin token no hay acceso por red.</li>
-      <li><strong>Internet</strong> (<code style="background:#ffffff14;border-color:#ffffff22;color:var(--paper)">--public-url</code>): OAuth 2.1 con PKCE, aprobación con límite de frecuencia y tokens que solo se guardan en memoria. El servidor nunca abre un túnel por su cuenta.</li>
-      <li><strong>Sin telemetría</strong>: el servidor no hace llamadas de red propias.</li>
-    </ul>
-  </div>
-</section>
-
-<!-- ====== PROMPTS ====== -->
-<section class="section">
+<!-- ====== QUÉ PUEDE HACER CADA UNO ====== -->
+<section class="section alt" id="programs">
   <div class="wrap">
+    <div class="sec-bar"><span class="label">Programa a programa</span></div>
     <div class="sec-head">
-      <div><div class="sec-num label">Prueba a pedir</div><h2>Ejemplos de peticiones</h2></div>
-      <p>Dale al agente los datos de ingeniería (geometría, resistencias, agua) y pídele las comprobaciones que harías tú. Todas las unidades son del SI.</p>
+      <h2>Qué puede hacer un agente <em>con cada programa</em></h2>
+      <p>Las frases entre comillas son ejemplos de lo que puedes pedir; detrás van las herramientas a las que llamaría el agente.</p>
     </div>
-    <div class="grid-3">
-      <div class="card"><span class="label">Modelo</span><p class="mt-s">«Abre <code>dam.dxf</code>, dime qué capas importarías como contorno externo y como contornos de material, e impórtalas.»</p></div>
-      <div class="card"><span class="label">Comparar</span><p class="mt-s">«Calcula el talud por Bishop, Spencer y Morgenstern-Price con búsqueda por rejilla y dime si los tres dan el mismo círculo crítico.»</p></div>
-      <div class="card"><span class="label">Agua subterránea</span><p class="mt-s">«Genera la malla de la presa, pon el nivel del embalse a 17 m, calcula la filtración en régimen permanente y usa esas presiones intersticiales en el talud de aguas abajo.»</p></div>
-      <div class="card"><span class="label">Probabilístico</span><p class="mt-s">«Trata c′ y φ′ de la arcilla como variables normales, con coeficientes de variación del 15 % y del 8 % y una correlación de −0.5, y dame la probabilidad de rotura.»</p></div>
-      <div class="card"><span class="label">Diseño</span><p class="mt-s">«¿Qué fuerza horizontal de soporte hace falta a la cota 4 m para que el factor de seguridad crítico llegue a 1.3?»</p></div>
-      <div class="card"><span class="label">Informe</span><p class="mt-s">«Guarda el modelo, exporta las superficies críticas a DXF y genera el informe en PDF del último análisis.»</p></div>
+    <div class="grid-2">
+      <div class="card">
+        <span class="label">OGR Data · 40 herramientas</span>
+        <h3>Parámetros de los materiales</h3>
+        <p>Crea materiales con cualquiera de los diez criterios de resistencia del programa, estima GSI, <i>m</i><sub>i</sub> y <i>D</i> sin ensayos, ajusta datos de laboratorio y simula ensayos de elemento, busca en la base de datos de materiales y redacta el informe HTML.</p>
+        <p class="muted">«Ajusta Hoek-Brown a estos resultados triaxiales y dame los c′ y φ′ equivalentes para un talud de 30 m.» (<code>fit_data</code>, <code>material_equivalent_mc</code>)</p>
+      </div>
+      <div class="card">
+        <span class="label">OGR Slip2D · 75 herramientas</span>
+        <h3>Estabilidad de taludes</h3>
+        <p>Construye el modelo entero en una llamada o lo importa de un DXF, calcula con cualquiera de los once métodos de equilibrio límite y las siete búsquedas, y añade cargas, soportes, agua subterránea por elementos finitos, análisis probabilístico, retroanálisis y optimización. Devuelve las superficies críticas dovela a dovela y una imagen del modelo.</p>
+        <p class="muted">«Genera la malla de la presa, pon el embalse a 17 m, calcula la filtración y usa esa presión intersticial en el talud de aguas abajo.» (<code>mesh_generate</code>, <code>groundwater_run</code>)</p>
+      </div>
+      <div class="card">
+        <span class="label">OGR FEM2D · 149 herramientas</span>
+        <h3>Elementos finitos</h3>
+        <p>Dibuja contornos, asigna materiales, fija las tensiones in situ y las fases de construcción, genera la malla y calcula. Sus herramientas abarcan también revestimientos, bulones, pilotes, juntas e interfaces, el método de reducción de resistencia, el flujo de agua subterránea, el calor, las fases dinámicas y el análisis probabilístico, y consultan resultados a lo largo de líneas, en puntos y en los elementos de sostenimiento.</p>
+        <p class="muted">«Abre el talud de Slip2D, genera la malla, haz la reducción de resistencia y dime el factor crítico.» (<code>project_open</code>, <code>ssr_configure</code>, <code>analysis_run</code>)</p>
+      </div>
+      <div class="card">
+        <span class="label">OGR SupraBlock · 86 herramientas</span>
+        <h3>Taludes en roca</h3>
+        <p>Define el talud, las juntas, el agua, las cargas y el sostenimiento, y calcula a la vez la rotura plana, en cuña y por vuelco. Hace análisis de sensibilidad, probabilísticos y de diseño de bancos, devuelve los datos de sus histogramas y diagramas de dispersión, redacta el informe y calcula un lote de proyectos.</p>
+        <p class="muted">«¿Qué combinación de juntas da la cuña crítica, y con qué malla de bulones llega a un factor de 1.5?» (<code>results_table</code>, <code>bolt_patterns_set</code>)</p>
+      </div>
+      <div class="card">
+        <span class="label">OGR InfraBlock · 108 herramientas</span>
+        <h3>Cuñas en obras subterráneas</h3>
+        <p>Define la sección (con una plantilla o desde un DXF), el eje del túnel o el pozo, tres familias de juntas, el sostenimiento, el agua y las tensiones in situ, y devuelve todas las cuñas de perímetro y de frente con su factor de seguridad y la presión de sostenimiento que necesitan. También recorre las orientaciones del túnel y calcula casos a partir de una hoja de cálculo.</p>
+        <p class="muted">«Prueba todas las orientaciones del túnel y dime con qué dirección sale la cuña de techo más pequeña.» (<code>orientation_compute</code>, <code>orientation_critical</code>)</p>
+      </div>
+      <div class="card">
+        <span class="label">Los cinco</span>
+        <h3>Lo que tienen en común</h3>
+        <p>Entran y salen unidades del SI, muestre lo que muestre la ventana, y cada edición es un paso que el usuario puede deshacer. En los cuatro programas de análisis, los cálculos largos se ejecutan como tareas que informan de su avance y se pueden cancelar. Una llamada rechazada vuelve con un mensaje que explica qué falla, para que el agente lo corrija.</p>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- ====== FAQ ====== -->
-<section class="section alt">
+<!-- ====== SESIÓN REAL ====== -->
+<section class="section" id="session">
+  <div class="wrap">
+    <div class="sec-bar"><span class="label">Una sesión real</span></div>
+    <div class="sec-head">
+      <h2>Un desmonte de 12 m en arcilla rígida <em>y qué pasa si sube el agua</em></h2>
+      <p>La conversación de abajo se hizo el 20 de diciembre de 2026. Claude, desde Claude Code, llamó a <code>ogr-slip2d-mcp</code> 0.1.591 por stdio y redactó sus respuestas a partir de lo que devolvió el servidor. En el chat aparecen las llamadas principales; antes, el agente llamó también a <code>server_info</code> y a <code>catalog</code>.</p>
+    </div>
+    <div class="mcp-feature">
+      <div class="chat" role="img" aria-label="Un agente modela en OGR Slip2D un desmonte de 12 m, lo comprueba con Bishop y Spencer, sube 2 m el nivel freático y lo vuelve a comprobar">
+        <div class="bar label"><i></i><i></i><i></i>&nbsp; sesión con un agente · ogr-slip2d</div>
+        <div class="body">
+          <div class="msg user">Modela un desmonte de 12 m a 45° en arcilla rígida (c′ 12 kPa, φ′ 26°, 19 kN/m³) sobre arenisca meteorizada, que aparece 2 m por debajo del pie (c′ 30 kPa, φ′ 36°, 22 kN/m³). En el extremo de trasdós, el nivel freático está 5 m por debajo de la coronación, y sale por el pie. Compruébalo con Bishop y Spencer.</div>
+          <div class="tool"><b>project_new</b><span>Desmonte en arcilla rígida</span></div>
+          <div class="tool"><b>model_define</b><span>2 materiales · 1 contacto · nivel freático en los dos</span></div>
+          <div class="tool"><b>project_validate</b><span>aviso: dirección de rotura de derecha a izquierda</span></div>
+          <div class="tool"><b>analysis_configure</b><span>de izquierda a derecha · bishop · spencer · rejilla · 30 dovelas</span></div>
+          <div class="tool"><b>analysis_run</b><span>terminado en 5.7 s · 1 859 círculos</span></div>
+          <div class="tool"><b>results_get</b><span>view: critical · spencer</span></div>
+          <div class="msg agent">Bishop da <b>1.021</b> y Spencer <b>1.020</b> (λ = 0.467), en el mismo círculo: centro (33.0, 22.7) y radio 14.5 m. Empieza en la coronación, 3.3 m por detrás del borde, va por la arcilla y sale 0.2 m antes del pie. La validación avisó de que la dirección de rotura estaba de derecha a izquierda, en contra del talud, así que la cambié a izquierda a derecha antes de calcular.</div>
+          <div class="msg user">Sube 2 m el nivel freático por detrás de la coronación.</div>
+          <div class="tool"><b>boundary_edit</b><span>nivel freático · vértices nuevos</span></div>
+          <div class="tool"><b>analysis_run</b><span>terminado en 5.7 s</span></div>
+          <div class="msg agent">El factor baja a <b>0.891</b> con Bishop y a <b>0.895</b> con Spencer, en el mismo círculo. La mayor presión intersticial en la base de una dovela pasa de 20.1 a 33.7 kPa. El historial de deshacer tiene tres pasos: el modelo, los ajustes y esta edición.</div>
+        </div>
+      </div>
+      <div>
+        <figure class="sheet">
+          <div class="fig flush"><img src="../../assets/img/shots/ai-slip2d-cut-water.webp" alt="Modelo de OGR Slip2D de un desmonte de 12 m: arcilla rígida sobre arenisca meteorizada, el nivel freático elevado por detrás de la coronación y el círculo crítico de Bishop (0.891) y Spencer (0.895) con sus dovelas" width="900" height="600" loading="lazy"></div>
+          <figcaption>La imagen que devolvió <code>model_render</code> después del segundo cálculo, con el nivel freático elevado y el círculo crítico.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== SEGURIDAD Y PRIVACIDAD ====== -->
+<section class="section alt" id="security">
+  <div class="wrap">
+    <div class="sec-bar"><span class="label">Seguridad y privacidad</span></div>
+    <div class="sec-head">
+      <h2>Los servidores se ejecutan <em>en tu ordenador</em></h2>
+      <p>Tu cliente MCP arranca cada servidor como un programa normal en tu equipo, con los permisos de tu usuario. Los modelos se quedan en las carpetas que le indiques.</p>
+    </div>
+    <div class="grid-2">
+      <div>
+        <h3>Los servidores</h3>
+        <ul class="ticks">
+          <li>No hacen llamadas de red por su cuenta ni envían telemetría.</li>
+          <li>Por stdio, el transporte que usan los cinco por defecto, el servidor es un proceso hijo del cliente y no abre ningún puerto.</li>
+          <li>Solo OGR Slip2D puede escuchar también por HTTP. En ese caso pide siempre un token, incluso en 127.0.0.1, comprueba las cabeceras <code>Host</code> y <code>Origin</code> y, cuando se accede a él desde Internet a través de un túnel, usa OAuth 2.1. Nunca abre un túnel por sí mismo.</li>
+          <li>OGR SupraBlock y OGR InfraBlock leen archivos de cualquier carpeta, pero solo escriben dentro de la carpeta de trabajo que les indicas con <code>--workdir</code>.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>La conexión con la ventana del programa</h3>
+        <ul class="ticks">
+          <li>OGR Slip2D y OGR FEM2D solo escuchan en 127.0.0.1, con una clave aleatoria que cambia cada vez que la ventana arranca su puente.</li>
+          <li>OGR SupraBlock y OGR InfraBlock usan una tubería con nombre en Windows y un socket Unix en los demás sistemas, sin puerto de red, y quien se conecta tiene que demostrar que conoce una clave aleatoria de 32 bytes.</li>
+          <li>Las ediciones del agente son pasos del historial de la ventana, así que <span class="ui">Edit &gt; Undo</span> las deshace. OGR Slip2D no abre ni crea un modelo mientras el tuyo tenga cambios sin guardar.</li>
+          <li>En OGR SupraBlock y OGR InfraBlock, las llamadas del agente esperan mientras tú calculas, y cancelar una tarea del agente nunca detiene un cálculo que hayas lanzado tú.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note warn mt-m">
+      <span class="label">Qué sale de tu ordenador</span>
+      <p>Tu cliente MCP envía la conversación, con los resultados de las herramientas, al modelo de lenguaje que use, igual que hace con cualquier otra cosa que escribas. Con un modelo alojado en la nube (Claude, ChatGPT), los datos del modelo de los que hables llegan a ese proveedor. Con un modelo local en LM Studio o mediante Ollama, no sale nada de tu equipo.</p>
+    </div>
+    <div class="note mt-m">
+      <span class="label"><code>python_exec</code> en OGR Slip2D</span>
+      <p>El servidor de Slip2D publica siempre <code>python_exec</code>, que ejecuta Python con los permisos de tu usuario para todo lo que no tiene herramienta propia. Mantén activada en tu cliente la confirmación antes de cada llamada a una herramienta, y no expongas el servidor HTTP a Internet más tiempo del necesario.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ====== PREGUNTAS ====== -->
+<section class="section" id="faq">
   <div class="wrap narrow">
-    <div class="sec-num label">Preguntas</div>
-    <h2 class="mt-s">Preguntas frecuentes</h2>
+    <div class="sec-bar"><span class="label">Preguntas</span></div>
+    <h2>Preguntas frecuentes</h2>
     <div class="mt-m stack">
-      <details class="note"><summary><strong>¿Mi modelo sale de mi ordenador?</strong></summary><p class="mt-s">El servidor no hace ninguna llamada de red. Al proveedor del modelo le llega lo que le envía tu cliente, como en cualquier otra conversación. Con un modelo local (LM Studio, Ollama), no sale nada de tu equipo.</p></details>
-      <details class="note"><summary><strong>¿Qué modelos pueden usarlo?</strong></summary><p class="mt-s">Cualquier cliente que hable MCP. Los modelos grandes en la nube manejan bien el perfil completo de 75 herramientas; con modelos locales pequeños, arranca el servidor con <code>--profile compact</code>.</p></details>
-      <details class="note"><summary><strong>¿Puede el agente estropear mi modelo?</strong></summary><p class="mt-s">Cada cambio se puede deshacer. Un script ejecutado con <code>python_exec</code> cuenta como un solo paso y se revierte si falla, y el agente no puede abrir ni crear un modelo si hay cambios sin guardar. Los ajustes que el cálculo no usaría se rechazan, con el motivo, en lugar de guardarse.</p></details>
-      <details class="note"><summary><strong>¿La respuesta del agente es un resultado de ingeniería?</strong></summary><p class="mt-s">Las cifras salen del mismo motor que las del programa de escritorio y necesitan las mismas comprobaciones: cálculos independientes, la sensibilidad del resultado a los datos de entrada y el criterio de ingeniería. La responsabilidad de un proyecto es del ingeniero que lo firma, tanto si el modelo lo ha construido él como si lo ha hecho un agente.</p></details>
+      <details class="note"><summary>¿Qué clientes de IA puedo usar?</summary><p class="mt-s">Cualquier cliente que hable MCP. La <a href="install.html">guía de instalación</a> da la configuración exacta para Claude Desktop y Claude Code, y la entrada estándar <code>mcpServers</code> que leen la mayoría de los demás clientes. OGR Slip2D documenta además LM Studio, los clientes de Ollama, Open WebUI, ChatGPT y el Agents SDK de OpenAI.</p></details>
+      <details class="note"><summary>¿Funciona con un modelo local?</summary><p class="mt-s">Sí, con cualquier cliente local que hable MCP. Con modelos pequeños, arranca OGR Slip2D con <code>--profile compact</code>, que publica 14 herramientas en lugar de 75. Los demás servidores no tienen un perfil reducido, y un modelo pequeño tiene que leer la descripción de todas las herramientas en cada petición.</p></details>
+      <details class="note"><summary>¿La respuesta del agente es un resultado de ingeniería?</summary><p class="mt-s">Las cifras salen del mismo motor que las del programa de escritorio y necesitan las mismas comprobaciones: un cálculo independiente, la sensibilidad del resultado a los datos de entrada y el criterio de ingeniería. La responsabilidad de un proyecto es del ingeniero que lo firma, tanto si el modelo lo ha construido él como si lo ha hecho un agente.</p></details>
+      <details class="note"><summary>¿Los instaladores incluyen los servidores?</summary><p class="mt-s">No. Los instaladores llevan el programa de escritorio, y el servidor MCP se instala con Python desde el código fuente. La <a href="install.html">guía de instalación</a> da los comandos de cada programa.</p></details>
+      <details class="note"><summary>¿Por qué «oficial»?</summary><p class="mt-s">Cada servidor está en el repositorio de su programa, lo cubren los tests del programa y se publica con él, con la misma licencia (AGPL-3.0-or-later). Cuando cambia una operación, su herramienta cambia en la misma versión.</p></details>
     </div>
   </div>
 </section>
 
+<!-- ====== SIGUIENTE ====== -->
 <section class="section ink">
   <div class="wrap cta-band">
-    <div><div class="label">Siguiente paso</div><h2 class="mt-s">Instalación y <em>documentación</em></h2></div>
-    <div class="cta-row"><a class="btn primary lg" href="#install">Instalar</a><a class="btn lg" href="../docs/slip2d/reference/mcp.html">Referencia</a><a class="btn lg" href="https://github.com/samuelsl27/OGR-Slip2D/tree/main/docs/mcp" target="_blank" rel="noopener">Documentación del servidor en GitHub ↗</a></div>
+    <div>
+      <span class="label">Siguiente paso</span>
+      <h2>Instala un servidor y conecta tu cliente</h2>
+    </div>
+    <div class="cta-row">
+      <a class="btn primary lg" href="install.html">Guía de instalación</a>
+      <a class="btn lg" href="install.html#troubleshooting">Problemas frecuentes</a>
+    </div>
   </div>
 </section>
-
 </main>
 
 <!-- @inc footer -->
