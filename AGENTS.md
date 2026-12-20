@@ -6,7 +6,7 @@ presenta la suite y sus programas por familias de método de cálculo, cada una
 con su página (Materiales: Data · Equilibrio límite: Slip2D, Slip3D · Elementos
 finitos: FEM2D, FEM3D · Cuñas y bloques: SupraBlock, InfraBlock; en ese orden;
 las familias se nombran, sin letras), las descargas de los que ya tienen
-instaladores (**OGR Slip2D** y **OGR Data**), sus servidores MCP para agentes de IA,
+instaladores (**OGR Slip2D**, **OGR Data** y **OGR SupraBlock**), sus servidores MCP para agentes de IA,
 ejemplos, la verificación y una documentación científica **por programa**, cada
 una en cinco capítulos (primeros pasos, guía de usuario, manual de teoría,
 verificación y referencia).
@@ -203,9 +203,9 @@ publicar. Ojo con dos trampas ya sufridas:
   **nunca** lleva un enlace vivo. El botón «última versión» abre
   `<repo>/releases/latest` (no hay que tocarlo al subir de versión) y lo genera
   `sitio.py` solo para los programas con `release` en `site.json`; los demás
-  llevan el botón bloqueado. Estado a 2026-12-20: OGR Slip2D (0.1.549) y
-  OGR Data (0.1.3) son *disponibles · pre-release*, con instaladores en GitHub
-  Releases; OGR SupraBlock (primera versión en preparación), OGR InfraBlock y
+  llevan el botón bloqueado. Estado a 2026-12-20: OGR Slip2D (0.1.549),
+  OGR Data (0.1.3) y OGR SupraBlock (0.1.0, solo Windows) son *disponibles ·
+  pre-release*, con instaladores en GitHub Releases; OGR InfraBlock y
   OGR FEM2D están *en desarrollo* (sin descargas); OGR Slip3D y OGR FEM3D,
   *planificados*.
 
