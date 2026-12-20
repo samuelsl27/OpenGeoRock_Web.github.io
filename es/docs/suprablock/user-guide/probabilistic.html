@@ -1,0 +1,345 @@
+<!doctype html>
+<html class="no-js" lang="es" data-root="../../../../">
+<head>
+<meta charset="utf-8">
+<title>Análisis probabilístico — documentación de OGR SupraBlock</title>
+<meta name="description" content="Cómo hacer un análisis probabilístico en OGR SupraBlock: activarlo, dar distribuciones a los datos del talud, de las juntas, del agua, de las cargas y de los bulones, muestrear las orientaciones de las juntas con la distribución de Fisher, y leer el resumen probabilístico, los bloques mínimo y medio y los histogramas y gráficas de dispersión y acumuladas.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/es/docs/suprablock/user-guide/probabilistic.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/suprablock/user-guide/probabilistic.html">
+<link rel="alternate" hreflang="es" href="https://opengeorock.org/es/docs/suprablock/user-guide/probabilistic.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/suprablock/user-guide/probabilistic.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="Análisis probabilístico — documentación de OGR SupraBlock">
+<meta property="og:description" content="Cómo hacer un análisis probabilístico en OGR SupraBlock: activarlo, dar distribuciones a los datos del talud, de las juntas, del agua, de las cargas y de los bulones, muestrear las orientaciones de las juntas con la distribución de Fisher, y leer el resumen probabilístico, los bloques mínimo y medio y los histogramas y gráficas de dispersión y acumuladas.">
+<meta property="og:url" content="https://opengeorock.org/es/docs/suprablock/user-guide/probabilistic.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../../assets/css/docs.css">
+<script src="../../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio">
+      <img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Productos <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Productos · siete programas en cuatro familias</span><a class="label" href="../../../../es/products/index.html">Todos los productos →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col fam-materials">
+              <a class="fam-label fam-key" href="../../../../es/products/materials.html"><b>Materiales</b></a>
+              <a class="mega-item" href="../../../../es/products/data.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Disponible · 0.1.3</span></b><span class="d">Propiedades resistentes de rocas y suelos</span></span></a>
+              <a class="mega-shot" href="../../../../es/products/data.html" tabindex="-1"><img src="../../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, ajustes de laboratorio</p>
+            </div>
+            <div class="mega-col fam-limit-equilibrium">
+              <a class="fam-label fam-key" href="../../../../es/products/limit-equilibrium.html"><b>Equilibrio límite</b></a>
+              <a class="mega-item" href="../../../../es/products/slip2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Disponible · 0.1.549</span></b><span class="d">Estabilidad de taludes en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planificado</span></b><span class="d">Superficies de rotura en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-finite-elements">
+              <a class="fam-label fam-key" href="../../../../es/products/finite-elements.html"><b>Elementos finitos</b></a>
+              <a class="mega-item" href="../../../../es/products/fem2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">En desarrollo · 0.0.179</span></b><span class="d">Tensión, deformación y túneles en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planificado</span></b><span class="d">Elementos finitos en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-blocks">
+              <a class="fam-label fam-key" href="../../../../es/products/blocks.html"><b>Cuñas y bloques</b></a>
+              <a class="mega-item" href="../../../../es/products/suprablock.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="34" height="34"><span><b>OGR SupraBlock <span class="st live">Disponible · 0.1.0</span></b><span class="d">Rotura plana, en cuña y por vuelco en taludes de roca</span></span></a>
+              <a class="mega-item" href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">En desarrollo</span></b><span class="d">Cuñas alrededor de excavaciones subterráneas</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Últimas versiones</span>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Slip2D/releases/latest" target="_blank" rel="noopener"><span><b>OGR Slip2D</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Data/releases/latest" target="_blank" rel="noopener"><span><b>OGR Data</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-SupraBlock/releases/latest" target="_blank" rel="noopener"><span><b>OGR SupraBlock</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../../es/download/index.html">Todas las descargas <span>→</span></a></li>
+                <li><a href="../../../../es/ai/index.html">IA y servidor MCP <span>→</span></a></li>
+                <li><a href="../../../../es/docs/index.html">Documentación por programa <span>→</span></a></li>
+                <li><a href="../../../../es/verification/index.html">Verificación <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+      <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+      <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+      <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+      <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+      <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/suprablock/user-guide/probabilistic.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/suprablock/user-guide/probabilistic.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock en GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Principal (móvil)">
+    <span class="label fam-key fam-materials">Materiales</span>
+    <a href="../../../../es/products/data.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label fam-key fam-limit-equilibrium">Equilibrio límite</span>
+    <a href="../../../../es/products/slip2d.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label fam-key fam-finite-elements">Elementos finitos</span>
+    <a href="../../../../es/products/fem2d.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.179</small></a>
+    <span class="label fam-key fam-blocks">Cuñas y bloques</span>
+    <a href="../../../../es/products/suprablock.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="28" height="28">OGR SupraBlock<small>0.1.0</small></a>
+    <a href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>En desarrollo</small></a>
+    <span class="label">Recursos</span>
+    <a href="../../../../es/products/index.html" data-nav="products">Todos los productos</a>
+    <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+    <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+    <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+    <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+    <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+    <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/suprablock/user-guide/probabilistic.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/suprablock/user-guide/probabilistic.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Buscar en la documentación  /" aria-label="Buscar en la documentación" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programas"><a href="../../../../es/docs/data/index.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../../es/docs/slip2d/index.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><span class="soon" title="En preparación"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>En preparación</small></span><a href="../../../../es/docs/suprablock/index.html" aria-current="true"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>0.1.0</small></a><a href="../../../../es/docs/infrablock/index.html"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
+<nav class="doc-nav" aria-label="Documentación">
+<a class="home" href="../../../../es/docs/suprablock/index.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"> OGR SupraBlock</a>
+<span class="prog-links"><a href="../../../../es/download/index.html#suprablock">Descargar</a><a href="https://github.com/samuelsl27/OGR-SupraBlock" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span>
+<details open><summary>1 · Primeros pasos</summary><ul>
+<li><a href="../../../../es/docs/suprablock/getting-started/installation.html"><span class="n">1.1</span><span>Instalación</span></a></li>
+<li><a href="../../../../es/docs/suprablock/getting-started/quick-start.html"><span class="n">1.2</span><span>Inicio rápido</span></a></li>
+<li><a href="../../../../es/docs/suprablock/getting-started/interface.html"><span class="n">1.3</span><span>La interfaz</span></a></li>
+</ul></details>
+<details open><summary>2 · Guía de usuario</summary><ul>
+<li><a href="../../../../es/docs/suprablock/user-guide/project-settings.html"><span class="n">2.1</span><span>Ajustes del proyecto</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/slope.html"><span class="n">2.2</span><span>El talud</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/joints.html"><span class="n">2.3</span><span>Juntas</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/water.html"><span class="n">2.4</span><span>Agua</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/loading.html"><span class="n">2.5</span><span>Cargas y sismo</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/support.html"><span class="n">2.6</span><span>Sostenimiento</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/results.html"><span class="n">2.7</span><span>Resultados, tablas y proyección estereográfica</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/sensitivity.html"><span class="n">2.8</span><span>Análisis de sensibilidad</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/probabilistic.html" aria-current="page"><span class="n">2.9</span><span>Análisis probabilístico</span></a><ol class="subs"><li><a href="#turn-on"><span class="n">2.9.1</span><span>Activarlo</span></a></li><li><a href="#distributions"><span class="n">2.9.2</span><span>Distribuciones</span></a></li><li><a href="#summary"><span class="n">2.9.3</span><span>Resumen probabilístico</span></a></li><li><a href="#blocks"><span class="n">2.9.4</span><span>Los bloques mínimo y medio</span></a></li><li><a href="#charts"><span class="n">2.9.5</span><span>Gráficos</span></a></li></ol></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/persistence-bench.html"><span class="n">2.10</span><span>Persistencia y diseño de bancos</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/filters-scaling.html"><span class="n">2.11</span><span>Filtro de modos, tamaño mínimo y escalado</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/report-export.html"><span class="n">2.12</span><span>Informe, exportación y cálculo por lotes</span></a></li>
+</ul></details>
+<details open><summary>3 · Manual de teoría</summary><ul>
+<li><a href="../../../../es/docs/suprablock/theory/stereographic-projection.html"><span class="n">3.1</span><span>Proyección estereográfica</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/kinematic-analysis.html"><span class="n">3.2</span><span>Análisis cinemático</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/block-geometry.html"><span class="n">3.3</span><span>Geometría de cuñas y bloques</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/rigid-block-equilibrium.html"><span class="n">3.4</span><span>Equilibrio de bloque rígido</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/planar-failure.html"><span class="n">3.5</span><span>Rotura plana</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/block-toppling.html"><span class="n">3.6</span><span>Vuelco de bloques</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/flexural-toppling.html"><span class="n">3.7</span><span>Vuelco con flexión</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/joint-strength.html"><span class="n">3.8</span><span>Resistencia al corte de las juntas</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/water.html"><span class="n">3.9</span><span>Fuerzas del agua</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/loads-seismic.html"><span class="n">3.10</span><span>Cargas exteriores y sismo</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/rock-support.html"><span class="n">3.11</span><span>Sostenimiento</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/partial-factors.html"><span class="n">3.12</span><span>Factor de seguridad de diseño y coeficientes parciales</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/sensitivity.html"><span class="n">3.13</span><span>Análisis de sensibilidad</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/probabilistic.html"><span class="n">3.14</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/persistence-bench.html"><span class="n">3.15</span><span>Persistencia y diseño de bancos</span></a></li>
+</ul></details>
+<details open><summary>4 · Verificación</summary><ul>
+<li><a href="../../../../es/docs/suprablock/verification/methodology.html"><span class="n">4.1</span><span>Cómo se verifica OGR SupraBlock</span></a></li>
+<li><a href="../../../../es/docs/suprablock/verification/wedge-cases.html"><span class="n">4.2</span><span>Rotura en cuña: casos publicados</span></a></li>
+<li><a href="../../../../es/docs/suprablock/verification/planar-cases.html"><span class="n">4.3</span><span>Rotura plana: casos publicados</span></a></li>
+<li><a href="../../../../es/docs/suprablock/verification/toppling-cases.html"><span class="n">4.4</span><span>Vuelco: casos publicados</span></a></li>
+<li><a href="../../../../es/docs/suprablock/verification/other-analyses.html"><span class="n">4.5</span><span>Agua, cargas, sostenimiento y los demás análisis</span></a></li>
+<li><a href="../../../../es/docs/suprablock/verification/known-limitations.html"><span class="n">4.6</span><span>Limitaciones conocidas y hallazgos abiertos</span></a></li>
+</ul></details>
+<details open><summary>5 · Referencia</summary><ul>
+<li><a href="../../../../es/docs/suprablock/reference/mcp.html"><span class="n">5.1</span><span>Servidor MCP</span></a></li>
+<li><a href="../../../../es/docs/suprablock/reference/python-api.html"><span class="n">5.2</span><span>API de Python</span></a></li>
+<li><a href="../../../../es/docs/suprablock/reference/batch.html"><span class="n">5.3</span><span>Cálculo por lotes</span></a></li>
+<li><a href="../../../../es/docs/suprablock/reference/file-format.html"><span class="n">5.4</span><span>El archivo de proyecto .ogrsb</span></a></li>
+<li><a href="../../../../es/docs/suprablock/reference/notation.html"><span class="n">5.5</span><span>Notación</span></a></li>
+<li><a href="../../../../es/docs/suprablock/reference/bibliography.html"><span class="n">5.6</span><span>Bibliografía</span></a></li>
+</ul></details>
+<details open><summary>Tutoriales</summary><ul>
+<li><a class="nonum" href="../../../../es/docs/suprablock/tutorials/01-hoek-bray-wedge.html"><span>La cuña de Hoek y Bray</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/suprablock/tutorials/02-planar-sliding.html"><span>Deslizamiento plano con agua, cargas y un bulón</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/suprablock/tutorials/03-goodman-bray-toppling.html"><span>Vuelco de bloques: el primer ejemplo de Goodman y Bray</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/suprablock/tutorials/04-wedge-with-water.html"><span>Una cuña con presión de agua en sus juntas</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/suprablock/tutorials/05-probabilistic-wedge.html"><span>Análisis probabilístico de la cuña</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contenido</button>
+<nav class="crumbs label" aria-label="Ruta de navegación"><a href="../../../../es/docs/index.html">Documentación</a><span aria-hidden="true">/</span><a href="../../../../es/docs/suprablock/index.html">OGR SupraBlock</a><span aria-hidden="true">/</span><span>2 · Guía de usuario</span></nav>
+<div class="chapter label">2.9</div>
+<h1>Análisis probabilístico</h1>
+<div class="meta label"><span>Válido para OGR SupraBlock <span data-v="suprablock">0.1.0</span></span><span class="meta-links"><a href="../../../../es/download/index.html#suprablock">Descargar</a><a href="https://github.com/samuelsl27/OGR-SupraBlock" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <!-- h1: Probabilistic analysis -->
+      <p class="lede">Un análisis probabilístico calcula el modelo muchas veces, cada una con los datos inciertos tomados de sus distribuciones, y cuenta cuántos bloques rompen. Se ejecuta para los tres tipos de rotura a la vez, en procesos paralelos, y da la probabilidad de rotura, el índice de fiabilidad y las propias muestras, que después se pueden ver en los gráficos y en la tabla de resultados.</p>
+
+      <h2 id="turn-on"><span class="secnum">2.9.1</span><span class="ht">Activarlo</span><a class="anchor" href="#turn-on" aria-label="Enlace a esta sección">#</a></h2>
+      <p>En <span class="ui">Analysis → Project Settings… → Statistics</span>, pon <span class="ui">Analysis type</span> en <span class="ui">Probabilistic</span> y elige el <span class="ui">Sampling method</span> (hipercubo latino o Monte Carlo), el <span class="ui">Number of samples</span> y la semilla (<a class="xref" href="project-settings.html">Sección 2.1</a>). A partir de ese momento, los diálogos muestran un botón junto a cada dato que admite una distribución. Un análisis probabilístico sin ninguna distribución que varíe calcula el modelo determinista en todas las muestras, y su resumen lo indica.</p>
+      <p>El análisis se ejecuta en segundo plano en varios procesos (los procesadores lógicos del ordenador menos uno, con un máximo de dieciséis), con su barra de avance y un botón <span class="ui">Cancel</span>. Con la misma semilla, los mismos datos y el mismo número de muestras da el mismo resultado, bit a bit, que si las muestras se calcularan una tras otra.</p>
+
+      <h2 id="distributions"><span class="secnum">2.9.2</span><span class="ht">Distribuciones</span><a class="anchor" href="#distributions" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Cada dato con distribución toma como media su valor en el modelo. La distribución añade una desviación típica y dos límites, el mínimo relativo y el máximo relativo, medidos desde la media: un ángulo de rozamiento de 35° con límites relativos de 5° y 5° se muestrea entre 30° y 40°. Las distribuciones disponibles son normal, uniforme, triangular, beta, exponencial, lognormal y gamma; <span class="ui">No distribution</span> deja el dato fijo.</p>
+      <figure class="fig shot-fig" id="fig-joint-statistics">
+        <div class="art"><img src="../../../../assets/img/shots/sb-dialogo-estadistica-de-juntas-con-variables.webp" alt="La tabla Joint Statistics del tutorial probabilístico: para las dos propiedades de junta J1 y J2, la cohesión y el ángulo de rozamiento tienen una distribución normal (J1: media 19.6133 kPa, desviación 5, límites 15 y 15; 20°, desviación 2, límites 6 y 6; J2: 49.03325 kPa, desviación 10, límites 30 y 30; 30°, desviación 3, límites 9 y 9), y la resistencia a tracción y el ángulo de ondulación no tienen distribución; botones Copy, Paste y 3σ" loading="lazy" width="1600" height="819"></div>
+        <figcaption><span class="fignum">Figura 2.9.1</span> <span class="ui">Joints → Joint Statistics…</span> para la cuña de <a class="xref" href="../tutorials/05-probabilistic-wedge.html">Análisis probabilístico de la cuña</a>: la cohesión y el ángulo de rozamiento de las dos juntas son variables normales truncadas a tres desviaciones típicas, en kPa y en grados. La media es el valor dado en <span class="ui">Joints → Properties…</span>.</figcaption>
+      </figure>
+      <p>Pueden tener distribución:</p>
+      <ul>
+        <li>el talud, en <span class="ui">Slope → Geometry…</span> y <span class="ui">Properties…</span>: la orientación, la altura y la longitud de la cara, la orientación y la anchura de berma de la cara superior, la inclinación de la base, la orientación y la distancia de la grieta de tracción, el peso específico y la resistencia de la roca intacta (<a class="xref" href="slope.html">Sección 2.2</a>);</li>
+        <li>las propiedades de las juntas, cada parámetro de su modelo y su ondulación, en <span class="ui">Joints → Properties…</span> o todas juntas en <span class="ui">Joints → Joint Statistics…</span>; la cohesión y el ángulo de rozamiento se pueden correlacionar, con un coeficiente de −1 a 1 (−0.5 por defecto al activar la correlación);</li>
+        <li>las orientaciones de las juntas (más abajo) y el espaciado de las columnas de vuelco;</li>
+        <li>el agua: la cota del agua embalsada, la cota del agua subterránea, H<sub>u</sub> y el porcentaje de llenado;</li>
+        <li>las cargas: la magnitud de cada carga puntual y las tres razones del punto de aplicación de fuerzas;</li>
+        <li>los bulones: las capacidades de las propiedades de bulón en uso, en <span class="ui">Support → Bolt Properties…</span> o todas juntas en <span class="ui">Support → Bolt Statistics…</span>.</li>
+      </ul>
+      <figure class="fig shot-fig" id="fig-bolt-statistics">
+        <div class="art"><img src="../../../../assets/img/shots/sb-dialogo-estadistica-de-bulones.webp" alt="La tabla Bolt Statistics: para Bolt property 1, la capacidad a tracción tiene una distribución normal con media 100, desviación 20 y límites relativos 60 y 60, y las capacidades de la placa y del anclaje no tienen distribución; botones Copy, Paste y 3σ" loading="lazy" width="1600" height="815"></div>
+        <figcaption><span class="fignum">Figura 2.9.2</span> <span class="ui">Support → Bolt Statistics…</span> del proyecto por defecto con un bulón suelto: la capacidad a tracción de su propiedad de bulón es una variable normal. Solo se listan las propiedades de los bulones que hay en el modelo, y un valor muestreado se aplica a todos los bulones de esa propiedad.</figcaption>
+      </figure>
+      <p>El botón <span class="ui">3σ</span> de las tablas de estadística pone los dos límites relativos a tres desviaciones típicas de la media. <span class="ui">Copy</span> y <span class="ui">Paste</span> pasan la tabla a una hoja de cálculo y la traen de ella.</p>
+      <div class="note warn"><span class="label">Todavía no</span><p>En la versión 0.1.0 no pueden ser variables aleatorias las presiones, el coeficiente sísmico, la gunita ni el espaciado de las mallas de bulones, ni se puede muestrear la resistencia al corte como una única resistencia aleatoria (Revisión 02, R02-13 y R02-19).</p></div>
+
+      <h3 id="orientations"><span class="ht">Orientaciones de las juntas</span><a class="anchor" href="#orientations" aria-label="Enlace a esta sección">#</a></h3>
+      <p>La orientación de cada junta se muestrea de una de dos formas, que se eligen para cada familia en <span class="ui">Joints → Orientations…</span>, bajo <span class="ui">Statistics</span>:</p>
+      <div class="table-wrap"><dl class="symbols">
+        <dt><span class="ui">Distributions of dip and dip direction</span></dt><dd>El buzamiento y la dirección de buzamiento de cada orientación tienen cada uno su distribución, independientes entre sí.</dd>
+        <dt><span class="ui">Fisher</span></dt><dd>El polo se dispersa alrededor de su media según la distribución de Fisher sobre la esfera (<a class="cite" href="../reference/bibliography.html#fisher1953">Fisher, 1953</a>). <span class="ui">Fisher option</span> da la dispersión como la constante <span class="ui">Fisher K</span> o como una <span class="ui">Standard deviation</span> θ en grados, que se convierte en K = (81°/θ)² (<a class="cite" href="../reference/bibliography.html#butler1992">Butler, 1992</a>).</dd>
+      </dl></div>
+      <div class="note"><span class="label">Convenio</span><p>Otros programas que aceptan la desviación típica la convierten en K con otras relaciones. Para comparar un resultado probabilístico con otro programa, da K en lugar de la desviación típica.</p></div>
+
+      <h2 id="summary"><span class="secnum">2.9.3</span><span class="ht">Resumen probabilístico</span><a class="anchor" href="#summary" aria-label="Enlace a esta sección">#</a></h2>
+      <figure class="fig shot-fig" id="fig-summary">
+        <div class="art"><img src="../../../../assets/img/shots/sb-probabilistico-resumen-hoek-bray.webp" alt="La ventana Probabilistic Summary de la cuña probabilística: probabilidad de rotura (FS menor que 1.5) 0.102, probabilidad de deslizamiento 0.102, 1000 bloques generados y válidos, 0 no válidos, 102 que rompen, 898 estables, 0 estables sin límite, FS medio 1.7941, desviación típica 0.2505, mínimo 1.1703, máximo 3.0436, índice de fiabilidad 1.1742 (normal) y 1.2192 (lognormal), Latin Hypercube, 1000 muestras, semilla 10116; la casilla Statistics with the factor of safety capped at 100.0 sin marcar" loading="lazy" width="1600" height="1105"></div>
+        <figcaption><span class="fignum">Figura 2.9.3</span> <span class="ui">Results → Probabilistic Summary…</span> de la cuña de Hoek y Bray con resistencias y orientaciones aleatorias, 1000 muestras por hipercubo latino y un factor de seguridad de diseño de 1.5 (<a class="xref" href="../tutorials/05-probabilistic-wedge.html">Análisis probabilístico de la cuña</a>). Con un solo par de juntas todas las muestras forman una cuña, así que las dos probabilidades coinciden.</figcaption>
+      </figure>
+      <p><span class="ui">Results → Probabilistic Summary…</span> da una columna por tipo de rotura. Se actualiza con los resultados: cambia cuando el modelo se vuelve a calcular.</p>
+      <div class="table-wrap"><dl class="symbols">
+        <dt><span class="ui">Probability of failure</span></dt><dd>Los bloques con factor de seguridad inferior al factor de seguridad de diseño (1 por defecto) divididos entre los bloques <i>generados</i>: todas las combinaciones de juntas de todas las muestras, formen bloque o no.</dd>
+        <dt><span class="ui">Probability of sliding</span></dt><dd>Los mismos bloques que rompen divididos solo entre los bloques <i>válidos</i>, los que se forman y pasan los filtros.</dd>
+        <dt>Recuentos</dt><dd>Bloques generados, válidos, no válidos, que rompen, estables y estables sin límite.</dd>
+        <dt>Estadística del factor de seguridad</dt><dd>Media, desviación típica, mínimo y máximo de los factores de seguridad finitos, y el índice de fiabilidad con una distribución normal y con una lognormal.</dd>
+        <dt>El cálculo</dt><dd>Método de muestreo, muestras y semilla usada.</dd>
+      </dl></div>
+      <p>Unas pocas cuñas casi vacías pueden tener factores de seguridad enormes (la de la figura llega a 342) que inflan la media y la desviación. <span class="ui">Statistics with the factor of safety capped at</span>, abajo, las calcula tomando como tope todo factor que lo supere. La ventana copia su tabla con <span class="ui">Copy</span>. Las dos probabilidades y los índices de fiabilidad se definen en la <a class="xref" href="../theory/probabilistic.html">Sección 3.14</a>.</p>
+      <div class="note"><span class="label">Convenio</span><p>OGR SupraBlock da dos probabilidades donde otros programas dan una. Con la misma semilla, otro programa genera otros números aleatorios, así que su probabilidad difiere en la tercera cifra decimal: los resultados probabilísticos se comparan dentro del error de muestreo.</p></div>
+      <div class="note warn"><span class="label">Hallazgo abierto R02-09</span><p>El factor de seguridad de las cuñas de volumen casi nulo no tiene tope (llega a 896 en un caso, donde otros programas lo limitan a 100), y no se informa de las cuñas descartadas por no tener volumen. Usa el tope del resumen, o deja fuera esas cuñas con un volumen o un peso mínimo (<a class="xref" href="filters-scaling.html">Sección 2.11</a>).</p></div>
+
+      <h2 id="blocks"><span class="secnum">2.9.4</span><span class="ht">Los bloques mínimo y medio</span><a class="anchor" href="#blocks" aria-label="Enlace a esta sección">#</a></h2>
+      <p>La tabla de resultados de un análisis probabilístico tiene una fila por cada bloque válido de cada muestra, con su número de muestra. El bloque crítico es el de menor factor de seguridad entre todas las muestras que pasan el filtro; <span class="ui">Results → Show Minimum FS Block</span> lo pone a la vista. <span class="ui">Show Mean FS Block</span> muestra el bloque de los valores medios de los datos, que es el modelo determinista del análisis probabilístico.</p>
+
+      <h2 id="charts"><span class="secnum">2.9.5</span><span class="ht">Gráficos</span><a class="anchor" href="#charts" aria-label="Enlace a esta sección">#</a></h2>
+      <figure class="fig shot-fig" id="fig-histogram-dialog">
+        <div class="art"><img src="../../../../assets/img/shots/sb-probabilistico-dialogo-histograma.webp" alt="El diálogo del histograma: Analysis en Wedge, Data to plot en Factor of Safety, Number of intervals 30, Relative frequency, Best fit distribution con siete candidatas, Input distribution, Cap the factor of safety at 100, Highlight data y la tabla de reglas" loading="lazy" width="866" height="741"></div>
+        <figcaption><span class="fignum">Figura 2.9.4</span> <span class="ui">Results → Histogram…</span>.</figcaption>
+      </figure>
+      <p>El menú <span class="ui">Results</span> dibuja tres gráficos de las muestras, cada uno en su propia pestaña:</p>
+      <ul>
+        <li><span class="ui">Histogram…</span> de un dato o de un resultado de los bloques, en un número de intervalos (30 por defecto), como recuento o como <span class="ui">Relative frequency</span>, con la <span class="ui">Best fit distribution</span> entre las candidatas marcadas y, para un dato muestreado con una distribución, la <span class="ui">Input distribution</span>;</li>
+        <li><span class="ui">Scatter Plot…</span> de un dato o resultado frente a otro, con una <span class="ui">Regression line</span> opcional;</li>
+        <li><span class="ui">Cumulative Plot…</span>, la distribución acumulada de todos los valores o, con <span class="ui">Group in intervals</span>, de los intervalos.</li>
+      </ul>
+      <p><span class="ui">Cap the factor of safety at</span> evita que la larga cola del factor de seguridad aplaste las barras. Sin tope, y salvo que se marque <span class="ui">Full range of the factor of safety</span>, el eje se corta al principio en la valla exterior de los valores (Q3 + 3·IQR, <a class="cite" href="../reference/bibliography.html#tukey1977">Tukey, 1977</a>), y nunca por debajo del doble del factor de seguridad de diseño. <span class="ui">Highlight data</span> colorea las muestras que cumplen las reglas de su tabla (un dato, una comparación y un valor o un intervalo).</p>
+      <figure class="fig shot-fig" id="fig-histogram">
+        <div class="art"><img src="../../../../assets/img/shots/sb-probabilistico-histograma-eje-limitado.webp" alt="El histograma del factor de seguridad de la cuña para 3308 bloques válidos, con tope en 5, su distribución lognormal de mejor ajuste, el FS de diseño de 1 como línea discontinua, el panel de opciones a la izquierda y la estadística bajo el gráfico" loading="lazy" width="1600" height="960"></div>
+        <figcaption><span class="fignum">Figura 2.9.5</span> El histograma del factor de seguridad de las cuñas del resumen anterior, con tope en 5 (51 valores toman el tope), con la distribución de mejor ajuste y el factor de seguridad de diseño. Bajo el gráfico, la estadística de la muestra y la probabilidad de rotura.</figcaption>
+      </figure>
+      <p>El panel de la izquierda de un gráfico (<span class="ui">Results → Chart Options</span>) muestra u oculta la leyenda, las etiquetas de datos, los marcadores y la rejilla, fija la paleta y el rango y la escala de cada eje, e intercambia los ejes. Las demás entradas del menú <span class="ui">Results</span> para gráficos se describen en la <a class="xref" href="sensitivity.html">Sección 2.8</a>.</p>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Páginas">
+<a class="prev" href="../../../../es/docs/suprablock/user-guide/sensitivity.html"><span class="label">← Anterior · 2.8</span><b>Análisis de sensibilidad</b></a>
+<a class="next" href="../../../../es/docs/suprablock/user-guide/persistence-bench.html"><span class="label">2.10 · Siguiente →</span><b>Persistencia y diseño de bancos</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/es/docs/suprablock/user-guide/probabilistic.html" target="_blank" rel="noopener">Editar esta página ↗</a><a href="https://github.com/samuelsl27/OGR-SupraBlock/issues" target="_blank" rel="noopener">Informar de un problema ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="En esta página">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">En esta página</span><ul><li class="h2"><a href="#turn-on">2.9.1 Activarlo</a></li><li class="h2"><a href="#distributions">2.9.2 Distribuciones</a></li><li class="h3"><a href="#orientations">Orientaciones de las juntas</a></li><li class="h2"><a href="#summary">2.9.3 Resumen probabilístico</a></li><li class="h2"><a href="#blocks">2.9.4 Los bloques mínimo y medio</a></li><li class="h2"><a href="#charts">2.9.5 Gráficos</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Imprimir esta página</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Proyecto</div><div class="v">OpenGeoRock · software geotécnico de código abierto</div></div>
+      <div><div class="k">Institución</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Disponibles</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span> · SupraBlock <span data-v="suprablock">0.1.0</span></div></div>
+      <div><div class="k">Revisión</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio"><img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Programas de geotecnia de código abierto, desarrollados en la Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/suprablock/user-guide/probabilistic.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/suprablock/user-guide/probabilistic.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      </div>
+      <div>
+        <h5 class="fam-key fam-materials"><a href="../../../../es/products/materials.html">Materiales</a></h5>
+        <ul><li><a href="../../../../es/products/data.html">OGR Data</a></li></ul>
+        <h5 class="fam-key fam-limit-equilibrium mt-m"><a href="../../../../es/products/limit-equilibrium.html">Equilibrio límite</a></h5>
+        <ul><li><a href="../../../../es/products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5 class="fam-key fam-finite-elements"><a href="../../../../es/products/finite-elements.html">Elementos finitos</a></h5>
+        <ul><li><a href="../../../../es/products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="fam-key fam-blocks mt-m"><a href="../../../../es/products/blocks.html">Cuñas y bloques</a></h5>
+        <ul><li><a href="../../../../es/products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../../es/products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Recursos</h5>
+        <ul><li><a href="../../../../es/docs/index.html">Documentación</a></li><li><a href="../../../../es/download/index.html">Descargas</a></li><li><a href="../../../../es/ai/index.html">IA y MCP</a></li><li><a href="../../../../es/examples/index.html">Ejemplos</a></li><li><a href="../../../../es/verification/index.html">Verificación</a></li></ul>
+      </div>
+      <div>
+        <h5>Proyecto</h5>
+        <ul><li><a href="../../../../es/about/index.html">El proyecto</a></li><li><a href="../../../../es/about/index.html#cite">Cómo citar</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Correo</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · Los programas de OpenGeoRock son software libre (licencia AGPL-3.0 o posterior) y se distribuyen sin ninguna garantía.</span>
+      <span>Versiones preliminares · revisión del 2026-12-08</span>
+    </div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>

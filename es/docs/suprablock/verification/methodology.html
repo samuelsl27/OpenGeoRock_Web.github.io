@@ -1,0 +1,346 @@
+<!doctype html>
+<html class="no-js" lang="es" data-root="../../../../">
+<head>
+<meta charset="utf-8">
+<title>Cómo se verifica OGR SupraBlock — documentación de OGR SupraBlock</title>
+<meta name="description" content="Cómo se comprueban los resultados de OGR SupraBlock 0.1.0: tests con casos publicados y soluciones analíticas, y dos revisiones independientes frente a un programa comercial de taludes en roca ejecutado sobre los mismos modelos.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/es/docs/suprablock/verification/methodology.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/suprablock/verification/methodology.html">
+<link rel="alternate" hreflang="es" href="https://opengeorock.org/es/docs/suprablock/verification/methodology.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/suprablock/verification/methodology.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="Cómo se verifica OGR SupraBlock — documentación de OGR SupraBlock">
+<meta property="og:description" content="Cómo se comprueban los resultados de OGR SupraBlock 0.1.0: tests con casos publicados y soluciones analíticas, y dos revisiones independientes frente a un programa comercial de taludes en roca ejecutado sobre los mismos modelos.">
+<meta property="og:url" content="https://opengeorock.org/es/docs/suprablock/verification/methodology.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../../assets/css/docs.css">
+<link rel="stylesheet" href="../../../../assets/vendor/katex/katex.min.css">
+<script src="../../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio">
+      <img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Productos <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Productos · siete programas en cuatro familias</span><a class="label" href="../../../../es/products/index.html">Todos los productos →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col fam-materials">
+              <a class="fam-label fam-key" href="../../../../es/products/materials.html"><b>Materiales</b></a>
+              <a class="mega-item" href="../../../../es/products/data.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Disponible · 0.1.3</span></b><span class="d">Propiedades resistentes de rocas y suelos</span></span></a>
+              <a class="mega-shot" href="../../../../es/products/data.html" tabindex="-1"><img src="../../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, ajustes de laboratorio</p>
+            </div>
+            <div class="mega-col fam-limit-equilibrium">
+              <a class="fam-label fam-key" href="../../../../es/products/limit-equilibrium.html"><b>Equilibrio límite</b></a>
+              <a class="mega-item" href="../../../../es/products/slip2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Disponible · 0.1.549</span></b><span class="d">Estabilidad de taludes en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planificado</span></b><span class="d">Superficies de rotura en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-finite-elements">
+              <a class="fam-label fam-key" href="../../../../es/products/finite-elements.html"><b>Elementos finitos</b></a>
+              <a class="mega-item" href="../../../../es/products/fem2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">En desarrollo · 0.0.179</span></b><span class="d">Tensión, deformación y túneles en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planificado</span></b><span class="d">Elementos finitos en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-blocks">
+              <a class="fam-label fam-key" href="../../../../es/products/blocks.html"><b>Cuñas y bloques</b></a>
+              <a class="mega-item" href="../../../../es/products/suprablock.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="34" height="34"><span><b>OGR SupraBlock <span class="st live">Disponible · 0.1.0</span></b><span class="d">Rotura plana, en cuña y por vuelco en taludes de roca</span></span></a>
+              <a class="mega-item" href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">En desarrollo</span></b><span class="d">Cuñas alrededor de excavaciones subterráneas</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Últimas versiones</span>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Slip2D/releases/latest" target="_blank" rel="noopener"><span><b>OGR Slip2D</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Data/releases/latest" target="_blank" rel="noopener"><span><b>OGR Data</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-SupraBlock/releases/latest" target="_blank" rel="noopener"><span><b>OGR SupraBlock</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../../es/download/index.html">Todas las descargas <span>→</span></a></li>
+                <li><a href="../../../../es/ai/index.html">IA y servidor MCP <span>→</span></a></li>
+                <li><a href="../../../../es/docs/index.html">Documentación por programa <span>→</span></a></li>
+                <li><a href="../../../../es/verification/index.html">Verificación <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+      <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+      <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+      <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+      <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+      <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/suprablock/verification/methodology.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/suprablock/verification/methodology.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock en GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Principal (móvil)">
+    <span class="label fam-key fam-materials">Materiales</span>
+    <a href="../../../../es/products/data.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label fam-key fam-limit-equilibrium">Equilibrio límite</span>
+    <a href="../../../../es/products/slip2d.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label fam-key fam-finite-elements">Elementos finitos</span>
+    <a href="../../../../es/products/fem2d.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.179</small></a>
+    <span class="label fam-key fam-blocks">Cuñas y bloques</span>
+    <a href="../../../../es/products/suprablock.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="28" height="28">OGR SupraBlock<small>0.1.0</small></a>
+    <a href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>En desarrollo</small></a>
+    <span class="label">Recursos</span>
+    <a href="../../../../es/products/index.html" data-nav="products">Todos los productos</a>
+    <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+    <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+    <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+    <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+    <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+    <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/suprablock/verification/methodology.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/suprablock/verification/methodology.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Buscar en la documentación  /" aria-label="Buscar en la documentación" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programas"><a href="../../../../es/docs/data/index.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../../es/docs/slip2d/index.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><span class="soon" title="En preparación"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>En preparación</small></span><a href="../../../../es/docs/suprablock/index.html" aria-current="true"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>0.1.0</small></a><a href="../../../../es/docs/infrablock/index.html"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
+<nav class="doc-nav" aria-label="Documentación">
+<a class="home" href="../../../../es/docs/suprablock/index.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"> OGR SupraBlock</a>
+<span class="prog-links"><a href="../../../../es/download/index.html#suprablock">Descargar</a><a href="https://github.com/samuelsl27/OGR-SupraBlock" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span>
+<details open><summary>1 · Primeros pasos</summary><ul>
+<li><a href="../../../../es/docs/suprablock/getting-started/installation.html"><span class="n">1.1</span><span>Instalación</span></a></li>
+<li><a href="../../../../es/docs/suprablock/getting-started/quick-start.html"><span class="n">1.2</span><span>Inicio rápido</span></a></li>
+<li><a href="../../../../es/docs/suprablock/getting-started/interface.html"><span class="n">1.3</span><span>La interfaz</span></a></li>
+</ul></details>
+<details open><summary>2 · Guía de usuario</summary><ul>
+<li><a href="../../../../es/docs/suprablock/user-guide/project-settings.html"><span class="n">2.1</span><span>Ajustes del proyecto</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/slope.html"><span class="n">2.2</span><span>El talud</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/joints.html"><span class="n">2.3</span><span>Juntas</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/water.html"><span class="n">2.4</span><span>Agua</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/loading.html"><span class="n">2.5</span><span>Cargas y sismo</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/support.html"><span class="n">2.6</span><span>Sostenimiento</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/results.html"><span class="n">2.7</span><span>Resultados, tablas y proyección estereográfica</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/sensitivity.html"><span class="n">2.8</span><span>Análisis de sensibilidad</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/probabilistic.html"><span class="n">2.9</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/persistence-bench.html"><span class="n">2.10</span><span>Persistencia y diseño de bancos</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/filters-scaling.html"><span class="n">2.11</span><span>Filtro de modos, tamaño mínimo y escalado</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/report-export.html"><span class="n">2.12</span><span>Informe, exportación y cálculo por lotes</span></a></li>
+</ul></details>
+<details open><summary>3 · Manual de teoría</summary><ul>
+<li><a href="../../../../es/docs/suprablock/theory/stereographic-projection.html"><span class="n">3.1</span><span>Proyección estereográfica</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/kinematic-analysis.html"><span class="n">3.2</span><span>Análisis cinemático</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/block-geometry.html"><span class="n">3.3</span><span>Geometría de cuñas y bloques</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/rigid-block-equilibrium.html"><span class="n">3.4</span><span>Equilibrio de bloque rígido</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/planar-failure.html"><span class="n">3.5</span><span>Rotura plana</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/block-toppling.html"><span class="n">3.6</span><span>Vuelco de bloques</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/flexural-toppling.html"><span class="n">3.7</span><span>Vuelco con flexión</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/joint-strength.html"><span class="n">3.8</span><span>Resistencia al corte de las juntas</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/water.html"><span class="n">3.9</span><span>Fuerzas del agua</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/loads-seismic.html"><span class="n">3.10</span><span>Cargas exteriores y sismo</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/rock-support.html"><span class="n">3.11</span><span>Sostenimiento</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/partial-factors.html"><span class="n">3.12</span><span>Factor de seguridad de diseño y coeficientes parciales</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/sensitivity.html"><span class="n">3.13</span><span>Análisis de sensibilidad</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/probabilistic.html"><span class="n">3.14</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/persistence-bench.html"><span class="n">3.15</span><span>Persistencia y diseño de bancos</span></a></li>
+</ul></details>
+<details open><summary>4 · Verificación</summary><ul>
+<li><a href="../../../../es/docs/suprablock/verification/methodology.html" aria-current="page"><span class="n">4.1</span><span>Cómo se verifica OGR SupraBlock</span></a><ol class="subs"><li><a href="#rule"><span class="n">4.1.1</span><span>La regla: una referencia externa para cada cifra</span></a></li><li><a href="#tests"><span class="n">4.1.2</span><span>La batería de tests</span></a></li><li><a href="#reviews"><span class="n">4.1.3</span><span>Dos revisiones frente a un programa comercial</span></a></li><li><a href="#tolerances"><span class="n">4.1.4</span><span>Cómo leer las tablas</span></a></li><li><a href="#references"><span class="n">4.1.5</span><span>Referencias</span></a></li></ol></li>
+<li><a href="../../../../es/docs/suprablock/verification/wedge-cases.html"><span class="n">4.2</span><span>Rotura en cuña: casos publicados</span></a></li>
+<li><a href="../../../../es/docs/suprablock/verification/planar-cases.html"><span class="n">4.3</span><span>Rotura plana: casos publicados</span></a></li>
+<li><a href="../../../../es/docs/suprablock/verification/toppling-cases.html"><span class="n">4.4</span><span>Vuelco: casos publicados</span></a></li>
+<li><a href="../../../../es/docs/suprablock/verification/other-analyses.html"><span class="n">4.5</span><span>Agua, cargas, sostenimiento y los demás análisis</span></a></li>
+<li><a href="../../../../es/docs/suprablock/verification/known-limitations.html"><span class="n">4.6</span><span>Limitaciones conocidas y hallazgos abiertos</span></a></li>
+</ul></details>
+<details open><summary>5 · Referencia</summary><ul>
+<li><a href="../../../../es/docs/suprablock/reference/mcp.html"><span class="n">5.1</span><span>Servidor MCP</span></a></li>
+<li><a href="../../../../es/docs/suprablock/reference/python-api.html"><span class="n">5.2</span><span>API de Python</span></a></li>
+<li><a href="../../../../es/docs/suprablock/reference/batch.html"><span class="n">5.3</span><span>Cálculo por lotes</span></a></li>
+<li><a href="../../../../es/docs/suprablock/reference/file-format.html"><span class="n">5.4</span><span>El archivo de proyecto .ogrsb</span></a></li>
+<li><a href="../../../../es/docs/suprablock/reference/notation.html"><span class="n">5.5</span><span>Notación</span></a></li>
+<li><a href="../../../../es/docs/suprablock/reference/bibliography.html"><span class="n">5.6</span><span>Bibliografía</span></a></li>
+</ul></details>
+<details open><summary>Tutoriales</summary><ul>
+<li><a class="nonum" href="../../../../es/docs/suprablock/tutorials/01-hoek-bray-wedge.html"><span>La cuña de Hoek y Bray</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/suprablock/tutorials/02-planar-sliding.html"><span>Deslizamiento plano con agua, cargas y un bulón</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/suprablock/tutorials/03-goodman-bray-toppling.html"><span>Vuelco de bloques: el primer ejemplo de Goodman y Bray</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/suprablock/tutorials/04-wedge-with-water.html"><span>Una cuña con presión de agua en sus juntas</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/suprablock/tutorials/05-probabilistic-wedge.html"><span>Análisis probabilístico de la cuña</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contenido</button>
+<nav class="crumbs label" aria-label="Ruta de navegación"><a href="../../../../es/docs/index.html">Documentación</a><span aria-hidden="true">/</span><a href="../../../../es/docs/suprablock/index.html">OGR SupraBlock</a><span aria-hidden="true">/</span><span>4 · Verificación</span></nav>
+<div class="chapter label">4.1</div>
+<h1>Cómo se verifica OGR SupraBlock</h1>
+<div class="meta label"><span>Válido para OGR SupraBlock <span data-v="suprablock">0.1.0</span></span><span class="meta-links"><a href="../../../../es/download/index.html#suprablock">Descargar</a><a href="https://github.com/samuelsl27/OGR-SupraBlock" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <!-- h1: How OGR SupraBlock is verified -->
+      <p class="lede">Cada cifra que calcula OGR SupraBlock se contrasta con algo ajeno al programa: un caso publicado, una solución analítica o un problema de verificación con solución publicada. Además de la batería de tests, el programa se ha revisado dos veces ejecutándolo junto a un programa comercial de taludes en roca sobre los mismos modelos. En este capítulo están los casos, los valores publicados y lo que calcula la versión 0.1.0 en cada uno, junto con los hallazgos que siguen abiertos.</p>
+
+      <h2 id="rule"><span class="secnum">4.1.1</span><span class="ht">La regla: una referencia externa para cada cifra</span><a class="anchor" href="#rule" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Los tests comparan el programa con valores que ha publicado otra persona. Un test que lo comparase con su propia salida anterior daría por bueno cualquier error que tuviera esa salida. Cada test de validación cita su fuente y fija su tolerancia según las cifras que imprime esa fuente: un factor de seguridad publicado como 1.751 se comprueba a ±0.0005, y uno impreso con quince cifras, a 1e-9 en relativo. Los tests no se modifican para que pase un cambio del código.</p>
+      <p>Se usan tres tipos de referencia:</p>
+      <ul>
+        <li>Casos publicados de la bibliografía de taludes en roca, transcritos en los tests con su fuente: la cuña de <a class="cite" href="../reference/bibliography.html#hoek1981">Hoek y Bray (1981)</a>, el talud con rotura plana de Sau Mau Ping en <a class="cite" href="../reference/bibliography.html#hoek2007">Hoek (2007)</a>, los ejemplos de vuelco de <a class="cite" href="../reference/bibliography.html#goodman1976">Goodman y Bray (1976)</a>, los casos de <a class="cite" href="../reference/bibliography.html#priest1993">Priest (1993)</a>, <a class="cite" href="../reference/bibliography.html#miller1988">Miller (1988)</a>, <a class="cite" href="../reference/bibliography.html#kumsar2000">Kumsar, Aydan y Ulusay (2000)</a> y otros. Se recogen uno a uno de la <a class="xref" href="wedge-cases.html">Sección 4.2</a> a la <a class="xref" href="other-analyses.html">Sección 4.5</a>.</li>
+        <li>Soluciones analíticas e identidades: un plano seco sin cohesión, en el que <span class="m" data-tex="F = \tan\phi/\tan\psi_p"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mi>tan</mi><mo>⁡</mo><mi>ϕ</mi><mi mathvariant="normal">/</mi><mi>tan</mi><mo>⁡</mo><msub><mi>ψ</mi><mi>p</mi></msub></mrow><annotation encoding="application/x-tex">F = \tan\phi/\tan\psi_p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mop">tan</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">ϕ</span><span class="mord">/</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">tan</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">ψ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">p</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span> y la probabilidad de rotura se deduce de la distribución de <span class="m" data-tex="\phi"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi></mrow><annotation encoding="application/x-tex">\phi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">ϕ</span></span></span></span><!--/k--></span>; la homotecia de una cuña, cuya parte cohesiva del factor de seguridad varía con <span class="m" data-tex="1/s"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mi>s</mi></mrow><annotation encoding="application/x-tex">1/s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mord mathnormal">s</span></span></span></span><!--/k--></span>; o una presión, una carga puntual y un bulón suelto que aplican la misma fuerza y dan el mismo factor de seguridad.</li>
+        <li>Problemas de verificación con solución publicada, tomados de la documentación de programas comerciales de taludes en roca. Sus datos se escriben en los tests como números, y ni los programas ni sus archivos se nombran, aquí ni en el código. Cuando uno de estos problemas procede de un artículo o de un libro, estas páginas citan esa fuente.</li>
+      </ul>
+
+      <h2 id="tests"><span class="secnum">4.1.2</span><span class="ht">La batería de tests</span><a class="anchor" href="#tests" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Los tests se organizan por áreas, con un archivo por área (<code>tests/test_&lt;area&gt;.py</code>). La validación con casos publicados está en los archivos cuyo nombre termina en <code>_validation</code>: cuñas, bloques planos, vuelco, agua, cargas, sostenimiento, sensibilidad, análisis probabilístico, gráficas, diseño de banco, escalado, informe y cálculo por lotes. El vuelco con flexión tiene además dos archivos propios.</p>
+      <figure class="tbl" id="tbl-suite">
+        <figcaption><span class="fignum">Tabla 4.1.1</span> La batería de tests de OGR SupraBlock 0.1.0 (commit 4a5d52c, notas de la versión 0.1.0).</figcaption>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>Qué</th><th class="n">Número</th></tr></thead>
+          <tbody>
+            <tr><td>Archivos de test</td><td class="n">191</td></tr>
+            <tr><td>Tests superados en el PC de desarrollo</td><td class="n">1549</td></tr>
+            <tr><td>Tests fallidos</td><td class="n">0</td></tr>
+            <tr><td>Omitidos a propósito (solo se ejecuta con una versión del núcleo distinta de la fijada)</td><td class="n">1</td></tr>
+          </tbody>
+        </table></div>
+      </figure>
+      <p>Además de las cifras, la batería comprueba las normas del proyecto: todo texto visible pasa por el traductor con su entrada en español, a cada acción se llega desde un menú y desde la búsqueda de órdenes, cada archivo de Python lleva su cabecera de licencia y ningún archivo versionado nombra los programas comerciales que se han usado como referencia.</p>
+      <div class="note"><span class="label">Nota</span><p>Algunos tests leen los archivos de ejemplo del programa comercial de referencia. Esos archivos son material de terceros y no están en el repositorio, así que en una máquina que no los tiene los tests que los necesitan se omiten, con el motivo indicado; las cifras transcritas de casos publicados se comprueban en cualquier máquina. Por la misma razón, la batería completa no se ejecuta en el flujo de publicación de GitHub: se ejecuta en el PC de desarrollo antes de cada versión.</p></div>
+      <p>La batería se ejecuta con su propio ejecutor (<code>tests/_runner.py</code>) y no arranca si el OGR CoreBlock instalado no es la versión que fija <code>pyproject.toml</code>, la v0.1.19 en OGR SupraBlock 0.1.0. Se puede ejecutar con un núcleo sin publicar, pero la ejecución lo indica y no vale como prueba para una versión.</p>
+      <p>El programa instalado también puede comprobarse a sí mismo: <code>"OGR SupraBlock.exe" --self-test report.json</code> calcula la cuña de Hoek y Bray (1981), ejecuta un análisis probabilístico en procesos paralelos, guarda y abre un proyecto, dibuja la ventana con su vista 3D y escribe el informe en PDF, todo ello sin mostrar ninguna ventana. Cada versión pasa esta comprobación antes de publicarse.</p>
+
+      <h2 id="reviews"><span class="secnum">4.1.3</span><span class="ht">Dos revisiones frente a un programa comercial</span><a class="anchor" href="#reviews" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Los tests comprueban cada cálculo por separado. Para ver el programa como lo ve quien lo usa, se ha revisado dos veces frente a un programa comercial de taludes en roca instalado en el PC de desarrollo, ejecutando los dos sobre los mismos modelos. Durante una revisión no se cambia código: cada una midió una versión y terminó en un informe escrito y un conjunto de especificaciones, que quien dirige el proyecto aprobó antes de corregir nada.</p>
+      <figure class="tbl" id="tbl-reviews">
+        <figcaption><span class="fignum">Tabla 4.1.2</span> Las dos revisiones.</figcaption>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>Revisión</th><th>Fecha</th><th>Versión medida</th><th class="n">Hallazgos</th><th>Estado en la 0.1.0</th></tr></thead>
+          <tbody>
+            <tr><td>Revisión 01</td><td>2026-12-14</td><td>0.0.0, commit 477b342, OGR CoreBlock v0.1.7</td><td class="n">41</td><td>todos resueltos</td></tr>
+            <tr><td>Revisión 02</td><td>2026-12-19 y 20</td><td><code>main</code> en el commit 3f96ab2, OGR CoreBlock v0.1.19</td><td class="n">27</td><td>abiertos (<a class="xref" href="known-limitations.html">Sección 4.6</a>)</td></tr>
+          </tbody>
+        </table></div>
+      </figure>
+      <p>La Revisión 01 concluyó que la rotura en cuña, la rotura plana y el vuelco de bloques eran fiables, y que el vuelco con flexión no reproducía ninguno de sus 22 problemas de verificación (24.5 % de error medio frente a elementos finitos). Encontró además cinco defectos de cálculo (los bulones del vuelco se aplicaban demasiado arriba, Barton–Bandis no tenía el tope de 70°, los bulones tesados empujaban talud arriba los bloques pequeños, una grieta de tracción situada fuera del bloque lo eliminaba y la persistencia se aplicaba en el diseño de banco aunque estuviera desactivada) y un fallo que cerraba el programa. Los 41 hallazgos se corrigieron antes de la versión 0.1.0.</p>
+      <p>La Revisión 02 midió el programa resultante. Los doce commits que hay entre ella y la versión publicada añaden el icono, la autocomprobación, la comprobación de OpenGL y los instaladores de Windows. Ninguno cambia el cálculo (<code>ogr_suprablock/core</code> es el mismo), así que lo que midió la Revisión 02 es lo que calcula la 0.1.0.</p>
+      <figure class="tbl" id="tbl-review-02">
+        <figcaption><span class="fignum">Tabla 4.1.3</span> Qué comparó la Revisión 02 y en cuántos casos coincide OGR SupraBlock.</figcaption>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>Qué se comparó</th><th class="n">Número</th><th>Coincide OGR SupraBlock</th></tr></thead>
+          <tbody>
+            <tr><td>Factores de seguridad publicados en los manuales de verificación de los programas antiguos de rotura plana y de cuñas</td><td class="n">164</td><td>164</td></tr>
+            <tr><td>Factores de seguridad publicados en los tutoriales</td><td class="n">65</td><td>57; los otros 8, explicados</td></tr>
+            <tr><td>Todas las columnas de resultados de 315 modelos de ejemplo, campo a campo con el programa de referencia</td><td class="n">10 278 campos</td><td>9 523; el resto son diferencias de convenio, diferencias del otro programa o los hallazgos abiertos</td></tr>
+            <tr><td>Ejemplos introducidos a mano en los dos programas, con capturas y tablas exportadas</td><td class="n">65</td><td>todos explicados, bloque a bloque en el vuelco</td></tr>
+            <tr><td>Probabilidad de rotura, 500 muestras de Monte Carlo (cuña, plana, vuelco)</td><td class="n">3</td><td>0.345 / 0.237 / 0.242 frente a 0.344 / 0.236 / 0.244</td></tr>
+          </tbody>
+        </table></div>
+      </figure>
+      <p>Los ocho valores de los tutoriales que no coinciden son tres valores publicados redondeados (1.1 por 1.107 dos veces, 0.57 por 0.573), dos casos de vuelco planteados con una longitud de talud de 25 m donde el tutorial usa 1 m (con 1 m los dos dan los valores publicados, 0.708 y 0.472), un valor que corresponde a otro paso del mismo tutorial y dos que no da ningún programa de equilibrio límite, porque proceden de un modelo de elementos discretos y de un artículo.</p>
+      <p>La mayoría de los 755 campos que difieren son convenios: un ángulo escrito como 0 o como −90, una línea de intersección dada en sentido contrario, una longitud de talud que se toma por defecto como 25 m o por metro. El resto son los hallazgos abiertos y los casos en que el otro programa se aparta de un valor publicado; unos y otros se describen en la <a class="xref" href="known-limitations.html">Sección 4.6</a>.</p>
+
+      <h2 id="tolerances"><span class="secnum">4.1.4</span><span class="ht">Cómo leer las tablas</span><a class="anchor" href="#tolerances" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Las tablas de las páginas siguientes dan, para cada caso, su fuente, el valor que se publica en ella y el que calcula OGR SupraBlock 0.1.0, con las cifras que imprime la fuente y una o dos más. Los valores se han recalculado para estas páginas con el programa en el commit 4a5d52c, a partir de los datos que transcriben los tests de validación. Un caso dado en toneladas, MN o pies se calcula en esas unidades, ya que el factor de seguridad no depende de la unidad de fuerza.</p>
+      <div class="note warn"><span class="label">Criterio de ingeniería</span><p>La coincidencia con los casos publicados muestra que el programa implementa los métodos tal como los escribieron sus autores. No dice nada de si un método es adecuado para un talud concreto, ni de si los datos de las juntas y las resistencias son correctos. Comprueba los resultados con un cálculo independiente antes de basar un diseño en ellos: el proyecto lo firma un ingeniero, que sigue siendo responsable de él.</p></div>
+
+      <h2 id="references"><span class="secnum">4.1.5</span><span class="ht">Referencias</span><a class="anchor" href="#references" aria-label="Enlace a esta sección">#</a></h2>
+      <ul class="refs">
+        <li><a href="../reference/bibliography.html#goodman1976">Goodman, R.E. and Bray, J.W. (1976)</a>. Toppling of rock slopes.</li>
+        <li><a href="../reference/bibliography.html#hoek1981">Hoek, E. and Bray, J.W. (1981)</a>. <i>Rock Slope Engineering</i>, 3rd ed.</li>
+        <li><a href="../reference/bibliography.html#hoek2007">Hoek, E. (2007)</a>. <i>Practical Rock Engineering</i>.</li>
+        <li><a href="../reference/bibliography.html#kumsar2000">Kumsar, H., Aydan, Ö. and Ulusay, R. (2000)</a>. Dynamic and static stability assessment of rock slopes against wedge failures.</li>
+        <li><a href="../reference/bibliography.html#miller1988">Miller, S.M. (1988)</a>.</li>
+        <li><a href="../reference/bibliography.html#priest1993">Priest, S.D. (1993)</a>. <i>Discontinuity Analysis for Rock Engineering</i>.</li>
+      </ul>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Páginas">
+<a class="prev" href="../../../../es/docs/suprablock/theory/persistence-bench.html"><span class="label">← Anterior · 3.15</span><b>Persistencia y diseño de bancos</b></a>
+<a class="next" href="../../../../es/docs/suprablock/verification/wedge-cases.html"><span class="label">4.2 · Siguiente →</span><b>Rotura en cuña: casos publicados</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/es/docs/suprablock/verification/methodology.html" target="_blank" rel="noopener">Editar esta página ↗</a><a href="https://github.com/samuelsl27/OGR-SupraBlock/issues" target="_blank" rel="noopener">Informar de un problema ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="En esta página">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">En esta página</span><ul><li class="h2"><a href="#rule">4.1.1 La regla: una referencia externa para cada cifra</a></li><li class="h2"><a href="#tests">4.1.2 La batería de tests</a></li><li class="h2"><a href="#reviews">4.1.3 Dos revisiones frente a un programa comercial</a></li><li class="h2"><a href="#tolerances">4.1.4 Cómo leer las tablas</a></li><li class="h2"><a href="#references">4.1.5 Referencias</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Imprimir esta página</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Proyecto</div><div class="v">OpenGeoRock · software geotécnico de código abierto</div></div>
+      <div><div class="k">Institución</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Disponibles</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span> · SupraBlock <span data-v="suprablock">0.1.0</span></div></div>
+      <div><div class="k">Revisión</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio"><img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Programas de geotecnia de código abierto, desarrollados en la Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/suprablock/verification/methodology.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/suprablock/verification/methodology.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      </div>
+      <div>
+        <h5 class="fam-key fam-materials"><a href="../../../../es/products/materials.html">Materiales</a></h5>
+        <ul><li><a href="../../../../es/products/data.html">OGR Data</a></li></ul>
+        <h5 class="fam-key fam-limit-equilibrium mt-m"><a href="../../../../es/products/limit-equilibrium.html">Equilibrio límite</a></h5>
+        <ul><li><a href="../../../../es/products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5 class="fam-key fam-finite-elements"><a href="../../../../es/products/finite-elements.html">Elementos finitos</a></h5>
+        <ul><li><a href="../../../../es/products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="fam-key fam-blocks mt-m"><a href="../../../../es/products/blocks.html">Cuñas y bloques</a></h5>
+        <ul><li><a href="../../../../es/products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../../es/products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Recursos</h5>
+        <ul><li><a href="../../../../es/docs/index.html">Documentación</a></li><li><a href="../../../../es/download/index.html">Descargas</a></li><li><a href="../../../../es/ai/index.html">IA y MCP</a></li><li><a href="../../../../es/examples/index.html">Ejemplos</a></li><li><a href="../../../../es/verification/index.html">Verificación</a></li></ul>
+      </div>
+      <div>
+        <h5>Proyecto</h5>
+        <ul><li><a href="../../../../es/about/index.html">El proyecto</a></li><li><a href="../../../../es/about/index.html#cite">Cómo citar</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Correo</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · Los programas de OpenGeoRock son software libre (licencia AGPL-3.0 o posterior) y se distribuyen sin ninguna garantía.</span>
+      <span>Versiones preliminares · revisión del 2026-12-08</span>
+    </div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>

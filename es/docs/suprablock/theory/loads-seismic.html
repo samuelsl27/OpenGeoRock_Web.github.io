@@ -1,0 +1,464 @@
+<!doctype html>
+<html class="no-js" lang="es" data-root="../../../../">
+<head>
+<meta charset="utf-8">
+<title>Cargas exteriores y sismo — documentación de OGR SupraBlock</title>
+<meta name="description" content="Cómo aplica OGR SupraBlock a las cuñas, los bloques planos y las columnas de vuelco las presiones sobre la cara del talud y la cara superior, las cargas puntuales y la fuerza sísmica pseudoestática: fuerzas activas y pasivas, cargas favorables, coeficientes parciales y el código que forma cada fuerza.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/es/docs/suprablock/theory/loads-seismic.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/suprablock/theory/loads-seismic.html">
+<link rel="alternate" hreflang="es" href="https://opengeorock.org/es/docs/suprablock/theory/loads-seismic.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/suprablock/theory/loads-seismic.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="Cargas exteriores y sismo — documentación de OGR SupraBlock">
+<meta property="og:description" content="Cómo aplica OGR SupraBlock a las cuñas, los bloques planos y las columnas de vuelco las presiones sobre la cara del talud y la cara superior, las cargas puntuales y la fuerza sísmica pseudoestática: fuerzas activas y pasivas, cargas favorables, coeficientes parciales y el código que forma cada fuerza.">
+<meta property="og:url" content="https://opengeorock.org/es/docs/suprablock/theory/loads-seismic.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../../assets/css/docs.css">
+<link rel="stylesheet" href="../../../../assets/vendor/katex/katex.min.css">
+<script src="../../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio">
+      <img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Productos <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Productos · siete programas en cuatro familias</span><a class="label" href="../../../../es/products/index.html">Todos los productos →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col fam-materials">
+              <a class="fam-label fam-key" href="../../../../es/products/materials.html"><b>Materiales</b></a>
+              <a class="mega-item" href="../../../../es/products/data.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Disponible · 0.1.3</span></b><span class="d">Propiedades resistentes de rocas y suelos</span></span></a>
+              <a class="mega-shot" href="../../../../es/products/data.html" tabindex="-1"><img src="../../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, ajustes de laboratorio</p>
+            </div>
+            <div class="mega-col fam-limit-equilibrium">
+              <a class="fam-label fam-key" href="../../../../es/products/limit-equilibrium.html"><b>Equilibrio límite</b></a>
+              <a class="mega-item" href="../../../../es/products/slip2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Disponible · 0.1.549</span></b><span class="d">Estabilidad de taludes en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planificado</span></b><span class="d">Superficies de rotura en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-finite-elements">
+              <a class="fam-label fam-key" href="../../../../es/products/finite-elements.html"><b>Elementos finitos</b></a>
+              <a class="mega-item" href="../../../../es/products/fem2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">En desarrollo · 0.0.179</span></b><span class="d">Tensión, deformación y túneles en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planificado</span></b><span class="d">Elementos finitos en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-blocks">
+              <a class="fam-label fam-key" href="../../../../es/products/blocks.html"><b>Cuñas y bloques</b></a>
+              <a class="mega-item" href="../../../../es/products/suprablock.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="34" height="34"><span><b>OGR SupraBlock <span class="st live">Disponible · 0.1.0</span></b><span class="d">Rotura plana, en cuña y por vuelco en taludes de roca</span></span></a>
+              <a class="mega-item" href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">En desarrollo</span></b><span class="d">Cuñas alrededor de excavaciones subterráneas</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Últimas versiones</span>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Slip2D/releases/latest" target="_blank" rel="noopener"><span><b>OGR Slip2D</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Data/releases/latest" target="_blank" rel="noopener"><span><b>OGR Data</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-SupraBlock/releases/latest" target="_blank" rel="noopener"><span><b>OGR SupraBlock</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../../es/download/index.html">Todas las descargas <span>→</span></a></li>
+                <li><a href="../../../../es/ai/index.html">IA y servidor MCP <span>→</span></a></li>
+                <li><a href="../../../../es/docs/index.html">Documentación por programa <span>→</span></a></li>
+                <li><a href="../../../../es/verification/index.html">Verificación <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+      <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+      <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+      <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+      <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+      <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/suprablock/theory/loads-seismic.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/suprablock/theory/loads-seismic.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock en GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Principal (móvil)">
+    <span class="label fam-key fam-materials">Materiales</span>
+    <a href="../../../../es/products/data.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label fam-key fam-limit-equilibrium">Equilibrio límite</span>
+    <a href="../../../../es/products/slip2d.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label fam-key fam-finite-elements">Elementos finitos</span>
+    <a href="../../../../es/products/fem2d.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.179</small></a>
+    <span class="label fam-key fam-blocks">Cuñas y bloques</span>
+    <a href="../../../../es/products/suprablock.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="28" height="28">OGR SupraBlock<small>0.1.0</small></a>
+    <a href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>En desarrollo</small></a>
+    <span class="label">Recursos</span>
+    <a href="../../../../es/products/index.html" data-nav="products">Todos los productos</a>
+    <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+    <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+    <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+    <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+    <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+    <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/suprablock/theory/loads-seismic.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/suprablock/theory/loads-seismic.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Buscar en la documentación  /" aria-label="Buscar en la documentación" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programas"><a href="../../../../es/docs/data/index.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../../es/docs/slip2d/index.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><span class="soon" title="En preparación"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>En preparación</small></span><a href="../../../../es/docs/suprablock/index.html" aria-current="true"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>0.1.0</small></a><a href="../../../../es/docs/infrablock/index.html"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
+<nav class="doc-nav" aria-label="Documentación">
+<a class="home" href="../../../../es/docs/suprablock/index.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"> OGR SupraBlock</a>
+<span class="prog-links"><a href="../../../../es/download/index.html#suprablock">Descargar</a><a href="https://github.com/samuelsl27/OGR-SupraBlock" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span>
+<details open><summary>1 · Primeros pasos</summary><ul>
+<li><a href="../../../../es/docs/suprablock/getting-started/installation.html"><span class="n">1.1</span><span>Instalación</span></a></li>
+<li><a href="../../../../es/docs/suprablock/getting-started/quick-start.html"><span class="n">1.2</span><span>Inicio rápido</span></a></li>
+<li><a href="../../../../es/docs/suprablock/getting-started/interface.html"><span class="n">1.3</span><span>La interfaz</span></a></li>
+</ul></details>
+<details open><summary>2 · Guía de usuario</summary><ul>
+<li><a href="../../../../es/docs/suprablock/user-guide/project-settings.html"><span class="n">2.1</span><span>Ajustes del proyecto</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/slope.html"><span class="n">2.2</span><span>El talud</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/joints.html"><span class="n">2.3</span><span>Juntas</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/water.html"><span class="n">2.4</span><span>Agua</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/loading.html"><span class="n">2.5</span><span>Cargas y sismo</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/support.html"><span class="n">2.6</span><span>Sostenimiento</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/results.html"><span class="n">2.7</span><span>Resultados, tablas y proyección estereográfica</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/sensitivity.html"><span class="n">2.8</span><span>Análisis de sensibilidad</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/probabilistic.html"><span class="n">2.9</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/persistence-bench.html"><span class="n">2.10</span><span>Persistencia y diseño de bancos</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/filters-scaling.html"><span class="n">2.11</span><span>Filtro de modos, tamaño mínimo y escalado</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/report-export.html"><span class="n">2.12</span><span>Informe, exportación y cálculo por lotes</span></a></li>
+</ul></details>
+<details open><summary>3 · Manual de teoría</summary><ul>
+<li><a href="../../../../es/docs/suprablock/theory/stereographic-projection.html"><span class="n">3.1</span><span>Proyección estereográfica</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/kinematic-analysis.html"><span class="n">3.2</span><span>Análisis cinemático</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/block-geometry.html"><span class="n">3.3</span><span>Geometría de cuñas y bloques</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/rigid-block-equilibrium.html"><span class="n">3.4</span><span>Equilibrio de bloque rígido</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/planar-failure.html"><span class="n">3.5</span><span>Rotura plana</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/block-toppling.html"><span class="n">3.6</span><span>Vuelco de bloques</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/flexural-toppling.html"><span class="n">3.7</span><span>Vuelco con flexión</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/joint-strength.html"><span class="n">3.8</span><span>Resistencia al corte de las juntas</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/water.html"><span class="n">3.9</span><span>Fuerzas del agua</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/loads-seismic.html" aria-current="page"><span class="n">3.10</span><span>Cargas exteriores y sismo</span></a><ol class="subs"><li><a href="#pressures"><span class="n">3.10.1</span><span>Presiones sobre las caras</span></a></li><li><a href="#active-passive"><span class="n">3.10.2</span><span>Fuerzas activas y pasivas</span></a></li><li><a href="#point-loads"><span class="n">3.10.3</span><span>Cargas puntuales</span></a></li><li><a href="#seismic"><span class="n">3.10.4</span><span>Carga sísmica pseudoestática</span></a></li><li><a href="#favourable"><span class="n">3.10.5</span><span>Cargas favorables y coeficientes parciales</span></a></li><li><a href="#toppling"><span class="n">3.10.6</span><span>Cargas sobre las columnas de vuelco</span></a></li><li><a href="#example"><span class="n">3.10.7</span><span>Ejemplo: una cuña de Priest con una torre</span></a></li><li><a href="#references"><span class="n">3.10.8</span><span>Referencias</span></a></li></ol></li>
+<li><a href="../../../../es/docs/suprablock/theory/rock-support.html"><span class="n">3.11</span><span>Sostenimiento</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/partial-factors.html"><span class="n">3.12</span><span>Factor de seguridad de diseño y coeficientes parciales</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/sensitivity.html"><span class="n">3.13</span><span>Análisis de sensibilidad</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/probabilistic.html"><span class="n">3.14</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/persistence-bench.html"><span class="n">3.15</span><span>Persistencia y diseño de bancos</span></a></li>
+</ul></details>
+<details open><summary>4 · Verificación</summary><ul>
+<li><a href="../../../../es/docs/suprablock/verification/methodology.html"><span class="n">4.1</span><span>Cómo se verifica OGR SupraBlock</span></a></li>
+<li><a href="../../../../es/docs/suprablock/verification/wedge-cases.html"><span class="n">4.2</span><span>Rotura en cuña: casos publicados</span></a></li>
+<li><a href="../../../../es/docs/suprablock/verification/planar-cases.html"><span class="n">4.3</span><span>Rotura plana: casos publicados</span></a></li>
+<li><a href="../../../../es/docs/suprablock/verification/toppling-cases.html"><span class="n">4.4</span><span>Vuelco: casos publicados</span></a></li>
+<li><a href="../../../../es/docs/suprablock/verification/other-analyses.html"><span class="n">4.5</span><span>Agua, cargas, sostenimiento y los demás análisis</span></a></li>
+<li><a href="../../../../es/docs/suprablock/verification/known-limitations.html"><span class="n">4.6</span><span>Limitaciones conocidas y hallazgos abiertos</span></a></li>
+</ul></details>
+<details open><summary>5 · Referencia</summary><ul>
+<li><a href="../../../../es/docs/suprablock/reference/mcp.html"><span class="n">5.1</span><span>Servidor MCP</span></a></li>
+<li><a href="../../../../es/docs/suprablock/reference/python-api.html"><span class="n">5.2</span><span>API de Python</span></a></li>
+<li><a href="../../../../es/docs/suprablock/reference/batch.html"><span class="n">5.3</span><span>Cálculo por lotes</span></a></li>
+<li><a href="../../../../es/docs/suprablock/reference/file-format.html"><span class="n">5.4</span><span>El archivo de proyecto .ogrsb</span></a></li>
+<li><a href="../../../../es/docs/suprablock/reference/notation.html"><span class="n">5.5</span><span>Notación</span></a></li>
+<li><a href="../../../../es/docs/suprablock/reference/bibliography.html"><span class="n">5.6</span><span>Bibliografía</span></a></li>
+</ul></details>
+<details open><summary>Tutoriales</summary><ul>
+<li><a class="nonum" href="../../../../es/docs/suprablock/tutorials/01-hoek-bray-wedge.html"><span>La cuña de Hoek y Bray</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/suprablock/tutorials/02-planar-sliding.html"><span>Deslizamiento plano con agua, cargas y un bulón</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/suprablock/tutorials/03-goodman-bray-toppling.html"><span>Vuelco de bloques: el primer ejemplo de Goodman y Bray</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/suprablock/tutorials/04-wedge-with-water.html"><span>Una cuña con presión de agua en sus juntas</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/suprablock/tutorials/05-probabilistic-wedge.html"><span>Análisis probabilístico de la cuña</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contenido</button>
+<nav class="crumbs label" aria-label="Ruta de navegación"><a href="../../../../es/docs/index.html">Documentación</a><span aria-hidden="true">/</span><a href="../../../../es/docs/suprablock/index.html">OGR SupraBlock</a><span aria-hidden="true">/</span><span>3 · Manual de teoría</span></nav>
+<div class="chapter label">3.10</div>
+<h1>Cargas exteriores y sismo</h1>
+<div class="meta label"><span>Válido para OGR SupraBlock <span data-v="suprablock">0.1.0</span></span><span class="meta-links"><a href="../../../../es/download/index.html#suprablock">Descargar</a><a href="https://github.com/samuelsl27/OGR-SupraBlock" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <!-- h1: External loads and seismic loading -->
+      <p class="lede">Además de su peso y del agua, un bloque puede soportar la presión de una estructura o de un relleno sobre la cara del talud o la cara superior, cargas concentradas como las de una torre o una grúa, y la inercia de un sismo. OGR SupraBlock aplica los tres tipos de carga a todas las roturas. En las cuñas y los bloques planos, cada carga se convierte en una fuerza, activa o pasiva, que pasa por el centro de gravedad; en el vuelco, en una fuerza con su punto de aplicación en la sección de cada columna.</p>
+
+      <h2 id="pressures"><span class="secnum">3.10.1</span><span class="ht">Presiones sobre las caras</span><a class="anchor" href="#pressures" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Se puede aplicar una presión <span class="m" data-tex="p"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span><!--/k--></span> a la cara del talud, a la cara superior o a las dos, cada una con su propio valor y su dirección (<span class="ui">Loading → Pressure…</span>). Sobre un bloque da la fuerza</p>
+      <div class="eq" id="eq-pressure-force" data-tex="\mathbf F_p = \gamma_F\,p\,A_{\text{cara}}\,\hat{\mathbf d}" data-n="3.10.1"><!--k--><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi mathvariant="bold">F</mi><mi>p</mi></msub><mo>=</mo><msub><mi>γ</mi><mi>F</mi></msub><mtext> </mtext><mi>p</mi><mtext> </mtext><msub><mi>A</mi><mtext>cara</mtext></msub><mtext> </mtext><mover accent="true"><mi mathvariant="bold">d</mi><mo>^</mo></mover></mrow><annotation encoding="application/x-tex">\mathbf F_p = \gamma_F\,p\,A_{\text{cara}}\,\hat{\mathbf d}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.9722em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathbf">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">p</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.1523em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0556em;">γ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0556em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.1389em;">F</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">A</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">cara</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord katex-accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.9579em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathbf">d</span></span><span style="top:-3.2634em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.25em;"><span class="mord">^</span></span></span></span></span></span></span></span></span></span></span><!--/k--></div>
+      <p>donde <span class="m" data-tex="A_{\text{cara}}"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mtext>cara</mtext></msub></mrow><annotation encoding="application/x-tex">A_{\text{cara}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">A</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">cara</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span> es el área de esa cara del bloque (nula en un bloque que no llega a ella), <span class="m" data-tex="\hat{\mathbf d}"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi mathvariant="bold">d</mi><mo>^</mo></mover></mrow><annotation encoding="application/x-tex">\hat{\mathbf d}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.9579em;"></span><span class="mord katex-accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.9579em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathbf">d</span></span><span style="top:-3.2634em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.25em;"><span class="mord">^</span></span></span></span></span></span></span></span></span></span><!--/k--></span> la dirección de la carga y <span class="m" data-tex="\gamma_F"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>γ</mi><mi>F</mi></msub></mrow><annotation encoding="application/x-tex">\gamma_F</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0556em;">γ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0556em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.1389em;">F</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span> su coeficiente parcial cuando hay una norma de diseño activa. La dirección es la normal a la cara hacia el interior de la roca, que es la que toma una carga nueva, o una dirección e inmersión, con la inmersión positiva hacia abajo. Toda la fuerza se sitúa en el centro de gravedad, como todas las fuerzas del método de bloque rígido <a class="cite" href="../reference/bibliography.html#hoek1981">(Hoek y Bray, 1981</a>; <a class="cite" href="../reference/bibliography.html#wyllie2004">Wyllie y Mah, 2004)</a>.</p>
+
+      <figure class="fig shot-fig" id="fig-pressure-dialog">
+        <div class="art"><img src="../../../../assets/img/shots/sb-dialogo-cargas-de-presion.webp" alt="El diálogo Pressure Loads: para la cara del talud y para la cara superior, una casilla para aplicar la presión, su valor, su orientación (normal a la cara o por dirección e inmersión), su modelo (activa o pasiva) y su clase para una norma de diseño" loading="lazy" width="798" height="516"></div>
+        <figcaption><span class="fignum">Figura 3.10.1</span> El diálogo <span class="ui">Pressure Loads</span>: una presión para cada cara libre.</figcaption>
+      </figure>
+
+      <h2 id="active-passive"><span class="secnum">3.10.2</span><span class="ht">Fuerzas activas y pasivas</span><a class="anchor" href="#active-passive" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Una presión es activa o pasiva. Una fuerza <b>activa</b> existe antes de que el bloque se mueva: una estructura apoyada en el talud, un anclaje tesado. Se suma a la fuerza activa <span class="m" data-tex="\mathbf A"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold">A</mi></mrow><annotation encoding="application/x-tex">\mathbf A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6861em;"></span><span class="mord mathbf">A</span></span></span></span><!--/k--></span> del bloque, de modo que cambia la dirección en la que se movería el bloque y las fuerzas normales sobre sus caras, y el factor de seguridad es el de la <a class="xref" href="rigid-block-equilibrium.html#eq-fs">Ec. (3.4.5)</a>. Una fuerza <b>pasiva</b> solo se desarrolla cuando el bloque empieza a moverse, como la reacción de un contrafuerte o de un bulón sin tesar. No cambia el modo en que se movería el bloque; se suma al lado resistente, directamente y a través de las fuerzas normales que crea (<a class="xref" href="rigid-block-equilibrium.html#eq-fs-supported">Ec. (3.4.6)</a>):</p>
+      <div class="eq" id="eq-passive" data-tex="F = \frac{-\mathbf P\cdot\hat s + \sum_i\left(J_i(\mathbf A + \mathbf P) + T_i\right)}{\mathbf A\cdot\hat s}" data-n="3.10.2"><!--k--><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>F</mi><mo>=</mo><mfrac><mrow><mo>−</mo><mi mathvariant="bold">P</mi><mo>⋅</mo><mover accent="true"><mi>s</mi><mo>^</mo></mover><mo>+</mo><munder><mo>∑</mo><mi>i</mi></munder><mrow><mo fence="true">(</mo><msub><mi>J</mi><mi>i</mi></msub><mo stretchy="false">(</mo><mi mathvariant="bold">A</mi><mo>+</mo><mi mathvariant="bold">P</mi><mo stretchy="false">)</mo><mo>+</mo><msub><mi>T</mi><mi>i</mi></msub><mo fence="true">)</mo></mrow></mrow><mrow><mi mathvariant="bold">A</mi><mo>⋅</mo><mover accent="true"><mi>s</mi><mo>^</mo></mover></mrow></mfrac></mrow><annotation encoding="application/x-tex">F = \frac{-\mathbf P\cdot\hat s + \sum_i\left(J_i(\mathbf A + \mathbf P) + T_i\right)}{\mathbf A\cdot\hat s}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.1257em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.4397em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathbf">A</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord katex-accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">s</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1944em;"><span class="mord">^</span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.6897em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">−</span><span class="mord mathbf">P</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord katex-accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">s</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1944em;"><span class="mord">^</span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.162em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2997em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0962em;">J</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0962em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathbf">A</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathbf">P</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;">)</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span><!--/k--></div>
+      <p>Los dos modelos dan factores distintos para la misma fuerza: una fuerza activa que sujeta el bloque reduce la fuerza desestabilizadora del denominador, mientras que una pasiva se suma al numerador. Las cargas puntuales y la fuerza sísmica son siempre activas.</p>
+
+      <h2 id="point-loads"><span class="secnum">3.10.3</span><span class="ht">Cargas puntuales</span><a class="anchor" href="#point-loads" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Una carga puntual de módulo <span class="m" data-tex="Q"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi></mrow><annotation encoding="application/x-tex">Q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span></span></span></span><!--/k--></span> sobre la cara del talud o la cara superior suma <span class="m" data-tex="\gamma_F Q\,\hat{\mathbf d}"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>γ</mi><mi>F</mi></msub><mi>Q</mi><mtext> </mtext><mover accent="true"><mi mathvariant="bold">d</mi><mo>^</mo></mover></mrow><annotation encoding="application/x-tex">\gamma_F Q\,\hat{\mathbf d}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.1523em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0556em;">γ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0556em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.1389em;">F</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathnormal">Q</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord katex-accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.9579em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathbf">d</span></span><span style="top:-3.2634em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.25em;"><span class="mord">^</span></span></span></span></span></span></span></span></span></span><!--/k--></span> a cada cuña o bloque plano que tiene esa cara (<span class="ui">Loading → Point Loads…</span>). Su posición, una altura por debajo de la coronación en la cara del talud o una distancia por detrás de ella en la cara superior, no interviene en una cuña ni en un bloque plano, cuyas fuerzas actúan todas en el centro de gravedad; solo importa en el vuelco, como se ve más abajo. Una carga puntual con la misma dirección y el mismo módulo que un bulón activo tiene el mismo efecto.</p>
+
+      <section class="impl-code" aria-label="Cómo está implementado: las cargas sobre un lote de bloques" data-prog="suprablock" data-path="ogr_suprablock/core/loads/blocks.py" data-symbol="loads_on_blocks" data-sha="4a5d52c2781c" data-lines="113-127" data-from="active, passive = zero.copy(), zero.copy()" data-to="return BlockLoads(active + points + seismic, passive, active, points, seismic)">
+        <header class="ic-head"><span class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>Cómo está implementado</span><span class="label ic-ver">OGR SupraBlock v0.1.0</span></header>
+        <div class="ic-body">
+          <div class="ic-step">
+            <span class="label">El algoritmo</span>
+            <ol>
+              <li>Cada presión se multiplica por su coeficiente parcial, por el área de su cara en cada bloque y por su dirección, y va a la fuerza activa o a la pasiva según su modelo.</li>
+              <li>Cada carga puntual actúa sobre los bloques que tienen su cara.</li>
+              <li>La fuerza sísmica es el peso de cálculo de cada bloque por la aceleración sísmica de cálculo.</li>
+              <li>Las presiones activas, las cargas puntuales y la fuerza sísmica se suman en la fuerza activa.</li>
+            </ol>
+          </div>
+<div class="ic-src">
+<div class="ic-file"><b>ogr_suprablock/core/loads/blocks.py</b><span>líneas 113–127</span></div>
+<pre><code><span class="n">113</span>    active, passive = zero.copy(), zero.copy()
+<span class="n">114</span>    <span class="k">for</span> face, pressure <span class="k">in</span> loads.pressures():
+<span class="n">115</span>        force = (pressure.pressure * load_factor(pressure.action, pressure.effect, standard)) * \
+<span class="n">116</span>            area_of(face)[:, <span class="k">None</span>] * load_direction(pressure, face, geometry)[<span class="k">None</span>, :]
+<span class="n">117</span>        <span class="k">if</span> pressure.model == PASSIVE:
+<span class="n">118</span>            passive += force
+<span class="n">119</span>        <span class="k">else</span>:
+<span class="n">120</span>            active += force
+<span class="n">121</span>    points = zero.copy()
+<span class="n">122</span>    <span class="k">for</span> load <span class="k">in</span> loads.point_loads:
+<span class="n">123</span>        on = area_of(load.face) &gt; <span class="p">0.0</span>
+<span class="n">124</span>        points[on] += load.magnitude * load_factor(load.action, load.effect, standard) * \
+<span class="n">125</span>            load_direction(load, load.face, geometry)
+<span class="n">126</span>    seismic = np.asarray(weight, dtype=float).reshape(n)[:, <span class="k">None</span>] * seismic_acceleration(loads, facing, standard)[<span class="k">None</span>, :]
+<span class="n">127</span>    <span class="k">return</span> BlockLoads(active + points + seismic, passive, active, points, seismic)</code></pre>
+</div>
+</div>
+<footer class="ic-foot"><a href="https://github.com/samuelsl27/OGR-SupraBlock/blob/4a5d52c2781ceb7fe34dd330324124ce06f28000/ogr_suprablock/core/loads/blocks.py#L113-L127" target="_blank" rel="noopener">Ver las líneas 113–127 en GitHub (v0.1.0) ↗</a><span>Fijado en la etiqueta v0.1.0 (commit 4a5d52c).</span></footer>
+
+      </section>
+
+      <h2 id="seismic"><span class="secnum">3.10.4</span><span class="ht">Carga sísmica pseudoestática</span><a class="anchor" href="#seismic" aria-label="Enlace a esta sección">#</a></h2>
+      <p>El método pseudoestático sustituye la inercia del bloque durante un sismo por una fuerza constante, una fracción <span class="m" data-tex="k"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span><!--/k--></span> de su peso <a class="cite" href="../reference/bibliography.html#hoek1981">(Hoek y Bray, 1981)</a>:</p>
+      <div class="eq" id="eq-seismic" data-tex="\mathbf F_s = W\left(k_h\,\hat{\mathbf f} - k_v\,\hat{\mathbf z}\right)" data-n="3.10.3"><!--k--><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi mathvariant="bold">F</mi><mi>s</mi></msub><mo>=</mo><mi>W</mi><mrow><mo fence="true">(</mo><msub><mi>k</mi><mi>h</mi></msub><mtext> </mtext><mover accent="true"><mi mathvariant="bold">f</mi><mo>^</mo></mover><mo>−</mo><msub><mi>k</mi><mi>v</mi></msub><mtext> </mtext><mover accent="true"><mi mathvariant="bold">z</mi><mo>^</mo></mover><mo fence="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathbf F_s = W\left(k_h\,\hat{\mathbf f} - k_v\,\hat{\mathbf z}\right)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8361em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbf">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">s</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.8em;vertical-align:-0.65em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size2">(</span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0315em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">h</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord katex-accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.9579em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathbf" style="margin-right:0.109em;">f</span></span><span style="top:-3.2634em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.25em;"><span class="mord">^</span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0315em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">v</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord katex-accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7079em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathbf">z</span></span><span style="top:-3.0134em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.25em;"><span class="mord">^</span></span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size2">)</span></span></span></span></span></span></span><!--/k--></div>
+      <p><span class="ui">Loading → Seismic…</span> ofrece tres formas de fijar su dirección. Con <i>dirección del talud</i>, el coeficiente horizontal <span class="m" data-tex="k_h"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mi>h</mi></msub></mrow><annotation encoding="application/x-tex">k_h</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0315em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">h</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span> actúa en horizontal según <span class="m" data-tex="\hat{\mathbf f}"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi mathvariant="bold">f</mi><mo>^</mo></mover></mrow><annotation encoding="application/x-tex">\hat{\mathbf f}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.9579em;"></span><span class="mord katex-accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.9579em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathbf" style="margin-right:0.109em;">f</span></span><span style="top:-3.2634em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.25em;"><span class="mord">^</span></span></span></span></span></span></span></span></span></span><!--/k--></span>, hacia donde mira el talud, saliendo de la roca, y el coeficiente vertical <span class="m" data-tex="k_v"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mi>v</mi></msub></mrow><annotation encoding="application/x-tex">k_v</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0315em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">v</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span> actúa hacia abajo; un coeficiente negativo actúa en sentido contrario. Con <i>dirección e inmersión</i> o con un <i>vector</i>, un único coeficiente actúa según la dirección dada. <span class="m" data-tex="W"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi></mrow><annotation encoding="application/x-tex">W</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span></span></span></span><!--/k--></span> es el peso de cálculo que usa el equilibrio, gunita incluida, y al coeficiente se le aplica el coeficiente parcial de la acción sísmica de la norma de diseño. Para un bloque plano y un coeficiente horizontal, la ecuación clásica es la <a class="xref" href="planar-failure.html#eq-planar-fs-seismic">Ec. (3.5.7)</a>.</p>
+      <p>El método sirve de criba. Un factor de seguridad mayor que uno con <span class="m" data-tex="k"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span><!--/k--></span> significa que el bloque no empieza a deslizar bajo una aceleración constante <span class="m" data-tex="kg"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mi>g</mi></mrow><annotation encoding="application/x-tex">kg</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span></span></span></span><!--/k--></span>; no dice nada de cuánto se desplaza con un registro real. La elección de <span class="m" data-tex="k"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span><!--/k--></span>, que suele ser una fracción de la aceleración máxima del terreno, corresponde al ingeniero y a la normativa aplicable <a class="cite" href="../reference/bibliography.html#wyllie2004">(Wyllie y Mah, 2004, cap. 6)</a>.</p>
+
+      <figure class="fig shot-fig" id="fig-seismic-dialog">
+        <div class="art"><img src="../../../../assets/img/shots/sb-dialogo-sismo.webp" alt="El diálogo Seismic Loading: la forma de dar la dirección (dirección del talud, dirección e inmersión, vector) y los coeficientes sísmicos horizontal y vertical" loading="lazy" width="720" height="480"></div>
+        <figcaption><span class="fignum">Figura 3.10.2</span> El diálogo <span class="ui">Seismic Loading</span> con la dirección del talud: coeficientes horizontal y vertical.</figcaption>
+      </figure>
+
+      <section class="impl-code" aria-label="Cómo está implementado: la aceleración sísmica" data-prog="suprablock" data-path="ogr_suprablock/core/loads/model.py" data-symbol="Seismic.acceleration" data-sha="4a5d52c2781c" data-lines="112-122" data-trim-doc="1">
+        <header class="ic-head"><span class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>Cómo está implementado</span><span class="label ic-ver">OGR SupraBlock v0.1.0</span></header>
+        <div class="ic-body">
+          <div class="ic-step">
+            <span class="label">Forma discreta</span>
+            <div class="eq" data-tex="\mathbf a = k_h\,\hat{\mathbf f} + k_v\,(0, 0, -1)" data-n="3.10.4"><!--k--><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="bold">a</mi><mo>=</mo><msub><mi>k</mi><mi>h</mi></msub><mtext> </mtext><mover accent="true"><mi mathvariant="bold">f</mi><mo>^</mo></mover><mo>+</mo><msub><mi>k</mi><mi>v</mi></msub><mtext> </mtext><mo stretchy="false">(</mo><mn>0</mn><mo separator="true">,</mo><mn>0</mn><mo separator="true">,</mo><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\mathbf a = k_h\,\hat{\mathbf f} + k_v\,(0, 0, -1)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4444em;"></span><span class="mord mathbf">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.1079em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0315em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">h</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord katex-accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.9579em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathbf" style="margin-right:0.109em;">f</span></span><span style="top:-3.2634em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.25em;"><span class="mord">^</span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0315em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">v</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">(</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">−</span><span class="mord">1</span><span class="mclose">)</span></span></span></span></span><!--/k--></div>
+            <p class="mb-0">La fuerza sísmica por unidad de peso, en componentes este, norte y arriba. Con dirección e inmersión o con un vector, es el coeficiente por la dirección unitaria. Un vector nulo significa que no hay carga sísmica.</p>
+          </div>
+<div class="ic-src">
+<div class="ic-file"><b>ogr_suprablock/core/loads/model.py</b><span>líneas 112–122</span></div>
+<pre><code><span class="n">112</span>    <span class="k">def</span> <span class="f">acceleration</span>(<span class="k">self</span>, facing) -&gt; np.ndarray:
+<span class="n">113</span>        <span class="c">"""The seismic force per unit weight, a vector (east, north, up) without unit: F = W · this. ``facing``: the ..."""</span>
+<span class="n">115</span>
+<span class="n">116</span>        <span class="k">if</span> <span class="k">self</span>.direction == SLOPE:
+<span class="n">117</span>            <span class="k">return</span> <span class="k">self</span>.horizontal * np.asarray(facing, dtype=float) + <span class="k">self</span>.vertical * np.array([<span class="p">0.0</span>, <span class="p">0.0</span>, -<span class="p">1.0</span>])
+<span class="n">118</span>        <span class="k">if</span> <span class="k">self</span>.direction == TREND_PLUNGE:
+<span class="n">119</span>            <span class="k">return</span> <span class="k">self</span>.coefficient * direction(<span class="k">self</span>.trend, <span class="k">self</span>.plunge)
+<span class="n">120</span>        vector = np.asarray(<span class="k">self</span>.vector, dtype=float)
+<span class="n">121</span>        size = float(np.linalg.norm(vector))
+<span class="n">122</span>        <span class="k">return</span> <span class="k">self</span>.coefficient * vector / size <span class="k">if</span> size &gt; <span class="p">0.0</span> <span class="k">else</span> np.zeros(<span class="p">3</span>)</code></pre>
+</div>
+</div>
+<footer class="ic-foot"><a href="https://github.com/samuelsl27/OGR-SupraBlock/blob/4a5d52c2781ceb7fe34dd330324124ce06f28000/ogr_suprablock/core/loads/model.py#L112-L122" target="_blank" rel="noopener">Ver las líneas 112–122 en GitHub (v0.1.0) ↗</a><span>Fijado en la etiqueta v0.1.0 (commit 4a5d52c). Aquí el docstring va abreviado.</span></footer>
+
+      </section>
+
+      <div class="impl">
+        <span class="label">En OGR SupraBlock</span>
+        <p>La rutina de equilibrio de OGR CoreBlock también puede aplicar la fuerza sísmica en la dirección en la que se movería el bloque sin ella, una opción habitual en las cuñas. OGR SupraBlock no la usa: su fuerza sísmica tiene siempre la dirección fijada en el diálogo y llega al equilibrio como parte de la fuerza activa.</p>
+        <span class="src">Código: <a href="https://github.com/samuelsl27/OGR-CoreBlock/blob/8cbd52cb64893bc7b2c56cb4d70f687e57bcc423/ogr_coreblock/mechanics/equilibrium.py#L88-L111" target="_blank" rel="noopener">ogr_coreblock/mechanics/equilibrium.py</a> (<code>_active_force</code>)</span>
+      </div>
+
+      <h2 id="favourable"><span class="secnum">3.10.5</span><span class="ht">Cargas favorables y coeficientes parciales</span><a class="anchor" href="#favourable" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Después del cálculo, cada bloque enumera lo que lo empuja en contra de su movimiento: una carga cuya fuerza tiene una componente negativa en la dirección de deslizamiento, el agua embalsada, la cohesión, los bulones pasivos y la gunita. Con una norma de diseño, cada presión y cada carga puntual tienen además una clase, permanente o variable, y un efecto, desfavorable, favorable o neutro, que determinan su coeficiente parcial (UNE-EN 1997-1, tabla A.3). Una carga variable favorable tiene coeficiente nulo y desaparece del cálculo; el programa avisa de cada carga que anula. Los valores de los coeficientes se recogen en la <a class="xref" href="partial-factors.html">Sección 3.12</a>.</p>
+
+      <section class="impl-code" aria-label="Cómo está implementado: si una fuerza es favorable" data-prog="suprablock" data-path="ogr_suprablock/core/loads/blocks.py" data-symbol="favours" data-sha="4a5d52c2781c" data-lines="130-142" data-trim-doc="1">
+        <header class="ic-head"><span class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>Cómo está implementado</span><span class="label ic-ver">OGR SupraBlock v0.1.0</span></header>
+        <div class="ic-body">
+          <div class="ic-step">
+            <span class="label">El algoritmo</span>
+            <p class="mb-0">La dirección del movimiento, dada por su dirección e inmersión, se convierte en un vector unitario; una fuerza es favorable cuando su componente según ese vector es negativa más allá de una tolerancia relativa de 10<sup>−9</sup>.</p>
+          </div>
+<div class="ic-src">
+<div class="ic-file"><b>ogr_suprablock/core/loads/blocks.py</b><span>líneas 130–142</span></div>
+<pre><code><span class="n">130</span><span class="k">def</span> <span class="f">favours</span>(force, trend: float, plunge: float) -&gt; bool:
+<span class="n">131</span>    <span class="c">"""Whether ``force`` (kN, 3) pushes against the movement of a block whose direction of movement is (``trend``, ..."""</span>
+<span class="n">133</span>
+<span class="n">134</span>    <span class="k">import</span> math
+<span class="n">135</span>
+<span class="n">136</span>    force = np.asarray(force, dtype=float)
+<span class="n">137</span>    size = float(np.linalg.norm(force))
+<span class="n">138</span>    <span class="k">if</span> <span class="k">not</span> (math.isfinite(trend) <span class="k">and</span> math.isfinite(plunge)) <span class="k">or</span> size == <span class="p">0.0</span>:
+<span class="n">139</span>        <span class="k">return</span> <span class="k">False</span>
+<span class="n">140</span>    t, p = math.radians(trend), math.radians(plunge)
+<span class="n">141</span>    movement = np.array([math.sin(t) * math.cos(p), math.cos(t) * math.cos(p), -math.sin(p)])
+<span class="n">142</span>    <span class="k">return</span> float(force @ movement) &lt; -<span class="p">1e-9</span> * size</code></pre>
+</div>
+</div>
+<footer class="ic-foot"><a href="https://github.com/samuelsl27/OGR-SupraBlock/blob/4a5d52c2781ceb7fe34dd330324124ce06f28000/ogr_suprablock/core/loads/blocks.py#L130-L142" target="_blank" rel="noopener">Ver las líneas 130–142 en GitHub (v0.1.0) ↗</a><span>Fijado en la etiqueta v0.1.0 (commit 4a5d52c). Aquí el docstring va abreviado.</span></footer>
+
+      </section>
+
+      <h2 id="toppling"><span class="secnum">3.10.6</span><span class="ht">Cargas sobre las columnas de vuelco</span><a class="anchor" href="#toppling" aria-label="Enlace a esta sección">#</a></h2>
+      <p>En el vuelco, cada fuerza es una fuerza exterior de un bloque, con su punto de aplicación en la sección, así que todas las cargas actúan como fuerzas activas y entran en el equilibrio de momentos de la <a class="xref" href="block-toppling.html#eq-toppling-general">Ec. (3.6.5)</a>. Solo cuentan las componentes contenidas en el plano de la sección, por metro de talud.</p>
+      <ul>
+        <li>Una <b>presión</b> actúa sobre lo alto de los bloques: cada bloque recibe <span class="m" data-tex="p"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span><!--/k--></span> por la parte de su anchura que queda bajo la cara cargada, en el centro de esa parte. El bloque que contiene la coronación se divide en dos mitades, la delantera bajo la cara del talud y la trasera bajo la cara superior.</li>
+        <li>Una <b>carga puntual</b> de <span class="m" data-tex="Q"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi></mrow><annotation encoding="application/x-tex">Q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span></span></span></span><!--/k--></span> kN equivale a <span class="m" data-tex="Q/L"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mi mathvariant="normal">/</mi><mi>L</mi></mrow><annotation encoding="application/x-tex">Q/L</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">Q</span><span class="mord">/</span><span class="mord mathnormal">L</span></span></span></span><!--/k--></span> kN por metro, siendo <span class="m" data-tex="L"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi></mrow><annotation encoding="application/x-tex">L</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span></span></span></span><!--/k--></span> la longitud del talud (25 m si es automática). Actúa sobre el perfil escalonado de los bloques: en la cara del talud, en el primer punto del perfil que encuentra una línea horizontal trazada a su altura; en la cara superior, en el primer punto que encuentra una línea vertical. Una carga puntual que cae por debajo del pie, fuera del perfil o sobre la roca de un escalón se deja fuera, y el resultado lo indica.</li>
+        <li>La <b>fuerza sísmica</b> actúa en el centro de cada bloque y vale <span class="m" data-tex="kW"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mi>W</mi></mrow><annotation encoding="application/x-tex">kW</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span></span></span></span><!--/k--></span>, con su peso de cálculo.</li>
+      </ul>
+      <p>Una carga es favorable a un bloque de vuelco cuando su momento respecto al punto de giro del bloque se opone al vuelco.</p>
+
+      <section class="impl-code" aria-label="Cómo está implementado: las presiones sobre los bloques de vuelco" data-prog="suprablock" data-path="ogr_suprablock/core/loads/toppling.py" data-symbol="toppling_loads" data-sha="4a5d52c2781c" data-lines="104-113" data-from="# the pressures on the tops (RF-6)" data-to="forces[i].append(LoadForce(">
+        <header class="ic-head"><span class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>Cómo está implementado</span><span class="label ic-ver">OGR SupraBlock v0.1.0</span></header>
+        <div class="ic-body">
+          <div class="ic-step">
+            <span class="label">El algoritmo</span>
+            <ol>
+              <li>La presión de cálculo y su dirección proyectada en la sección se calculan una sola vez.</li>
+              <li>Para cada bloque se busca la parte de su anchura que queda bajo la cara cargada; el bloque de la coronación se corta por la mitad.</li>
+              <li>La fuerza se aplica en el centro de esa parte, en lo alto del bloque.</li>
+            </ol>
+          </div>
+<div class="ic-src">
+<div class="ic-file"><b>ogr_suprablock/core/loads/toppling.py</b><span>líneas 104–113</span></div>
+<pre><code><span class="n">104</span>    <span class="c"># the pressures on the tops (RF-6)</span>
+<span class="n">105</span>    <span class="k">for</span> face, pressure <span class="k">in</span> loads.pressures():
+<span class="n">106</span>        value = pressure.pressure * load_factor(pressure.action, pressure.effect, standard)
+<span class="n">107</span>        fx, fz = _in_section(load_direction(pressure, face, geometry), back)  <span class="c"># R01-25: or normal</span>
+<span class="n">108</span>        <span class="k">for</span> i <span class="k">in</span> range(count):
+<span class="n">109</span>            cut = (i + <span class="p">0.5</span>) * dx <span class="k">if</span> i == section.crest_block <span class="k">else</span> section.crest_u
+<span class="n">110</span>            lo, hi = ((i * dx, min((i + <span class="p">1</span>) * dx, cut)) <span class="k">if</span> face == SLOPE_FACE <span class="k">else</span> (max(i * dx, cut), (i + <span class="p">1</span>) * dx))
+<span class="n">111</span>            <span class="k">if</span> hi - lo &gt; _TINY * dx:
+<span class="n">112</span>                x, z = section.to_section(<span class="p">0.5</span> * (lo + hi), section.top(i))
+<span class="n">113</span>                forces[i].append(LoadForce(<span class="s">"pressure"</span>, value * (hi - lo) * fx, value * (hi - lo) * fz, x, z))</code></pre>
+</div>
+</div>
+<footer class="ic-foot"><a href="https://github.com/samuelsl27/OGR-SupraBlock/blob/4a5d52c2781ceb7fe34dd330324124ce06f28000/ogr_suprablock/core/loads/toppling.py#L104-L113" target="_blank" rel="noopener">Ver las líneas 104–113 en GitHub (v0.1.0) ↗</a><span>Fijado en la etiqueta v0.1.0 (commit 4a5d52c).</span></footer>
+
+      </section>
+
+      <div class="note"><span class="label">Convenio</span><p>Otros programas sitúan de otra forma la presión sobre los bloques de vuelco: la reparten a partir del último bloque cuyo centro queda delante de la coronación, aunque ese bloque esté entero bajo la cara del talud, y aplican la presión de la cara superior a tres cuartos de la anchura de cada bloque. Con presiones grandes en taludes que vuelcan, los dos convenios pueden dar factores de seguridad muy distintos, así que una comparación entre programas debe empezar por comprobar dónde aplica cada uno la presión.</p></div>
+
+      <h2 id="example"><span class="secnum">3.10.7</span><span class="ht">Ejemplo: una cuña de Priest con una torre</span><a class="anchor" href="#example" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Una segunda cuña de <a class="cite" href="../reference/bibliography.html#priest1993">Priest (1993)</a> está en una cara 60/230 de 6.80 m de altura, bajo una cara superior 5/225, sobre las juntas 47/203 (<span class="m" data-tex="c = 10"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">c = 10</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">10</span></span></span></span><!--/k--></span> kPa, <span class="m" data-tex="\phi = 40°"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mo>=</mo><mn>40</mn><mi mathvariant="normal">°</mi></mrow><annotation encoding="application/x-tex">\phi = 40°</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">ϕ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord">40°</span></span></span></span><!--/k--></span>, agua 5 kPa) y 52/287 (20 kPa, 35°, 15 kPa), con <span class="m" data-tex="\gamma = 26"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo>=</mo><mn>26</mn></mrow><annotation encoding="application/x-tex">\gamma = 26</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0556em;">γ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">26</span></span></span></span><!--/k--></span> kN/m³. Una torre situada en la cara superior transmite 180 kN según 168/70. La <a class="xref" href="#tbl-priest-loads">Tabla 3.10.1</a> da lo que calcula OGR SupraBlock 0.1.0 al añadir las cargas una a una; la cuña desliza sobre las dos juntas en todos los casos y, con agua y torre, da el 1.497 publicado.</p>
+      <figure class="tbl" id="tbl-priest-loads">
+        <figcaption><span class="fignum">Tabla 3.10.1</span> La cuña con torre de Priest (1993) calculada con OGR SupraBlock 0.1.0 (peso 1175 kN).</figcaption>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>Fuerzas</th><th class="n">F</th></tr></thead>
+          <tbody>
+            <tr><td>Solo el peso</td><td class="n">2.114</td></tr>
+            <tr><td>Peso y agua</td><td class="n">1.610</td></tr>
+            <tr><td>Peso, agua y la torre, 180 kN según 168/70</td><td class="n">1.497</td></tr>
+            <tr><td>Lo mismo con un coeficiente sísmico horizontal de 0.1</td><td class="n">1.292</td></tr>
+          </tbody>
+        </table></div>
+      </figure>
+      <p>Un caso de rotura plana con carga sísmica, el talud de Sau Mau Ping, se desarrolla en la <a class="xref" href="planar-failure.html#example">Sección 3.5.7</a>.</p>
+
+      <h2 id="references"><span class="secnum">3.10.8</span><span class="ht">Referencias</span><a class="anchor" href="#references" aria-label="Enlace a esta sección">#</a></h2>
+      <ul class="refs">
+        <li><a href="../reference/bibliography.html#en1997">EN 1997-1:2004</a>. <i>Eurocode 7: Geotechnical design. Part 1: General rules</i>. CEN, Brussels.</li>
+        <li><a href="../reference/bibliography.html#hoek1981">Hoek, E. &amp; Bray, J.W. (1981)</a>. <i>Rock Slope Engineering</i>, 3rd edn. Institution of Mining and Metallurgy, London.</li>
+        <li><a href="../reference/bibliography.html#priest1993">Priest, S.D. (1993)</a>. <i>Discontinuity Analysis for Rock Engineering</i>. Chapman &amp; Hall, London.</li>
+        <li><a href="../reference/bibliography.html#wyllie2004">Wyllie, D.C. &amp; Mah, C.W. (2004)</a>. <i>Rock Slope Engineering: Civil and Mining</i>, 4th edn. Spon Press, London.</li>
+      </ul>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Páginas">
+<a class="prev" href="../../../../es/docs/suprablock/theory/water.html"><span class="label">← Anterior · 3.9</span><b>Fuerzas del agua</b></a>
+<a class="next" href="../../../../es/docs/suprablock/theory/rock-support.html"><span class="label">3.11 · Siguiente →</span><b>Sostenimiento</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/es/docs/suprablock/theory/loads-seismic.html" target="_blank" rel="noopener">Editar esta página ↗</a><a href="https://github.com/samuelsl27/OGR-SupraBlock/issues" target="_blank" rel="noopener">Informar de un problema ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="En esta página">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">En esta página</span><ul><li class="h2"><a href="#pressures">3.10.1 Presiones sobre las caras</a></li><li class="h2"><a href="#active-passive">3.10.2 Fuerzas activas y pasivas</a></li><li class="h2"><a href="#point-loads">3.10.3 Cargas puntuales</a></li><li class="h2"><a href="#seismic">3.10.4 Carga sísmica pseudoestática</a></li><li class="h2"><a href="#favourable">3.10.5 Cargas favorables y coeficientes parciales</a></li><li class="h2"><a href="#toppling">3.10.6 Cargas sobre las columnas de vuelco</a></li><li class="h2"><a href="#example">3.10.7 Ejemplo: una cuña de Priest con una torre</a></li><li class="h2"><a href="#references">3.10.8 Referencias</a></li></ul><div class="cited"><span class="label">Código citado en esta página</span><ul><li><a href="https://github.com/samuelsl27/OGR-SupraBlock/blob/4a5d52c2781ceb7fe34dd330324124ce06f28000/ogr_suprablock/core/loads/blocks.py#L113-L127" target="_blank" rel="noopener">core/loads/blocks.py</a><small>líneas 113–127 · OGR SupraBlock 4a5d52c2781ceb7fe34dd330324124ce06f28000</small></li><li><a href="https://github.com/samuelsl27/OGR-SupraBlock/blob/4a5d52c2781ceb7fe34dd330324124ce06f28000/ogr_suprablock/core/loads/model.py#L112-L122" target="_blank" rel="noopener">core/loads/model.py</a><small>líneas 112–122 · OGR SupraBlock 4a5d52c2781ceb7fe34dd330324124ce06f28000</small></li><li><a href="https://github.com/samuelsl27/OGR-SupraBlock/blob/4a5d52c2781ceb7fe34dd330324124ce06f28000/ogr_suprablock/core/loads/blocks.py#L130-L142" target="_blank" rel="noopener">core/loads/blocks.py</a><small>líneas 130–142 · OGR SupraBlock 4a5d52c2781ceb7fe34dd330324124ce06f28000</small></li><li><a href="https://github.com/samuelsl27/OGR-SupraBlock/blob/4a5d52c2781ceb7fe34dd330324124ce06f28000/ogr_suprablock/core/loads/toppling.py#L104-L113" target="_blank" rel="noopener">core/loads/toppling.py</a><small>líneas 104–113 · OGR SupraBlock 4a5d52c2781ceb7fe34dd330324124ce06f28000</small></li></ul></div><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Imprimir esta página</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Proyecto</div><div class="v">OpenGeoRock · software geotécnico de código abierto</div></div>
+      <div><div class="k">Institución</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Disponibles</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span> · SupraBlock <span data-v="suprablock">0.1.0</span></div></div>
+      <div><div class="k">Revisión</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio"><img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Programas de geotecnia de código abierto, desarrollados en la Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/suprablock/theory/loads-seismic.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/suprablock/theory/loads-seismic.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      </div>
+      <div>
+        <h5 class="fam-key fam-materials"><a href="../../../../es/products/materials.html">Materiales</a></h5>
+        <ul><li><a href="../../../../es/products/data.html">OGR Data</a></li></ul>
+        <h5 class="fam-key fam-limit-equilibrium mt-m"><a href="../../../../es/products/limit-equilibrium.html">Equilibrio límite</a></h5>
+        <ul><li><a href="../../../../es/products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5 class="fam-key fam-finite-elements"><a href="../../../../es/products/finite-elements.html">Elementos finitos</a></h5>
+        <ul><li><a href="../../../../es/products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="fam-key fam-blocks mt-m"><a href="../../../../es/products/blocks.html">Cuñas y bloques</a></h5>
+        <ul><li><a href="../../../../es/products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../../es/products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Recursos</h5>
+        <ul><li><a href="../../../../es/docs/index.html">Documentación</a></li><li><a href="../../../../es/download/index.html">Descargas</a></li><li><a href="../../../../es/ai/index.html">IA y MCP</a></li><li><a href="../../../../es/examples/index.html">Ejemplos</a></li><li><a href="../../../../es/verification/index.html">Verificación</a></li></ul>
+      </div>
+      <div>
+        <h5>Proyecto</h5>
+        <ul><li><a href="../../../../es/about/index.html">El proyecto</a></li><li><a href="../../../../es/about/index.html#cite">Cómo citar</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Correo</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · Los programas de OpenGeoRock son software libre (licencia AGPL-3.0 o posterior) y se distribuyen sin ninguna garantía.</span>
+      <span>Versiones preliminares · revisión del 2026-12-08</span>
+    </div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>

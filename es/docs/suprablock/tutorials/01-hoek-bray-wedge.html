@@ -1,0 +1,404 @@
+<!doctype html>
+<html class="no-js" lang="es" data-root="../../../../">
+<head>
+<meta charset="utf-8">
+<title>La cuña de Hoek y Bray — tutoriales de OGR SupraBlock</title>
+<meta name="description" content="Construye en OGR SupraBlock, a partir de un proyecto nuevo, la cuña de roca clásica de Hoek y Bray (1981), calcúlala y comprueba a mano su factor de seguridad de 1.751.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/es/docs/suprablock/tutorials/01-hoek-bray-wedge.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/suprablock/tutorials/01-hoek-bray-wedge.html">
+<link rel="alternate" hreflang="es" href="https://opengeorock.org/es/docs/suprablock/tutorials/01-hoek-bray-wedge.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/suprablock/tutorials/01-hoek-bray-wedge.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="La cuña de Hoek y Bray — tutoriales de OGR SupraBlock">
+<meta property="og:description" content="Construye en OGR SupraBlock, a partir de un proyecto nuevo, la cuña de roca clásica de Hoek y Bray (1981), calcúlala y comprueba a mano su factor de seguridad de 1.751.">
+<meta property="og:url" content="https://opengeorock.org/es/docs/suprablock/tutorials/01-hoek-bray-wedge.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../../assets/css/docs.css">
+<link rel="stylesheet" href="../../../../assets/vendor/katex/katex.min.css">
+<script src="../../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio">
+      <img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Productos <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Productos · siete programas en cuatro familias</span><a class="label" href="../../../../es/products/index.html">Todos los productos →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col fam-materials">
+              <a class="fam-label fam-key" href="../../../../es/products/materials.html"><b>Materiales</b></a>
+              <a class="mega-item" href="../../../../es/products/data.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Disponible · 0.1.3</span></b><span class="d">Propiedades resistentes de rocas y suelos</span></span></a>
+              <a class="mega-shot" href="../../../../es/products/data.html" tabindex="-1"><img src="../../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, ajustes de laboratorio</p>
+            </div>
+            <div class="mega-col fam-limit-equilibrium">
+              <a class="fam-label fam-key" href="../../../../es/products/limit-equilibrium.html"><b>Equilibrio límite</b></a>
+              <a class="mega-item" href="../../../../es/products/slip2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Disponible · 0.1.549</span></b><span class="d">Estabilidad de taludes en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planificado</span></b><span class="d">Superficies de rotura en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-finite-elements">
+              <a class="fam-label fam-key" href="../../../../es/products/finite-elements.html"><b>Elementos finitos</b></a>
+              <a class="mega-item" href="../../../../es/products/fem2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">En desarrollo · 0.0.179</span></b><span class="d">Tensión, deformación y túneles en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planificado</span></b><span class="d">Elementos finitos en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-blocks">
+              <a class="fam-label fam-key" href="../../../../es/products/blocks.html"><b>Cuñas y bloques</b></a>
+              <a class="mega-item" href="../../../../es/products/suprablock.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="34" height="34"><span><b>OGR SupraBlock <span class="st live">Disponible · 0.1.0</span></b><span class="d">Rotura plana, en cuña y por vuelco en taludes de roca</span></span></a>
+              <a class="mega-item" href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">En desarrollo</span></b><span class="d">Cuñas alrededor de excavaciones subterráneas</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Últimas versiones</span>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Slip2D/releases/latest" target="_blank" rel="noopener"><span><b>OGR Slip2D</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Data/releases/latest" target="_blank" rel="noopener"><span><b>OGR Data</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-SupraBlock/releases/latest" target="_blank" rel="noopener"><span><b>OGR SupraBlock</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../../es/download/index.html">Todas las descargas <span>→</span></a></li>
+                <li><a href="../../../../es/ai/index.html">IA y servidor MCP <span>→</span></a></li>
+                <li><a href="../../../../es/docs/index.html">Documentación por programa <span>→</span></a></li>
+                <li><a href="../../../../es/verification/index.html">Verificación <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+      <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+      <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+      <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+      <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+      <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/suprablock/tutorials/01-hoek-bray-wedge.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/suprablock/tutorials/01-hoek-bray-wedge.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock en GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Principal (móvil)">
+    <span class="label fam-key fam-materials">Materiales</span>
+    <a href="../../../../es/products/data.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label fam-key fam-limit-equilibrium">Equilibrio límite</span>
+    <a href="../../../../es/products/slip2d.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label fam-key fam-finite-elements">Elementos finitos</span>
+    <a href="../../../../es/products/fem2d.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.179</small></a>
+    <span class="label fam-key fam-blocks">Cuñas y bloques</span>
+    <a href="../../../../es/products/suprablock.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="28" height="28">OGR SupraBlock<small>0.1.0</small></a>
+    <a href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>En desarrollo</small></a>
+    <span class="label">Recursos</span>
+    <a href="../../../../es/products/index.html" data-nav="products">Todos los productos</a>
+    <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+    <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+    <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+    <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+    <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+    <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/suprablock/tutorials/01-hoek-bray-wedge.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/suprablock/tutorials/01-hoek-bray-wedge.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Buscar en la documentación  /" aria-label="Buscar en la documentación" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programas"><a href="../../../../es/docs/data/index.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../../es/docs/slip2d/index.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><span class="soon" title="En preparación"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>En preparación</small></span><a href="../../../../es/docs/suprablock/index.html" aria-current="true"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>0.1.0</small></a><a href="../../../../es/docs/infrablock/index.html"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
+<nav class="doc-nav" aria-label="Documentación">
+<a class="home" href="../../../../es/docs/suprablock/index.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"> OGR SupraBlock</a>
+<span class="prog-links"><a href="../../../../es/download/index.html#suprablock">Descargar</a><a href="https://github.com/samuelsl27/OGR-SupraBlock" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span>
+<details open><summary>1 · Primeros pasos</summary><ul>
+<li><a href="../../../../es/docs/suprablock/getting-started/installation.html"><span class="n">1.1</span><span>Instalación</span></a></li>
+<li><a href="../../../../es/docs/suprablock/getting-started/quick-start.html"><span class="n">1.2</span><span>Inicio rápido</span></a></li>
+<li><a href="../../../../es/docs/suprablock/getting-started/interface.html"><span class="n">1.3</span><span>La interfaz</span></a></li>
+</ul></details>
+<details open><summary>2 · Guía de usuario</summary><ul>
+<li><a href="../../../../es/docs/suprablock/user-guide/project-settings.html"><span class="n">2.1</span><span>Ajustes del proyecto</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/slope.html"><span class="n">2.2</span><span>El talud</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/joints.html"><span class="n">2.3</span><span>Juntas</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/water.html"><span class="n">2.4</span><span>Agua</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/loading.html"><span class="n">2.5</span><span>Cargas y sismo</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/support.html"><span class="n">2.6</span><span>Sostenimiento</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/results.html"><span class="n">2.7</span><span>Resultados, tablas y proyección estereográfica</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/sensitivity.html"><span class="n">2.8</span><span>Análisis de sensibilidad</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/probabilistic.html"><span class="n">2.9</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/persistence-bench.html"><span class="n">2.10</span><span>Persistencia y diseño de bancos</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/filters-scaling.html"><span class="n">2.11</span><span>Filtro de modos, tamaño mínimo y escalado</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/report-export.html"><span class="n">2.12</span><span>Informe, exportación y cálculo por lotes</span></a></li>
+</ul></details>
+<details open><summary>3 · Manual de teoría</summary><ul>
+<li><a href="../../../../es/docs/suprablock/theory/stereographic-projection.html"><span class="n">3.1</span><span>Proyección estereográfica</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/kinematic-analysis.html"><span class="n">3.2</span><span>Análisis cinemático</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/block-geometry.html"><span class="n">3.3</span><span>Geometría de cuñas y bloques</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/rigid-block-equilibrium.html"><span class="n">3.4</span><span>Equilibrio de bloque rígido</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/planar-failure.html"><span class="n">3.5</span><span>Rotura plana</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/block-toppling.html"><span class="n">3.6</span><span>Vuelco de bloques</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/flexural-toppling.html"><span class="n">3.7</span><span>Vuelco con flexión</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/joint-strength.html"><span class="n">3.8</span><span>Resistencia al corte de las juntas</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/water.html"><span class="n">3.9</span><span>Fuerzas del agua</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/loads-seismic.html"><span class="n">3.10</span><span>Cargas exteriores y sismo</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/rock-support.html"><span class="n">3.11</span><span>Sostenimiento</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/partial-factors.html"><span class="n">3.12</span><span>Factor de seguridad de diseño y coeficientes parciales</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/sensitivity.html"><span class="n">3.13</span><span>Análisis de sensibilidad</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/probabilistic.html"><span class="n">3.14</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/persistence-bench.html"><span class="n">3.15</span><span>Persistencia y diseño de bancos</span></a></li>
+</ul></details>
+<details open><summary>4 · Verificación</summary><ul>
+<li><a href="../../../../es/docs/suprablock/verification/methodology.html"><span class="n">4.1</span><span>Cómo se verifica OGR SupraBlock</span></a></li>
+<li><a href="../../../../es/docs/suprablock/verification/wedge-cases.html"><span class="n">4.2</span><span>Rotura en cuña: casos publicados</span></a></li>
+<li><a href="../../../../es/docs/suprablock/verification/planar-cases.html"><span class="n">4.3</span><span>Rotura plana: casos publicados</span></a></li>
+<li><a href="../../../../es/docs/suprablock/verification/toppling-cases.html"><span class="n">4.4</span><span>Vuelco: casos publicados</span></a></li>
+<li><a href="../../../../es/docs/suprablock/verification/other-analyses.html"><span class="n">4.5</span><span>Agua, cargas, sostenimiento y los demás análisis</span></a></li>
+<li><a href="../../../../es/docs/suprablock/verification/known-limitations.html"><span class="n">4.6</span><span>Limitaciones conocidas y hallazgos abiertos</span></a></li>
+</ul></details>
+<details open><summary>5 · Referencia</summary><ul>
+<li><a href="../../../../es/docs/suprablock/reference/mcp.html"><span class="n">5.1</span><span>Servidor MCP</span></a></li>
+<li><a href="../../../../es/docs/suprablock/reference/python-api.html"><span class="n">5.2</span><span>API de Python</span></a></li>
+<li><a href="../../../../es/docs/suprablock/reference/batch.html"><span class="n">5.3</span><span>Cálculo por lotes</span></a></li>
+<li><a href="../../../../es/docs/suprablock/reference/file-format.html"><span class="n">5.4</span><span>El archivo de proyecto .ogrsb</span></a></li>
+<li><a href="../../../../es/docs/suprablock/reference/notation.html"><span class="n">5.5</span><span>Notación</span></a></li>
+<li><a href="../../../../es/docs/suprablock/reference/bibliography.html"><span class="n">5.6</span><span>Bibliografía</span></a></li>
+</ul></details>
+<details open><summary>Tutoriales</summary><ul>
+<li><a class="nonum" href="../../../../es/docs/suprablock/tutorials/01-hoek-bray-wedge.html" aria-current="page"><span>La cuña de Hoek y Bray</span></a><ol class="subs"><li><a href="#problem"><span class="n">1</span><span>El problema</span></a></li><li><a href="#data"><span class="n">2</span><span>Datos</span></a></li><li><a href="#build"><span class="n">3</span><span>Construcción del modelo</span></a></li><li><a href="#compute"><span class="n">4</span><span>Cálculo y lectura de los resultados</span></a></li><li><a href="#check"><span class="n">5</span><span>Comprobación a mano</span></a></li><li><a href="#notes"><span class="n">6</span><span>Observaciones</span></a></li><li><a href="#references"><span class="n">7</span><span>Referencias</span></a></li></ol></li>
+<li><a class="nonum" href="../../../../es/docs/suprablock/tutorials/02-planar-sliding.html"><span>Deslizamiento plano con agua, cargas y un bulón</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/suprablock/tutorials/03-goodman-bray-toppling.html"><span>Vuelco de bloques: el primer ejemplo de Goodman y Bray</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/suprablock/tutorials/04-wedge-with-water.html"><span>Una cuña con presión de agua en sus juntas</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/suprablock/tutorials/05-probabilistic-wedge.html"><span>Análisis probabilístico de la cuña</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contenido</button>
+<nav class="crumbs label" aria-label="Ruta de navegación"><a href="../../../../es/docs/index.html">Documentación</a><span aria-hidden="true">/</span><a href="../../../../es/docs/suprablock/index.html">OGR SupraBlock</a><span aria-hidden="true">/</span><span>Tutoriales</span></nav>
+<div class="chapter label">Tutoriales</div>
+<h1>La cuña de Hoek y Bray</h1>
+<div class="meta label"><span>Válido para OGR SupraBlock <span data-v="suprablock">0.1.0</span></span><span class="meta-links"><a href="../../../../es/download/index.html#suprablock">Descargar</a><a href="https://github.com/samuelsl27/OGR-SupraBlock" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <!-- h1: The wedge of Hoek and Bray -->
+      <p class="lede">En este tutorial se construye, desde un proyecto nuevo, la cuña de roca clásica de los manuales, la de <a class="cite" href="../reference/bibliography.html#hoek1981">Hoek y Bray (1981)</a>: un talud de 33 m cortado por dos juntas que se cruzan detrás de la cara. Introducirás el talud, las dos juntas y su resistencia, calcularás y leerás el factor de seguridad de 1.751, el volumen y las fuerzas sobre cada junta. En la última sección se comprueba el resultado a mano con los números que muestra el programa.</p>
+
+      <div class="note"><span class="label">Este tutorial</span><p>Unos 15 minutos. Usa los menús <span class="ui">Analysis</span>, <span class="ui">Slope</span>, <span class="ui">Joints</span> y <span class="ui">Results</span>, y la teoría de la <a class="xref" href="../theory/block-geometry.html">Sección 3.3</a> y la <a class="xref" href="../theory/rigid-block-equilibrium.html">Sección 3.4</a>. El modelo terminado: <a href="../../../../assets/models/suprablock-tutorial-01-hoek-bray-wedge.ogrsb" download>suprablock-tutorial-01-hoek-bray-wedge.ogrsb</a> (54 KB).</p></div>
+
+      <h2 id="problem"><span class="secnum">1</span><span class="ht">El problema</span><a class="anchor" href="#problem" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Hoek y Bray usan esta cuña para desarrollar en su libro la solución general de la estabilidad de cuñas. Un talud de roca de 33 m de altura, con la cara a 65°, mira al sur-suroeste (dirección de buzamiento 185°). El terreno sobre la coronación sube suavemente, a 12°. Dos familias de juntas cortan la roca: la junta 1 buza 45° hacia 105° y la junta 2 buza 70° hacia 235°. Su línea de intersección tiene una inmersión de unos 31° hacia fuera de la cara, menor que la de la cara, así que una cuña puede deslizar a lo largo de ella. El libro da a las juntas cohesiones y ángulos de rozamiento distintos y trabaja en toneladas métricas.</p>
+      <p>Aquí el caso es seco y no tiene grieta de tracción. Con estos datos, la solución vectorial da FS = 1.751 y un volumen de 8262.8 m³. OGR SupraBlock comprueba los dos números en sus tests de validación, frente a un cálculo hecho fuera del programa, con una tolerancia de ±0.0005 en el factor de seguridad y de ±0.05 m³ en el volumen.</p>
+
+      <h2 id="data"><span class="secnum">2</span><span class="ht">Datos</span><a class="anchor" href="#data" aria-label="Enlace a esta sección">#</a></h2>
+      <figure class="tbl" id="tbl-data">
+        <figcaption><span class="fignum">Tabla 1</span> El talud y las juntas, tal como los dan Hoek y Bray (1981) en toneladas, y en SI.</figcaption>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>Dato</th><th>Valor en el libro</th><th>SI</th></tr></thead>
+          <tbody>
+            <tr><td>Cara del talud, buzamiento / dirección de buzamiento</td><td>65° / 185°</td><td>65° / 185°</td></tr>
+            <tr><td>Altura del talud</td><td class="n">33 m</td><td class="n">33 m</td></tr>
+            <tr><td>Cara superior, buzamiento / dirección de buzamiento</td><td>12° / 195°</td><td>12° / 195°</td></tr>
+            <tr><td>Peso específico de la roca</td><td class="n">2.6 t/m³</td><td class="n">25.50 kN/m³</td></tr>
+            <tr><td>Junta 1, buzamiento / dirección de buzamiento</td><td>45° / 105°</td><td>45° / 105°</td></tr>
+            <tr><td>Junta 1, cohesión y ángulo de rozamiento</td><td>2 t/m², 20°</td><td>19.61 kPa, 20°</td></tr>
+            <tr><td>Junta 2, buzamiento / dirección de buzamiento</td><td>70° / 235°</td><td>70° / 235°</td></tr>
+            <tr><td>Junta 2, cohesión y ángulo de rozamiento</td><td>5 t/m², 30°</td><td>49.03 kPa, 30°</td></tr>
+            <tr><td>Agua, grieta de tracción</td><td>no hay (caso seco)</td><td>no hay</td></tr>
+          </tbody>
+        </table></div>
+      </figure>
+      <p>Las toneladas son toneladas fuerza: OGR SupraBlock las convierte con 1 t = 9.80665 kN. Una vez que el proyecto está en toneladas (paso 1), puedes escribir directamente los números del libro. El factor de seguridad no depende del sistema de unidades.</p>
+
+      <h2 id="build"><span class="secnum">3</span><span class="ht">Construcción del modelo</span><a class="anchor" href="#build" aria-label="Enlace a esta sección">#</a></h2>
+
+      <h3 id="step-1"><span class="ht">1. Un proyecto nuevo en toneladas, solo con el análisis de cuñas</span><a class="anchor" href="#step-1" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Abre OGR SupraBlock. Arranca con su proyecto por defecto, un talud de cantera con cuatro juntas y las tres roturas calculadas a la vez (<a class="xref" href="#fig-new">Figura 1</a>). Abre <span class="ui">Analysis → Project Settings…</span>. En la página <span class="ui">Units</span> elige <span class="ui">Metric, stress as tonnes/m²</span>; en la página <span class="ui">Analysis</span> deja marcada solo <span class="ui">Wedge</span> (<a class="xref" href="#fig-settings">Figura 2</a>). Pulsa <span class="ui">OK</span>.</p>
+      <figure class="fig shot-fig" id="fig-new">
+        <div class="art"><img src="../../../../assets/img/shots/sb-tutorial-01-paso-01-proyecto-nuevo.webp" alt="La ventana de OGR SupraBlock con su proyecto por defecto: la pestaña All Analyses muestra en 3D una cuña, un bloque plano y columnas de vuelco, con la tabla de juntas a la derecha" width="1600" height="960" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 1</span> La ventana con el proyecto por defecto. Cada una de las tres roturas tiene su propia vista en la pestaña <span class="ui">All Analyses</span>.</figcaption>
+      </figure>
+      <figure class="fig shot-fig" id="fig-settings">
+        <div class="art"><img src="../../../../assets/img/shots/sb-tutorial-01-paso-02-ajustes-del-proyecto.webp" alt="El diálogo Project Settings, página Units, con el sistema de unidades en Metric, stress as tonnes/m², y la lista de unidades resultantes" width="1470" height="900" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2</span> <span class="ui">Project Settings</span>, página <span class="ui">Units</span>: longitudes en metros, fuerzas en toneladas, tensiones en toneladas/m² y pesos específicos en toneladas/m³.</figcaption>
+      </figure>
+
+      <h3 id="step-2"><span class="ht">2. La geometría del talud</span><a class="anchor" href="#step-2" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Abre <span class="ui">Slope → Geometry…</span>. En <span class="ui">Slope face</span> escribe un buzamiento de 65, una dirección de buzamiento de 185 y una altura de 33, y deja marcada <span class="ui">Use default length</span>: así la cuña toma su tamaño natural, limitada solo por las dos juntas y las dos caras. En <span class="ui">Upper face</span> escribe 12 y 195 y deja marcada <span class="ui">Use default bench width</span>. El dibujo de la derecha rotula cada dato (<a class="xref" href="#fig-geometry">Figura 3</a>).</p>
+      <figure class="fig shot-fig" id="fig-geometry">
+        <div class="art"><img src="../../../../assets/img/shots/sb-tutorial-01-paso-03-geometria-del-talud.webp" alt="El diálogo Slope Geometry con la cara del talud a 65 grados buzando hacia 185, de 33 m de altura, la cara superior a 12 grados hacia 195, y un esquema 3D rotulado del talud" width="1586" height="1248" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 3</span> <span class="ui">Slope → Geometry…</span> con el talud del ejemplo.</figcaption>
+      </figure>
+
+      <h3 id="step-3"><span class="ht">3. El peso específico de la roca</span><a class="anchor" href="#step-3" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Abre <span class="ui">Slope → Properties…</span> y escribe 2.6 en <span class="ui">Unit weight</span>, en la página <span class="ui">Material Strength</span> (<a class="xref" href="#fig-material">Figura 4</a>). La resistencia de la roca intacta, debajo, solo la usa el vuelco con flexión, así que sigue en gris.</p>
+      <figure class="fig shot-fig" id="fig-material">
+        <div class="art"><img src="../../../../assets/img/shots/sb-tutorial-01-paso-04-propiedades-del-talud.webp" alt="El diálogo Slope Properties, página Material Strength, con un peso específico de 2.6 toneladas por metro cúbico" width="720" height="843" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 4</span> <span class="ui">Slope → Properties…</span>: el peso específico de la roca.</figcaption>
+      </figure>
+
+      <h3 id="step-4"><span class="ht">4. La resistencia de cada junta</span><a class="anchor" href="#step-4" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Abre <span class="ui">Joints → Properties…</span>. El proyecto empieza con dos propiedades de junta. Selecciona la primera, cámbiale el nombre (por ejemplo <i>J1: c = 2, phi = 20</i>), deja el modelo <span class="ui">Mohr-Coulomb</span> y escribe una cohesión de 2 y un ángulo de rozamiento de 20. A la segunda dale una cohesión de 5 y un ángulo de rozamiento de 30 (<a class="xref" href="#fig-strength">Figura 5</a>). La gráfica dibuja la envolvente de resistencia τ(σn) de la propiedad seleccionada, lo que ayuda a detectar un error al teclear.</p>
+      <figure class="fig shot-fig" id="fig-strength">
+        <div class="art"><img src="../../../../assets/img/shots/sb-tutorial-01-paso-06-propiedades-de-juntas.webp" alt="El diálogo Joint Properties con dos propiedades; la primera, Mohr-Coulomb con una cohesión de 2 toneladas por metro cuadrado y un ángulo de rozamiento de 20 grados, con su envolvente de resistencia recta" width="1600" height="766" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 5</span> <span class="ui">Joints → Properties…</span>: la propiedad de junta 1, con su envolvente de Mohr-Coulomb.</figcaption>
+      </figure>
+
+      <h3 id="step-5"><span class="ht">5. La orientación de cada junta</span><a class="anchor" href="#step-5" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Abre <span class="ui">Joints → Orientations…</span>. La familia de juntas por defecto tiene cuatro orientaciones. Deja dos filas y escribe 45 / 105 con la primera propiedad y 70 / 235 con la segunda (<a class="xref" href="#fig-orientations">Figura 6</a>). Cada orientación es una junta, numerada en el orden de la tabla; el programa prueba como cuña cada par de juntas, así que con dos juntas hay un par. La línea bajo la tabla lo indica: <i>Wedge: 1 pair</i>.</p>
+      <figure class="fig shot-fig" id="fig-orientations">
+        <div class="art"><img src="../../../../assets/img/shots/sb-tutorial-01-paso-05-orientaciones-de-juntas.webp" alt="El diálogo Joint Orientations con una familia de juntas que tiene dos orientaciones, 45/105 con la propiedad J1 y 70/235 con la propiedad J2" width="1600" height="880" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 6</span> <span class="ui">Joints → Orientations…</span>: las dos juntas del ejemplo en una familia de juntas.</figcaption>
+      </figure>
+
+      <h2 id="compute"><span class="secnum">4</span><span class="ht">Cálculo y lectura de los resultados</span><a class="anchor" href="#compute" aria-label="Enlace a esta sección">#</a></h2>
+
+      <h3 id="step-6"><span class="ht">6. Cálculo</span><a class="anchor" href="#step-6" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Pulsa <kbd>F9</kbd> (<span class="ui">Analysis → Compute</span>) y abre la pestaña <span class="ui">Wedge</span> (<a class="xref" href="#fig-result">Figura 7</a>). La vista 3D muestra la cuña dentro del talud. La sección 2D, cortada a lo largo de la línea de intersección, dibuja el peso, la fuerza normal y la fuerza motora, con la altura de la cuña, la altura del talud y la distancia de la coronación a la parte trasera de la cuña. La tabla de debajo da una fila por cuña: FS = 1.751, un volumen de 8262.82 m³ y un peso de 21 483.34 t.</p>
+      <figure class="fig shot-fig" id="fig-result">
+        <div class="art"><img src="../../../../assets/img/shots/sb-tutorial-01-paso-07-cuna-3d-y-seccion.webp" alt="La pestaña Wedge: la cuña en 3D dentro del talud, la sección 2D con el peso, las fuerzas normal y motora y las cotas, y una fila de resultados con FS 1.751, volumen 8262.82 m³ y peso 21483.34 toneladas" width="1600" height="960" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 7</span> La pestaña <span class="ui">Wedge</span> después del cálculo: FS 1.751. La distancia de retroexcavación, 47.61 m, es hasta dónde llega la cuña por detrás de la coronación.</figcaption>
+      </figure>
+      <p>Pulsa <span class="ui">Result Details &gt;&gt;</span> para ver todos los datos de la cuña. La <a class="xref" href="#tbl-results">Tabla 2</a> recoge los que se usan en la comprobación de más abajo.</p>
+      <figure class="tbl" id="tbl-results">
+        <figcaption><span class="fignum">Tabla 2</span> Resultados de la cuña en OGR SupraBlock 0.1.0, tal como los da <span class="ui">Result Details</span> (toneladas, metros).</figcaption>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>Dato</th><th class="n">OGR SupraBlock</th><th class="n">Referencia</th></tr></thead>
+          <tbody>
+            <tr><td>Factor de seguridad</td><td class="n">1.751</td><td class="n">1.751</td></tr>
+            <tr><td>Volumen (m³)</td><td class="n">8262.82</td><td class="n">8262.8</td></tr>
+            <tr><td>Peso (t)</td><td class="n">21 483.34</td><td class="n">—</td></tr>
+            <tr><td>Área de la junta 1 / junta 2 (m²)</td><td class="n">1018.11 / 1026.01</td><td class="n">—</td></tr>
+            <tr><td>Fuerza normal sobre la junta 1 / junta 2 (t)</td><td class="n">17 140.59 / 10 523.27</td><td class="n">—</td></tr>
+            <tr><td>Línea de intersección, inmersión / dirección</td><td class="n">31.20° / 157.73°</td><td class="n">—</td></tr>
+            <tr><td>Fuerza motora (t)</td><td class="n">11 127.83</td><td class="n">—</td></tr>
+            <tr><td>Fuerza resistente (t)</td><td class="n">19 480.54</td><td class="n">—</td></tr>
+          </tbody>
+        </table></div>
+      </figure>
+
+      <h3 id="step-7"><span class="ht">7. La red estereográfica y los límites cinemáticos</span><a class="anchor" href="#step-7" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Abre <span class="ui">Results → Stereonet</span> (<a class="xref" href="#fig-stereonet">Figura 8</a>). La proyección es de igual ángulo, hemisferio inferior. Dibuja los círculos máximos de la cara del talud, de la cara superior y de las dos juntas, los polos de las juntas y la intersección de las dos juntas con su rótulo, <i>Sliding Wedge 157.7/31.2</i> (dirección / inmersión). La leyenda indica que las dos juntas han pasado la prueba de cuña. <span class="ui">Results → Show Kinematic Limits</span> añade los límites de las otras dos roturas (<a class="xref" href="#fig-kinematics">Figura 9</a>), entre ellos los límites laterales de ±20° para el deslizamiento plano y de ±30° para el vuelco a cada lado de la dirección de buzamiento de la cara.</p>
+      <figure class="fig shot-fig" id="fig-stereonet">
+        <div class="art"><img src="../../../../assets/img/shots/sb-tutorial-01-paso-08-estereografica.webp" alt="La pestaña Stereonet con los círculos máximos de la cara del talud, la cara superior y las dos juntas, y la intersección de las juntas marcada" width="1600" height="960" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 8</span> <span class="ui">Results → Stereonet</span> del ejemplo.</figcaption>
+      </figure>
+      <figure class="fig shot-fig" id="fig-kinematics">
+        <div class="art"><img src="../../../../assets/img/shots/sb-tutorial-01-paso-08b-estereografica-limites-cinematicos.webp" alt="La misma red estereográfica con los límites cinemáticos de la rotura en cuña, la rotura plana y el vuelco dibujados encima" width="1600" height="960" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 9</span> La misma red estereográfica con <span class="ui">Show Kinematic Limits</span>. La <a class="xref" href="../theory/kinematic-analysis.html">Sección 3.2</a> explica cada límite.</figcaption>
+      </figure>
+
+      <h3 id="step-8"><span class="ht">8. El informe</span><a class="anchor" href="#step-8" aria-label="Enlace a esta sección">#</a></h3>
+      <p><span class="ui">File → Report Generator…</span> genera el informe del proyecto en sus unidades, con los datos, los resultados de cada cuña y las figuras (<a class="xref" href="#fig-report">Figura 10</a>). Se guarda en PDF o en un único archivo HTML.</p>
+      <figure class="fig shot-fig" id="fig-report">
+        <div class="art"><img src="../../../../assets/img/shots/sb-tutorial-01-paso-09-informe.webp" alt="La ventana Report Generator con un índice de navegación a la izquierda, la portada del informe con la cuña en 3D en el centro y las opciones de las secciones a la derecha" width="1600" height="1108" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 10</span> El informe del ejemplo.</figcaption>
+      </figure>
+
+      <h2 id="check"><span class="secnum">5</span><span class="ht">Comprobación a mano</span><a class="anchor" href="#check" aria-label="Enlace a esta sección">#</a></h2>
+      <p>La cuña desliza sobre las dos juntas a lo largo de su línea de intersección, de modo que la fuerza resistente es la suma de la cohesión y el rozamiento de cada junta, y la fuerza motora es la componente del peso según la línea de intersección (<a class="cite" href="../reference/bibliography.html#hoek1981">Hoek y Bray, 1981</a>; <a class="xref" href="../theory/rigid-block-equilibrium.html">Sección 3.4</a>). Con los números de la <a class="xref" href="#tbl-results">Tabla 2</a>:</p>
+      <div class="eq" id="eq-check-r" data-tex="R = c_1 A_1 + N_1 \tan\phi_1 + c_2 A_2 + N_2 \tan\phi_2 = 2(1018.11) + 17\,140.59\tan 20^\circ + 5(1026.01) + 10\,523.27\tan 30^\circ = 19\,480.5\ \text{t}" data-n="1"><!--k--><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>R</mi><mo>=</mo><msub><mi>c</mi><mn>1</mn></msub><msub><mi>A</mi><mn>1</mn></msub><mo>+</mo><msub><mi>N</mi><mn>1</mn></msub><mi>tan</mi><mo>⁡</mo><msub><mi>ϕ</mi><mn>1</mn></msub><mo>+</mo><msub><mi>c</mi><mn>2</mn></msub><msub><mi>A</mi><mn>2</mn></msub><mo>+</mo><msub><mi>N</mi><mn>2</mn></msub><mi>tan</mi><mo>⁡</mo><msub><mi>ϕ</mi><mn>2</mn></msub><mo>=</mo><mn>2</mn><mo stretchy="false">(</mo><mn>1018.11</mn><mo stretchy="false">)</mo><mo>+</mo><mn>17</mn><mtext> </mtext><mn>140.59</mn><mi>tan</mi><mo>⁡</mo><msup><mn>20</mn><mo>∘</mo></msup><mo>+</mo><mn>5</mn><mo stretchy="false">(</mo><mn>1026.01</mn><mo stretchy="false">)</mo><mo>+</mo><mn>10</mn><mtext> </mtext><mn>523.27</mn><mi>tan</mi><mo>⁡</mo><msup><mn>30</mn><mo>∘</mo></msup><mo>=</mo><mn>19</mn><mtext> </mtext><mn>480.5</mn><mtext> t</mtext></mrow><annotation encoding="application/x-tex">R = c_1 A_1 + N_1 \tan\phi_1 + c_2 A_2 + N_2 \tan\phi_2 = 2(1018.11) + 17\,140.59\tan 20^\circ + 5(1026.01) + 10\,523.27\tan 30^\circ = 19\,480.5\ \text{t}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal">A</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">tan</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">ϕ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal">A</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">tan</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">ϕ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mopen">(</span><span class="mord">1018.11</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8074em;vertical-align:-0.0833em;"></span><span class="mord">17</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">140.59</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">tan</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7241em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">5</span><span class="mopen">(</span><span class="mord">1026.01</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7241em;"></span><span class="mord">10</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">523.27</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">tan</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7241em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">19</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">480.5</span><span class="mspace"> </span><span class="mord text"><span class="mord">t</span></span></span></span></span></span><!--/k--></div>
+      <div class="eq" id="eq-check-d" data-tex="D = W \sin\psi_i = 21\,483.34 \sin 31.196^\circ = 11\,127.8\ \text{t}, \qquad F = \frac{R}{D} = \frac{19\,480.5}{11\,127.8} = 1.751" data-n="2"><!--k--><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>D</mi><mo>=</mo><mi>W</mi><mi>sin</mi><mo>⁡</mo><msub><mi>ψ</mi><mi>i</mi></msub><mo>=</mo><mn>21</mn><mtext> </mtext><mn>483.34</mn><mi>sin</mi><mo>⁡</mo><msup><mn>31.196</mn><mo>∘</mo></msup><mo>=</mo><mn>11</mn><mtext> </mtext><mn>127.8</mn><mtext> t</mtext><mo separator="true">,</mo><mspace width="2em"/><mi>F</mi><mo>=</mo><mfrac><mi>R</mi><mi>D</mi></mfrac><mo>=</mo><mfrac><mrow><mn>19</mn><mtext> </mtext><mn>480.5</mn></mrow><mrow><mn>11</mn><mtext> </mtext><mn>127.8</mn></mrow></mfrac><mo>=</mo><mn>1.751</mn></mrow><annotation encoding="application/x-tex">D = W \sin\psi_i = 21\,483.34 \sin 31.196^\circ = 11\,127.8\ \text{t}, \qquad F = \frac{R}{D} = \frac{19\,480.5}{11\,127.8} = 1.751</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">sin</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">ψ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7241em;"></span><span class="mord">21</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">483.34</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">sin</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">31.19</span><span class="mord"><span class="mord">6</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7241em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord">11</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">127.8</span><span class="mspace"> </span><span class="mord text"><span class="mord">t</span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0463em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">D</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">11</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">127.8</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">19</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">480.5</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1.751</span></span></span></span></span><!--/k--></div>
+      <p>La fuerza resistente coincide con la del programa hasta la última cifra mostrada. La fuerza motora difiere en 1 t (0.01 %) solo porque la inmersión de la línea de intersección está redondeada a dos decimales; con el valor del propio programa, 11 127.83 t, sale FS = 1.7506. Las fuerzas normales salen de las ecuaciones vectoriales de la <a class="xref" href="../theory/rigid-block-equilibrium.html">Sección 3.4</a>, que reparten el peso entre las dos juntas.</p>
+
+      <h2 id="notes"><span class="secnum">6</span><span class="ht">Observaciones</span><a class="anchor" href="#notes" aria-label="Enlace a esta sección">#</a></h2>
+      <ul>
+        <li>Las dos juntas están cargadas: la cuña está en el modo <i>sliding on both joints</i> (deslizamiento sobre las dos juntas), y su dirección de deslizamiento es la línea de intersección, 31.20° hacia 157.73°.</li>
+        <li>Aquí la cohesión es una parte importante de la resistencia: 7166 t de las 19 481 t. El programa incluye la cohesión entre las fuerzas favorables a la cuña, porque solo puede aumentar el factor de seguridad. Una pequeña pérdida de cohesión, por meteorización o por voladuras, hace bajar deprisa el factor de seguridad; el tutorial 5 lo cuantifica con un análisis probabilístico.</li>
+        <li>El peso aparece en toneladas porque el proyecto está en toneladas. Cambiar el sistema de unidades en <span class="ui">Project Settings</span> solo cambia lo que se muestra.</li>
+        <li>El modelo no tiene agua. El <a href="04-wedge-with-water.html">tutorial 4</a> añade presión de agua a otra cuña y muestra cómo cambia la forma en que desliza.</li>
+      </ul>
+
+      <h2 id="references"><span class="secnum">7</span><span class="ht">Referencias</span><a class="anchor" href="#references" aria-label="Enlace a esta sección">#</a></h2>
+      <ul class="refs">
+        <li><a href="../reference/bibliography.html#hoek1981">Hoek, E. and Bray, J.W. (1981)</a>. <i>Rock Slope Engineering</i>, 3rd edition. Institution of Mining and Metallurgy, London.</li>
+      </ul>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Páginas">
+<a class="prev" href="../../../../es/docs/suprablock/reference/bibliography.html"><span class="label">← Anterior · 5.6</span><b>Bibliografía</b></a>
+<a class="next" href="../../../../es/docs/suprablock/tutorials/02-planar-sliding.html"><span class="label">Siguiente →</span><b>Deslizamiento plano con agua, cargas y un bulón</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/es/docs/suprablock/tutorials/01-hoek-bray-wedge.html" target="_blank" rel="noopener">Editar esta página ↗</a><a href="https://github.com/samuelsl27/OGR-SupraBlock/issues" target="_blank" rel="noopener">Informar de un problema ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="En esta página">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">En esta página</span><ul><li class="h2"><a href="#problem">1 El problema</a></li><li class="h2"><a href="#data">2 Datos</a></li><li class="h2"><a href="#build">3 Construcción del modelo</a></li><li class="h3"><a href="#step-1">1. Un proyecto nuevo en toneladas, solo con el análisis de cuñas</a></li><li class="h3"><a href="#step-2">2. La geometría del talud</a></li><li class="h3"><a href="#step-3">3. El peso específico de la roca</a></li><li class="h3"><a href="#step-4">4. La resistencia de cada junta</a></li><li class="h3"><a href="#step-5">5. La orientación de cada junta</a></li><li class="h2"><a href="#compute">4 Cálculo y lectura de los resultados</a></li><li class="h3"><a href="#step-6">6. Cálculo</a></li><li class="h3"><a href="#step-7">7. La red estereográfica y los límites cinemáticos</a></li><li class="h3"><a href="#step-8">8. El informe</a></li><li class="h2"><a href="#check">5 Comprobación a mano</a></li><li class="h2"><a href="#notes">6 Observaciones</a></li><li class="h2"><a href="#references">7 Referencias</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Imprimir esta página</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Proyecto</div><div class="v">OpenGeoRock · software geotécnico de código abierto</div></div>
+      <div><div class="k">Institución</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Disponibles</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span> · SupraBlock <span data-v="suprablock">0.1.0</span></div></div>
+      <div><div class="k">Revisión</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio"><img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Programas de geotecnia de código abierto, desarrollados en la Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/suprablock/tutorials/01-hoek-bray-wedge.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/suprablock/tutorials/01-hoek-bray-wedge.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      </div>
+      <div>
+        <h5 class="fam-key fam-materials"><a href="../../../../es/products/materials.html">Materiales</a></h5>
+        <ul><li><a href="../../../../es/products/data.html">OGR Data</a></li></ul>
+        <h5 class="fam-key fam-limit-equilibrium mt-m"><a href="../../../../es/products/limit-equilibrium.html">Equilibrio límite</a></h5>
+        <ul><li><a href="../../../../es/products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5 class="fam-key fam-finite-elements"><a href="../../../../es/products/finite-elements.html">Elementos finitos</a></h5>
+        <ul><li><a href="../../../../es/products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="fam-key fam-blocks mt-m"><a href="../../../../es/products/blocks.html">Cuñas y bloques</a></h5>
+        <ul><li><a href="../../../../es/products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../../es/products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Recursos</h5>
+        <ul><li><a href="../../../../es/docs/index.html">Documentación</a></li><li><a href="../../../../es/download/index.html">Descargas</a></li><li><a href="../../../../es/ai/index.html">IA y MCP</a></li><li><a href="../../../../es/examples/index.html">Ejemplos</a></li><li><a href="../../../../es/verification/index.html">Verificación</a></li></ul>
+      </div>
+      <div>
+        <h5>Proyecto</h5>
+        <ul><li><a href="../../../../es/about/index.html">El proyecto</a></li><li><a href="../../../../es/about/index.html#cite">Cómo citar</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Correo</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · Los programas de OpenGeoRock son software libre (licencia AGPL-3.0 o posterior) y se distribuyen sin ninguna garantía.</span>
+      <span>Versiones preliminares · revisión del 2026-12-08</span>
+    </div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>

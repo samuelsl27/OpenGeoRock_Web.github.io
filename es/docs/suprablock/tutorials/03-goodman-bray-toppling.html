@@ -1,0 +1,442 @@
+<!doctype html>
+<html class="no-js" lang="es" data-root="../../../../">
+<head>
+<meta charset="utf-8">
+<title>Vuelco de bloques: el primer ejemplo de Goodman y Bray — tutoriales de OGR SupraBlock</title>
+<meta name="description" content="El ejemplo de vuelco de bloques de Goodman y Bray (1976) en OGR SupraBlock: dieciséis bloques de 10 m sobre una base escalonada, el ángulo de rozamiento de equilibrio límite, la tabla bloque a bloque y la fuerza en el pie que sostiene el talud.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/es/docs/suprablock/tutorials/03-goodman-bray-toppling.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/suprablock/tutorials/03-goodman-bray-toppling.html">
+<link rel="alternate" hreflang="es" href="https://opengeorock.org/es/docs/suprablock/tutorials/03-goodman-bray-toppling.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/suprablock/tutorials/03-goodman-bray-toppling.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="Vuelco de bloques: el primer ejemplo de Goodman y Bray — tutoriales de OGR SupraBlock">
+<meta property="og:description" content="El ejemplo de vuelco de bloques de Goodman y Bray (1976) en OGR SupraBlock: dieciséis bloques de 10 m sobre una base escalonada, el ángulo de rozamiento de equilibrio límite, la tabla bloque a bloque y la fuerza en el pie que sostiene el talud.">
+<meta property="og:url" content="https://opengeorock.org/es/docs/suprablock/tutorials/03-goodman-bray-toppling.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../../assets/css/docs.css">
+<link rel="stylesheet" href="../../../../assets/vendor/katex/katex.min.css">
+<script src="../../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio">
+      <img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Productos <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Productos · siete programas en cuatro familias</span><a class="label" href="../../../../es/products/index.html">Todos los productos →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col fam-materials">
+              <a class="fam-label fam-key" href="../../../../es/products/materials.html"><b>Materiales</b></a>
+              <a class="mega-item" href="../../../../es/products/data.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Disponible · 0.1.3</span></b><span class="d">Propiedades resistentes de rocas y suelos</span></span></a>
+              <a class="mega-shot" href="../../../../es/products/data.html" tabindex="-1"><img src="../../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, ajustes de laboratorio</p>
+            </div>
+            <div class="mega-col fam-limit-equilibrium">
+              <a class="fam-label fam-key" href="../../../../es/products/limit-equilibrium.html"><b>Equilibrio límite</b></a>
+              <a class="mega-item" href="../../../../es/products/slip2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Disponible · 0.1.549</span></b><span class="d">Estabilidad de taludes en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planificado</span></b><span class="d">Superficies de rotura en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-finite-elements">
+              <a class="fam-label fam-key" href="../../../../es/products/finite-elements.html"><b>Elementos finitos</b></a>
+              <a class="mega-item" href="../../../../es/products/fem2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">En desarrollo · 0.0.179</span></b><span class="d">Tensión, deformación y túneles en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planificado</span></b><span class="d">Elementos finitos en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-blocks">
+              <a class="fam-label fam-key" href="../../../../es/products/blocks.html"><b>Cuñas y bloques</b></a>
+              <a class="mega-item" href="../../../../es/products/suprablock.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="34" height="34"><span><b>OGR SupraBlock <span class="st live">Disponible · 0.1.0</span></b><span class="d">Rotura plana, en cuña y por vuelco en taludes de roca</span></span></a>
+              <a class="mega-item" href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">En desarrollo</span></b><span class="d">Cuñas alrededor de excavaciones subterráneas</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Últimas versiones</span>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Slip2D/releases/latest" target="_blank" rel="noopener"><span><b>OGR Slip2D</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Data/releases/latest" target="_blank" rel="noopener"><span><b>OGR Data</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-SupraBlock/releases/latest" target="_blank" rel="noopener"><span><b>OGR SupraBlock</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../../es/download/index.html">Todas las descargas <span>→</span></a></li>
+                <li><a href="../../../../es/ai/index.html">IA y servidor MCP <span>→</span></a></li>
+                <li><a href="../../../../es/docs/index.html">Documentación por programa <span>→</span></a></li>
+                <li><a href="../../../../es/verification/index.html">Verificación <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+      <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+      <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+      <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+      <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+      <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/suprablock/tutorials/03-goodman-bray-toppling.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/suprablock/tutorials/03-goodman-bray-toppling.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock en GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Principal (móvil)">
+    <span class="label fam-key fam-materials">Materiales</span>
+    <a href="../../../../es/products/data.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label fam-key fam-limit-equilibrium">Equilibrio límite</span>
+    <a href="../../../../es/products/slip2d.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label fam-key fam-finite-elements">Elementos finitos</span>
+    <a href="../../../../es/products/fem2d.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.179</small></a>
+    <span class="label fam-key fam-blocks">Cuñas y bloques</span>
+    <a href="../../../../es/products/suprablock.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="28" height="28">OGR SupraBlock<small>0.1.0</small></a>
+    <a href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>En desarrollo</small></a>
+    <span class="label">Recursos</span>
+    <a href="../../../../es/products/index.html" data-nav="products">Todos los productos</a>
+    <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+    <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+    <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+    <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+    <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+    <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/suprablock/tutorials/03-goodman-bray-toppling.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/suprablock/tutorials/03-goodman-bray-toppling.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Buscar en la documentación  /" aria-label="Buscar en la documentación" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programas"><a href="../../../../es/docs/data/index.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../../es/docs/slip2d/index.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><span class="soon" title="En preparación"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>En preparación</small></span><a href="../../../../es/docs/suprablock/index.html" aria-current="true"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>0.1.0</small></a><a href="../../../../es/docs/infrablock/index.html"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
+<nav class="doc-nav" aria-label="Documentación">
+<a class="home" href="../../../../es/docs/suprablock/index.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"> OGR SupraBlock</a>
+<span class="prog-links"><a href="../../../../es/download/index.html#suprablock">Descargar</a><a href="https://github.com/samuelsl27/OGR-SupraBlock" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span>
+<details open><summary>1 · Primeros pasos</summary><ul>
+<li><a href="../../../../es/docs/suprablock/getting-started/installation.html"><span class="n">1.1</span><span>Instalación</span></a></li>
+<li><a href="../../../../es/docs/suprablock/getting-started/quick-start.html"><span class="n">1.2</span><span>Inicio rápido</span></a></li>
+<li><a href="../../../../es/docs/suprablock/getting-started/interface.html"><span class="n">1.3</span><span>La interfaz</span></a></li>
+</ul></details>
+<details open><summary>2 · Guía de usuario</summary><ul>
+<li><a href="../../../../es/docs/suprablock/user-guide/project-settings.html"><span class="n">2.1</span><span>Ajustes del proyecto</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/slope.html"><span class="n">2.2</span><span>El talud</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/joints.html"><span class="n">2.3</span><span>Juntas</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/water.html"><span class="n">2.4</span><span>Agua</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/loading.html"><span class="n">2.5</span><span>Cargas y sismo</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/support.html"><span class="n">2.6</span><span>Sostenimiento</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/results.html"><span class="n">2.7</span><span>Resultados, tablas y proyección estereográfica</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/sensitivity.html"><span class="n">2.8</span><span>Análisis de sensibilidad</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/probabilistic.html"><span class="n">2.9</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/persistence-bench.html"><span class="n">2.10</span><span>Persistencia y diseño de bancos</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/filters-scaling.html"><span class="n">2.11</span><span>Filtro de modos, tamaño mínimo y escalado</span></a></li>
+<li><a href="../../../../es/docs/suprablock/user-guide/report-export.html"><span class="n">2.12</span><span>Informe, exportación y cálculo por lotes</span></a></li>
+</ul></details>
+<details open><summary>3 · Manual de teoría</summary><ul>
+<li><a href="../../../../es/docs/suprablock/theory/stereographic-projection.html"><span class="n">3.1</span><span>Proyección estereográfica</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/kinematic-analysis.html"><span class="n">3.2</span><span>Análisis cinemático</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/block-geometry.html"><span class="n">3.3</span><span>Geometría de cuñas y bloques</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/rigid-block-equilibrium.html"><span class="n">3.4</span><span>Equilibrio de bloque rígido</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/planar-failure.html"><span class="n">3.5</span><span>Rotura plana</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/block-toppling.html"><span class="n">3.6</span><span>Vuelco de bloques</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/flexural-toppling.html"><span class="n">3.7</span><span>Vuelco con flexión</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/joint-strength.html"><span class="n">3.8</span><span>Resistencia al corte de las juntas</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/water.html"><span class="n">3.9</span><span>Fuerzas del agua</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/loads-seismic.html"><span class="n">3.10</span><span>Cargas exteriores y sismo</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/rock-support.html"><span class="n">3.11</span><span>Sostenimiento</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/partial-factors.html"><span class="n">3.12</span><span>Factor de seguridad de diseño y coeficientes parciales</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/sensitivity.html"><span class="n">3.13</span><span>Análisis de sensibilidad</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/probabilistic.html"><span class="n">3.14</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/suprablock/theory/persistence-bench.html"><span class="n">3.15</span><span>Persistencia y diseño de bancos</span></a></li>
+</ul></details>
+<details open><summary>4 · Verificación</summary><ul>
+<li><a href="../../../../es/docs/suprablock/verification/methodology.html"><span class="n">4.1</span><span>Cómo se verifica OGR SupraBlock</span></a></li>
+<li><a href="../../../../es/docs/suprablock/verification/wedge-cases.html"><span class="n">4.2</span><span>Rotura en cuña: casos publicados</span></a></li>
+<li><a href="../../../../es/docs/suprablock/verification/planar-cases.html"><span class="n">4.3</span><span>Rotura plana: casos publicados</span></a></li>
+<li><a href="../../../../es/docs/suprablock/verification/toppling-cases.html"><span class="n">4.4</span><span>Vuelco: casos publicados</span></a></li>
+<li><a href="../../../../es/docs/suprablock/verification/other-analyses.html"><span class="n">4.5</span><span>Agua, cargas, sostenimiento y los demás análisis</span></a></li>
+<li><a href="../../../../es/docs/suprablock/verification/known-limitations.html"><span class="n">4.6</span><span>Limitaciones conocidas y hallazgos abiertos</span></a></li>
+</ul></details>
+<details open><summary>5 · Referencia</summary><ul>
+<li><a href="../../../../es/docs/suprablock/reference/mcp.html"><span class="n">5.1</span><span>Servidor MCP</span></a></li>
+<li><a href="../../../../es/docs/suprablock/reference/python-api.html"><span class="n">5.2</span><span>API de Python</span></a></li>
+<li><a href="../../../../es/docs/suprablock/reference/batch.html"><span class="n">5.3</span><span>Cálculo por lotes</span></a></li>
+<li><a href="../../../../es/docs/suprablock/reference/file-format.html"><span class="n">5.4</span><span>El archivo de proyecto .ogrsb</span></a></li>
+<li><a href="../../../../es/docs/suprablock/reference/notation.html"><span class="n">5.5</span><span>Notación</span></a></li>
+<li><a href="../../../../es/docs/suprablock/reference/bibliography.html"><span class="n">5.6</span><span>Bibliografía</span></a></li>
+</ul></details>
+<details open><summary>Tutoriales</summary><ul>
+<li><a class="nonum" href="../../../../es/docs/suprablock/tutorials/01-hoek-bray-wedge.html"><span>La cuña de Hoek y Bray</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/suprablock/tutorials/02-planar-sliding.html"><span>Deslizamiento plano con agua, cargas y un bulón</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/suprablock/tutorials/03-goodman-bray-toppling.html" aria-current="page"><span>Vuelco de bloques: el primer ejemplo de Goodman y Bray</span></a><ol class="subs"><li><a href="#problem"><span class="n">1</span><span>El problema</span></a></li><li><a href="#data"><span class="n">2</span><span>Datos</span></a></li><li><a href="#build"><span class="n">3</span><span>Construye el talud</span></a></li><li><a href="#case-a"><span class="n">4</span><span>Caso a: el ángulo de rozamiento de equilibrio límite</span></a></li><li><a href="#case-b"><span class="n">5</span><span>Caso b: un ángulo de rozamiento menor y una fuerza en el pie</span></a></li><li><a href="#results"><span class="n">6</span><span>Resultados</span></a></li><li><a href="#check"><span class="n">7</span><span>Comprobación a mano</span></a></li><li><a href="#notes"><span class="n">8</span><span>Qué conviene observar</span></a></li><li><a href="#references"><span class="n">9</span><span>Referencias</span></a></li></ol></li>
+<li><a class="nonum" href="../../../../es/docs/suprablock/tutorials/04-wedge-with-water.html"><span>Una cuña con presión de agua en sus juntas</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/suprablock/tutorials/05-probabilistic-wedge.html"><span>Análisis probabilístico de la cuña</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contenido</button>
+<nav class="crumbs label" aria-label="Ruta de navegación"><a href="../../../../es/docs/index.html">Documentación</a><span aria-hidden="true">/</span><a href="../../../../es/docs/suprablock/index.html">OGR SupraBlock</a><span aria-hidden="true">/</span><span>Tutoriales</span></nav>
+<div class="chapter label">Tutoriales</div>
+<h1>Vuelco de bloques: el primer ejemplo de Goodman y Bray</h1>
+<div class="meta label"><span>Válido para OGR SupraBlock <span data-v="suprablock">0.1.0</span></span><span class="meta-links"><a href="../../../../es/download/index.html#suprablock">Descargar</a><a href="https://github.com/samuelsl27/OGR-SupraBlock" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <!-- h1: Block toppling: the first example of Goodman and Bray -->
+      <p class="lede">Las columnas de roca separadas por juntas muy inclinadas que buzan hacia el interior del talud pueden girar hacia delante en torno a su pie. <a class="cite" href="../reference/bibliography.html#goodman1976">Goodman y Bray (1976)</a> mostraron cómo analizarlo por equilibrio límite, bloque a bloque desde la coronación hacia abajo, y como primer ejemplo resolvieron un talud de 92.5 m dividido en dieciséis bloques. En este tutorial construyes ese talud, buscas el ángulo de rozamiento que lo deja en equilibrio límite, lees el modo de cada bloque y, por último, añades la fuerza en el pie que sostiene el talud con un ángulo de rozamiento menor.</p>
+
+      <div class="note"><span class="label">Este tutorial</span><p>Unos 20 minutos. Usa <span class="ui">Analysis → Project Settings…</span>, los menús <span class="ui">Slope</span>, <span class="ui">Joints</span> y <span class="ui">Loading</span>, y <span class="ui">Results → Toppling Block Details…</span>. Teoría: <a class="xref" href="../theory/block-toppling.html">Sección 3.6</a>. El modelo terminado (con el ángulo de rozamiento menor y la fuerza en el pie): <a href="../../../../assets/models/suprablock-tutorial-03-goodman-bray-toppling.ogrsb" download>suprablock-tutorial-03-goodman-bray-toppling.ogrsb</a> (66 KB).</p></div>
+
+      <h2 id="problem"><span class="secnum">1</span><span class="ht">El problema</span><a class="anchor" href="#problem" aria-label="Enlace a esta sección">#</a></h2>
+      <p>El talud tiene 92.5 m de altura y su cara está a 56.6°. Por encima de la coronación el terreno sube a 4°. Unas juntas que buzan 60° hacia el interior del talud, separadas 10 m, cortan la roca en columnas, y cada columna se apoya en una junta transversal perpendicular a ellas, de modo que la base de todos los bloques buza 30°. Las bases forman escalones que siguen una línea general a 35.8° desde el pie. La roca pesa 25 kN/m³, y ni las juntas ni las bases tienen cohesión.</p>
+      <p>Goodman y Bray analizan un metro de talud. Con su geometría, el talud está en equilibrio límite cuando el ángulo de rozamiento de las juntas y las bases es 38.15°. Con 33.02° rompe, salvo que una fuerza horizontal de 2013 kN por metro empuje contra el bloque del pie a 4 m por encima de su base. Estos son los casos publicados que reproduce este tutorial; la batería de tests de OGR SupraBlock los comprueba, junto con los otros dos del mismo ejemplo, con los dos decimales que imprime la fuente.</p>
+      <p>El artículo expresa la resistencia de las juntas como un coeficiente de rozamiento <span class="m" data-tex="\mu = \tan\phi"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mi>tan</mi><mo>⁡</mo><mi>ϕ</mi></mrow><annotation encoding="application/x-tex">\mu = \tan\phi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">μ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mop">tan</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">ϕ</span></span></span></span><!--/k--></span>. Su ejemplo 1a usa <span class="m" data-tex="\mu = 0.7855"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mn>0.7855</mn></mrow><annotation encoding="application/x-tex">\mu = 0.7855</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">μ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.7855</span></span></span></span><!--/k--></span> (38.15°) y solo necesita 0.5 kN para sujetar el bloque del pie, es decir, está en equilibrio límite. El ejemplo 1b usa <span class="m" data-tex="\mu = 0.650"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mn>0.650</mn></mrow><annotation encoding="application/x-tex">\mu = 0.650</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">μ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.650</span></span></span></span><!--/k--></span> (33.02°) y necesita un cable de 2013 kN por metro, colocado en horizontal a través del bloque 1. Después el artículo define el factor de seguridad como el cociente entre el coeficiente de rozamiento disponible y el necesario para el equilibrio, y resuelve dos casos más con <span class="m" data-tex="\mu = 0.800"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mn>0.800</mn></mrow><annotation encoding="application/x-tex">\mu = 0.800</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">μ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.800</span></span></span></span><!--/k--></span> (38.66°): 1.02 con los 0.5 kN del ejemplo 1a y 1.23 con los 2013 kN del ejemplo 1b <a class="cite" href="../reference/bibliography.html#goodman1976">(Goodman y Bray, 1976, tablas 1 y 2 y p. 222)</a>.</p>
+      <h2 id="data"><span class="secnum">2</span><span class="ht">Datos</span><a class="anchor" href="#data" aria-label="Enlace a esta sección">#</a></h2>
+      <figure class="tbl" id="tbl-data">
+        <figcaption><span class="fignum">Tabla 1</span> El talud del primer ejemplo de Goodman y Bray (1976).</figcaption>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>Dato</th><th>Valor</th></tr></thead>
+          <tbody>
+            <tr><td>Cara del talud, buzamiento / dirección de buzamiento</td><td>56.6° / 180°</td></tr>
+            <tr><td>Altura del talud</td><td class="n">92.5 m</td></tr>
+            <tr><td>Cara superior, buzamiento / dirección de buzamiento</td><td>4° / 180°</td></tr>
+            <tr><td>Inclinación general de la base</td><td class="n">35.8°</td></tr>
+            <tr><td>Juntas de vuelco, buzamiento / dirección de buzamiento</td><td>60° / 0° (hacia el interior del talud)</td></tr>
+            <tr><td>Espaciado de juntas (anchura de los bloques)</td><td class="n">10 m</td></tr>
+            <tr><td>Peso específico de la roca</td><td class="n">25 kN/m³</td></tr>
+            <tr><td>Juntas y bases, cohesión</td><td class="n">0</td></tr>
+            <tr><td>Juntas y bases, ángulo de rozamiento</td><td>38.15° (caso a); 33.02° (caso b)</td></tr>
+            <tr><td>Fuerza sobre el bloque del pie (caso b)</td><td>2013 kN/m, horizontal, hacia el interior del talud, a 4 m por encima del pie</td></tr>
+            <tr><td>Longitud de talud analizada</td><td class="n">1 m</td></tr>
+          </tbody>
+        </table></div>
+      </figure>
+
+      <h2 id="build"><span class="secnum">3</span><span class="ht">Construye el talud</span><a class="anchor" href="#build" aria-label="Enlace a esta sección">#</a></h2>
+
+      <h3 id="step-1"><span class="ht">1. Solo vuelco, con los bloques de Goodman y Bray</span><a class="anchor" href="#step-1" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Empieza un proyecto nuevo y deja las unidades en kPa. En <span class="ui">Analysis → Project Settings…</span> deja marcado solo <span class="ui">Toppling</span> en la página <span class="ui">Analysis</span>. En la página <span class="ui">Toppling</span> elige como <span class="ui">Block generation</span> la opción <span class="ui">Goodman and Bray</span> y mantén como <span class="ui">Toppling model</span> <span class="ui">Block toppling</span> (<a class="xref" href="#fig-settings">Figura 1</a>).</p>
+      <p>La generación de bloques decide la altura de cada columna. Con <i>Equal area</i> (igual área), la opción por defecto, la parte superior de cada bloque corta la superficie del talud en la mitad de su anchura, de modo que los bloques llenan la sección. Con <i>Goodman and Bray</i> las alturas son las de su artículo, y con ellas se reproducen aquí los números publicados.</p>
+      <figure class="fig shot-fig" id="fig-settings">
+        <div class="art"><img src="../../../../assets/img/shots/sb-tutorial-03-paso-01-ajustes-del-proyecto.webp" alt="Diálogo Project Settings, página Toppling, con la generación de bloques Goodman and Bray y el modelo de vuelco Block toppling, cada uno con su explicación" width="1470" height="900" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 1</span> <span class="ui">Project Settings</span>, página <span class="ui">Toppling</span>.</figcaption>
+      </figure>
+
+      <h3 id="step-2"><span class="ht">2. El talud y la base general</span><a class="anchor" href="#step-2" aria-label="Enlace a esta sección">#</a></h3>
+      <p>En <span class="ui">Slope → Geometry…</span> escribe un buzamiento de la cara de 56.6, una dirección de buzamiento de 180 y una altura de 92.5. Desmarca <span class="ui">Use default length</span> y escribe una longitud de 1. Da a la cara superior un buzamiento de 4 y una dirección de buzamiento de 180, y escribe 35.8 en <span class="ui">Overall base inclination (for toppling)</span> (<a class="xref" href="#fig-geometry">Figura 2</a>). En <span class="ui">Slope → Properties…</span> escribe un peso específico de 25.</p>
+      <figure class="fig shot-fig" id="fig-geometry">
+        <div class="art"><img src="../../../../assets/img/shots/sb-tutorial-03-paso-02-geometria-del-talud.webp" alt="Diálogo Slope Geometry con una cara a 56.6 grados de 92.5 m de altura y 1 m de longitud, una cara superior a 4 grados y una inclinación general de la base de 35.8 grados" width="1586" height="1272" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2</span> <span class="ui">Slope → Geometry…</span> con la inclinación general de la base de los bloques de vuelco.</figcaption>
+      </figure>
+
+      <h3 id="step-3"><span class="ht">3. Las juntas de vuelco</span><a class="anchor" href="#step-3" aria-label="Enlace a esta sección">#</a></h3>
+      <p>En <span class="ui">Joints → Properties…</span> pon la primera propiedad como Mohr-Coulomb, sin cohesión y con un ángulo de rozamiento de 38.15 (<a class="xref" href="#fig-props">Figura 3</a>). La misma propiedad sirve para las juntas entre columnas y para las bases de los bloques.</p>
+      <p>En <span class="ui">Joints → Orientations…</span> deja una sola fila, 60 / 0: una junta que buza hacia el interior del talud, que mira a 180°. En <span class="ui">Toppling analysis settings</span> escribe un <span class="ui">Joint spacing</span> de 10 y elige la propiedad como <span class="ui">Base joint property</span> (<a class="xref" href="#fig-set">Figura 4</a>). Una junta se prueba a vuelco cuando su dirección de buzamiento está a menos de ±30° de la dirección opuesta a la cara (los <span class="ui">Toppling joint lateral limits</span>).</p>
+      <figure class="fig shot-fig" id="fig-props">
+        <div class="art"><img src="../../../../assets/img/shots/sb-tutorial-03-paso-04-propiedades.webp" alt="Diálogo Joint Properties con una propiedad Mohr-Coulomb sin cohesión y un ángulo de rozamiento de 38.15 grados" width="1600" height="835" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 3</span> La resistencia de las juntas y de las bases, caso a.</figcaption>
+      </figure>
+      <figure class="fig shot-fig" id="fig-set">
+        <div class="art"><img src="../../../../assets/img/shots/sb-tutorial-03-paso-03-familia-de-vuelco.webp" alt="Diálogo Joint Orientations con una orientación 60/0 y los ajustes de vuelco: espaciado de juntas de 10 m, límites laterales de 30 grados y la propiedad de la junta basal" width="1600" height="842" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 4</span> La junta de vuelco, con un espaciado de 10 m. La línea de abajo dice qué va a probar cada análisis: aquí, una orientación de vuelco.</figcaption>
+      </figure>
+
+      <h2 id="case-a"><span class="secnum">4</span><span class="ht">Caso a: el ángulo de rozamiento de equilibrio límite</span><a class="anchor" href="#case-a" aria-label="Enlace a esta sección">#</a></h2>
+
+      <h3 id="step-4"><span class="ht">4. Calcula</span><a class="anchor" href="#step-4" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Pulsa <kbd>F9</kbd> y abre la pestaña <span class="ui">Toppling</span> (<a class="xref" href="#fig-limit">Figura 5</a>). El factor de seguridad es 1.000: con 38.15° el talud está exactamente en equilibrio límite, como encontraron Goodman y Bray. La sección rotula cada bloque con su modo: <i>St</i> estable, <i>To</i> vuelco, <i>Sl</i> deslizamiento. La vista 3D dibuja las mismas columnas a lo largo de un metro de talud.</p>
+      <figure class="fig shot-fig" id="fig-limit">
+        <div class="art"><img src="../../../../assets/img/shots/sb-tutorial-03-paso-05-vuelco-equilibrio-limite.webp" alt="La pestaña Toppling: dieciséis columnas en 3D y en sección, los bloques estables arriba, un grupo en vuelco en medio y bloques que deslizan en el pie, FS 1.000" width="1600" height="960" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 5</span> Caso a: FS 1.000. Bloques estables cerca de la coronación, un grupo en vuelco por debajo y bloques que deslizan en el pie.</figcaption>
+      </figure>
+
+      <h3 id="step-5"><span class="ht">5. Lee los bloques uno a uno</span><a class="anchor" href="#step-5" aria-label="Enlace a esta sección">#</a></h3>
+      <p><span class="ui">Results → Toppling Block Details…</span> da la lista de bloques empezando por el pie (<a class="xref" href="#fig-table-a">Figura 6</a>). Para cada uno indica su altura, su peso y su modo, la fuerza que tendría que hacer el bloque de arriba para impedir que vuelque y para impedir que deslice, la fuerza que transmite al bloque de abajo, la altura a la que actúa esa fuerza y las fuerzas en su base. La <a class="xref" href="#tbl-blocks">Tabla 2</a> copia las columnas principales.</p>
+      <figure class="fig shot-fig" id="fig-table-a">
+        <div class="art"><img src="../../../../assets/img/shots/sb-tutorial-03-paso-06-tabla-de-bloques-phi-38.webp" alt="Ventana Toppling Block Details con una fila por bloque desde el pie: tipo, altura, área, peso, factor de seguridad, modo y las fuerzas entre bloques" width="1600" height="869" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 6</span> <span class="ui">Toppling Block Details</span> del caso a.</figcaption>
+      </figure>
+      <figure class="tbl" id="tbl-blocks">
+        <figcaption><span class="fignum">Tabla 2</span> Caso a, bloque a bloque desde el pie (kN por metro de talud), según <span class="ui">Toppling Block Details</span>. La fuerza transmitida es la mayor de las dos fuerzas necesarias, o cero en un bloque estable.</figcaption>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th class="n">Bloque</th><th class="n">Altura (m)</th><th>Modo</th><th class="n">Fuerza que impide el vuelco</th><th class="n">Fuerza que impide el deslizamiento</th><th class="n">Fuerza transmitida</th></tr></thead>
+          <tbody>
+            <tr><td class="n">1</td><td class="n">3.99</td><td>Deslizamiento</td><td class="n">−1324.23</td><td class="n">0.00</td><td class="n">0.00</td></tr>
+            <tr><td class="n">2</td><td class="n">7.98</td><td>Deslizamiento</td><td class="n">−2912.33</td><td class="n">469.39</td><td class="n">469.39</td></tr>
+            <tr><td class="n">3</td><td class="n">11.98</td><td>Deslizamiento</td><td class="n">1091.66</td><td class="n">1408.17</td><td class="n">1408.17</td></tr>
+            <tr><td class="n">4</td><td class="n">15.97</td><td>Vuelco</td><td class="n">2816.35</td><td class="n">2093.35</td><td class="n">2816.35</td></tr>
+            <tr><td class="n">5</td><td class="n">19.96</td><td>Vuelco</td><td class="n">3970.92</td><td class="n">2285.82</td><td class="n">3970.92</td></tr>
+            <tr><td class="n">6</td><td class="n">23.95</td><td>Vuelco</td><td class="n">4632.77</td><td class="n">2019.06</td><td class="n">4632.77</td></tr>
+            <tr><td class="n">7</td><td class="n">27.94</td><td>Vuelco</td><td class="n">4835.41</td><td class="n">1311.37</td><td class="n">4835.41</td></tr>
+            <tr><td class="n">8</td><td class="n">31.93</td><td>Vuelco</td><td class="n">4597.11</td><td class="n">174.09</td><td class="n">4597.11</td></tr>
+            <tr><td class="n">9</td><td class="n">35.93</td><td>Vuelco</td><td class="n">3929.22</td><td class="n">−530.66</td><td class="n">3929.22</td></tr>
+            <tr><td class="n">10</td><td class="n">39.92</td><td>Vuelco</td><td class="n">2839.40</td><td class="n">−1195.93</td><td class="n">2839.40</td></tr>
+            <tr><td class="n">11</td><td class="n">34.03</td><td>Vuelco</td><td class="n">1572.29</td><td class="n">−1209.45</td><td class="n">1572.29</td></tr>
+            <tr><td class="n">12</td><td class="n">28.13</td><td>Vuelco</td><td class="n">844.05</td><td class="n">−1149.56</td><td class="n">844.05</td></tr>
+            <tr><td class="n">13</td><td class="n">22.24</td><td>Vuelco</td><td class="n">307.43</td><td class="n">−1001.86</td><td class="n">307.43</td></tr>
+            <tr><td class="n">14</td><td class="n">16.35</td><td>Estable</td><td class="n">−60.89</td><td class="n">−736.38</td><td class="n">0.00</td></tr>
+            <tr><td class="n">15</td><td class="n">10.45</td><td>Estable</td><td class="n">−429.21</td><td class="n">−470.91</td><td class="n">0.00</td></tr>
+            <tr><td class="n">16</td><td class="n">4.56</td><td>Estable</td><td class="n">−797.53</td><td class="n">−205.43</td><td class="n">0.00</td></tr>
+          </tbody>
+        </table></div>
+      </figure>
+      <p>Léela de abajo arriba, en el orden en que trabaja el método: el final de la tabla es la parte alta del talud. Los bloques 16 a 14 son bajos y anchos y se sostienen solos: ninguna de las dos fuerzas es positiva, así que no transmiten nada hacia abajo. El bloque 13 es el primero que no se sostiene solo: necesita 307 kN/m del bloque de abajo para no volcar, y por eso empuja con esa fuerza al bloque 12. El empuje crece a lo largo del grupo en vuelco hasta un máximo en el bloque 7 y luego baja a medida que los bloques se acortan cerca del pie. Los bloques 3 a 1 son empujados a lo largo de su base por los de arriba; en ellos la mayor es la fuerza que impide el deslizamiento. En el bloque del pie la fuerza necesaria es cero: no hace falta ninguna fuerza exterior, y eso es precisamente el equilibrio límite.</p>
+
+      <h2 id="case-b"><span class="secnum">5</span><span class="ht">Caso b: un ángulo de rozamiento menor y una fuerza en el pie</span><a class="anchor" href="#case-b" aria-label="Enlace a esta sección">#</a></h2>
+
+      <h3 id="step-6"><span class="ht">6. Baja el ángulo de rozamiento</span><a class="anchor" href="#step-6" aria-label="Enlace a esta sección">#</a></h3>
+      <p>En <span class="ui">Joints → Properties…</span> cambia el ángulo de rozamiento a 33.02 y calcula. El factor de seguridad baja a 0.827: el talud ya no está en equilibrio.</p>
+
+      <h3 id="step-7"><span class="ht">7. Sujeta el pie</span><a class="anchor" href="#step-7" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Abre <span class="ui">Loading → Point Loads…</span> y añade una fila con una dirección de 0 y una inmersión de 0 (horizontal, hacia el norte, hacia el interior del talud) y una magnitud de 2013, aplicada a la cara <span class="ui">Slope</span> a una <span class="ui">Height below crest</span> de 88.5 m, es decir, a 4 m por encima del pie, con el <span class="ui">Load effect</span> <span class="ui">Favourable</span> y la orientación <span class="ui">Trend &amp; plunge</span> (<a class="xref" href="#fig-force">Figura 7</a>). La nota de la parte superior del diálogo explica que, en el análisis de vuelco, una carga puntual actúa por metro de talud sobre el contorno escalonado de los bloques, en la cara a su altura. Calcula: otra vez FS 1.000 (<a class="xref" href="#fig-toe">Figura 8</a>, <a class="xref" href="#fig-table-b">Figura 9</a>). La sección dibuja la fuerza en el pie como <i>External</i>.</p>
+      <figure class="fig shot-fig" id="fig-force">
+        <div class="art"><img src="../../../../assets/img/shots/sb-tutorial-03-paso-07-fuerza-en-el-pie.webp" alt="Diálogo Point Loads con una fuerza horizontal de 2013 kN en la cara del talud, 88.5 m por debajo de la coronación, favorable" width="1600" height="592" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 7</span> La fuerza en el pie, a 4 m por encima de él.</figcaption>
+      </figure>
+      <figure class="fig shot-fig" id="fig-toe">
+        <div class="art"><img src="../../../../assets/img/shots/sb-tutorial-03-paso-08-vuelco-con-fuerza-en-el-pie.webp" alt="La pestaña Toppling con el ángulo de rozamiento de 33.02 grados y la fuerza exterior sobre el bloque del pie, FS 1.000" width="1600" height="960" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 8</span> Caso b: FS 1.000 con la fuerza en el pie. Deslizan más bloques en el pie que en el caso a.</figcaption>
+      </figure>
+      <figure class="fig shot-fig" id="fig-table-b">
+        <div class="art"><img src="../../../../assets/img/shots/sb-tutorial-03-paso-09-tabla-de-bloques-phi-33.webp" alt="Ventana Toppling Block Details del caso con un ángulo de rozamiento de 33.02 grados y la fuerza en el pie" width="1600" height="869" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 9</span> <span class="ui">Toppling Block Details</span> del caso b.</figcaption>
+      </figure>
+      <p>Con menos rozamiento, el grupo en vuelco es más corto (bloques 5 a 13) y en el pie deslizan cuatro bloques. Los bloques transmiten más fuerza: el bloque 4 pasa 4804 kN/m al bloque 3, frente a 2816 kN/m en el caso a.</p>
+
+      <h2 id="results"><span class="secnum">6</span><span class="ht">Resultados</span><a class="anchor" href="#results" aria-label="Enlace a esta sección">#</a></h2>
+      <figure class="tbl" id="tbl-results">
+        <figcaption><span class="fignum">Tabla 3</span> Factor de seguridad de los cuatro casos del ejemplo 1: OGR SupraBlock 0.1.0 y Goodman y Bray (1976). Los casos c y d solo cambian el ángulo de rozamiento del modelo de a y b.</figcaption>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>Caso</th><th class="n">OGR SupraBlock</th><th class="n">Publicado</th></tr></thead>
+          <tbody>
+            <tr><td>a: φ = 38.15°, sin fuerza</td><td class="n">1.000</td><td class="n">1.00</td></tr>
+            <tr><td>φ = 33.02°, sin fuerza</td><td class="n">0.827</td><td class="n">—</td></tr>
+            <tr><td>b: φ = 33.02°, 2013 kN/m en el pie</td><td class="n">1.000</td><td class="n">1.00</td></tr>
+            <tr><td>c: φ = 38.66°, sin fuerza</td><td class="n">1.019</td><td class="n">1.02</td></tr>
+            <tr><td>d: φ = 38.66°, 2013 kN/m en el pie</td><td class="n">1.231</td><td class="n">1.23</td></tr>
+          </tbody>
+        </table></div>
+      </figure>
+
+      <p>También se pueden comparar las fuerzas entre bloques. El artículo tabula, para cada bloque, la fuerza que tiene que aportar su vecino de abajo; en la tabla de bloques de OGR SupraBlock esa fuerza es la mayor de <span class="ui">Force to prevent toppling</span> y <span class="ui">Force to prevent sliding</span> del bloque de arriba. Algunas filas de los dos casos:</p>
+      <figure class="tbl" id="tbl-forces">
+        <figcaption><span class="fignum">Tabla 4</span> Fuerza transmitida al bloque de abajo, en kN por metro: tablas 1 y 2 de Goodman y Bray (1976) y OGR SupraBlock 0.1.0. Los bloques se numeran desde el pie.</figcaption>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>Desde el bloque</th><th>Modo</th><th class="n">Caso a, publicado</th><th class="n">Caso a, OGR SupraBlock</th><th class="n">Caso b, publicado</th><th class="n">Caso b, OGR SupraBlock</th></tr></thead>
+          <tbody>
+            <tr><td>13</td><td>vuelco</td><td class="n">292.5</td><td class="n">307.4</td><td class="n">292.5</td><td class="n">307.4</td></tr>
+            <tr><td>10</td><td>vuelco</td><td class="n">2826.7</td><td class="n">2839.4</td><td class="n">2921.4</td><td class="n">2935.9</td></tr>
+            <tr><td>7</td><td>vuelco</td><td class="n">4837.0</td><td class="n">4835.4</td><td class="n">5480.3</td><td class="n">5482.6</td></tr>
+            <tr><td>5</td><td>vuelco</td><td class="n">3978.1</td><td class="n">3970.9</td><td class="n">5240.8</td><td class="n">5238.5</td></tr>
+            <tr><td>3</td><td>deslizamiento</td><td class="n">1413.5</td><td class="n">1408.2</td><td class="n">4478.2</td><td class="n">4477.5</td></tr>
+            <tr><td>2</td><td>deslizamiento</td><td class="n">472.2</td><td class="n">469.4</td><td class="n">4260.3</td><td class="n">4260.1</td></tr>
+          </tbody>
+        </table></div>
+      </figure>
+      <p>Por debajo de la parte alta de la zona de vuelco los dos coinciden con diferencias menores del 0.6 %. La diferencia mayor en el bloque 13 (5 %) viene de las alturas: el artículo redondea las columnas a metros enteros (22 m y 28 m para los bloques 13 y 12), mientras que el programa las construye a partir de la geometría (22.24 m y 28.13 m), y la fuerza que necesita un bloque en vuelco crece con su altura. Los modos coinciden bloque a bloque: tres bloques estables en la coronación, vuelco desde el bloque 13 hasta el bloque 4 en el caso a y hasta el bloque 5 en el caso b, y deslizamiento por debajo.</p>
+
+      <h2 id="check"><span class="secnum">7</span><span class="ht">Comprobación a mano</span><a class="anchor" href="#check" aria-label="Enlace a esta sección">#</a></h2>
+      <p>El factor de seguridad de un talud en vuelco se define sobre el rozamiento de las juntas y las bases: es el número por el que hay que dividir <span class="m" data-tex="\tan\phi"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>tan</mi><mo>⁡</mo><mi>ϕ</mi></mrow><annotation encoding="application/x-tex">\tan\phi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mop">tan</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">ϕ</span></span></span></span><!--/k--></span> para llevar el talud al equilibrio límite (<a class="xref" href="../theory/block-toppling.html">Sección 3.6</a>). El caso a dice que con 38.15° el talud está justo en ese punto: el programa da ahí 1.0001, con cuatro decimales. Como la geometría y los pesos no cambian, al bajar el ángulo de rozamiento a 33.02° el factor de seguridad se escala con la razón de las tangentes:</p>
+      <div class="eq" id="eq-topple-check" data-tex="F_b = F_a\,\dfrac{\tan 33.02^\circ}{\tan 38.15^\circ} = 1.0001 \times \dfrac{0.6499}{0.7855} = 0.8275" data-n="1"><!--k--><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>F</mi><mi>b</mi></msub><mo>=</mo><msub><mi>F</mi><mi>a</mi></msub><mtext> </mtext><mstyle scriptlevel="0" displaystyle="true"><mfrac><mrow><mi>tan</mi><mo>⁡</mo><msup><mn>33.02</mn><mo>∘</mo></msup></mrow><mrow><mi>tan</mi><mo>⁡</mo><msup><mn>38.15</mn><mo>∘</mo></msup></mrow></mfrac></mstyle><mo>=</mo><mn>1.0001</mn><mo>×</mo><mstyle scriptlevel="0" displaystyle="true"><mfrac><mn>0.6499</mn><mn>0.7855</mn></mfrac></mstyle><mo>=</mo><mn>0.8275</mn></mrow><annotation encoding="application/x-tex">F_b = F_a\,\dfrac{\tan 33.02^\circ}{\tan 38.15^\circ} = 1.0001 \times \dfrac{0.6499}{0.7855} = 0.8275</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">b</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0371em;vertical-align:-0.686em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">a</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3511em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mop">tan</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">38.1</span><span class="mord"><span class="mord">5</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6001em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mop">tan</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">33.0</span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6741em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.0001</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">0.7855</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">0.6499</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.8275</span></span></span></span></span><!--/k--></div>
+      <p>que es el 0.827 del paso 6 (0.82746 con cinco decimales).</p>
+
+      <h2 id="notes"><span class="secnum">8</span><span class="ht">Qué conviene observar</span><a class="anchor" href="#notes" aria-label="Enlace a esta sección">#</a></h2>
+      <ul>
+        <li>Un talud en vuelco rompe de forma progresiva desde arriba: los bloques estables de la coronación no transmiten nada, y cada bloque en vuelco pasa su empuje al siguiente hacia abajo. Los bloques del pie, que deslizan, soportan el empuje de todo el talud que tienen encima; en el caso b, una fuerza de 2013 kN por metro sobre el bloque del pie sostiene un talud de 92.5 m de altura.</li>
+        <li>El resultado depende de cómo se generan los bloques. Si vuelves a poner la generación de bloques en <i>Equal area</i>, cambian las alturas de las columnas y con ellas el factor de seguridad.</li>
+        <li>Las fuerzas son por metro de talud, sea cual sea la longitud del talud, como indica la nota de la tabla de bloques.</li>
+        <li>La Revisión 02 dejó hallazgos abiertos sobre los bulones y el agua en el vuelco: consulta la <a class="xref" href="../verification/known-limitations.html">Sección 4.6</a> antes de fiarte de bulones sueltos cerca del borde entre dos bloques, de mallas de bulones o de las fuerzas por bloque con agua.</li>
+      </ul>
+
+      <h2 id="references"><span class="secnum">9</span><span class="ht">Referencias</span><a class="anchor" href="#references" aria-label="Enlace a esta sección">#</a></h2>
+      <ul class="refs">
+        <li><a href="../reference/bibliography.html#goodman1976">Goodman, R.E. and Bray, J.W. (1976)</a>. Toppling of rock slopes. In <i>Proceedings of the Specialty Conference on Rock Engineering for Foundations and Slopes</i>, Boulder, Colorado, ASCE, vol. 2, 201–234.</li>
+      </ul>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Páginas">
+<a class="prev" href="../../../../es/docs/suprablock/tutorials/02-planar-sliding.html"><span class="label">← Anterior</span><b>Deslizamiento plano con agua, cargas y un bulón</b></a>
+<a class="next" href="../../../../es/docs/suprablock/tutorials/04-wedge-with-water.html"><span class="label">Siguiente →</span><b>Una cuña con presión de agua en sus juntas</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/es/docs/suprablock/tutorials/03-goodman-bray-toppling.html" target="_blank" rel="noopener">Editar esta página ↗</a><a href="https://github.com/samuelsl27/OGR-SupraBlock/issues" target="_blank" rel="noopener">Informar de un problema ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="En esta página">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">En esta página</span><ul><li class="h2"><a href="#problem">1 El problema</a></li><li class="h2"><a href="#data">2 Datos</a></li><li class="h2"><a href="#build">3 Construye el talud</a></li><li class="h3"><a href="#step-1">1. Solo vuelco, con los bloques de Goodman y Bray</a></li><li class="h3"><a href="#step-2">2. El talud y la base general</a></li><li class="h3"><a href="#step-3">3. Las juntas de vuelco</a></li><li class="h2"><a href="#case-a">4 Caso a: el ángulo de rozamiento de equilibrio límite</a></li><li class="h3"><a href="#step-4">4. Calcula</a></li><li class="h3"><a href="#step-5">5. Lee los bloques uno a uno</a></li><li class="h2"><a href="#case-b">5 Caso b: un ángulo de rozamiento menor y una fuerza en el pie</a></li><li class="h3"><a href="#step-6">6. Baja el ángulo de rozamiento</a></li><li class="h3"><a href="#step-7">7. Sujeta el pie</a></li><li class="h2"><a href="#results">6 Resultados</a></li><li class="h2"><a href="#check">7 Comprobación a mano</a></li><li class="h2"><a href="#notes">8 Qué conviene observar</a></li><li class="h2"><a href="#references">9 Referencias</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Imprimir esta página</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Proyecto</div><div class="v">OpenGeoRock · software geotécnico de código abierto</div></div>
+      <div><div class="k">Institución</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Disponibles</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span> · SupraBlock <span data-v="suprablock">0.1.0</span></div></div>
+      <div><div class="k">Revisión</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio"><img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Programas de geotecnia de código abierto, desarrollados en la Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/suprablock/tutorials/03-goodman-bray-toppling.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/suprablock/tutorials/03-goodman-bray-toppling.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      </div>
+      <div>
+        <h5 class="fam-key fam-materials"><a href="../../../../es/products/materials.html">Materiales</a></h5>
+        <ul><li><a href="../../../../es/products/data.html">OGR Data</a></li></ul>
+        <h5 class="fam-key fam-limit-equilibrium mt-m"><a href="../../../../es/products/limit-equilibrium.html">Equilibrio límite</a></h5>
+        <ul><li><a href="../../../../es/products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5 class="fam-key fam-finite-elements"><a href="../../../../es/products/finite-elements.html">Elementos finitos</a></h5>
+        <ul><li><a href="../../../../es/products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="fam-key fam-blocks mt-m"><a href="../../../../es/products/blocks.html">Cuñas y bloques</a></h5>
+        <ul><li><a href="../../../../es/products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../../es/products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Recursos</h5>
+        <ul><li><a href="../../../../es/docs/index.html">Documentación</a></li><li><a href="../../../../es/download/index.html">Descargas</a></li><li><a href="../../../../es/ai/index.html">IA y MCP</a></li><li><a href="../../../../es/examples/index.html">Ejemplos</a></li><li><a href="../../../../es/verification/index.html">Verificación</a></li></ul>
+      </div>
+      <div>
+        <h5>Proyecto</h5>
+        <ul><li><a href="../../../../es/about/index.html">El proyecto</a></li><li><a href="../../../../es/about/index.html#cite">Cómo citar</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Correo</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · Los programas de OpenGeoRock son software libre (licencia AGPL-3.0 o posterior) y se distribuyen sin ninguna garantía.</span>
+      <span>Versiones preliminares · revisión del 2026-12-08</span>
+    </div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>
