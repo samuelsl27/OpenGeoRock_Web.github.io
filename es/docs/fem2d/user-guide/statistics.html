@@ -1,0 +1,481 @@
+<!doctype html>
+<html class="no-js" lang="es" data-root="../../../../">
+<head>
+<meta charset="utf-8">
+<title>Análisis probabilístico — documentación de OGR FEM2D</title>
+<meta name="description" content="El menú Statistics de OGR FEM2D: los ajustes probabilísticos, las variables aleatorias, cómo se calculan las muestras y qué muestra de ellas la ventana Interpret.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/es/docs/fem2d/user-guide/statistics.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/fem2d/user-guide/statistics.html">
+<link rel="alternate" hreflang="es" href="https://opengeorock.org/es/docs/fem2d/user-guide/statistics.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/fem2d/user-guide/statistics.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="Análisis probabilístico — documentación de OGR FEM2D">
+<meta property="og:description" content="El menú Statistics de OGR FEM2D: los ajustes probabilísticos, las variables aleatorias, cómo se calculan las muestras y qué muestra de ellas la ventana Interpret.">
+<meta property="og:url" content="https://opengeorock.org/es/docs/fem2d/user-guide/statistics.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../../assets/css/docs.css">
+<link rel="stylesheet" href="../../../../assets/vendor/katex/katex.min.css">
+<script src="../../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio">
+      <img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Productos <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Productos · siete programas en cuatro familias</span><a class="label" href="../../../../es/products/index.html">Todos los productos →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col fam-materials">
+              <a class="fam-label fam-key" href="../../../../es/products/materials.html"><b>Materiales</b></a>
+              <a class="mega-item" href="../../../../es/products/data.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Disponible · 0.1.3</span></b><span class="d">Propiedades resistentes de rocas y suelos</span></span></a>
+              <a class="mega-shot" href="../../../../es/products/data.html" tabindex="-1"><img src="../../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, ajustes de laboratorio</p>
+            </div>
+            <div class="mega-col fam-limit-equilibrium">
+              <a class="fam-label fam-key" href="../../../../es/products/limit-equilibrium.html"><b>Equilibrio límite</b></a>
+              <a class="mega-item" href="../../../../es/products/slip2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Disponible · 0.1.549</span></b><span class="d">Estabilidad de taludes en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planificado</span></b><span class="d">Superficies de rotura en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-finite-elements">
+              <a class="fam-label fam-key" href="../../../../es/products/finite-elements.html"><b>Elementos finitos</b></a>
+              <a class="mega-item" href="../../../../es/products/fem2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">En desarrollo · 0.0.179</span></b><span class="d">Tensión, deformación y túneles en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planificado</span></b><span class="d">Elementos finitos en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-blocks">
+              <a class="fam-label fam-key" href="../../../../es/products/blocks.html"><b>Cuñas y bloques</b></a>
+              <a class="mega-item" href="../../../../es/products/suprablock.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="34" height="34"><span><b>OGR SupraBlock <span class="st live">Disponible · 0.1.0</span></b><span class="d">Rotura plana, en cuña y por vuelco en taludes de roca</span></span></a>
+              <a class="mega-item" href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">En desarrollo</span></b><span class="d">Cuñas alrededor de excavaciones subterráneas</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Últimas versiones</span>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Slip2D/releases/latest" target="_blank" rel="noopener"><span><b>OGR Slip2D</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Data/releases/latest" target="_blank" rel="noopener"><span><b>OGR Data</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-SupraBlock/releases/latest" target="_blank" rel="noopener"><span><b>OGR SupraBlock</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../../es/download/index.html">Todas las descargas <span>→</span></a></li>
+                <li><a href="../../../../es/ai/index.html">IA y servidor MCP <span>→</span></a></li>
+                <li><a href="../../../../es/docs/index.html">Documentación por programa <span>→</span></a></li>
+                <li><a href="../../../../es/verification/index.html">Verificación <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+      <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+      <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+      <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+      <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+      <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/fem2d/user-guide/statistics.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/fem2d/user-guide/statistics.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock en GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Principal (móvil)">
+    <span class="label fam-key fam-materials">Materiales</span>
+    <a href="../../../../es/products/data.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label fam-key fam-limit-equilibrium">Equilibrio límite</span>
+    <a href="../../../../es/products/slip2d.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label fam-key fam-finite-elements">Elementos finitos</span>
+    <a href="../../../../es/products/fem2d.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.179</small></a>
+    <span class="label fam-key fam-blocks">Cuñas y bloques</span>
+    <a href="../../../../es/products/suprablock.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="28" height="28">OGR SupraBlock<small>0.1.0</small></a>
+    <a href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>En desarrollo</small></a>
+    <span class="label">Recursos</span>
+    <a href="../../../../es/products/index.html" data-nav="products">Todos los productos</a>
+    <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+    <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+    <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+    <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+    <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+    <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/fem2d/user-guide/statistics.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/fem2d/user-guide/statistics.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Buscar en la documentación  /" aria-label="Buscar en la documentación" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programas"><a href="../../../../es/docs/data/index.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../../es/docs/slip2d/index.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><a href="../../../../es/docs/fem2d/index.html" aria-current="true"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>0.0.179</small></a><a href="../../../../es/docs/suprablock/index.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>0.1.0</small></a><a href="../../../../es/docs/infrablock/index.html"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
+<nav class="doc-nav" aria-label="Documentación">
+<a class="home" href="../../../../es/docs/fem2d/index.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"> OGR FEM2D</a>
+<span class="prog-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span>
+<details open><summary>1 · Primeros pasos</summary><ul>
+<li><a href="../../../../es/docs/fem2d/getting-started/installation.html"><span class="n">1.1</span><span>Instalación</span></a></li>
+<li><a href="../../../../es/docs/fem2d/getting-started/quick-start.html"><span class="n">1.2</span><span>Inicio rápido</span></a></li>
+<li><a href="../../../../es/docs/fem2d/getting-started/interface.html"><span class="n">1.3</span><span>La interfaz</span></a></li>
+</ul></details>
+<details open><summary>2 · Guía de usuario</summary><ul>
+<li><a href="../../../../es/docs/fem2d/user-guide/files-and-project.html"><span class="n">2.1</span><span>Archivos y ajustes del proyecto</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/boundaries.html"><span class="n">2.2</span><span>Contornos</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/mesh.html"><span class="n">2.3</span><span>Malla</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/materials.html"><span class="n">2.4</span><span>Materiales</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/loading-and-restraints.html"><span class="n">2.5</span><span>Cargas y restricciones</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/stages.html"><span class="n">2.6</span><span>Fases</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/groundwater.html"><span class="n">2.7</span><span>Agua subterránea</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/support.html"><span class="n">2.8</span><span>Sostenimiento</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/joints-and-interfaces.html"><span class="n">2.9</span><span>Juntas, interfaces y pilotes</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/analysis.html"><span class="n">2.10</span><span>Cálculo</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/dynamic.html"><span class="n">2.11</span><span>Análisis dinámico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/thermal.html"><span class="n">2.12</span><span>Análisis térmico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/statistics.html" aria-current="page"><span class="n">2.13</span><span>Análisis probabilístico</span></a><ol class="subs"><li><a href="#how-it-runs"><span class="n">2.13.1</span><span>Cómo se ejecuta el análisis</span></a></li><li><a href="#probabilistic-settings"><span class="n">2.13.2</span><span>Ajustes probabilísticos</span></a></li><li><a href="#random-variables"><span class="n">2.13.3</span><span>Variables aleatorias</span></a></li><li><a href="#rules"><span class="n">2.13.4</span><span>Qué se comprueba antes de calcular</span></a></li><li><a href="#computing"><span class="n">2.13.5</span><span>El cálculo y las muestras que fallan</span></a></li><li><a href="#interpret-statistics"><span class="n">2.13.6</span><span>Resultados: el menú Statistics de la ventana Interpret</span></a></li><li><a href="#operations"><span class="n">2.13.7</span><span>Las operaciones equivalentes</span></a></li><li><a href="#verification"><span class="n">2.13.8</span><span>Verificación</span></a></li><li><a href="#references"><span class="n">2.13.9</span><span>Referencias</span></a></li></ol></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/results.html"><span class="n">2.14</span><span>Resultados</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/view-edit-tools.html"><span class="n">2.15</span><span>View, Edit, Tools, Window y Help</span></a></li>
+</ul></details>
+<details open><summary>3 · Manual de teoría</summary><ul>
+<li><span class="pend"><span class="n">3.1</span><span>Formulación</span></span></li>
+<li><span class="pend"><span class="n">3.2</span><span>Elementos</span></span></li>
+<li><span class="pend"><span class="n">3.3</span><span>Solución de las ecuaciones no lineales</span></span></li>
+<li><span class="pend"><span class="n">3.4</span><span>Plasticidad y actualización de tensiones</span></span></li>
+<li><span class="pend"><span class="n">3.5</span><span>Hoek–Brown y la curva potencial</span></span></li>
+<li><span class="pend"><span class="n">3.6</span><span>Modelos constitutivos avanzados</span></span></li>
+<li><span class="pend"><span class="n">3.7</span><span>Reducción de la resistencia al corte</span></span></li>
+<li><span class="pend"><span class="n">3.8</span><span>Tensión inicial y fases constructivas</span></span></li>
+<li><span class="pend"><span class="n">3.9</span><span>Agua subterránea y tensión efectiva</span></span></li>
+<li><span class="pend"><span class="n">3.10</span><span>Consolidación y análisis no drenado</span></span></li>
+<li><span class="pend"><span class="n">3.11</span><span>Elementos estructurales: revestimientos, bulones y pilotes</span></span></li>
+<li><span class="pend"><span class="n">3.12</span><span>Juntas, interfaces y elementos infinitos</span></span></li>
+<li><span class="pend"><span class="n">3.13</span><span>Análisis dinámico</span></span></li>
+<li><span class="pend"><span class="n">3.14</span><span>Análisis térmico</span></span></li>
+<li><span class="pend"><span class="n">3.15</span><span>Análisis probabilístico</span></span></li>
+<li><span class="pend"><span class="n">3.16</span><span>Mallado</span></span></li>
+<li><span class="pend"><span class="n">3.17</span><span>El motor en Rust</span></span></li>
+</ul></details>
+<details open><summary>4 · Verificación</summary><ul>
+<li><span class="pend"><span class="n">4.1</span><span>Cómo se valida OGR FEM2D</span></span></li>
+<li><span class="pend"><span class="n">4.2</span><span>Casos elásticos</span></span></li>
+<li><span class="pend"><span class="n">4.3</span><span>Casos plásticos: cavidades y zapatas</span></span></li>
+<li><span class="pend"><span class="n">4.4</span><span>Casos de reducción de resistencia</span></span></li>
+<li><span class="pend"><span class="n">4.5</span><span>Estructuras, juntas e interfaces</span></span></li>
+<li><span class="pend"><span class="n">4.6</span><span>Casos de agua subterránea y consolidación</span></span></li>
+<li><span class="pend"><span class="n">4.7</span><span>Casos de modelos constitutivos</span></span></li>
+<li><span class="pend"><span class="n">4.8</span><span>Casos dinámicos y térmicos</span></span></li>
+</ul></details>
+<details open><summary>5 · Referencia</summary><ul>
+<li><span class="pend"><span class="n">5.1</span><span>Formatos de archivo</span></span></li>
+<li><span class="pend"><span class="n">5.2</span><span>API de Python</span></span></li>
+<li><span class="pend"><span class="n">5.3</span><span>Línea de órdenes</span></span></li>
+<li><a href="../../../../es/docs/fem2d/reference/mcp.html"><span class="n">5.4</span><span>Servidor MCP</span></a></li>
+<li><span class="pend"><span class="n">5.5</span><span>Notación, unidades y signos</span></span></li>
+<li><span class="pend"><span class="n">5.6</span><span>Bibliografía</span></span></li>
+</ul></details>
+<details open><summary>Tutoriales</summary><ul>
+<li><a class="nonum" href="../../../../es/docs/fem2d/tutorials/01-circular-tunnel.html"><span>Un túnel circular en roca elástica</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/fem2d/tutorials/02-slope-strength-reduction.html"><span>El factor de seguridad de un talud</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/fem2d/tutorials/03-confined-well.html"><span>Filtración hacia un pozo en un acuífero confinado</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contenido</button>
+<nav class="crumbs label" aria-label="Ruta de navegación"><a href="../../../../es/docs/index.html">Documentación</a><span aria-hidden="true">/</span><a href="../../../../es/docs/fem2d/index.html">OGR FEM2D</a><span aria-hidden="true">/</span><span>2 · Guía de usuario</span></nav>
+<div class="chapter label">2.13</div>
+<h1>Análisis probabilístico</h1>
+<div class="meta label"><span>Válido para OGR FEM2D <span data-v="fem2d">0.0.179</span></span><span class="meta-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <p class="lede">El menú <span class="ui">Statistics</span> convierte algunos datos del modelo en variables aleatorias y vuelve a calcular el modelo para cada muestra de ellas. El resultado da la media y la desviación típica de cada magnitud de campo. Si el modelo tiene una reducción de resistencia, da además la probabilidad de que el factor de seguridad baje de un umbral. El menú tiene dos entradas: <span class="ui">Statistics → Probabilistic Settings…</span> elige el método, y <span class="ui">Statistics → Random Variables…</span> dice qué parámetros varían y cómo.</p>
+
+      <h2 id="how-it-runs"><span class="secnum">2.13.1</span><span class="ht">Cómo se ejecuta el análisis</span><a class="anchor" href="#how-it-runs" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Primero se calcula el modelo con todos los parámetros en el valor que tienen en el modelo: es el cálculo <em>base</em>, con sus fases y su reducción de resistencia exactamente como serían sin el análisis probabilístico. Después vienen las muestras. Cada una es una copia del modelo en la que las variables aleatorias toman los valores de esa muestra, y se calcula como cualquier otro modelo, con todas sus fases y, si la hay, una búsqueda completa de reducción de resistencia. Las estadísticas se acumulan a partir de esos cálculos. Los resultados base se quedan como están, así que la ventana Interpret los muestra salvo que se elija un estadístico.</p>
+      <p>La media de cada variable aleatoria nunca se escribe en los diálogos de Statistics: es el valor que tiene el parámetro en el modelo (en <span class="ui">Properties → Define Materials…</span>, <span class="ui">Properties → Joint Properties…</span> o <span class="ui">Loading → Field Stress…</span>). Al cambiar el valor del modelo se mueve la media. La teoría de los cuatro métodos está en la <a class="xref" href="../theory/probabilistic.html">Sección 3.15</a>.</p>
+      <div class="impl">
+        <span class="label">En OGR FEM2D</span>
+        <p>Las muestras se ejecutan dentro de <span class="ui">Analysis → Compute</span>, después de las fases y de la reducción de resistencia de la base. También se ejecutan cuando una fase de la base no converge: un talud con F &lt; 1 con los valores medios es justo el caso cuya probabilidad de rotura interesa. Una muestra es un cálculo determinista de su propio modelo, así que sus números son los mismos, bit a bit, que si se calculara ese modelo a mano. Las muestras se reparten entre los procesos permitidos en <span class="ui">Analysis → Calculation Settings…</span> (<a href="analysis.html">Section 2.10</a>). Las pruebas de la reducción de resistencia de cada muestra se ejecutan una tras otra dentro de su proceso. Las muestras se suman en su propio orden, sea cual sea el orden en que terminen, así que las estadísticas no dependen del número de procesos.</p>
+        <span class="src">Código: <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/ogr_fem2d/results/probabilistic.py" target="_blank" rel="noopener">ogr_fem2d/results/probabilistic.py</a> · <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/ogr_fem2d/results/calculate.py" target="_blank" rel="noopener">ogr_fem2d/results/calculate.py</a></span>
+      </div>
+
+      <h2 id="probabilistic-settings"><span class="secnum">2.13.2</span><span class="ht">Ajustes probabilísticos</span><a class="anchor" href="#probabilistic-settings" aria-label="Enlace a esta sección">#</a></h2>
+      <figure class="fig shot-fig" id="fig-menu-statistics">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-menu-statistics.webp" alt="El menú Statistics de OGR FEM2D desplegado bajo la barra de menús de la ventana principal: Probabilistic Settings y Random Variables" width="404" height="180" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.13.1</span> El menú Statistics tiene dos entradas: cómo se ejecuta el análisis probabilístico y qué datos son aleatorios. Los resultados se leen en la ventana Interpret.</figcaption>
+      </figure>
+      <p><span class="ui">Statistics → Probabilistic Settings…</span> abre el diálogo <em>Probabilistic Settings</em>. Está desactivado si no hay modelo. Sus campos están en la <a class="xref" href="#tbl-statistics-settings">Tabla 2.13.1</a>. Los campos que un método no lee quedan desactivados, y su información emergente dice por qué: las muestras y la semilla son de Monte Carlo y del hipercubo latino, y los puntos, de la sensibilidad.</p>
+      <figure class="tbl" id="tbl-statistics-settings">
+        <figcaption><span class="fignum">Tabla 2.13.1</span> Los campos del diálogo Probabilistic Settings, con los valores por defecto del programa.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Campo</th><th>Unidad</th><th>Por defecto</th><th>Límites / notas</th></tr></thead>
+            <tbody>
+              <tr><td>Do the probabilistic analysis when computing</td><td>–</td><td>desactivado</td><td>Desactivado mientras el modelo no tenga ninguna variable aleatoria (salvo que ya estuviera marcado). La información emergente remite a <span class="ui">Statistics → Random Variables</span>.</td></tr>
+              <tr><td>Method</td><td>–</td><td>Latin hypercube</td><td>Point estimates (Rosenblueth), Monte Carlo, Latin hypercube o Sensitivity (<a class="xref" href="#tbl-statistics-methods">Tabla 2.13.2</a>).</td></tr>
+              <tr><td>Samples (Monte Carlo, Latin hypercube)</td><td>–</td><td class="n">100</td><td>Número entero de 2 a 100 000.</td></tr>
+              <tr><td>Seed of the generator</td><td>–</td><td class="n">1</td><td>Número entero de 0 a 2<sup>31</sup> − 1. La misma semilla da siempre las mismas muestras.</td></tr>
+              <tr><td>Points per variable (sensitivity)</td><td>–</td><td class="n">11</td><td>Número entero de 2 a 101 (11 puntos son 10 intervalos iguales).</td></tr>
+              <tr><td>Keep every sample (its results, to open it in Interpret)</td><td>–</td><td>desactivado</td><td>Guarda el archivo de resultados de cada muestra (ver <a href="#keep-samples">Guardar las muestras</a>).</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <figure class="fig shot-fig" id="fig-probabilistic-settings">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-dialogo-probabilistic-settings.webp" alt="El diálogo Probabilistic Settings con el análisis activado, el método Point estimates (Rosenblueth), los campos de muestras desactivados y la línea Calculations after the base: 4 (2 random variables)" width="840" height="1311" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.13.2</span> Probabilistic Settings del caso de verificación 069, el túnel de Kirsch con unas tensiones in situ inciertas. Con estimaciones puntuales y dos variables, el análisis calcula <span class="m" data-tex="2^2 = 4"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>2</mn></msup><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">2^2 = 4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span><!--/k--></span> modelos después del base, como dice la línea de cerca del pie; las muestras y la semilla están desactivadas porque solo Monte Carlo y el hipercubo latino generan muestras.</figcaption>
+      </figure>
+      <p>Debajo de los campos, el diálogo cuenta los cálculos que harán los ajustes después del base, por ejemplo <em>Calculations after the base: 100 (3 random variables).</em> Si son más de 200, un aviso dice que cada cálculo tarda más o menos lo mismo que el cálculo base, repartido entre los procesos de <span class="ui">Analysis → Calculation Settings</span>. La última línea repite los valores por defecto del programa. <strong>Restore Defaults</strong> los escribe en el diálogo, sin tocar la casilla, y solo <strong>Apply</strong> los pasa al modelo. Apply hace un único cambio que se puede deshacer, solo con los campos que han cambiado; si el modelo lo rechaza, el motivo aparece en el diálogo y el diálogo sigue abierto.</p>
+
+      <h3 id="methods"><span class="ht">Los cuatro métodos</span><a class="anchor" href="#methods" aria-label="Enlace a esta sección">#</a></h3>
+      <figure class="tbl" id="tbl-statistics-methods">
+        <figcaption><span class="fignum">Tabla 2.13.2</span> Los métodos del análisis probabilístico: qué lee cada uno, cuántos cálculos hace después del base (con n variables aleatorias) y cómo se obtiene la desviación típica de un resultado.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Método</th><th>Cálculos</th><th>Lee</th><th>Desviación típica de un resultado</th></tr></thead>
+            <tbody>
+              <tr><td>Point estimates (Rosenblueth)</td><td>2<sup>n</sup>, con 10 variables como máximo (1024)</td><td>La desviación típica de cada variable. Cada variable se pone en su media menos y más una desviación típica, en todas las combinaciones; no se leen la distribución ni los límites relativos.</td><td>La de la población, con los pesos de Rosenblueth: iguales, 1/2<sup>n</sup>, sin correlación.</td></tr>
+              <tr><td>Monte Carlo</td><td>Las muestras</td><td>La distribución, la desviación típica y los límites relativos, que truncan la distribución; la correlación.</td><td>La de la muestra, con n − 1.</td></tr>
+              <tr><td>Latin hypercube</td><td>Las muestras</td><td>Lo mismo que Monte Carlo. El rango de cada variable se divide en estratos iguales con una muestra en cada uno, de modo que con menos muestras las estadísticas salen más suaves.</td><td>La de la muestra, con n − 1.</td></tr>
+              <tr><td>Sensitivity</td><td>n × puntos</td><td>Los límites relativos. Cada variable, por separado, va de su mínimo a su máximo en pasos iguales mientras las demás se quedan en sus medias.</td><td>Ninguna: da curvas, no estadísticas de los campos.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>Las estimaciones puntuales son las de <a class="cite" href="../reference/bibliography.html#rosenblueth1975">Rosenblueth (1975)</a> con dos puntos y asimetría nula (ecs. 6–8, p. 3812). Con varias variables, los puntos son las 2<sup>n</sup> esquinas de sus figuras 1 y 2 (p. 3813), y los momentos de un resultado salen de su ec. 1. Cuando dos variables están correlacionadas, el peso de cada esquina es el producto, para cada pareja, de 1 ± ρ, como en la figura 1. Una esquina con peso nulo (ρ = ±1) no se calcula.</p>
+      <div class="note warn"><span class="label">Versión 0.0.179</span><p>La nota bajo <em>Point estimates (Rosenblueth)</em> en el diálogo sigue diciendo que el método <em>takes independent variables</em>. El programa sí acepta una correlación con las estimaciones puntuales, ponderada como se ha dicho, y el caso 069 la comprueba (<a href="#verification">Verificación</a>). La sensibilidad es el único método que rechaza una correlación.</p></div>
+
+      <h3 id="keep-samples"><span class="ht">Guardar las muestras</span><a class="anchor" href="#keep-samples" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Normalmente solo se guardan las estadísticas: los resultados de cada muestra se leen y después se borran. Con <em>Keep every sample</em> marcada, el archivo de resultados de cada muestra se escribe en una carpeta junto a los resultados, con el nombre del modelo y la extensión <code>.samples</code>. En la ventana Interpret, cada muestra guardada se puede abrir entonces como si fuera una fase, desde la lista <em>Sample</em>. El diálogo estima el espacio en disco: el tamaño de los resultados base por el número de cálculos, una vez calculado el modelo. Antes de eso, dice que cada muestra ocupa más o menos lo mismo que un archivo de resultados. La carpeta se vacía en cada Compute y solo se vuelve a llenar si la opción está activada. La opción no cambia ningún número, así que no forma parte de la huella del modelo.</p>
+
+      <h2 id="random-variables"><span class="secnum">2.13.3</span><span class="ht">Variables aleatorias</span><a class="anchor" href="#random-variables" aria-label="Enlace a esta sección">#</a></h2>
+      <p><span class="ui">Statistics → Random Variables…</span> abre una tabla con una fila por variable aleatoria. Cada edición es una operación del modelo y se puede deshacer con <span class="ui">Edit → Undo</span>. Los valores se muestran en las unidades del modelo, y la unidad de cada columna sigue al parámetro: kPa para una tensión o una resistencia, kN/m³ para un peso específico, grados para un ángulo, la unidad de rigidez de junta para kn y ks, y ninguna para ν, K, GSI, mi y los demás números adimensionales.</p>
+      <figure class="tbl" id="tbl-random-variable-columns">
+        <figcaption><span class="fignum">Tabla 2.13.3</span> Las columnas de la tabla Random Variables.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Columna</th><th>Unidad</th><th>Por defecto</th><th>Límites / notas</th></tr></thead>
+            <tbody>
+              <tr><td>Random variable</td><td>–</td><td>–</td><td>El objeto y su parámetro, por ejemplo <em>Material Rock: Cohesion c</em>.</td></tr>
+              <tr><td>Mean (the model's)</td><td>la del parámetro</td><td>el valor del modelo</td><td>De solo lectura: es el valor del modelo.</td></tr>
+              <tr><td>Distribution</td><td>–</td><td>Normal</td><td>Normal, Uniform, Triangular, Beta, Exponential, Lognormal o Gamma.</td></tr>
+              <tr><td>Standard deviation</td><td>la del parámetro</td><td>|media| / 10 al añadirla</td><td>≥ 0. Las estimaciones puntuales la necesitan mayor que 0.</td></tr>
+              <tr><td>Relative minimum</td><td>la del parámetro</td><td>3 × desviación típica al añadirla</td><td>≥ 0: la distancia por debajo de la media. Monte Carlo y el hipercubo latino necesitan un rango; la sensibilidad lo barre.</td></tr>
+              <tr><td>Relative maximum</td><td>la del parámetro</td><td>3 × desviación típica al añadirla</td><td>≥ 0: la distancia por encima de la media.</td></tr>
+              <tr><td>Correlated with</td><td>–</td><td>None</td><td>Otra variable aleatoria del mismo objeto (por ejemplo, la c de un material con su φ).</td></tr>
+              <tr><td>Correlation</td><td>–</td><td class="n">0</td><td>De −1 a 1, con tres decimales. Solo se lee cuando se elige una pareja.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <figure class="fig shot-fig" id="fig-random-variables">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-dialogo-random-variables.webp" alt="El diálogo Random Variables con dos filas: tensión in situ sigma 1, media 30 MPa, normal, desviación típica 5 MPa, límites relativos 10 MPa; tensión in situ sigma 3, media 15 MPa, normal, desviación típica 2 MPa, límites relativos 4 MPa" width="1000" height="416" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.13.3</span> Random Variables del caso 069: las dos tensiones in situ, normales, con desviaciones típicas de 5 y 2 MPa. Las medias son los valores del modelo y aquí no se pueden editar. Los límites relativos mantienen σ1 por encima de σ3 en todas las muestras, como exige el modelo.</figcaption>
+      </figure>
+      <p>Una variable nueva se elige en la lista <em>Parameter</em>, debajo de la tabla, y se añade con <strong>Add</strong>. Entra con una desviación típica de una décima de su media (1 si la media es nula) y con sus límites a tres desviaciones típicas a cada lado, la regla de las tres sigmas. El diálogo lo dice, y esos números solo son un punto de partida: sustitúyelos por valores de tus propios datos. <strong>Delete</strong> quita la fila seleccionada; una correlación que la nombrara se va con ella. <strong>Apply</strong> envía todas las filas que han cambiado, una a una. Si una se rechaza, su motivo aparece en el diálogo, que sigue abierto. Los problemas que detendrían el análisis se listan en naranja bajo la tabla a medida que aparecen.</p>
+
+      <h3 id="what-can-vary"><span class="ht">Qué puede ser aleatorio</span><a class="anchor" href="#what-can-vary" aria-label="Enlace a esta sección">#</a></h3>
+      <p>La lista <em>Parameter</em> solo ofrece parámetros que usa el modelo y que tienen valor. Pueden ser</p>
+      <ul>
+        <li>de un material asignado a una región: E y ν donde su ley los lee; el peso específico cuando la carga inicial del material incluye el peso propio, o cuando las tensiones in situ siguen la superficie del terreno; K y Kz con ese campo; y todos los parámetros numéricos de su ley de resistencia (cohesión, ángulos de rozamiento y de dilatancia, constantes de Hoek–Brown, etcétera);</li>
+        <li>de una propiedad de junta que use algo (una junta, una red de juntas, una interfaz estructural, un pilote o una familia de un material con juntas ubicuas): kn y ks, y los parámetros de su criterio, que son c, φ, ψ y la resistencia a tracción en Mohr–Coulomb (con los residuales, si los tiene) y JRC, JCS, φ<sub>r</sub>, el ángulo máximo y ψ en Barton–Bandis;</li>
+        <li>de las tensiones in situ: σ1, σ3, σz y el ángulo de un campo constante, o el peso específico, K y Kz de cada estrato de un campo gravitatorio, numerados desde 1.</li>
+      </ul>
+      <p>Cuando todos los parámetros tienen variable, <strong>Add</strong> queda desactivado. Los sostenimientos, las cargas, el agua y la geometría no pueden ser aleatorios.</p>
+      <div class="note warn"><span class="label">Limitación conocida</span><p>Un material Hardening Soil cuyos parámetros internos calibra el programa no ofrece ningún parámetro: cada muestra tendría que volver a calibrarlos, lo que lleva de 20 a 80 s por muestra. Para hacerlo aleatorio, da los parámetros internos en el material.</p></div>
+
+      <h2 id="rules"><span class="secnum">2.13.4</span><span class="ht">Qué se comprueba antes de calcular</span><a class="anchor" href="#rules" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Con el análisis activado, <span class="ui">Analysis → Compute</span> se niega a ejecutarse, y nombra la variable, en estos casos:</p>
+      <ul>
+        <li>el modelo no tiene ninguna variable aleatoria;</li>
+        <li>una variable es de un parámetro que el modelo no usa (un material que no está asignado a ninguna región, la cohesión de un material elástico), o un parámetro tiene dos variables;</li>
+        <li>la desviación típica, o uno de los límites relativos, es negativa; la correlación queda fuera del intervalo de −1 a 1;</li>
+        <li>con las estimaciones puntuales, más de 10 variables, o una desviación típica nula;</li>
+        <li>con Monte Carlo y el hipercubo latino, una variable cuyo mínimo y cuyo máximo están los dos en la media, una distribución que necesita una desviación típica mayor que 0 sin que se haya dado, o una distribución que solo admite valores positivos (por ejemplo, la lognormal) con una media que no es positiva;</li>
+        <li>con la sensibilidad, una variable sin rango, o cualquier correlación;</li>
+        <li>una correlación con un parámetro que no es una variable aleatoria del mismo objeto, consigo misma, o una variable que interviene en más de una correlación.</li>
+      </ul>
+      <p>Con las estimaciones puntuales, cada uno de los 2<sup>n</sup> puntos se comprueba además como modelo antes de calcular nada. Un punto que da, por ejemplo, ν ≥ 0.5 o una cohesión negativa se rechaza con sus valores. Con los demás métodos, una muestra así se calcula, se marca como una que <em>el programa no admite</em> y se deja fuera de las estadísticas.</p>
+
+      <h2 id="computing"><span class="secnum">2.13.5</span><span class="ht">El cálculo y las muestras que fallan</span><a class="anchor" href="#computing" aria-label="Enlace a esta sección">#</a></h2>
+      <p>La ventana de cálculo (<span class="ui">Window → Calculation</span>, <a href="analysis.html">Section 2.10</a>) muestra, al empezar las muestras, cuántos cálculos vienen después del base y cuánto tardó el base, por ejemplo <em>The base took 20.0 s: about 2000 s in one process.</em> Después añade una línea por muestra, con su estado:</p>
+      <ul>
+        <li><em>complete</em> (completa);</li>
+        <li><em>a stage did not converge</em> (una fase no convergió): la muestra solo cuenta en las estadísticas de las fases anteriores a esa;</li>
+        <li><em>a value the program does not take</em> (un valor que el programa no admite): el modelo de la muestra incumple una regla (ν ≥ 0.5, c &lt; 0…) y no cuenta en ninguna estadística.</li>
+      </ul>
+      <p>Con las estimaciones puntuales, una fase a la que le falta un punto no tiene estadísticas, porque los pesos ya no suman uno. En la reducción de resistencia, una muestra en la que no convergió ninguna prueba cuenta como rotura en la fracción de muestras por debajo del umbral y queda fuera de la media y la desviación típica del factor. Una muestra que nunca llega a la fase de la reducción de resistencia no tiene factor y no se cuenta. Al cancelar el cálculo se detienen las muestras: no empieza ningún lote nuevo, y las muestras en marcha se detienen en su siguiente iteración. Las fases base y la reducción de resistencia base siguen escritas y son válidas, y el análisis probabilístico queda marcado como cancelado.</p>
+
+      <h2 id="interpret-statistics"><span class="secnum">2.13.6</span><span class="ht">Resultados: el menú Statistics de la ventana Interpret</span><a class="anchor" href="#interpret-statistics" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Después de un cálculo con el análisis activado, <span class="ui">Analysis → Interpret</span> (<kbd>F10</kbd>) abre los resultados con dos listas más en su barra de herramientas: <em>Statistic</em> y, si se guardaron muestras, <em>Sample</em>. Las mismas opciones están al principio de su menú <span class="ui">Statistics</span> (<a class="xref" href="#tbl-interpret-statistics">Tabla 2.13.4</a>). El uso general de la ventana está en la <a href="results.html">Section 2.14</a>.</p>
+      <figure class="tbl" id="tbl-interpret-statistics">
+        <figcaption><span class="fignum">Tabla 2.13.4</span> El menú Statistics de la ventana Interpret.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Entrada</th><th>Qué muestra</th></tr></thead>
+            <tbody>
+              <tr><td>Base (the calculation with the means)</td><td>Los resultados base, como sin el análisis (por defecto).</td></tr>
+              <tr><td>Mean</td><td>La media de la magnitud que se muestra, sobre las muestras.</td></tr>
+              <tr><td>Standard deviation</td><td>Su desviación típica (de la población o de la muestra, según el método: <a class="xref" href="#tbl-statistics-methods">Tabla 2.13.2</a>).</td></tr>
+              <tr><td>Coefficient of variation</td><td>La desviación típica dividida por |media|; sin valor donde la media es 0.</td></tr>
+              <tr><td>Probability of yielding</td><td>La probabilidad de que cada elemento esté plastificando, la misma en todo el elemento.</td></tr>
+              <tr><td>μ + kσ</td><td>La media más k desviaciones típicas. k se fija en la casilla junto a la lista, de −3 a 3 en pasos de 0.5 (0 al abrir la ventana).</td></tr>
+              <tr><td>Fix the Legend to μ ± 3σ</td><td>Fija el rango de la leyenda a la media menos y más tres desviaciones típicas.</td></tr>
+              <tr><td>Summary…</td><td>Pide el umbral u del factor de seguridad (1 por defecto, de 0 a 100) y abre el <em>Probabilistic Summary</em> (más abajo).</td></tr>
+              <tr><td>Sensitivity Plot…</td><td>En una sensibilidad, una curva por variable del factor de seguridad frente al valor de la variable. Sin reducción de resistencia, el mayor desplazamiento de la última fase.</td></tr>
+              <tr><td>Curve of Error of the Last Line…</td><td>A lo largo de la última línea consultada (<span class="ui">Query → Line…</span>), la media y la media ± σ de la magnitud en 20 puntos.</td></tr>
+              <tr><td>Liner Statistics…</td><td>Para cada viga de cada revestimiento en la fase que se muestra, N y M en los dos extremos (media ± σ) y la probabilidad de plastificar, en una tabla, con un gráfico de N a lo largo del revestimiento.</td></tr>
+              <tr><td>Bolt Statistics…</td><td>Para cada bulón, el mayor N y la parte de su longitud en el límite, en %, los dos como media ± σ, con un gráfico.</td></tr>
+              <tr><td>Export the Samples…</td><td>Una tabla CSV con una fila por muestra: los valores de las variables, su estado, su factor de seguridad o por qué no lo tiene y, por fase, el mayor desplazamiento y la fracción plastificada.</td></tr>
+              <tr><td>Export the Curve of Error of the Last Line…</td><td>La media, la desviación típica y el coeficiente de variación a lo largo de la última línea, en una tabla CSV.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <figure class="fig shot-fig" id="fig-std-sigma1">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-probabilistico-desviacion-sigma1.webp" alt="Isolíneas de la desviación típica de sigma 1 alrededor del túnel del caso 069, máxima en la clave y la contrabóveda, 15.13 MPa" width="1400" height="840" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.13.4</span> <em>Standard deviation</em> de σ1 en el caso 069. Es máxima en la clave y en la contrabóveda, 15.13 MPa. Es exactamente lo que da ahí la solución de Kirsch para dos tensiones in situ independientes: la tensión tangencial en la clave es <span class="m" data-tex="3\sigma_1 - \sigma_3"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><msub><mi>σ</mi><mn>1</mn></msub><mo>−</mo><msub><mi>σ</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">3\sigma_1 - \sigma_3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7944em;vertical-align:-0.15em;"></span><span class="mord">3</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span>, así que su desviación es <span class="m" data-tex="\sqrt{9 \times 5^2 + 2^2} = 15.13"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>9</mn><mo>×</mo><msup><mn>5</mn><mn>2</mn></msup><mo>+</mo><msup><mn>2</mn><mn>2</mn></msup></mrow></msqrt><mo>=</mo><mn>15.13</mn></mrow><annotation encoding="application/x-tex">\sqrt{9 \times 5^2 + 2^2} = 15.13</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.04em;vertical-align:-0.1266em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9134em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord">9</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord">5</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7401em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7401em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span><span style="top:-2.8734em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1266em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">15.13</span></span></span></span><!--/k--></span> MPa.</figcaption>
+      </figure>
+      <p>La leyenda dice qué estadístico se dibuja, con el método y el número de muestras calculadas. Mientras se muestra una prueba de la reducción de resistencia, la lista <em>Statistic</em> vuelve a la base, porque las pruebas pertenecen al cálculo base. Una sensibilidad no tiene estadísticas de los campos. Sus resultados solo ofrecen el resumen, el gráfico de sensibilidad y la exportación de las muestras, y las demás entradas dicen por qué están desactivadas. Las tablas CSV van en UTF-8 con punto decimal, y su cabecera da el método, la semilla, las variables con sus medias y la huella del modelo.</p>
+
+      <h3 id="summary"><span class="ht">El resumen probabilístico</span><a class="anchor" href="#summary" aria-label="Enlace a esta sección">#</a></h3>
+      <p>El resumen da el método, las muestras calculadas de las previstas (cuántas fueron completas, en cuántas no convergió una fase y cuántas no admitió el programa), la semilla, cada variable con su media y el motivo del fallo de cada muestra fallida. Con una reducción de resistencia, y para todos los métodos salvo la sensibilidad, añade:</p>
+      <figure class="fig shot-fig" id="fig-probabilistic-summary">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-probabilistico-resumen.webp" alt="La ventana Probabilistic Summary: método de estimaciones puntuales, 4 de 4 muestras calculadas y completas, y las dos variables aleatorias con sus medias" width="1000" height="189" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.13.5</span> <span class="ui">Statistics → Summary...</span> para el caso 069: el método, los cuatro cálculos, todos completos, y las medias de las variables en kPa. Este modelo no tiene reducción de resistencia, así que no hay factor de seguridad, ni probabilidad de rotura, ni histograma de factores.</figcaption>
+      </figure>
+      <ul>
+        <li>la media y la desviación típica del factor de seguridad, y el número de muestras que lo tienen;</li>
+        <li><em>Probability of failure (normal)</em>, Φ((u − μ)/σ) a partir de esa media y esa desviación típica, para los tres métodos;</li>
+        <li><em>Probability of failure (fraction)</em>, la fracción de muestras con F &lt; u, contando como roturas las muestras en las que no convergió ninguna prueba. Solo la dan Monte Carlo y el hipercubo latino, porque los 2<sup>n</sup> puntos de las estimaciones puntuales no son una muestra aleatoria;</li>
+        <li>el índice de fiabilidad β = (μ − u)/σ;</li>
+        <li>un histograma de los factores en 20 intervalos.</li>
+      </ul>
+      <p>Cada probabilidad se escribe con el nombre de la forma en que se obtuvo. El umbral es un ajuste de la lectura: cambiarlo no vuelve a calcular nada.</p>
+      <div class="note warn"><span class="label">Criterio de ingeniería</span><p>Cuando las muestras caen en mecanismos distintos (unas elásticas, otras plastificando, otras rompiendo), el resultado deja de parecerse a una normal y las estimaciones puntuales pierden precisión. Entonces la probabilidad normal dice menos que la fracción de muestras. Compara las dos, y mira el histograma, antes de citar cualquiera de ellas.</p></div>
+
+      <h2 id="operations"><span class="secnum">2.13.7</span><span class="ht">Las operaciones equivalentes</span><a class="anchor" href="#operations" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Cada diálogo llama a una operación de la interfaz del programa, y un script o un agente de IA pueden llamar a las mismas operaciones a través de la API de Python y del servidor MCP (<a href="../reference/python-api.html">API de Python</a>, <a href="../reference/mcp.html">servidor MCP</a>):</p>
+      <figure class="tbl" id="tbl-statistics-operations">
+        <figcaption><span class="fignum">Tabla 2.13.5</span> Operaciones del análisis probabilístico.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Operación</th><th>Hace</th></tr></thead>
+            <tbody>
+              <tr><td><code>statistics_configure</code></td><td>El diálogo Probabilistic Settings: <code>active</code>, <code>method</code> (<code>point_estimate</code>, <code>monte_carlo</code>, <code>latin_hypercube</code>, <code>sensitivity</code>), <code>samples</code>, <code>seed</code>, <code>points</code>, <code>keep_samples</code>. Responde con el número de cálculos y si supera el umbral de aviso.</td></tr>
+              <tr><td><code>random_variable_set</code>, <code>random_variable_delete</code></td><td>Añade, cambia o quita una variable: <code>target</code> (<code>material</code>, <code>joint</code>, <code>field</code>), <code>target_id</code>, <code>parameter</code> y su dispersión.</td></tr>
+              <tr><td><code>random_variable_list</code></td><td>Las variables con sus medias, todos los parámetros disponibles con su valor y los problemas.</td></tr>
+              <tr><td><code>statistics_get</code></td><td>El resumen, con el umbral (<code>threshold</code>, 1 por defecto); en una sensibilidad, las curvas y dónde cruza el factor el umbral, interpolado linealmente.</td></tr>
+              <tr><td><code>statistics_query</code>, <code>statistics_supports</code>, <code>statistics_table</code></td><td>Un estadístico en un punto, en los puntos de integración, a lo largo de una línea o de un contorno; las estadísticas de revestimientos y bulones; las tablas CSV.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>El cálculo en sí es <code>analysis_run</code>, como en cualquier modelo.</p>
+
+      <h2 id="verification"><span class="secnum">2.13.8</span><span class="ht">Verificación</span><a class="anchor" href="#verification" aria-label="Enlace a esta sección">#</a></h2>
+      <p>El caso de validación 069 (un hueco circular en un medio elástico lineal con unas tensiones in situ inciertas, σ1 = 30 ± 5 MPa y σ3 = 15 ± 2 MPa) comprueba las estimaciones puntuales, con y sin una correlación de ρ = −0.5, y el hipercubo latino con 8 muestras. En elasticidad lineal, la tensión tangencial en la pared del hueco es lineal en las tensiones in situ, así que su media y su desviación típica se conocen en forma cerrada a partir de la solución de Kirsch. En los 212 puntos de integración de la pared, el programa queda dentro del 0.5 %, la tolerancia de la misma malla sin incertidumbre. Los peores puntos quedan al 0.37 % en la media y al 0.42 % en la desviación típica. El caso se describe en <a href="../verification/methodology.html">Verificación</a>.</p>
+      <div class="note warn"><span class="label">Sin validar</span><p>No se ha reproducido ningún resultado probabilístico publicado para una reducción de resistencia: las probabilidades de rotura y el índice de fiabilidad se han comprobado con los propios tests del programa, no frente a un caso de referencia. Los campos aleatorios, las estimaciones puntuales con asimetría o con tres puntos y la estadística de las juntas no forman parte del programa.</p></div>
+
+      <h2 id="references"><span class="secnum">2.13.9</span><span class="ht">Referencias</span><a class="anchor" href="#references" aria-label="Enlace a esta sección">#</a></h2>
+      <ul class="refs">
+        <li><a href="../reference/bibliography.html#rosenblueth1975">Rosenblueth, E. (1975)</a>. Point estimates for probability moments. <i>Proceedings of the National Academy of Sciences</i> 72(10), 3812–3814. <a href="https://doi.org/10.1073/pnas.72.10.3812" target="_blank" rel="noopener">doi:10.1073/pnas.72.10.3812</a></li>
+      </ul>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Páginas">
+<a class="prev" href="../../../../es/docs/fem2d/user-guide/thermal.html"><span class="label">← Anterior · 2.12</span><b>Análisis térmico</b></a>
+<a class="next" href="../../../../es/docs/fem2d/user-guide/results.html"><span class="label">2.14 · Siguiente →</span><b>Resultados</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/es/docs/fem2d/user-guide/statistics.html" target="_blank" rel="noopener">Editar esta página ↗</a><a href="https://github.com/samuelsl27/OGR-FEM2D/issues" target="_blank" rel="noopener">Informar de un problema ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="En esta página">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">En esta página</span><ul><li class="h2"><a href="#how-it-runs">2.13.1 Cómo se ejecuta el análisis</a></li><li class="h2"><a href="#probabilistic-settings">2.13.2 Ajustes probabilísticos</a></li><li class="h3"><a href="#methods">Los cuatro métodos</a></li><li class="h3"><a href="#keep-samples">Guardar las muestras</a></li><li class="h2"><a href="#random-variables">2.13.3 Variables aleatorias</a></li><li class="h3"><a href="#what-can-vary">Qué puede ser aleatorio</a></li><li class="h2"><a href="#rules">2.13.4 Qué se comprueba antes de calcular</a></li><li class="h2"><a href="#computing">2.13.5 El cálculo y las muestras que fallan</a></li><li class="h2"><a href="#interpret-statistics">2.13.6 Resultados: el menú Statistics de la ventana Interpret</a></li><li class="h3"><a href="#summary">El resumen probabilístico</a></li><li class="h2"><a href="#operations">2.13.7 Las operaciones equivalentes</a></li><li class="h2"><a href="#verification">2.13.8 Verificación</a></li><li class="h2"><a href="#references">2.13.9 Referencias</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Imprimir esta página</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Proyecto</div><div class="v">OpenGeoRock · software geotécnico de código abierto</div></div>
+      <div><div class="k">Institución</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Disponibles</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span> · SupraBlock <span data-v="suprablock">0.1.0</span></div></div>
+      <div><div class="k">Revisión</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio"><img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Programas de geotecnia de código abierto, desarrollados en la Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/fem2d/user-guide/statistics.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/fem2d/user-guide/statistics.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      </div>
+      <div>
+        <h5 class="fam-key fam-materials"><a href="../../../../es/products/materials.html">Materiales</a></h5>
+        <ul><li><a href="../../../../es/products/data.html">OGR Data</a></li></ul>
+        <h5 class="fam-key fam-limit-equilibrium mt-m"><a href="../../../../es/products/limit-equilibrium.html">Equilibrio límite</a></h5>
+        <ul><li><a href="../../../../es/products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5 class="fam-key fam-finite-elements"><a href="../../../../es/products/finite-elements.html">Elementos finitos</a></h5>
+        <ul><li><a href="../../../../es/products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="fam-key fam-blocks mt-m"><a href="../../../../es/products/blocks.html">Cuñas y bloques</a></h5>
+        <ul><li><a href="../../../../es/products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../../es/products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Recursos</h5>
+        <ul><li><a href="../../../../es/docs/index.html">Documentación</a></li><li><a href="../../../../es/download/index.html">Descargas</a></li><li><a href="../../../../es/ai/index.html">IA y MCP</a></li><li><a href="../../../../es/examples/index.html">Ejemplos</a></li><li><a href="../../../../es/verification/index.html">Verificación</a></li></ul>
+      </div>
+      <div>
+        <h5>Proyecto</h5>
+        <ul><li><a href="../../../../es/about/index.html">El proyecto</a></li><li><a href="../../../../es/about/index.html#cite">Cómo citar</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Correo</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · Los programas de OpenGeoRock son software libre (licencia AGPL-3.0 o posterior) y se distribuyen sin ninguna garantía.</span>
+      <span>Versiones preliminares · revisión del 2026-12-08</span>
+    </div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>

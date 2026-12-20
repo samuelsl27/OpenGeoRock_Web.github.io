@@ -1,0 +1,545 @@
+<!doctype html>
+<html class="no-js" lang="es" data-root="../../../../">
+<head>
+<meta charset="utf-8">
+<title>Juntas, interfaces y pilotes — documentación de OGR FEM2D</title>
+<meta name="description" content="Juntas, redes de juntas paralelas, interfaces estructurales, pilotes y el contorno infinito en OGR FEM2D: las entradas de Properties y Boundaries que los crean, cada campo con su unidad y su valor por defecto, y lo que el programa rechaza.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/es/docs/fem2d/user-guide/joints-and-interfaces.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/fem2d/user-guide/joints-and-interfaces.html">
+<link rel="alternate" hreflang="es" href="https://opengeorock.org/es/docs/fem2d/user-guide/joints-and-interfaces.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/fem2d/user-guide/joints-and-interfaces.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="Juntas, interfaces y pilotes — documentación de OGR FEM2D">
+<meta property="og:description" content="Juntas, redes de juntas paralelas, interfaces estructurales, pilotes y el contorno infinito en OGR FEM2D: las entradas de Properties y Boundaries que los crean, cada campo con su unidad y su valor por defecto, y lo que el programa rechaza.">
+<meta property="og:url" content="https://opengeorock.org/es/docs/fem2d/user-guide/joints-and-interfaces.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../../assets/css/docs.css">
+<link rel="stylesheet" href="../../../../assets/vendor/katex/katex.min.css">
+<script src="../../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio">
+      <img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Productos <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Productos · siete programas en cuatro familias</span><a class="label" href="../../../../es/products/index.html">Todos los productos →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col fam-materials">
+              <a class="fam-label fam-key" href="../../../../es/products/materials.html"><b>Materiales</b></a>
+              <a class="mega-item" href="../../../../es/products/data.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Disponible · 0.1.3</span></b><span class="d">Propiedades resistentes de rocas y suelos</span></span></a>
+              <a class="mega-shot" href="../../../../es/products/data.html" tabindex="-1"><img src="../../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, ajustes de laboratorio</p>
+            </div>
+            <div class="mega-col fam-limit-equilibrium">
+              <a class="fam-label fam-key" href="../../../../es/products/limit-equilibrium.html"><b>Equilibrio límite</b></a>
+              <a class="mega-item" href="../../../../es/products/slip2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Disponible · 0.1.549</span></b><span class="d">Estabilidad de taludes en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planificado</span></b><span class="d">Superficies de rotura en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-finite-elements">
+              <a class="fam-label fam-key" href="../../../../es/products/finite-elements.html"><b>Elementos finitos</b></a>
+              <a class="mega-item" href="../../../../es/products/fem2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">En desarrollo · 0.0.179</span></b><span class="d">Tensión, deformación y túneles en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planificado</span></b><span class="d">Elementos finitos en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-blocks">
+              <a class="fam-label fam-key" href="../../../../es/products/blocks.html"><b>Cuñas y bloques</b></a>
+              <a class="mega-item" href="../../../../es/products/suprablock.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="34" height="34"><span><b>OGR SupraBlock <span class="st live">Disponible · 0.1.0</span></b><span class="d">Rotura plana, en cuña y por vuelco en taludes de roca</span></span></a>
+              <a class="mega-item" href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">En desarrollo</span></b><span class="d">Cuñas alrededor de excavaciones subterráneas</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Últimas versiones</span>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Slip2D/releases/latest" target="_blank" rel="noopener"><span><b>OGR Slip2D</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Data/releases/latest" target="_blank" rel="noopener"><span><b>OGR Data</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-SupraBlock/releases/latest" target="_blank" rel="noopener"><span><b>OGR SupraBlock</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../../es/download/index.html">Todas las descargas <span>→</span></a></li>
+                <li><a href="../../../../es/ai/index.html">IA y servidor MCP <span>→</span></a></li>
+                <li><a href="../../../../es/docs/index.html">Documentación por programa <span>→</span></a></li>
+                <li><a href="../../../../es/verification/index.html">Verificación <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+      <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+      <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+      <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+      <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+      <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/fem2d/user-guide/joints-and-interfaces.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/fem2d/user-guide/joints-and-interfaces.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock en GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Principal (móvil)">
+    <span class="label fam-key fam-materials">Materiales</span>
+    <a href="../../../../es/products/data.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label fam-key fam-limit-equilibrium">Equilibrio límite</span>
+    <a href="../../../../es/products/slip2d.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label fam-key fam-finite-elements">Elementos finitos</span>
+    <a href="../../../../es/products/fem2d.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.179</small></a>
+    <span class="label fam-key fam-blocks">Cuñas y bloques</span>
+    <a href="../../../../es/products/suprablock.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="28" height="28">OGR SupraBlock<small>0.1.0</small></a>
+    <a href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>En desarrollo</small></a>
+    <span class="label">Recursos</span>
+    <a href="../../../../es/products/index.html" data-nav="products">Todos los productos</a>
+    <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+    <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+    <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+    <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+    <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+    <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/fem2d/user-guide/joints-and-interfaces.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/fem2d/user-guide/joints-and-interfaces.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Buscar en la documentación  /" aria-label="Buscar en la documentación" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programas"><a href="../../../../es/docs/data/index.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../../es/docs/slip2d/index.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><a href="../../../../es/docs/fem2d/index.html" aria-current="true"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>0.0.179</small></a><a href="../../../../es/docs/suprablock/index.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>0.1.0</small></a><a href="../../../../es/docs/infrablock/index.html"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
+<nav class="doc-nav" aria-label="Documentación">
+<a class="home" href="../../../../es/docs/fem2d/index.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"> OGR FEM2D</a>
+<span class="prog-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span>
+<details open><summary>1 · Primeros pasos</summary><ul>
+<li><a href="../../../../es/docs/fem2d/getting-started/installation.html"><span class="n">1.1</span><span>Instalación</span></a></li>
+<li><a href="../../../../es/docs/fem2d/getting-started/quick-start.html"><span class="n">1.2</span><span>Inicio rápido</span></a></li>
+<li><a href="../../../../es/docs/fem2d/getting-started/interface.html"><span class="n">1.3</span><span>La interfaz</span></a></li>
+</ul></details>
+<details open><summary>2 · Guía de usuario</summary><ul>
+<li><a href="../../../../es/docs/fem2d/user-guide/files-and-project.html"><span class="n">2.1</span><span>Archivos y ajustes del proyecto</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/boundaries.html"><span class="n">2.2</span><span>Contornos</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/mesh.html"><span class="n">2.3</span><span>Malla</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/materials.html"><span class="n">2.4</span><span>Materiales</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/loading-and-restraints.html"><span class="n">2.5</span><span>Cargas y restricciones</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/stages.html"><span class="n">2.6</span><span>Fases</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/groundwater.html"><span class="n">2.7</span><span>Agua subterránea</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/support.html"><span class="n">2.8</span><span>Sostenimiento</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/joints-and-interfaces.html" aria-current="page"><span class="n">2.9</span><span>Juntas, interfaces y pilotes</span></a><ol class="subs"><li><a href="#menus"><span class="n">2.9.1</span><span>Dónde están las entradas</span></a></li><li><a href="#joint-properties"><span class="n">2.9.2</span><span>Propiedades de junta</span></a></li><li><a href="#add-joint"><span class="n">2.9.3</span><span>Añadir una junta</span></a></li><li><a href="#joints-dialog"><span class="n">2.9.4</span><span>El diálogo Joints</span></a></li><li><a href="#joint-networks"><span class="n">2.9.5</span><span>Redes de juntas</span></a></li><li><a href="#delete-joint"><span class="n">2.9.6</span><span>Borrar una junta</span></a></li><li><a href="#structural-interfaces"><span class="n">2.9.7</span><span>Interfaces estructurales</span></a></li><li><a href="#piles"><span class="n">2.9.8</span><span>Pilotes</span></a></li><li><a href="#infinite-boundary"><span class="n">2.9.9</span><span>Contorno infinito</span></a></li><li><a href="#ubiquitous-joints"><span class="n">2.9.10</span><span>Juntas ubicuas</span></a></li><li><a href="#rules"><span class="n">2.9.11</span><span>Lo que el modelo rechaza</span></a></li><li><a href="#verification"><span class="n">2.9.12</span><span>Qué se ha verificado</span></a></li><li><a href="#references"><span class="n">2.9.13</span><span>Referencias</span></a></li></ol></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/analysis.html"><span class="n">2.10</span><span>Cálculo</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/dynamic.html"><span class="n">2.11</span><span>Análisis dinámico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/thermal.html"><span class="n">2.12</span><span>Análisis térmico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/statistics.html"><span class="n">2.13</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/results.html"><span class="n">2.14</span><span>Resultados</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/view-edit-tools.html"><span class="n">2.15</span><span>View, Edit, Tools, Window y Help</span></a></li>
+</ul></details>
+<details open><summary>3 · Manual de teoría</summary><ul>
+<li><span class="pend"><span class="n">3.1</span><span>Formulación</span></span></li>
+<li><span class="pend"><span class="n">3.2</span><span>Elementos</span></span></li>
+<li><span class="pend"><span class="n">3.3</span><span>Solución de las ecuaciones no lineales</span></span></li>
+<li><span class="pend"><span class="n">3.4</span><span>Plasticidad y actualización de tensiones</span></span></li>
+<li><span class="pend"><span class="n">3.5</span><span>Hoek–Brown y la curva potencial</span></span></li>
+<li><span class="pend"><span class="n">3.6</span><span>Modelos constitutivos avanzados</span></span></li>
+<li><span class="pend"><span class="n">3.7</span><span>Reducción de la resistencia al corte</span></span></li>
+<li><span class="pend"><span class="n">3.8</span><span>Tensión inicial y fases constructivas</span></span></li>
+<li><span class="pend"><span class="n">3.9</span><span>Agua subterránea y tensión efectiva</span></span></li>
+<li><span class="pend"><span class="n">3.10</span><span>Consolidación y análisis no drenado</span></span></li>
+<li><span class="pend"><span class="n">3.11</span><span>Elementos estructurales: revestimientos, bulones y pilotes</span></span></li>
+<li><span class="pend"><span class="n">3.12</span><span>Juntas, interfaces y elementos infinitos</span></span></li>
+<li><span class="pend"><span class="n">3.13</span><span>Análisis dinámico</span></span></li>
+<li><span class="pend"><span class="n">3.14</span><span>Análisis térmico</span></span></li>
+<li><span class="pend"><span class="n">3.15</span><span>Análisis probabilístico</span></span></li>
+<li><span class="pend"><span class="n">3.16</span><span>Mallado</span></span></li>
+<li><span class="pend"><span class="n">3.17</span><span>El motor en Rust</span></span></li>
+</ul></details>
+<details open><summary>4 · Verificación</summary><ul>
+<li><span class="pend"><span class="n">4.1</span><span>Cómo se valida OGR FEM2D</span></span></li>
+<li><span class="pend"><span class="n">4.2</span><span>Casos elásticos</span></span></li>
+<li><span class="pend"><span class="n">4.3</span><span>Casos plásticos: cavidades y zapatas</span></span></li>
+<li><span class="pend"><span class="n">4.4</span><span>Casos de reducción de resistencia</span></span></li>
+<li><span class="pend"><span class="n">4.5</span><span>Estructuras, juntas e interfaces</span></span></li>
+<li><span class="pend"><span class="n">4.6</span><span>Casos de agua subterránea y consolidación</span></span></li>
+<li><span class="pend"><span class="n">4.7</span><span>Casos de modelos constitutivos</span></span></li>
+<li><span class="pend"><span class="n">4.8</span><span>Casos dinámicos y térmicos</span></span></li>
+</ul></details>
+<details open><summary>5 · Referencia</summary><ul>
+<li><span class="pend"><span class="n">5.1</span><span>Formatos de archivo</span></span></li>
+<li><span class="pend"><span class="n">5.2</span><span>API de Python</span></span></li>
+<li><span class="pend"><span class="n">5.3</span><span>Línea de órdenes</span></span></li>
+<li><a href="../../../../es/docs/fem2d/reference/mcp.html"><span class="n">5.4</span><span>Servidor MCP</span></a></li>
+<li><span class="pend"><span class="n">5.5</span><span>Notación, unidades y signos</span></span></li>
+<li><span class="pend"><span class="n">5.6</span><span>Bibliografía</span></span></li>
+</ul></details>
+<details open><summary>Tutoriales</summary><ul>
+<li><a class="nonum" href="../../../../es/docs/fem2d/tutorials/01-circular-tunnel.html"><span>Un túnel circular en roca elástica</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/fem2d/tutorials/02-slope-strength-reduction.html"><span>El factor de seguridad de un talud</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/fem2d/tutorials/03-confined-well.html"><span>Filtración hacia un pozo en un acuífero confinado</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contenido</button>
+<nav class="crumbs label" aria-label="Ruta de navegación"><a href="../../../../es/docs/index.html">Documentación</a><span aria-hidden="true">/</span><a href="../../../../es/docs/fem2d/index.html">OGR FEM2D</a><span aria-hidden="true">/</span><span>2 · Guía de usuario</span></nav>
+<div class="chapter label">2.9</div>
+<h1>Juntas, interfaces y pilotes</h1>
+<div class="meta label"><span>Válido para OGR FEM2D <span data-v="fem2d">0.0.179</span></span><span class="meta-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <p class="lede">Una junta es un elemento de espesor nulo entre dos caras de la malla que se puede abrir y deslizar. Una interfaz estructural coloca un revestimiento entre juntas a lo largo de una línea, y un pilote es una interfaz con juntas en las dos caras, una punta y una separación fuera del plano. Los tres se dibujan como líneas sobre el modelo y toman sus propiedades del menú Properties. El contorno infinito, que también se describe aquí, sustituye un contorno externo fijo por elementos que se extienden hasta el infinito.</p>
+
+      <h2 id="menus"><span class="secnum">2.9.1</span><span class="ht">Dónde están las entradas</span><a class="anchor" href="#menus" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Las propiedades se definen en <span class="ui">Properties</span> y los objetos se dibujan en <span class="ui">Boundaries</span>. Cada acción llama a una operación de la API y cuenta como un paso de <span class="ui">Edit → Undo</span>. Si el modelo rechaza una acción, el diálogo o la barra de estado explican por qué.</p>
+      <figure class="tbl" id="tbl-joint-menus">
+        <figcaption><span class="fignum">Tabla 2.9.1</span> Entradas de menú para juntas, interfaces, pilotes y el contorno infinito.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Entrada</th><th>Atajo</th><th>Qué hace</th><th>Operación</th></tr></thead>
+            <tbody>
+              <tr><td>Properties → Joint Properties…</td><td>—</td><td>Crea, edita y borra propiedades de junta.</td><td><code>joint_property_set</code>, <code>joint_property_delete</code></td></tr>
+              <tr><td>Properties → Joints…</td><td>—</td><td>Una fila por junta: propiedad, extremos, fases, XFEM.</td><td><code>joint_edit</code></td></tr>
+              <tr><td>Properties → Structural Interfaces…</td><td>—</td><td>Una fila por interfaz.</td><td><code>interface_edit</code></td></tr>
+              <tr><td>Properties → Piles…</td><td>—</td><td>Una fila por pilote, con la fuerza en cabeza en la fase que se muestra.</td><td><code>pile_edit</code></td></tr>
+              <tr><td>Boundaries → Add Joint</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>J</kbd></td><td>Dibuja una junta como una polilínea.</td><td><code>joint_add</code></td></tr>
+              <tr><td>Boundaries → Joint Networks…</td><td>—</td><td>Una familia de juntas paralelas dentro de un contorno cerrado.</td><td><code>joint_network_add</code>, <code>_edit</code>, <code>_delete</code>, <code>joint_ungroup</code></td></tr>
+              <tr><td>Boundaries → Delete Joint</td><td>—</td><td>Borra el contorno en el que se hace clic, con su junta.</td><td><code>joint_delete</code></td></tr>
+              <tr><td>Boundaries → Add Structural Interface</td><td>—</td><td>Dibuja una línea y pregunta cómo es la interfaz.</td><td><code>interface_add</code></td></tr>
+              <tr><td>Boundaries → Add Pile</td><td>—</td><td>Dibuja una línea desde la cabeza del pilote y pregunta cómo es el pilote.</td><td><code>pile_add</code></td></tr>
+              <tr><td>Boundaries → Infinite Boundary…</td><td>—</td><td>Elementos infinitos en el contorno externo, y su polo.</td><td><code>condition_default</code>, <code>infinite_pole_set</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>La formulación del elemento de junta, sus leyes y su integración están en la <a class="xref" href="../theory/joints-and-interfaces.html">Sección 3.12</a>; los revestimientos, los bulones, los pilotes y sus elementos de enlace, en la <a class="xref" href="../theory/structural-elements.html">Sección 3.11</a>.</p>
+
+      <h2 id="joint-properties"><span class="secnum">2.9.2</span><span class="ht">Propiedades de junta</span><a class="anchor" href="#joint-properties" aria-label="Enlace a esta sección">#</a></h2>
+      <p><span class="ui">Properties → Joint Properties…</span> lista a la izquierda las propiedades de junta del modelo, cada una con su color, y muestra a la derecha la seleccionada. <strong>Add</strong> crea una propiedad llamada <em>Joint</em> con los valores por defecto de más abajo. <strong>Delete</strong> quita la propiedad seleccionada, y se rechaza mientras la use alguna junta o alguna red. <strong>Apply</strong> escribe la propiedad que se muestra y deja abierto el diálogo; <strong>Close</strong> lo cierra. Los valores se muestran en las unidades del modelo y se guardan en el SI.</p>
+      <p>El <em>Criterion</em> decide qué campos se aplican. Los campos que no se aplican quedan desactivados, y su información emergente dice por qué (<em>Only Mohr-Coulomb takes it.</em>, <em>Only Barton-Bandis takes it.</em>).</p>
+      <ul>
+        <li><strong>None (elastic)</strong>: solo las rigideces. La dilatancia, la resistencia residual y la casilla de SSR quedan desactivadas.</li>
+        <li><strong>Mohr-Coulomb</strong>: rozamiento de Coulomb con corte a tracción y un ángulo de dilatancia constante, con una resistencia residual opcional después del pico.</li>
+        <li><strong>Barton-Bandis</strong>: la resistencia de <a class="cite" href="../reference/bibliography.html#barton1977">Barton y Choubey (1977)</a>, ec. 2, con el ángulo de rozamiento limitado a φ<sub>max</sub>.</li>
+      </ul>
+
+      <figure class="fig shot-fig" id="fig-joint-properties">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-dialogo-juntas-mohr-coulomb.webp" alt="El diálogo Joint Properties con la propiedad Bedding joint: Mohr-Coulomb, kn 1e+07 y ks 1e+06 kPa/m, cohesión 0, ángulo de rozamiento 30, resistencia a tracción 0, dilatancia 0, los campos de Barton-Bandis desactivados, sin resistencia residual, reducida por la SSR y sin aislamiento" width="1000" height="1232" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.9.1</span> Joint Properties con una junta de Mohr–Coulomb: rigideces de 10<sup>7</sup> y 10<sup>6</sup> kPa/m, sin cohesión, φ = 30°, sin resistencia a tracción y sin dilatancia. El grupo de Barton–Bandis está desactivado porque el criterio es Mohr–Coulomb, y los valores residuales, porque la casilla de residual no está marcada. Los valores son los del ejemplo de la <a class="xref" href="#fig-joint-result">Figura 2.9.5</a>.</figcaption>
+      </figure>
+
+      <figure class="tbl" id="tbl-joint-property">
+        <figcaption><span class="fignum">Tabla 2.9.2</span> Campos de una propiedad de junta. Los valores por defecto son los de <code>model.JointProperty</code>; los límites se comprueban al pulsar <strong>Apply</strong>.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Campo</th><th>Unidad</th><th class="n">Por defecto</th><th>Criterio</th><th>Límites / notas</th></tr></thead>
+            <tbody>
+              <tr><td>Name</td><td>—</td><td class="n"><em>Joint</em></td><td>todos</td><td>Texto libre.</td></tr>
+              <tr><td>Colour</td><td>—</td><td class="n">#7a3db8</td><td>todos</td><td>El color de sus juntas en el lienzo.</td></tr>
+              <tr><td>Normal stiffness kn</td><td>kPa/m</td><td class="n">1 × 10<sup>8</sup></td><td>todos</td><td>≥ 0.</td></tr>
+              <tr><td>Shear stiffness ks</td><td>kPa/m</td><td class="n">1 × 10<sup>7</sup></td><td>todos</td><td>≥ 0.</td></tr>
+              <tr><td>Cohesion c</td><td>kPa</td><td class="n">0</td><td>Mohr-Coulomb</td><td>≥ 0.</td></tr>
+              <tr><td>Friction angle phi</td><td>°</td><td class="n">35</td><td>Mohr-Coulomb</td><td>0 ≤ ψ ≤ φ &lt; 90.</td></tr>
+              <tr><td>Tensile strength</td><td>kPa</td><td class="n">0</td><td>Mohr-Coulomb</td><td>0 ≤ σ<sub>t</sub> ≤ c / tan φ (el vértice de la recta de Coulomb).</td></tr>
+              <tr><td>JRC</td><td>—</td><td class="n">9</td><td>Barton-Bandis</td><td>De 0 a 20.</td></tr>
+              <tr><td>JCS</td><td>kPa</td><td class="n">90 000</td><td>Barton-Bandis</td><td>&gt; 0.</td></tr>
+              <tr><td>Residual friction angle phi_r</td><td>°</td><td class="n">28</td><td>Barton-Bandis</td><td>0 ≤ φ<sub>r</sub> &lt; φ<sub>max</sub>.</td></tr>
+              <tr><td>Largest angle phi_max</td><td>°</td><td class="n">70</td><td>Barton-Bandis</td><td>φ<sub>max</sub> ≤ 70, el máximo que proponen Barton y Choubey.</td></tr>
+              <tr><td>Dilatancy angle psi</td><td>°</td><td class="n">0</td><td>Mohr-Coulomb, Barton-Bandis</td><td>Mohr-Coulomb: ψ ≤ φ. Barton-Bandis: 0 ≤ ψ ≤ φ<sub>r</sub>.</td></tr>
+              <tr><td>A residual strength after its peak (Barton-Bandis: JRC = 0)</td><td>—</td><td class="n">desactivado</td><td>Mohr-Coulomb, Barton-Bandis</td><td>Cuando un punto ha deslizado, conserva la resistencia residual. En Barton-Bandis, la residual es la misma ley con JRC = 0.</td></tr>
+              <tr><td>Residual cohesion</td><td>kPa</td><td class="n">0</td><td>Mohr-Coulomb con residual</td><td>No mayor que la cohesión de pico.</td></tr>
+              <tr><td>Residual friction angle</td><td>°</td><td class="n">35</td><td>Mohr-Coulomb con residual</td><td>No mayor que el φ de pico; ψ ≤ φ residual.</td></tr>
+              <tr><td>Residual tensile strength</td><td>kPa</td><td class="n">0</td><td>Mohr-Coulomb con residual</td><td>No mayor que la de pico; ≤ c residual / tan(φ residual).</td></tr>
+              <tr><td>The strength reduction (SSR) reduces it</td><td>—</td><td class="n">activado</td><td>Mohr-Coulomb, Barton-Bandis</td><td>Si las pruebas de la reducción de resistencia dividen su resistencia por F (<a href="analysis.html#strength-reduction">Reducción de resistencia</a>).</td></tr>
+              <tr><td>Insulation</td><td>—</td><td class="n">None</td><td>todos</td><td>Para un análisis térmico: <em>None: the heat crosses as if there were no joint</em>, <em>Perfect: no heat crosses</em> o <em>Through a conductance</em> (<a class="xref" href="thermal.html">Sección 2.12</a>).</td></tr>
+              <tr><td>Conductance h_j</td><td>W/m²/°C</td><td class="n">ninguno</td><td>todos</td><td>Solo con <em>Through a conductance</em>, y entonces obligatoria, ≥ 0. Sin valor por defecto.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>En el motor la tracción es positiva, y una junta abierta no transmite tracciones. En Barton-Bandis, la resistencia al corte de pico con una tensión normal efectiva <span class="m" data-tex="\sigma_n'"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>σ</mi><mi>n</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msubsup></mrow><annotation encoding="application/x-tex">\sigma_n&#x27;</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.9989em;vertical-align:-0.247em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-2.453em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.247em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span> es</p>
+      <div class="eq" id="eq-barton-bandis" data-tex="\tau_B = \sigma_n' \tan\!\left[\min\!\left(\phi_r + \mathrm{JRC}\,\log_{10}\dfrac{\mathrm{JCS}}{\sigma_n'},\ \phi_{max}\right)\right],\qquad 0 &lt; \sigma_n' \le \mathrm{JCS}" data-n="2.9.1"><!--k--><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>τ</mi><mi>B</mi></msub><mo>=</mo><msubsup><mi>σ</mi><mi>n</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msubsup><mi>tan</mi><mo>⁡</mo><mtext> ⁣</mtext><mrow><mo fence="true">[</mo><mi>min</mi><mo>⁡</mo><mtext> ⁣</mtext><mrow><mo fence="true">(</mo><msub><mi>ϕ</mi><mi>r</mi></msub><mo>+</mo><mrow><mi mathvariant="normal">J</mi><mi mathvariant="normal">R</mi><mi mathvariant="normal">C</mi></mrow><mtext> </mtext><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><mstyle scriptlevel="0" displaystyle="true"><mfrac><mrow><mi mathvariant="normal">J</mi><mi mathvariant="normal">C</mi><mi mathvariant="normal">S</mi></mrow><msubsup><mi>σ</mi><mi>n</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msubsup></mfrac></mstyle><mo separator="true">,</mo><mtext> </mtext><msub><mi>ϕ</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub><mo fence="true">)</mo></mrow><mo fence="true">]</mo></mrow><mo separator="true">,</mo><mspace width="2em"/><mn>0</mn><mo>&lt;</mo><msubsup><mi>σ</mi><mi>n</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msubsup><mo>≤</mo><mrow><mi mathvariant="normal">J</mi><mi mathvariant="normal">C</mi><mi mathvariant="normal">S</mi></mrow></mrow><annotation encoding="application/x-tex">\tau_B = \sigma_n&#x27; \tan\!\left[\min\!\left(\phi_r + \mathrm{JRC}\,\log_{10}\dfrac{\mathrm{JCS}}{\sigma_n&#x27;},\ \phi_{max}\right)\right],\qquad 0 &lt; \sigma_n&#x27; \le \mathrm{JCS}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1132em;">τ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.1132em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.4em;vertical-align:-0.95em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8019em;"><span style="top:-2.453em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.247em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">tan</span><span class="mspace" style="margin-right:-0.1667em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">[</span></span><span class="mop">min</span><span class="mspace" style="margin-right:-0.1667em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">(</span></span><span class="mord"><span class="mord mathnormal">ϕ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">r</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathrm">JRC</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">10</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6779em;"><span style="top:-2.453em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.247em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathrm">JCS</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.933em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">ϕ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">ma</span><span class="mord mathnormal mtight">x</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">)</span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">]</span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.0489em;vertical-align:-0.247em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8019em;"><span style="top:-2.453em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.247em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathrm">JCS</span></span></span></span></span></span><!--/k--></div>
+      <p>Por encima de <span class="m" data-tex="\sigma_n' = \mathrm{JCS}"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>σ</mi><mi>n</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msubsup><mo>=</mo><mrow><mi mathvariant="normal">J</mi><mi mathvariant="normal">C</mi><mi mathvariant="normal">S</mi></mrow></mrow><annotation encoding="application/x-tex">\sigma_n&#x27; = \mathrm{JCS}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.9989em;vertical-align:-0.247em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-2.453em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.247em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathrm">JCS</span></span></span></span></span><!--/k--></span> vale <span class="m" data-tex="\sigma_n'\tan\phi_r"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>σ</mi><mi>n</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msubsup><mi>tan</mi><mo>⁡</mo><msub><mi>ϕ</mi><mi>r</mi></msub></mrow><annotation encoding="application/x-tex">\sigma_n&#x27;\tan\phi_r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.9989em;vertical-align:-0.247em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-2.453em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.247em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">tan</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">ϕ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">r</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span>, y a tracción es nula (<a class="cite" href="../reference/bibliography.html#barton1977">Barton y Choubey 1977</a>, ec. 2 y p. 4).</p>
+      <div class="note warn"><span class="label">Criterio de ingeniería</span><p>Las rigideces por defecto (1 × 10<sup>8</sup> y 1 × 10<sup>7</sup> kPa/m) y las resistencias cambian el resultado y quedan registradas con él. No salen de un ensayo de tu junta. Con una rigidez muy alta, una junta se comporta como el medio continuo, y con una muy baja se abre bajo el peso del terreno. Elige kn y ks para la junta que se modela.</p></div>
+      <div class="impl">
+        <span class="label">En OGR FEM2D</span>
+        <p>La reducción de resistencia divide una junta de Mohr-Coulomb igual que un material: <span class="m" data-tex="c/F"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mi mathvariant="normal">/</mi><mi>F</mi></mrow><annotation encoding="application/x-tex">c/F</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">c</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span></span></span></span><!--/k--></span>, <span class="m" data-tex="\arctan(\tan\phi/F)"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>arctan</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>tan</mi><mo>⁡</mo><mi>ϕ</mi><mi mathvariant="normal">/</mi><mi>F</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\arctan(\tan\phi/F)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">arctan</span><span class="mopen">(</span><span class="mop">tan</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">ϕ</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mclose">)</span></span></span></span><!--/k--></span>, ψ sin cambios y el corte a tracción dividido por <span class="m" data-tex="\max(F, 1)"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>F</mi><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\max(F, 1)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">max</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mclose">)</span></span></span></span><!--/k--></span>. En Barton-Bandis divide la resistencia total, <span class="m" data-tex="\tau_B/F"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mi>B</mi></msub><mi mathvariant="normal">/</mi><mi>F</mi></mrow><annotation encoding="application/x-tex">\tau_B/F</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1132em;">τ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.1132em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span></span></span></span><!--/k--></span>, para cualquier tensión normal, de modo que JRC y φ<sub>r</sub> se reducen juntos. Esa regla no tiene una fuente propia, y los resultados lo dicen. Una propiedad con su casilla de SSR sin marcar conserva su resistencia en todas las pruebas.</p>
+        <span class="src">Código: <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/ogr_fem2d/engine/reference/joint.py" target="_blank" rel="noopener">ogr_fem2d/engine/reference/joint.py</a> · <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/ogr_fem2d/gui/dialogs/joints.py" target="_blank" rel="noopener">ogr_fem2d/gui/dialogs/joints.py</a></span>
+      </div>
+
+      <h2 id="add-joint"><span class="secnum">2.9.3</span><span class="ht">Añadir una junta</span><a class="anchor" href="#add-joint" aria-label="Enlace a esta sección">#</a></h2>
+      <p><span class="ui">Boundaries → Add Joint</span> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>J</kbd>) dibuja una junta como una polilínea, con los mismos clics, ajustes y coordenadas escritas que cualquier contorno (<a class="xref" href="boundaries.html">Sección 2.2</a>). Si el modelo no tiene ninguna propiedad de junta, la barra de estado dice <em>Define a joint property first</em> y se abre el diálogo Joint Properties; si tiene varias, el programa pregunta con cuál dibujar. La junta nueva:</p>
+      <figure class="fig shot-fig" id="fig-joint-model">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-tunel-junta-modelo.webp" alt="El túnel del tutorial 1 con una junta recta que buza 60 grados y corta la pared en el hastial derecho, y la malla siguiendo la junta" width="1400" height="840" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.9.2</span> Una junta dibujada a través del túnel del tutorial 1, con un buzamiento de 60° y cortando la pared en el hastial, (2, 0). La malla la sigue: los lados de los elementos se alinean a lo largo de la junta, y cada nudo situado sobre ella se desdobla, una copia en cada cara. Dentro de la excavación, la junta no tiene terreno a ningún lado y no interviene.</figcaption>
+      </figure>
+      <ul>
+        <li>se corta allí donde cruza otros contornos, que pasan a ser vértices de ambos, y se recorta en el contorno externo;</li>
+        <li>tiene su <strong>cara positiva a la izquierda</strong>, yendo de su primer vértice al último;</li>
+        <li>tiene los dos extremos <strong>cerrados</strong>, es decir, sus dos caras comparten ahí un nudo; un extremo se abre en <span class="ui">Properties → Joints…</span> donde llega a un contorno libre o a otra junta;</li>
+        <li>se instala en la fase que se muestra en las pestañas de debajo del lienzo y desliza desde esa misma fase.</li>
+      </ul>
+      <p>La malla sigue la junta: al mallar el modelo, sus nudos se separan en dos caras a lo largo de ella, así que una junta añadida después de mallar deja la malla desfasada (<a class="xref" href="mesh.html">Sección 2.3</a>).</p>
+
+      <h2 id="joints-dialog"><span class="secnum">2.9.4</span><span class="ht">El diálogo Joints</span><a class="anchor" href="#joints-dialog" aria-label="Enlace a esta sección">#</a></h2>
+      <p><span class="ui">Properties → Joints…</span> muestra una fila por cada junta del modelo. <strong>Apply</strong> escribe las filas que han cambiado, cada una con un <code>joint_edit</code>; al primer rechazo se detiene y muestra el motivo.</p>
+      <figure class="tbl" id="tbl-joints">
+        <figcaption><span class="fignum">Tabla 2.9.3</span> Columnas del diálogo Joints.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Columna</th><th>Por defecto</th><th>Notas</th></tr></thead>
+            <tbody>
+              <tr><td>Joint</td><td>—</td><td>El nombre de su contorno, o <em>Joint k</em>.</td></tr>
+              <tr><td>Property</td><td>la usada al dibujarla</td><td>Cualquier propiedad de junta.</td></tr>
+              <tr><td>First end open / Last end open</td><td>cerrado</td><td>Un extremo abierto deja que se separen las dos caras. Desactivado en una junta XFEM, cuyos extremos salen de la geometría.</td></tr>
+              <tr><td>Installed in</td><td>la fase que se mostraba al dibujarla</td><td>Desde esa fase hasta la última. Una junta nunca se retira.</td></tr>
+              <tr><td>Slips from</td><td>la fase en que se instala</td><td>Desde esa fase en adelante, dentro de las fases en que está instalada. Antes, la junta es elástica.</td></tr>
+              <tr><td>Network</td><td>—</td><td>La red de la que procede, o <em>-</em>. De solo lectura.</td></tr>
+              <tr><td>XFEM</td><td>desactivado</td><td>La malla no sigue la junta, que en su lugar corta los elementos (<a href="#xfem">más abajo</a>).</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <figure class="fig shot-fig" id="fig-joints-dialog">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-dialogo-juntas-lista.webp" alt="El diálogo Joints con una fila: la junta J1, propiedad Bedding joint, los dos extremos cerrados, instalada en la fase 1, deslizando desde la fase 1, sin red y sin XFEM" width="1000" height="650" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.9.3</span> El diálogo Joints con la junta del ejemplo. Los dos extremos están cerrados, de modo que sus dos caras comparten un nudo en cada extremo; las fases de instalación y de deslizamiento se pueden cambiar aquí sin volver a dibujarla.</figcaption>
+      </figure>
+      <p>Antes de su fase de instalación, las dos caras de una junta son un solo nudo. Al instalarla no se añade nada a las tensiones en ese momento. A partir de entonces la junta aporta su rigidez y, desde la fase <em>Slips from</em>, también su resistencia.</p>
+
+      <h2 id="joint-networks"><span class="secnum">2.9.5</span><span class="ht">Redes de juntas</span><a class="anchor" href="#joint-networks" aria-label="Enlace a esta sección">#</a></h2>
+      <p><span class="ui">Boundaries → Joint Networks…</span> coloca una familia de juntas paralelas dentro de un contorno cerrado. La familia es determinista, sin ninguna componente aleatoria: con los mismos datos se obtiene siempre la misma red. Si el modelo no tiene ninguna propiedad de junta, primero se pide una, como en Add Joint. La lista <em>Network</em> elige <em>New network</em> o una red existente para editarla; al editar una red se vuelven a generar sus juntas.</p>
+      <figure class="tbl" id="tbl-joint-networks">
+        <figcaption><span class="fignum">Tabla 2.9.4</span> Campos del diálogo Joint Networks.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Campo</th><th>Unidad</th><th class="n">Por defecto</th><th>Límites / notas</th></tr></thead>
+            <tbody>
+              <tr><td>Network</td><td>—</td><td class="n">New network</td><td>O una de las redes del modelo, por su id.</td></tr>
+              <tr><td>Inside the boundary</td><td>—</td><td class="n">el primer contorno cerrado</td><td>Cualquier contorno cerrado del modelo.</td></tr>
+              <tr><td>Joint property</td><td>—</td><td class="n">la primera</td><td>Cualquier propiedad de junta.</td></tr>
+              <tr><td>Angle from the horizontal</td><td>°</td><td class="n">0</td><td>La dirección de las juntas.</td></tr>
+              <tr><td>Spacing</td><td>m</td><td class="n">ninguno</td><td>Obligatorio, &gt; 0. Medido en perpendicular a las juntas.</td></tr>
+              <tr><td>A joint passes through x / y</td><td>m</td><td class="n">0, 0</td><td>Un punto por el que pasa una de las juntas de la familia.</td></tr>
+              <tr><td>Length</td><td>m</td><td class="n">vacío</td><td>Vacío: infinita, cada junta cortada por el contorno. Si no, &gt; 0.</td></tr>
+              <tr><td>Bridge between two of a line</td><td>m</td><td class="n">0</td><td>≥ 0. La roca intacta entre dos juntas de una misma línea.</td></tr>
+              <tr><td>Shift from a line to the next</td><td>fracción</td><td class="n">0</td><td>0 ≤ desfase &lt; 1, como fracción de longitud + puente.</td></tr>
+              <tr><td>Open ends</td><td>—</td><td class="n">desactivado</td><td>Se aplica a todas las juntas de la red.</td></tr>
+              <tr><td>XFEM: the mesh does not follow its joints</td><td>—</td><td class="n">desactivado</td><td>Sus juntas cortan los elementos (<a href="#xfem">más abajo</a>).</td></tr>
+              <tr><td>Installed in / Slips from</td><td>—</td><td class="n">la fase que se muestra</td><td>Como en una junta suelta.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <figure class="fig shot-fig" id="fig-joint-networks">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-dialogo-redes-de-juntas.webp" alt="El diálogo Joint Networks relleno para una red nueva dentro de ext1 con la propiedad Bedding joint, ángulo de 60 grados, separación de 2 m, por el origen, longitud infinita, sin puente ni desfase, extremos cerrados, sin XFEM, instalada y deslizando desde la fase 1" width="690" height="882" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.9.4</span> Joint Networks relleno para una familia a 60° cada 2 m por el origen, de longitud infinita, dentro del contorno externo. No interviene nada aleatorio: pulsar <span class="ui">Apply</span> dos veces con los mismos datos da las mismas juntas. La captura se tomó antes de pulsar <span class="ui">Apply</span>; la red no se añadió.</figcaption>
+      </figure>
+      <p><strong>Apply</strong> crea la red (<em>12 joints added.</em>) o vuelve a generar la seleccionada. <strong>Ungroup</strong> convierte sus juntas en juntas independientes, que después se pueden editar una a una. <strong>Delete</strong> quita la red junto con sus juntas. Las longitudes van en la unidad de longitud del modelo.</p>
+
+      <h3 id="xfem"><span class="ht">Juntas XFEM</span><a class="anchor" href="#xfem" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Una junta marcada como XFEM no separa la malla: atraviesa los elementos, que se enriquecen para representar la discontinuidad. Así la malla no necesita seguir la junta, lo que ayuda con redes densas. Sus extremos son los que dé la geometría. Una junta que termina dentro del material se detiene en el último lado del último elemento que atraviesa.</p>
+      <div class="note warn"><span class="label">Limitación conocida</span>
+        <p>El modelo rechaza las juntas XFEM:</p>
+        <ul>
+          <li>con elementos cuadriláteros: necesitan triángulos de tres o de seis nudos;</li>
+          <li>junto con bulones;</li>
+          <li>con el análisis probabilístico;</li>
+          <li>donde una junta XFEM se encuentra con una junta que sigue la malla, con una interfaz o con un pilote.</li>
+        </ul>
+        <p>En un modelo con juntas XFEM también se rechaza la deformación térmica.</p>
+      </div>
+
+      <figure class="fig shot-fig" id="fig-joint-result">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-tunel-junta-deslizamiento.webp" alt="Isolíneas de sigma 1 alrededor del túnel con la junta, con marcas cuadradas donde la junta desliza y redondas donde se abre, todas cerca de la pared del túnel" width="1400" height="840" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.9.5</span> El resultado del ejemplo, ya calculado: σ1 con <span class="ui">Joints → Joints Slipping or Open</span>. Los cuadrados marcan las parejas de nudos que deslizan y los círculos, las que se abren. Se concentran cerca de la pared, donde la abertura concentra la tensión y gira su dirección, de modo que el corte en la junta supera lo que su rozamiento puede soportar. Más lejos, el campo se parece al inicial y la junta sigue elástica.</figcaption>
+      </figure>
+      <figure class="fig shot-fig" id="fig-joint-tau">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-tunel-junta-grafico-tau.webp" alt="Gráfico de la tensión tangencial tau a lo largo de la junta frente a la distancia" width="1000" height="640" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.9.6</span> <span class="ui">Joints → Joint Table and Charts...</span> con <em>Shear stress tau</em>, frente a la distancia desde el extremo inferior de la junta. Entre 10 y 12 m es nula: son los 2 m de junta que atraviesan la excavación, sin terreno en ninguna de las dos caras. A ambos lados de ese hueco, el corte alcanza un máximo y cambia de signo, porque la abertura hace girar las tensiones cerca de su pared; a 15 m vuelve a acercarse a su valor en el campo inicial.</figcaption>
+      </figure>
+      <h2 id="delete-joint"><span class="secnum">2.9.6</span><span class="ht">Borrar una junta</span><a class="anchor" href="#delete-joint" aria-label="Enlace a esta sección">#</a></h2>
+      <p><span class="ui">Boundaries → Delete Joint</span> usa la misma herramienta que <span class="ui">Delete Boundary</span>: haz clic en la junta y su contorno se borra con ella. Un contorno del que dependen condiciones, cargas, revestimientos o condiciones de flujo o térmicas no se borra. La barra de estado los nombra, y hay que borrarlos antes. Una interfaz o un pilote se borran igual, haciendo clic en su línea.</p>
+
+      <h2 id="structural-interfaces"><span class="secnum">2.9.7</span><span class="ht">Interfaces estructurales</span><a class="anchor" href="#structural-interfaces" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Una interfaz estructural es un revestimiento a lo largo de una línea con una junta en su cara positiva, en su cara negativa, en las dos o en ninguna. La cara negativa queda a la derecha de la línea, yendo desde su primer vértice. Con una junta, el revestimiento va sobre la cara sin junta, y la junta une esa cara con la otra. Con dos juntas, el revestimiento tiene nudos propios y cada junta une una cara con él. El caso habitual es el revestimiento de un túnel que puede deslizar sobre la roca. La línea separa la malla pero no las regiones, y una interfaz nunca se retira una vez instalada.</p>
+      <p><span class="ui">Boundaries → Add Structural Interface</span> necesita una propiedad de revestimiento. Sin ella, la barra de estado dice <em>Define a liner property first: Support &gt; Liner Properties</em> (<a class="xref" href="support.html">Sección 2.8</a>). La línea se dibuja como una junta; al terminarla, un diálogo pregunta cómo es la interfaz:</p>
+      <figure class="tbl" id="tbl-interface">
+        <figcaption><span class="fignum">Tabla 2.9.5</span> Campos del diálogo Add Structural Interface.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Campo</th><th class="n">Por defecto</th><th>Notas</th></tr></thead>
+            <tbody>
+              <tr><td>Liner property</td><td class="n">la primera</td><td>Cualquier propiedad de revestimiento, geosintéticos incluidos.</td></tr>
+              <tr><td>Joint of the plus face</td><td class="n">None</td><td>A la izquierda de la línea, desde su primer vértice.</td></tr>
+              <tr><td>Joint of the minus face</td><td class="n">None</td><td>A su derecha.</td></tr>
+              <tr><td>First end open / Last end open</td><td class="n">desactivado</td><td>Como en una junta.</td></tr>
+              <tr><td>Closed (a ring)</td><td class="n">desactivado</td><td>La línea se cierra de su último vértice al primero, como la pared de un túnel.</td></tr>
+              <tr><td>Installed in</td><td class="n">la fase que se muestra</td><td>Desde esa fase hasta la última.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p><span class="ui">Properties → Structural Interfaces…</span> lista las interfaces con las columnas <em>Interface</em>, <em>Liner</em>, <em>Joint plus</em>, <em>Joint minus</em>, <em>First end open</em>, <em>Last end open</em> e <em>Installed in</em>. <strong>Apply</strong> escribe cada fila que haya cambiado con <code>interface_edit</code>.</p>
+      <div class="impl">
+        <span class="label">En OGR FEM2D</span>
+        <p>Una cara que es un revestimiento no cuenta para la actividad de la junta del otro lado. La junta de una interfaz está activa cuando está instalada y el elemento de su otra cara está activo. Por eso la interfaz de la pared de un túnel sigue trabajando después de excavar el túnel. En la reducción de resistencia, las juntas de una interfaz se reducen como cualquier junta (según su casilla de SSR), y el revestimiento no se reduce.</p>
+        <span class="src">Código: <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/ogr_fem2d/gui/dialogs/interfaces.py" target="_blank" rel="noopener">ogr_fem2d/gui/dialogs/interfaces.py</a> · <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/spec/completed/016-interfaz-estructural-y-contornos-infinitos/spec.md" target="_blank" rel="noopener">especificación 016, D9–D10</a></span>
+      </div>
+
+      <h2 id="piles"><span class="secnum">2.9.8</span><span class="ht">Pilotes</span><a class="anchor" href="#piles" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Un pilote es una interfaz estructural sobre una línea abierta, con una junta en las dos caras (su fuste), una sección y una punta. Como el modelo es bidimensional, representa una fila de pilotes separados <span class="m" data-tex="S"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi></mrow><annotation encoding="application/x-tex">S</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span></span></span></span><!--/k--></span> fuera del plano. La sección se da por pilote y se divide por <span class="m" data-tex="S"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi></mrow><annotation encoding="application/x-tex">S</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span></span></span></span><!--/k--></span>, igual que la punta y la fuerza en cabeza. El corte de la junta del fuste se escala por <span class="m" data-tex="\text{perimeter}/(2S)"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext>perimeter</mtext><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>2</mn><mi>S</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\text{perimeter}/(2S)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">perimeter</span></span><span class="mord">/</span><span class="mopen">(</span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mclose">)</span></span></span></span><!--/k--></span>, mientras que su respuesta normal se mantiene entera, como en una pantalla en deformación plana.</p>
+      <p><span class="ui">Boundaries → Add Pile</span> necesita una propiedad de revestimiento de tipo viga y una propiedad de junta; si faltan, la barra de estado lo dice. Dibuja la línea <strong>desde la cabeza</strong>: el primer vértice es la cabeza. Después, un diálogo pregunta:</p>
+      <figure class="tbl" id="tbl-pile">
+        <figcaption><span class="fignum">Tabla 2.9.6</span> Campos del diálogo Add Pile. Las unidades son las de las etiquetas (SI), sea cual sea el sistema de unidades del modelo.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Campo</th><th>Unidad</th><th class="n">Por defecto</th><th>Límites / notas</th></tr></thead>
+            <tbody>
+              <tr><td>Section (liner property)</td><td>—</td><td class="n">la primera propiedad de viga</td><td>Solo se listan las propiedades de revestimiento de tipo viga. Tiene que ser elástica: una sección con límite a tracción o a compresión se rechaza.</td></tr>
+              <tr><td>Joint of the shaft</td><td>—</td><td class="n">la primera</td><td>Cualquier propiedad de junta.</td></tr>
+              <tr><td>Spacing out of the plane S</td><td>m</td><td class="n">1</td><td>&gt; 0.</td></tr>
+              <tr><td>Diameter D</td><td>m</td><td class="n">1</td><td>&gt; 0.</td></tr>
+              <tr><td>Perimeter</td><td>m</td><td class="n">πD</td><td>Vacío: πD. Si no, &gt; 0.</td></tr>
+              <tr><td>Tip stiffness kb</td><td>kPa/m</td><td class="n">0</td><td>≥ 0; &gt; 0 cuando el pilote tiene resistencia por punta.</td></tr>
+              <tr><td>Tip area</td><td>m²</td><td class="n">πD²/4</td><td>Vacío: πD²/4. Si no, &gt; 0.</td></tr>
+              <tr><td>Tip resistance per pile</td><td>kN</td><td class="n">ninguna</td><td>Vacío: sin punta. Si no, &gt; 0.</td></tr>
+              <tr><td>Head open (on a free boundary)</td><td>—</td><td class="n">activado</td><td></td></tr>
+              <tr><td>Installed in</td><td>—</td><td class="n">la fase que se muestra</td><td>Desde esa fase hasta la última.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p><span class="ui">Properties → Piles…</span> muestra una fila por pilote con las columnas <em>Pile</em>, <em>Section</em>, <em>Shaft</em>, <em>S (m)</em>, <em>D (m)</em>, <em>Tip resistance (kN)</em>, <em>Head force x (kN)</em> y <em>Head force y (kN)</em>. La fuerza en cabeza es el total por pilote en la fase que se muestra en las pestañas de la ventana principal; para dar la fuerza de otra fase, elígela ahí. <strong>Apply</strong> escribe las filas que hayan cambiado con <code>pile_edit</code>. Se acepta un pilote cuya cabeza no está en la superficie del terreno, y modela un pilote enterrado.</p>
+
+      <h2 id="infinite-boundary"><span class="secnum">2.9.9</span><span class="ht">Contorno infinito</span><a class="anchor" href="#infinite-boundary" aria-label="Enlace a esta sección">#</a></h2>
+      <p><span class="ui">Boundaries → Infinite Boundary…</span> coloca elementos infinitos en el contorno externo (<a class="cite" href="../reference/bibliography.html#zienkiewicz2000">Zienkiewicz y Taylor 2000</a>, §9.13). Cada lado se prolonga desde el contorno hasta el infinito siguiendo las rectas que salen de un polo, el desplazamiento decrece como <span class="m" data-tex="1/r"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mi>r</mi></mrow><annotation encoding="application/x-tex">1/r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span><!--/k--></span> desde el polo, y el material es elástico, con los <span class="m" data-tex="E"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi></mrow><annotation encoding="application/x-tex">E</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">E</span></span></span></span><!--/k--></span> y <span class="m" data-tex="\nu"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ν</mi></mrow><annotation encoding="application/x-tex">\nu</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0637em;">ν</span></span></span></span><!--/k--></span> del elemento con el que linda. Así, un contorno colocado cerca de una abertura se comporta como uno lejano.</p>
+      <figure class="tbl" id="tbl-infinite">
+        <figcaption><span class="fignum">Tabla 2.9.7</span> Campos del diálogo Infinite Boundary.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Campo</th><th>Unidad</th><th class="n">Por defecto</th><th>Notas</th></tr></thead>
+            <tbody>
+              <tr><td>The rest of the external boundary is infinite</td><td>—</td><td class="n">desactivado</td><td>Fija cómo es el contorno externo allí donde ninguna condición dice otra cosa. Si se desmarca cuando la condición por defecto era infinita, vuelve a <em>Restrained in X and Y</em>.</td></tr>
+              <tr><td>Pole x / Pole y</td><td>m</td><td class="n">vacío</td><td>Vacío: el centroide del contorno externo. Se dan los dos o ninguno.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>Un tramo del contorno externo es libre, fijo o infinito según su propia condición; este diálogo solo fija el resto. Un solo tramo se puede hacer infinito con la operación <code>condition_set</code> (tipo <code>infinite</code>). El programa rechaza un polo que un lado infinito no vea desde el interior del modelo, porque la transformación de su elemento se invertiría. Los resultados listan los tramos infinitos y el polo, porque el polo cambia los números.</p>
+      <div class="impl">
+        <span class="label">En OGR FEM2D</span>
+        <p>Al principio de la primera fase, el dominio infinito asume las reacciones que habría dado un contorno fijo. La fuerza que los nudos de los lados infinitos recibirían de un contorno fijo se conserva como una fuerza constante, y la rigidez de los elementos infinitos actúa sobre los desplazamientos a partir de ahí. Así, las tensiones in situ y el peso están en equilibrio, y una excavación es la única carga. En deformación plana, una carga que no está autoequilibrada no tiene un desplazamiento acotado, y los resultados lo dicen.</p>
+        <span class="src">Código: <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/ogr_fem2d/gui/dialogs/interfaces.py" target="_blank" rel="noopener">ogr_fem2d/gui/dialogs/interfaces.py</a> (<code>InfiniteDialog</code>) · <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/spec/completed/016-interfaz-estructural-y-contornos-infinitos/spec.md" target="_blank" rel="noopener">especificación 016, D1–D3</a></span>
+      </div>
+      <div class="note warn"><span class="label">Versión 0.0.179</span><p><span class="ui">Displacements → External Default…</span> solo ofrece las cuatro restricciones, no <em>infinite</em>. Para cambiar una condición por defecto infinita, desmarca la casilla de este diálogo. Las coordenadas del polo se leen en metros aunque el modelo use otra unidad de longitud.</p></div>
+
+      <h2 id="ubiquitous-joints"><span class="secnum">2.9.10</span><span class="ht">Juntas ubicuas</span><a class="anchor" href="#ubiquitous-joints" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Las propiedades de junta también se usan después del cálculo. <span class="ui">Joints → Ubiquitous Joints…</span>, en la ventana Interpret, define hasta tres familias de planos, cada una con la inclinación de su traza desde <span class="m" data-tex="x"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span><!--/k--></span> (en sentido antihorario) y una propiedad de junta con resistencia. Para cada familia, el programa calcula el factor frente al deslizamiento sobre sus planos a partir de las tensiones ya calculadas: la resistencia al corte de pico de la propiedad con la tensión normal sobre el plano, dividida por la tensión tangencial sobre él. Un plano más allá de su corte a tracción no tiene factor. <em>Joints only</em> da el menor factor de las familias; <em>Joints and rock</em> da el menor entre ese y el factor de resistencia del material. Nada de esto cambia los resultados; el factor se muestra como la magnitud <em>Ubiquitous joints (factor)</em> (<a href="results.html#supports-and-joints">Revestimientos, bulones, juntas y enlaces</a>). No se ofrecen las propiedades de junta elásticas.</p>
+
+      <h2 id="rules"><span class="secnum">2.9.11</span><span class="ht">Lo que el modelo rechaza</span><a class="anchor" href="#rules" aria-label="Enlace a esta sección">#</a></h2>
+      <div class="note warn"><span class="label">Limitación conocida</span>
+        <ul>
+          <li>Las juntas, las interfaces estructurales, los pilotes y el contorno infinito se rechazan en <strong>axisimetría</strong>.</li>
+          <li>Una junta, una interfaz o un pilote se instalan desde una fase hasta la última; ninguno se puede retirar en una fase posterior.</li>
+          <li>Cada línea lleva un objeto: un contorno de tipo junta contiene exactamente una junta, una interfaz o un pilote, y un contorno de junta sin ninguno es un problema del modelo.</li>
+          <li>La línea de un pilote es abierta (tiene cabeza y punta), y su sección es elástica.</li>
+          <li>La rigidez normal hiperbólica, una dilatancia que se detiene o que depende del sentido, las redes de juntas estadísticas y la interacción de un bulón con una junta que atraviesa no forman parte del programa.</li>
+        </ul>
+      </div>
+      <div class="note water"><span class="label">Agua en las juntas</span><p>En una fase con agua, la presión intersticial dentro de una junta es la del terreno de sus dos caras, o su media donde difieren, y la tensión normal de la junta es efectiva. Una junta es impermeable al exceso de presión intersticial de una consolidación. El agua no circula a lo largo de una junta, y una junta no puede tener una presión propia.</p></div>
+
+      <h2 id="verification"><span class="secnum">2.9.12</span><span class="ht">Qué se ha verificado</span><a class="anchor" href="#verification" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Los casos de validación con juntas, interfaces, pilotes y elementos infinitos comparan el programa con soluciones analíticas o resultados publicados: una junta radial desde la pared de un túnel frente a Kirsch (caso 030), una columna de roca con un plano de debilidad (031), un ensayo de corte directo con tensiones uniformes para todas las leyes (032), columnas con juntas en serie (033), el hueco de Kirsch con un contorno infinito cercano (034), un túnel revestido con contorno infinito y deslizamiento total (035) y un pilote cargado en cabeza en arena (036). Los casos 081 a 083 repiten el 030, el 031 y el 032 con juntas XFEM. El caso 090 comprueba una junta aislante, el 092 una junta con presión intersticial, el 093 una onda de corte a través de una junta y el 094 una consolidación con una junta XFEM impermeable. El caso 037, un terraplén reforzado con geosintéticos, es una comparación con OGR Slip2D, no una validación. Cada caso, con su fuente y su tolerancia, está en la <a class="xref" href="../verification/methodology.html">Sección 4.1</a> y en <span class="ui">Help → Validation Cases</span>. Ninguno de los tutoriales usa juntas.</p>
+
+      <h2 id="references"><span class="secnum">2.9.13</span><span class="ht">Referencias</span><a class="anchor" href="#references" aria-label="Enlace a esta sección">#</a></h2>
+      <ul class="refs">
+        <li><a href="../reference/bibliography.html#barton1977">Barton, N. and Choubey, V. (1977)</a>. The shear strength of rock joints in theory and practice. <i>Rock Mechanics</i> 10(1–2), 1–54.</li>
+        <li><a href="../reference/bibliography.html#zienkiewicz2000">Zienkiewicz, O. C. and Taylor, R. L. (2000)</a>. <i>The finite element method</i>, 5th edn, vol. 1: <i>The basis</i>. Butterworth-Heinemann.</li>
+      </ul>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Páginas">
+<a class="prev" href="../../../../es/docs/fem2d/user-guide/support.html"><span class="label">← Anterior · 2.8</span><b>Sostenimiento</b></a>
+<a class="next" href="../../../../es/docs/fem2d/user-guide/analysis.html"><span class="label">2.10 · Siguiente →</span><b>Cálculo</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/es/docs/fem2d/user-guide/joints-and-interfaces.html" target="_blank" rel="noopener">Editar esta página ↗</a><a href="https://github.com/samuelsl27/OGR-FEM2D/issues" target="_blank" rel="noopener">Informar de un problema ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="En esta página">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">En esta página</span><ul><li class="h2"><a href="#menus">2.9.1 Dónde están las entradas</a></li><li class="h2"><a href="#joint-properties">2.9.2 Propiedades de junta</a></li><li class="h2"><a href="#add-joint">2.9.3 Añadir una junta</a></li><li class="h2"><a href="#joints-dialog">2.9.4 El diálogo Joints</a></li><li class="h2"><a href="#joint-networks">2.9.5 Redes de juntas</a></li><li class="h3"><a href="#xfem">Juntas XFEM</a></li><li class="h2"><a href="#delete-joint">2.9.6 Borrar una junta</a></li><li class="h2"><a href="#structural-interfaces">2.9.7 Interfaces estructurales</a></li><li class="h2"><a href="#piles">2.9.8 Pilotes</a></li><li class="h2"><a href="#infinite-boundary">2.9.9 Contorno infinito</a></li><li class="h2"><a href="#ubiquitous-joints">2.9.10 Juntas ubicuas</a></li><li class="h2"><a href="#rules">2.9.11 Lo que el modelo rechaza</a></li><li class="h2"><a href="#verification">2.9.12 Qué se ha verificado</a></li><li class="h2"><a href="#references">2.9.13 Referencias</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Imprimir esta página</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Proyecto</div><div class="v">OpenGeoRock · software geotécnico de código abierto</div></div>
+      <div><div class="k">Institución</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Disponibles</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span> · SupraBlock <span data-v="suprablock">0.1.0</span></div></div>
+      <div><div class="k">Revisión</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio"><img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Programas de geotecnia de código abierto, desarrollados en la Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/fem2d/user-guide/joints-and-interfaces.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/fem2d/user-guide/joints-and-interfaces.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      </div>
+      <div>
+        <h5 class="fam-key fam-materials"><a href="../../../../es/products/materials.html">Materiales</a></h5>
+        <ul><li><a href="../../../../es/products/data.html">OGR Data</a></li></ul>
+        <h5 class="fam-key fam-limit-equilibrium mt-m"><a href="../../../../es/products/limit-equilibrium.html">Equilibrio límite</a></h5>
+        <ul><li><a href="../../../../es/products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5 class="fam-key fam-finite-elements"><a href="../../../../es/products/finite-elements.html">Elementos finitos</a></h5>
+        <ul><li><a href="../../../../es/products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="fam-key fam-blocks mt-m"><a href="../../../../es/products/blocks.html">Cuñas y bloques</a></h5>
+        <ul><li><a href="../../../../es/products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../../es/products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Recursos</h5>
+        <ul><li><a href="../../../../es/docs/index.html">Documentación</a></li><li><a href="../../../../es/download/index.html">Descargas</a></li><li><a href="../../../../es/ai/index.html">IA y MCP</a></li><li><a href="../../../../es/examples/index.html">Ejemplos</a></li><li><a href="../../../../es/verification/index.html">Verificación</a></li></ul>
+      </div>
+      <div>
+        <h5>Proyecto</h5>
+        <ul><li><a href="../../../../es/about/index.html">El proyecto</a></li><li><a href="../../../../es/about/index.html#cite">Cómo citar</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Correo</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · Los programas de OpenGeoRock son software libre (licencia AGPL-3.0 o posterior) y se distribuyen sin ninguna garantía.</span>
+      <span>Versiones preliminares · revisión del 2026-12-08</span>
+    </div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>

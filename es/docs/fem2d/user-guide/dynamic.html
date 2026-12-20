@@ -1,0 +1,535 @@
+<!doctype html>
+<html class="no-js" lang="es" data-root="../../../../">
+<head>
+<meta charset="utf-8">
+<title>Análisis dinámico — documentación de OGR FEM2D</title>
+<meta name="description" content="El menú Dynamic de OGR FEM2D: paso de tiempo, ajustes de Newmark y de Rayleigh, fases dinámicas, funciones del tiempo y registros, cargas y contornos dinámicos, puntos de historia y frecuencias propias, campo a campo con sus valores por defecto y sus límites.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/es/docs/fem2d/user-guide/dynamic.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/fem2d/user-guide/dynamic.html">
+<link rel="alternate" hreflang="es" href="https://opengeorock.org/es/docs/fem2d/user-guide/dynamic.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/fem2d/user-guide/dynamic.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="Análisis dinámico — documentación de OGR FEM2D">
+<meta property="og:description" content="El menú Dynamic de OGR FEM2D: paso de tiempo, ajustes de Newmark y de Rayleigh, fases dinámicas, funciones del tiempo y registros, cargas y contornos dinámicos, puntos de historia y frecuencias propias, campo a campo con sus valores por defecto y sus límites.">
+<meta property="og:url" content="https://opengeorock.org/es/docs/fem2d/user-guide/dynamic.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../../assets/css/docs.css">
+<link rel="stylesheet" href="../../../../assets/vendor/katex/katex.min.css">
+<script src="../../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio">
+      <img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Productos <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Productos · siete programas en cuatro familias</span><a class="label" href="../../../../es/products/index.html">Todos los productos →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col fam-materials">
+              <a class="fam-label fam-key" href="../../../../es/products/materials.html"><b>Materiales</b></a>
+              <a class="mega-item" href="../../../../es/products/data.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Disponible · 0.1.3</span></b><span class="d">Propiedades resistentes de rocas y suelos</span></span></a>
+              <a class="mega-shot" href="../../../../es/products/data.html" tabindex="-1"><img src="../../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, ajustes de laboratorio</p>
+            </div>
+            <div class="mega-col fam-limit-equilibrium">
+              <a class="fam-label fam-key" href="../../../../es/products/limit-equilibrium.html"><b>Equilibrio límite</b></a>
+              <a class="mega-item" href="../../../../es/products/slip2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Disponible · 0.1.549</span></b><span class="d">Estabilidad de taludes en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planificado</span></b><span class="d">Superficies de rotura en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-finite-elements">
+              <a class="fam-label fam-key" href="../../../../es/products/finite-elements.html"><b>Elementos finitos</b></a>
+              <a class="mega-item" href="../../../../es/products/fem2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">En desarrollo · 0.0.179</span></b><span class="d">Tensión, deformación y túneles en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planificado</span></b><span class="d">Elementos finitos en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-blocks">
+              <a class="fam-label fam-key" href="../../../../es/products/blocks.html"><b>Cuñas y bloques</b></a>
+              <a class="mega-item" href="../../../../es/products/suprablock.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="34" height="34"><span><b>OGR SupraBlock <span class="st live">Disponible · 0.1.0</span></b><span class="d">Rotura plana, en cuña y por vuelco en taludes de roca</span></span></a>
+              <a class="mega-item" href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">En desarrollo</span></b><span class="d">Cuñas alrededor de excavaciones subterráneas</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Últimas versiones</span>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Slip2D/releases/latest" target="_blank" rel="noopener"><span><b>OGR Slip2D</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Data/releases/latest" target="_blank" rel="noopener"><span><b>OGR Data</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-SupraBlock/releases/latest" target="_blank" rel="noopener"><span><b>OGR SupraBlock</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../../es/download/index.html">Todas las descargas <span>→</span></a></li>
+                <li><a href="../../../../es/ai/index.html">IA y servidor MCP <span>→</span></a></li>
+                <li><a href="../../../../es/docs/index.html">Documentación por programa <span>→</span></a></li>
+                <li><a href="../../../../es/verification/index.html">Verificación <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+      <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+      <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+      <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+      <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+      <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/fem2d/user-guide/dynamic.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/fem2d/user-guide/dynamic.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock en GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Principal (móvil)">
+    <span class="label fam-key fam-materials">Materiales</span>
+    <a href="../../../../es/products/data.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label fam-key fam-limit-equilibrium">Equilibrio límite</span>
+    <a href="../../../../es/products/slip2d.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label fam-key fam-finite-elements">Elementos finitos</span>
+    <a href="../../../../es/products/fem2d.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.179</small></a>
+    <span class="label fam-key fam-blocks">Cuñas y bloques</span>
+    <a href="../../../../es/products/suprablock.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="28" height="28">OGR SupraBlock<small>0.1.0</small></a>
+    <a href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>En desarrollo</small></a>
+    <span class="label">Recursos</span>
+    <a href="../../../../es/products/index.html" data-nav="products">Todos los productos</a>
+    <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+    <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+    <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+    <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+    <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+    <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/fem2d/user-guide/dynamic.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/fem2d/user-guide/dynamic.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Buscar en la documentación  /" aria-label="Buscar en la documentación" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programas"><a href="../../../../es/docs/data/index.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../../es/docs/slip2d/index.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><a href="../../../../es/docs/fem2d/index.html" aria-current="true"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>0.0.179</small></a><a href="../../../../es/docs/suprablock/index.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>0.1.0</small></a><a href="../../../../es/docs/infrablock/index.html"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
+<nav class="doc-nav" aria-label="Documentación">
+<a class="home" href="../../../../es/docs/fem2d/index.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"> OGR FEM2D</a>
+<span class="prog-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span>
+<details open><summary>1 · Primeros pasos</summary><ul>
+<li><a href="../../../../es/docs/fem2d/getting-started/installation.html"><span class="n">1.1</span><span>Instalación</span></a></li>
+<li><a href="../../../../es/docs/fem2d/getting-started/quick-start.html"><span class="n">1.2</span><span>Inicio rápido</span></a></li>
+<li><a href="../../../../es/docs/fem2d/getting-started/interface.html"><span class="n">1.3</span><span>La interfaz</span></a></li>
+</ul></details>
+<details open><summary>2 · Guía de usuario</summary><ul>
+<li><a href="../../../../es/docs/fem2d/user-guide/files-and-project.html"><span class="n">2.1</span><span>Archivos y ajustes del proyecto</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/boundaries.html"><span class="n">2.2</span><span>Contornos</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/mesh.html"><span class="n">2.3</span><span>Malla</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/materials.html"><span class="n">2.4</span><span>Materiales</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/loading-and-restraints.html"><span class="n">2.5</span><span>Cargas y restricciones</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/stages.html"><span class="n">2.6</span><span>Fases</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/groundwater.html"><span class="n">2.7</span><span>Agua subterránea</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/support.html"><span class="n">2.8</span><span>Sostenimiento</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/joints-and-interfaces.html"><span class="n">2.9</span><span>Juntas, interfaces y pilotes</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/analysis.html"><span class="n">2.10</span><span>Cálculo</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/dynamic.html" aria-current="page"><span class="n">2.11</span><span>Análisis dinámico</span></a><ol class="subs"><li><a href="#workflow"><span class="n">2.11.1</span><span>Orden de trabajo</span></a></li><li><a href="#dynamic-settings"><span class="n">2.11.2</span><span>Ajustes dinámicos</span></a></li><li><a href="#dynamic-stages"><span class="n">2.11.3</span><span>Fases dinámicas</span></a></li><li><a href="#time-functions"><span class="n">2.11.4</span><span>Funciones del tiempo</span></a></li><li><a href="#dynamic-loads"><span class="n">2.11.5</span><span>Cargas dinámicas</span></a></li><li><a href="#dynamic-boundaries"><span class="n">2.11.6</span><span>Contornos dinámicos</span></a></li><li><a href="#history-points"><span class="n">2.11.7</span><span>Puntos de historia</span></a></li><li><a href="#natural-frequencies"><span class="n">2.11.8</span><span>Frecuencias propias</span></a></li><li><a href="#results"><span class="n">2.11.9</span><span>Dónde están los resultados</span></a></li><li><a href="#thermal-reuse"><span class="n">2.11.10</span><span>Compartido con el análisis térmico</span></a></li><li><a href="#operations"><span class="n">2.11.11</span><span>Operaciones equivalentes</span></a></li><li><a href="#verification"><span class="n">2.11.12</span><span>Qué se ha verificado</span></a></li></ol></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/thermal.html"><span class="n">2.12</span><span>Análisis térmico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/statistics.html"><span class="n">2.13</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/results.html"><span class="n">2.14</span><span>Resultados</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/view-edit-tools.html"><span class="n">2.15</span><span>View, Edit, Tools, Window y Help</span></a></li>
+</ul></details>
+<details open><summary>3 · Manual de teoría</summary><ul>
+<li><span class="pend"><span class="n">3.1</span><span>Formulación</span></span></li>
+<li><span class="pend"><span class="n">3.2</span><span>Elementos</span></span></li>
+<li><span class="pend"><span class="n">3.3</span><span>Solución de las ecuaciones no lineales</span></span></li>
+<li><span class="pend"><span class="n">3.4</span><span>Plasticidad y actualización de tensiones</span></span></li>
+<li><span class="pend"><span class="n">3.5</span><span>Hoek–Brown y la curva potencial</span></span></li>
+<li><span class="pend"><span class="n">3.6</span><span>Modelos constitutivos avanzados</span></span></li>
+<li><span class="pend"><span class="n">3.7</span><span>Reducción de la resistencia al corte</span></span></li>
+<li><span class="pend"><span class="n">3.8</span><span>Tensión inicial y fases constructivas</span></span></li>
+<li><span class="pend"><span class="n">3.9</span><span>Agua subterránea y tensión efectiva</span></span></li>
+<li><span class="pend"><span class="n">3.10</span><span>Consolidación y análisis no drenado</span></span></li>
+<li><span class="pend"><span class="n">3.11</span><span>Elementos estructurales: revestimientos, bulones y pilotes</span></span></li>
+<li><span class="pend"><span class="n">3.12</span><span>Juntas, interfaces y elementos infinitos</span></span></li>
+<li><span class="pend"><span class="n">3.13</span><span>Análisis dinámico</span></span></li>
+<li><span class="pend"><span class="n">3.14</span><span>Análisis térmico</span></span></li>
+<li><span class="pend"><span class="n">3.15</span><span>Análisis probabilístico</span></span></li>
+<li><span class="pend"><span class="n">3.16</span><span>Mallado</span></span></li>
+<li><span class="pend"><span class="n">3.17</span><span>El motor en Rust</span></span></li>
+</ul></details>
+<details open><summary>4 · Verificación</summary><ul>
+<li><span class="pend"><span class="n">4.1</span><span>Cómo se valida OGR FEM2D</span></span></li>
+<li><span class="pend"><span class="n">4.2</span><span>Casos elásticos</span></span></li>
+<li><span class="pend"><span class="n">4.3</span><span>Casos plásticos: cavidades y zapatas</span></span></li>
+<li><span class="pend"><span class="n">4.4</span><span>Casos de reducción de resistencia</span></span></li>
+<li><span class="pend"><span class="n">4.5</span><span>Estructuras, juntas e interfaces</span></span></li>
+<li><span class="pend"><span class="n">4.6</span><span>Casos de agua subterránea y consolidación</span></span></li>
+<li><span class="pend"><span class="n">4.7</span><span>Casos de modelos constitutivos</span></span></li>
+<li><span class="pend"><span class="n">4.8</span><span>Casos dinámicos y térmicos</span></span></li>
+</ul></details>
+<details open><summary>5 · Referencia</summary><ul>
+<li><span class="pend"><span class="n">5.1</span><span>Formatos de archivo</span></span></li>
+<li><span class="pend"><span class="n">5.2</span><span>API de Python</span></span></li>
+<li><span class="pend"><span class="n">5.3</span><span>Línea de órdenes</span></span></li>
+<li><a href="../../../../es/docs/fem2d/reference/mcp.html"><span class="n">5.4</span><span>Servidor MCP</span></a></li>
+<li><span class="pend"><span class="n">5.5</span><span>Notación, unidades y signos</span></span></li>
+<li><span class="pend"><span class="n">5.6</span><span>Bibliografía</span></span></li>
+</ul></details>
+<details open><summary>Tutoriales</summary><ul>
+<li><a class="nonum" href="../../../../es/docs/fem2d/tutorials/01-circular-tunnel.html"><span>Un túnel circular en roca elástica</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/fem2d/tutorials/02-slope-strength-reduction.html"><span>El factor de seguridad de un talud</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/fem2d/tutorials/03-confined-well.html"><span>Filtración hacia un pozo en un acuífero confinado</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contenido</button>
+<nav class="crumbs label" aria-label="Ruta de navegación"><a href="../../../../es/docs/index.html">Documentación</a><span aria-hidden="true">/</span><a href="../../../../es/docs/fem2d/index.html">OGR FEM2D</a><span aria-hidden="true">/</span><span>2 · Guía de usuario</span></nav>
+<div class="chapter label">2.11</div>
+<h1>Análisis dinámico</h1>
+<div class="meta label"><span>Válido para OGR FEM2D <span data-v="fem2d">0.0.179</span></span><span class="meta-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <p class="lede">El menú <span class="ui">Dynamic</span> convierte una o varias fases del modelo en fases dinámicas, que se integran paso a paso en el tiempo con inercia y amortiguamiento. Reúne el paso de tiempo y los parámetros de Newmark y de Rayleigh, las funciones del tiempo que mueven las cargas, las cargas y los contornos dinámicos, los puntos cuya historia se registra y un cálculo de las frecuencias propias. El propio método se explica en la <a class="xref" href="../theory/dynamics.html">Sección 3.13</a>.</p>
+
+      <h2 id="workflow"><span class="secnum">2.11.1</span><span class="ht">Orden de trabajo</span><a class="anchor" href="#workflow" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Todas las entradas del menú necesitan un modelo abierto; sin él quedan desactivadas con el motivo <em>There is no model: File &gt; New.</em> Un modelo dinámico se construye en este orden:</p>
+      <figure class="fig shot-fig" id="fig-menu-dynamic">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-menu-dynamic.webp" alt="El menú Dynamic de OGR FEM2D desplegado bajo la barra de menús de la ventana principal: Dynamic Settings, Dynamic Stages, Time Functions, Dynamic Loads, Dynamic Boundaries, History Points y Natural Frequencies" width="399" height="416" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.11.1</span> El menú Dynamic. Sus entradas siguen el orden de la lista de abajo: los ajustes y las fases, después lo que mueve el modelo (funciones del tiempo y cargas) y lo que lo delimita, los puntos cuya historia se guarda y las frecuencias propias, que ayudan a elegir el amortiguamiento.</figcaption>
+      </figure>
+      <ol>
+        <li><span class="ui">Dynamic → Dynamic Settings…</span>: da el <em>Step of time</em>. No tiene valor por defecto, y ninguna fase se puede hacer dinámica hasta que se fija.</li>
+        <li><span class="ui">Dynamic → Dynamic Stages…</span>: marca las fases dinámicas y el tiempo en que termina cada una.</li>
+        <li><span class="ui">Dynamic → Time Functions…</span>: define las funciones del tiempo (tablas, armónicos o un registro).</li>
+        <li><span class="ui">Dynamic → Dynamic Loads…</span> y <span class="ui">Dynamic → Dynamic Boundaries…</span>: aplica las cargas y los contornos que dejan salir las ondas.</li>
+        <li><span class="ui">Dynamic → History Points…</span>: elige dónde se guarda la historia, antes de calcular.</li>
+        <li><span class="ui">Analysis → Compute</span> (<kbd>F9</kbd>), como en cualquier otro modelo (<a class="xref" href="analysis.html">Sección 2.10</a>).</li>
+      </ol>
+      <p><span class="ui">Dynamic → Natural Frequencies…</span> se puede usar en cualquier momento una vez que existe la malla, normalmente antes de fijar el amortiguamiento.</p>
+      <p>Cada cambio hecho en estos diálogos es una operación del modelo y un paso de <span class="ui">Edit → Undo</span>. Cuando el programa rechaza un cambio, el motivo se escribe en el diálogo, que sigue abierto para poder corregir el valor.</p>
+      <div class="impl">
+        <span class="label">En OGR FEM2D</span>
+        <p>Una edición solo se acepta si no añade ningún problema nuevo al modelo. Por eso, hacer dinámica una fase antes de que exista el paso de tiempo, fijar parámetros de Newmark fuera del intervalo estable o poner una fase estática detrás de una dinámica se rechaza en cuanto se introduce, antes de ningún cálculo.</p>
+        <span class="src">Código: <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/ogr_fem2d/model/dynamic.py" target="_blank" rel="noopener">ogr_fem2d/model/dynamic.py</a> · <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/ogr_fem2d/model/model.py" target="_blank" rel="noopener">ogr_fem2d/model/model.py</a> (<code>refuse_new_problems</code>)</span>
+      </div>
+      <div class="note warn"><span class="label">Versión 0.0.179</span><p>Los diálogos del menú Dynamic toman y muestran sus valores en m, kN, kPa y s sea cual sea el sistema de unidades elegido en <span class="ui">Analysis → Project Settings…</span>. Los vértices que ofrecen las listas de los diálogos de cargas y de contornos también se muestran en metros.</p></div>
+
+      <h2 id="dynamic-settings"><span class="secnum">2.11.2</span><span class="ht">Ajustes dinámicos</span><a class="anchor" href="#dynamic-settings" aria-label="Enlace a esta sección">#</a></h2>
+      <p><span class="ui">Dynamic → Dynamic Settings…</span> fija la integración en el tiempo, el amortiguamiento de Rayleigh, la masa y la velocidad inicial. Los ajustes pertenecen al modelo: hay un único conjunto para todas las fases dinámicas. <strong>Apply</strong> envía solo los valores que han cambiado, como una operación <code>dynamic_settings</code>, y cierra el diálogo salvo que el cambio se rechace. <strong>Restore Defaults</strong> escribe en el diálogo los valores por defecto del programa, salvo el paso de tiempo; solo llegan al modelo al pulsar <strong>Apply</strong>.</p>
+      <figure class="fig shot-fig" id="fig-dynamic-settings">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-dialogo-dynamic-settings.webp" alt="El diálogo Dynamic Settings: paso de tiempo 0.001 s, gamma de Newmark 0.5 y beta 0.25, amortiguamiento de Rayleigh por sus coeficientes alfa 0 y beta 0, masa consistente, gravedad 9.81, velocidades iniciales 0 y la línea Dynamic: from 0 to 1.1 s, 1100 steps of 0.001 s" width="840" height="1398" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.11.2</span> Dynamic Settings del caso de verificación 073, una onda de corte en una columna de suelo de 20 m de altura (variante B). El paso de 0.001 s no tiene valor por defecto y decide lo bien que se sigue una onda; la línea de cerca del pie lo traduce en lo que se va a calcular, 1100 pasos hasta 1.1 s. γ = 1/2 y β = 1/4, los valores por defecto, no añaden amortiguamiento numérico, y los coeficientes de Rayleigh son nulos, así que todo el amortiguamiento que muestre el resultado viene del contorno absorbente.</figcaption>
+      </figure>
+      <figure class="tbl" id="tbl-dynamic-settings">
+        <figcaption><span class="fignum">Tabla 2.11.1</span> Campos del diálogo Dynamic Settings.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Campo</th><th>Unidad</th><th class="n">Por defecto</th><th>Límites / notas</th></tr></thead>
+            <tbody>
+              <tr><td colspan="4"><em>Time</em></td></tr>
+              <tr><td>Step of time</td><td>s</td><td class="n">ninguno</td><td>De 0 a 10<sup>6</sup>, con 8 decimales; 0 en la casilla significa que no se ha dado. Obligatorio en cuanto una fase es dinámica.</td></tr>
+              <tr><td>Newmark's γ</td><td>—</td><td class="n">0.5</td><td>De 0 a 2, con 4 decimales.</td></tr>
+              <tr><td>Newmark's β</td><td>—</td><td class="n">0.25</td><td>De 0 a 2, con 4 decimales. La pareja tiene que cumplir 2β ≥ γ ≥ 1/2; si no, se rechaza.</td></tr>
+              <tr><td colspan="4"><em>Damping of Rayleigh, C = αM + βK</em></td></tr>
+              <tr><td>By its coefficients / By the ratio at two frequencies</td><td>—</td><td class="n">coeficientes</td><td>Elige cuál de los dos grupos de abajo se lee; el otro queda desactivado.</td></tr>
+              <tr><td>α</td><td>1/s</td><td class="n">0</td><td>De 0 a 10<sup>6</sup>, con 6 decimales; no negativo.</td></tr>
+              <tr><td>β</td><td>s</td><td class="n">0</td><td>De 0 a 10<sup>6</sup>, con 8 decimales; no negativo.</td></tr>
+              <tr><td>Frequency 1</td><td>Hz</td><td class="n">1</td><td>De 0 a 10<sup>6</sup>, con 4 decimales; 0 &lt; f<sub>1</sub> &lt; f<sub>2</sub>.</td></tr>
+              <tr><td>Frequency 2</td><td>Hz</td><td class="n">10</td><td>De 0 a 10<sup>6</sup>, con 4 decimales.</td></tr>
+              <tr><td>Damping ratio</td><td>%</td><td class="n">5</td><td>De 0 a 99, con 3 decimales; por debajo del 100 %.</td></tr>
+              <tr><td colspan="4"><em>Mass and start</em></td></tr>
+              <tr><td>Lumped mass</td><td>—</td><td class="n">desactivado</td><td>Desactivado: la masa consistente. Activado: la concentrada.</td></tr>
+              <tr><td>Gravity that turns weight into mass</td><td>m/s²</td><td class="n">9.81</td><td>De 0 a 100, con 5 decimales; tiene que ser &gt; 0. La densidad de cada material es su peso específico dividido por este valor.</td></tr>
+              <tr><td>Initial velocity x</td><td>m/s</td><td class="n">0</td><td>De −10<sup>6</sup> a 10<sup>6</sup>, con 6 decimales; la velocidad uniforme de todo el modelo al principio de la primera fase dinámica.</td></tr>
+              <tr><td>Initial velocity y</td><td>m/s</td><td class="n">0</td><td>Igual que la anterior.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>La nota bajo los campos de Newmark da la regla que aplica el programa: γ = 1/2 y β = 1/4 (el esquema de la aceleración media) no eliminan ninguna frecuencia, y una γ mayor que 1/2 amortigua las altas. La condición 2β ≥ γ ≥ 1/2 es la de estabilidad incondicional que dan <a class="cite" href="../reference/bibliography.html#zienkiewicz2000">Zienkiewicz y Taylor (2000)</a>, ec. (18.52); fuera de ella, el esquema solo sería condicionalmente estable, y el programa lo rechaza.</p>
+      <p>Con el amortiguamiento dado por dos frecuencias, el diálogo calcula los coeficientes mientras escribes y los muestra como <em>α = … 1/s and β = … s</em>. La razón de amortiguamiento queda por debajo del valor dado entre las dos frecuencias y por encima fuera de ellas. Con los dos coeficientes a cero, el modelo no tiene amortiguamiento; el programa no añade ninguno propio.</p>
+      <p>Debajo de los grupos, el diálogo lista cada fase dinámica con su principio, su final, su número de pasos y el paso que se usa realmente. Cuando una carga sigue una función armónica, da además la frecuencia más alta de esas funciones, cuántos elementos caben en la onda de corte más corta a esa frecuencia y cuántos pasos caben en su periodo.</p>
+      <div class="impl">
+        <span class="label">En OGR FEM2D</span>
+        <p>Una fase se divide en el menor número entero de pasos iguales de modo que ninguno sea más largo que el paso dado, así que el paso usado puede ser algo más corto que el escrito; el diálogo lo muestra. Un paso que no converge se parte por la mitad. El número de elementos por longitud de onda se da solo como un número: el programa no le fija ningún umbral, porque no se ha leído la fuente de la regla habitual.</p>
+        <span class="src">Código: <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/ogr_fem2d/model/dynamic.py" target="_blank" rel="noopener">ogr_fem2d/model/dynamic.py</a> (<code>steps_of</code>, <code>wave_check</code>) · <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/ogr_fem2d/gui/dialogs/dynamic.py" target="_blank" rel="noopener">ogr_fem2d/gui/dialogs/dynamic.py</a></span>
+      </div>
+
+      <h2 id="dynamic-stages"><span class="secnum">2.11.3</span><span class="ht">Fases dinámicas</span><a class="anchor" href="#dynamic-stages" aria-label="Enlace a esta sección">#</a></h2>
+      <p><span class="ui">Dynamic → Dynamic Stages…</span> lista todas las fases del modelo en una tabla de tres columnas: <em>Stage</em>, <em>Dynamic</em> (una casilla) y <em>Time of its end (s)</em>, de 0 a 10<sup>9</sup> s con 6 decimales y editable solo en una fase dinámica. <strong>Apply</strong> envía una operación <code>stage_dynamic</code> por cada fila que haya cambiado; <strong>Close</strong> cierra el diálogo.</p>
+      <figure class="fig shot-fig" id="fig-dynamic-stages">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-dialogo-dynamic-stages.webp" alt="El diálogo Dynamic Stages con la única fase, Dynamic, marcada como dinámica y el tiempo de su final en 1.1 s" width="780" height="570" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.11.3</span> Dynamic Stages del mismo modelo: una fase, dinámica, que termina en 1.1 s. Una fase estática anterior haría que la dinámica partiera de sus tensiones.</figcaption>
+      </figure>
+      <ul>
+        <li>El reloj de las fases dinámicas empieza en 0 con la primera. Cada fase dinámica va desde el final de la fase dinámica anterior hasta su propio tiempo final, que tiene que ser posterior.</li>
+        <li>Las fases estáticas van primero. Una fase estática detrás de una dinámica se rechaza, porque no habría un equilibrio del que partir.</li>
+        <li>Una fase dinámica parte de las tensiones de la fase anterior. Todo lo que cambia la fase (peso, cargas, excavación) actúa de golpe al principio, y un apoyo que libera deja su reacción como una fuerza constante.</li>
+        <li>Una fase no puede ser a la vez de consolidación y dinámica.</li>
+      </ul>
+      <p>La misma marca y el mismo tiempo final se pueden fijar también en <span class="ui">Analysis → Stages…</span> (<a class="xref" href="stages.html">Sección 2.6</a>). Esa tabla da el tiempo en la unidad de tiempo del proyecto; este diálogo usa siempre segundos.</p>
+      <div class="note warn"><span class="label">Limitación conocida</span>
+        <p>Un modelo con una fase dinámica se rechaza, explicando el motivo, cuando además tiene:</p>
+        <ul>
+          <li>una fase de consolidación, un material no drenado en uso o un flujo transitorio;</li>
+          <li>un contorno infinito, que es estático (para dejar salir las ondas, usa un contorno absorbente);</li>
+          <li>una reducción de resistencia cuya fase es dinámica o va detrás de una dinámica (la reducción es estática y va antes de las fases dinámicas);</li>
+          <li>un material en uso sin peso específico, porque el peso da la masa.</li>
+        </ul>
+      </div>
+
+      <h2 id="time-functions"><span class="secnum">2.11.4</span><span class="ht">Funciones del tiempo</span><a class="anchor" href="#time-functions" aria-label="Enlace a esta sección">#</a></h2>
+      <p><span class="ui">Dynamic → Time Functions…</span> reúne las funciones del tiempo del modelo. La lista de la izquierda muestra cada función por su id (<code>f1</code>, <code>f2</code>, …) y su nombre; el formulario de la derecha edita la seleccionada.</p>
+      <ul>
+        <li><strong>New</strong> añade una función de tabla con los puntos (0, 1) y (1, 1).</li>
+        <li><strong>Delete</strong> quita la función seleccionada. Se rechaza mientras la siga una carga dinámica o una condición térmica.</li>
+        <li><strong>Apply</strong> guarda el formulario como un <code>time_function_set</code>; <strong>Plot</strong> dibuja la función seleccionada frente al tiempo, hasta 1.1 veces su final (en un armónico sin final, su retardo más cuatro periodos).</li>
+      </ul>
+      <figure class="tbl" id="tbl-time-function">
+        <figcaption><span class="fignum">Tabla 2.11.2</span> Campos del diálogo Time Functions.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Campo</th><th>Unidad</th><th class="n">Por defecto</th><th>Límites / notas</th></tr></thead>
+            <tbody>
+              <tr><td>Name</td><td>—</td><td class="n">vacío</td><td>Texto libre.</td></tr>
+              <tr><td>Kind</td><td>—</td><td class="n">Table</td><td><em>Table of times and values</em> o <em>Harmonic</em>.</td></tr>
+              <tr><td>Points (t, value)</td><td>s, unidad de la carga</td><td class="n">(0, 1)</td><td>Solo tabla. Un punto por línea, el tiempo y luego el valor, separados por espacios o por una coma. El primer tiempo tiene que ser 0 y los tiempos, crecientes; lineal entre puntos.</td></tr>
+              <tr><td>Amplitude</td><td>unidad de la carga</td><td class="n">1</td><td>Solo armónico. De −10<sup>9</sup> a 10<sup>9</sup>.</td></tr>
+              <tr><td>Frequency</td><td>Hz</td><td class="n">1</td><td>Solo armónico. Hasta 10<sup>6</sup>; tiene que ser &gt; 0.</td></tr>
+              <tr><td>Phase</td><td>°</td><td class="n">0</td><td>Solo armónico. De −360 a 360.</td></tr>
+              <tr><td>Delay</td><td>s</td><td class="n">0</td><td>Solo armónico. De 0 a 10<sup>6</sup>; antes del retardo, la función es nula.</td></tr>
+              <tr><td>Cycles (0: without end)</td><td>—</td><td class="n">0</td><td>Solo armónico. De 0 a 10<sup>6</sup>; 0.5 da un único pulso.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <figure class="fig shot-fig" id="fig-time-functions">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-dialogo-time-functions.webp" alt="El diálogo Time Functions con la función f: una tabla de tiempos y valores con los puntos 0 1 y 1 1, y los campos del armónico desactivados" width="1000" height="813" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.11.4</span> La función del tiempo del caso 073: una tabla que vale 1 de t = 0 a 1 s. Multiplicada por el desplazamiento de 0.01 m de la <a class="xref" href="#fig-dynamic-loads">Figura 2.11.6</a>, mueve la base 0.01 m de golpe y la mantiene ahí.</figcaption>
+      </figure>
+      <figure class="fig shot-fig" id="fig-time-function-plot">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-dialogo-time-functions-grafico.webp" alt="El gráfico de la función f: una línea horizontal en 1 de 0 a 1 s" width="1000" height="640" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.11.5</span> <span class="ui">Plot</span> dibuja la función tal como la leerá el motor. Una línea plana es el aspecto de un movimiento brusco y mantenido; el gráfico es la forma más rápida de comprobar que una tabla se ha escrito con las unidades de tiempo correctas.</figcaption>
+      </figure>
+      <p>Una función armónica es <span class="m" data-tex="A\sin\left(2\pi f\,(t - t_0) + \varphi\right)"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>sin</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mn>2</mn><mi>π</mi><mi>f</mi><mtext> </mtext><mo stretchy="false">(</mo><mi>t</mi><mo>−</mo><msub><mi>t</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mo>+</mo><mi>φ</mi><mo fence="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">A\sin\left(2\pi f\,(t - t_0) + \varphi\right)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">sin</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;">(</span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">φ</span><span class="mclose delimcenter" style="top:0em;">)</span></span></span></span></span><!--/k--></span>, con amplitud <span class="m" data-tex="A"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span><!--/k--></span>, frecuencia <span class="m" data-tex="f"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi></mrow><annotation encoding="application/x-tex">f</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span></span></span></span><!--/k--></span>, retardo <span class="m" data-tex="t_0"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">t_0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7651em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span> y fase <span class="m" data-tex="\varphi"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi></mrow><annotation encoding="application/x-tex">\varphi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">φ</span></span></span></span><!--/k--></span> en grados, y dura el número de ciclos indicado. El tiempo es el reloj de las fases dinámicas, que empieza en 0 con la primera.</p>
+      <p>La carga que sigue una función la multiplica por sus propias componentes, así que los valores de una función se pueden dar en la unidad de lo que mueve (kN, kPa, m, m/s, m/s²) o como simples factores. Lo que ocurre cuando termina la función depende de lo que mueve: una fuerza y un desplazamiento conservan su último valor, mientras que una velocidad y una aceleración pasan a cero.</p>
+
+      <h3 id="import-record"><span class="ht">Importar un registro</span><a class="anchor" href="#import-record" aria-label="Enlace a esta sección">#</a></h3>
+      <p><strong>Import Record…</strong> lee un registro de un archivo de texto (<code>.txt</code>, <code>.csv</code>, <code>.dat</code>, <code>.acc</code>, <code>.at2</code> o cualquier otro) en una función de tabla nueva que lleva el nombre del archivo. El archivo puede contener parejas de tiempo y valor, o un valor por línea a intervalo constante. Se saltan las líneas que no son números y las que empiezan por <code>#</code> o <code>%</code>. Los valores se convierten una sola vez a m y s. El programa informa de lo que hay de irregular en el registro: un intervalo que cambia, un tiempo inicial distinto de cero (entonces el registro se desplaza para empezar en 0), un primer valor distinto de cero y, en una aceleración, una velocidad que queda al final del registro.</p>
+      <div class="note warn"><span class="label">Versión 0.0.179</span><p>En esta versión, el botón <strong>Import Record…</strong> no abre el diálogo de archivos: pasa a la importación el estado del botón en lugar de una ruta, y la importación se rechaza. El botón leería además todos los registros como una aceleración en g, y no tiene campo para el intervalo de un registro de una columna. Importa los registros con la operación <code>time_function_import</code> de la API de Python o del servidor MCP (<a href="../reference/python-api.html">API de Python</a>, <a href="../reference/mcp.html">servidor MCP</a>), que recibe la magnitud (<em>acceleration</em> en g, m/s² o cm/s²; <em>velocity</em> en m/s o cm/s; <em>displacement</em> en m, cm o mm) y el intervalo <code>dt</code>.</p></div>
+
+      <h2 id="dynamic-loads"><span class="secnum">2.11.5</span><span class="ht">Cargas dinámicas</span><a class="anchor" href="#dynamic-loads" aria-label="Enlace a esta sección">#</a></h2>
+      <p><span class="ui">Dynamic → Dynamic Loads…</span> muestra las cargas dinámicas del modelo en una tabla (<em>Kind</em>, <em>Function</em>, <em>Where</em>, <em>x</em>, <em>y</em>, <em>Normal</em>, <em>Wave given by</em>, <em>Name</em>) y tiene un formulario para añadir una. <strong>Delete the Row Chosen</strong> quita la carga seleccionada. Una carga no se puede editar desde el diálogo: hay que borrarla y volver a añadirla.</p>
+      <p>Una carga se coloca en un tramo de un contorno, elegido con <em>Boundary</em>, <em>From vertex</em> y <em>To vertex</em> entre los vértices de ese contorno, o en un solo vértice con <em>At a vertex (the start)</em>. Sigue la función elegida en <em>Function of time</em> y tiene componentes <em>x</em> e <em>y</em>, cada una activada con su propia casilla (de −10<sup>9</sup> a 10<sup>9</sup>).</p>
+      <figure class="tbl" id="tbl-dynamic-loads">
+        <figcaption><span class="fignum">Tabla 2.11.3</span> Tipos de carga dinámica.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Tipo (tal como aparece)</th><th>Unidad</th><th>Dónde</th><th>Notas</th></tr></thead>
+            <tbody>
+              <tr><td>Force at a vertex</td><td>kN/m</td><td>un vértice</td><td>Por x e y.</td></tr>
+              <tr><td>Traction</td><td>kPa</td><td>un tramo</td><td>Por x, y y <em>Normal (a traction, into the ground)</em>, positiva hacia el terreno. Solo una tracción tiene componente normal.</td></tr>
+              <tr><td>Displacement imposed</td><td>m</td><td>un tramo o un vértice</td><td>Una componente sin marcar no se impone. Una componente impuesta sustituye a la restricción de esa componente; el desplazamiento se cuenta desde el principio de las fases dinámicas.</td></tr>
+              <tr><td>Velocity imposed</td><td>m/s</td><td>un tramo o un vértice</td><td>Igual que el anterior.</td></tr>
+              <tr><td>Acceleration imposed</td><td>m/s²</td><td>un tramo o un vértice</td><td>Igual que el anterior.</td></tr>
+              <tr><td>Wave coming in, by its velocity</td><td>m/s</td><td>un tramo</td><td>Una onda que entra por un contorno absorbente situado en el mismo tramo (una base flexible).</td></tr>
+              <tr><td>Wave coming in, by its acceleration</td><td>m/s²</td><td>un tramo</td><td>Igual que la anterior.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <figure class="fig shot-fig" id="fig-dynamic-loads">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-dialogo-dynamic-loads.webp" alt="El diálogo Dynamic Loads con una fila: un desplazamiento impuesto en x de 0.01 m en la base, de (0, 0) a (2, 0), siguiendo la función f, y el formulario para añadir otra" width="1000" height="854" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.11.6</span> Dynamic Loads del caso 073: un desplazamiento horizontal de 0.01 m impuesto en toda la base, siguiendo la función <em>f</em>. Así entra en el modelo un movimiento del sustrato rocoso.</figcaption>
+      </figure>
+      <p>En las dos ondas incidentes, la casilla <em>The function is the motion of an outcrop</em> (marcada por defecto) indica qué describe la función. Marcada, es el movimiento de un afloramiento del medio; sin marcar, es la onda ascendente, que es la mitad del movimiento del afloramiento. La tabla muestra la elección en <em>Wave given by</em>. Una carga sin ninguna componente, o una carga que no hace nada, se rechaza. En axisimetría se rechaza una fuerza o un movimiento radial en un vértice situado sobre el eje, porque ahí <span class="m" data-tex="u_r = 0"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mi>r</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u_r = 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">u</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">r</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span><!--/k--></span>.</p>
+      <div class="note"><span class="label">Fases</span><p>Una carga añadida desde el diálogo está activa en todas las fases; las fases estáticas la ignoran. Para limitarla a algunas fases dinámicas, usa <code>dynamic_load_set</code> con <code>active_stages</code> desde la API de Python o el servidor MCP.</p></div>
+
+      <h2 id="dynamic-boundaries"><span class="secnum">2.11.6</span><span class="ht">Contornos dinámicos</span><a class="anchor" href="#dynamic-boundaries" aria-label="Enlace a esta sección">#</a></h2>
+      <p><span class="ui">Dynamic → Dynamic Boundaries…</span> funciona como el diálogo de cargas: una tabla (<em>Kind</em>, <em>Where</em>, <em>Medium behind it</em>, <em>Springs</em>, <em>Dampers</em>, <em>Mass</em>, <em>Name</em>), <strong>Delete the Row Chosen</strong> y un formulario para añadir uno. En las fases dinámicas, un contorno absorbente, de campo libre o enlazado ocupa el lugar de las restricciones de su tramo; las reacciones de esas restricciones en la fase anterior se mantienen como fuerzas.</p>
+      <figure class="tbl" id="tbl-dynamic-boundaries">
+        <figcaption><span class="fignum">Tabla 2.11.4</span> Tipos de contorno dinámico y sus campos.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Tipo / campo</th><th>Unidad</th><th class="n">Por defecto en el formulario</th><th>Límites / notas</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Absorbing</strong></td><td>—</td><td class="n">—</td><td>En un tramo. Tracciones viscosas proporcionales a la velocidad, normal y tangencial, con la impedancia del elemento de cada lado.</td></tr>
+              <tr><td>A medium of its own behind it</td><td>—</td><td class="n">desactivado</td><td>Solo absorbente. Desactivado: el terreno junto al contorno. Activado: los tres valores de abajo.</td></tr>
+              <tr><td>Velocity of the P waves</td><td>m/s</td><td class="n">1000</td><td>De 0 a 10<sup>6</sup>; tiene que ser &gt; 0 y mayor que la velocidad de las ondas S.</td></tr>
+              <tr><td>Velocity of the S waves</td><td>m/s</td><td class="n">500</td><td>De 0 a 10<sup>6</sup>; tiene que ser &gt; 0.</td></tr>
+              <tr><td>Unit weight</td><td>kN/m³</td><td class="n">20</td><td>De 0 a 1000; tiene que ser &gt; 0.</td></tr>
+              <tr><td><strong>Free field</strong></td><td>—</td><td class="n">—</td><td>En un lateral vertical. Cada lateral lleva su propia columna elástica unidimensional, resuelta con el mismo paso; no disponible en axisimetría.</td></tr>
+              <tr><td><strong>Tied laterals</strong></td><td>—</td><td class="n">—</td><td>En dos laterales verticales: los nudos a la misma cota se mueven juntos. Si la malla no los empareja, la fase se rechaza indicando qué nudos; no disponible en axisimetría.</td></tr>
+              <tr><td><strong>Spring, damper and mass at a vertex</strong></td><td>—</td><td class="n">—</td><td>Solo en un vértice (la casilla la fija el tipo).</td></tr>
+              <tr><td>Springs kx, ky</td><td>kN/m por metro</td><td class="n">0, 0</td><td>De 0 a 10<sup>12</sup>.</td></tr>
+              <tr><td>Dampers cx, cy</td><td>kN·s/m por metro</td><td class="n">0, 0</td><td>De 0 a 10<sup>12</sup>.</td></tr>
+              <tr><td>Mass</td><td>t por metro</td><td class="n">0</td><td>De 0 a 10<sup>12</sup>; al menos uno de los cinco valores tiene que ser distinto de cero.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <figure class="fig shot-fig" id="fig-dynamic-boundaries">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-dialogo-dynamic-boundaries.webp" alt="El diálogo Dynamic Boundaries con una fila: un contorno absorbente en la parte alta de la columna, de (2, 20) a (0, 20), y el formulario para añadir otro" width="1000" height="990" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.11.7</span> El contorno absorbente de la variante B, en la parte alta de la columna. Una onda que llega a él sale del modelo en lugar de reflejarse, como si la columna siguiera hacia arriba en el mismo terreno. Sin un medio propio, el contorno toma las propiedades del terreno que tiene al lado.</figcaption>
+      </figure>
+      <div class="impl">
+        <span class="label">En OGR FEM2D</span>
+        <p>El contorno absorbente aplica <span class="m" data-tex="\sigma = -\rho c_L \dot u_n"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>=</mo><mo>−</mo><mi>ρ</mi><msub><mi>c</mi><mi>L</mi></msub><msub><mover accent="true"><mi>u</mi><mo>˙</mo></mover><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">\sigma = -\rho c_L \dot u_n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8623em;vertical-align:-0.1944em;"></span><span class="mord">−</span><span class="mord mathnormal">ρ</span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">L</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord katex-accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6679em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">u</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1111em;"><span class="mord">˙</span></span></span></span></span></span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span> y <span class="m" data-tex="\tau = -\rho c_T \dot u_t"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mo>−</mo><mi>ρ</mi><msub><mi>c</mi><mi>T</mi></msub><msub><mover accent="true"><mi>u</mi><mo>˙</mo></mover><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">\tau = -\rho c_T \dot u_t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.1132em;">τ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8623em;vertical-align:-0.1944em;"></span><span class="mord">−</span><span class="mord mathnormal">ρ</span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.1389em;">T</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord katex-accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6679em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">u</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1111em;"><span class="mord">˙</span></span></span></span></span></span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span>, deducidas de la onda plana de <a class="cite" href="../reference/bibliography.html#jaeger2007">Jaeger et al. (2007)</a>, §11.2. Absorbe exactamente una onda que llega en perpendicular al contorno, y solo en parte las oblicuas. La columna de campo libre se mantiene elástica aunque los materiales del modelo sean plásticos.</p>
+        <span class="src">Código: <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/ogr_fem2d/model/dynamic.py" target="_blank" rel="noopener">ogr_fem2d/model/dynamic.py</a> · <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/spec/completed/028-dinamico/spec.md" target="_blank" rel="noopener">spec/completed/028-dinamico/spec.md</a> (D12, D15)</span>
+      </div>
+      <p>Como con las cargas, un contorno añadido desde el diálogo está activo en todas las fases, y <code>dynamic_boundary_set</code> con <code>active_stages</code> lo limita.</p>
+
+      <h2 id="history-points"><span class="secnum">2.11.7</span><span class="ht">Puntos de historia</span><a class="anchor" href="#history-points" aria-label="Enlace a esta sección">#</a></h2>
+      <p><span class="ui">Dynamic → History Points…</span> lista los puntos (<em>x</em>, <em>y</em>, <em>Name</em>) en los que cada paso de una fase dinámica guarda el desplazamiento, la velocidad, la aceleración, las tensiones y las deformaciones. Los puntos hay que darlos antes de calcular. Un punto se añade desde <em>Point (or the start of a line)</em>; con <em>Points</em> entre 2 y 10, el diálogo añade ese número de puntos equiespaciados desde el principio hasta <em>End of the line</em>, extremos incluidos. Con 1, solo se añade el primer punto. <strong>Delete the Row Chosen</strong> quita un punto.</p>
+      <figure class="fig shot-fig" id="fig-dynamic-model">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-dinamico-columna-modelo.webp" alt="La columna de suelo de 2 por 20 m mallada con triángulos, con el contorno absorbente marcado como abs arriba, el movimiento impuesto u(t) [f] en la base y el punto de historia Mid-height en (1, 10)" width="1400" height="840" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.11.8</span> La columna del caso 073 en la ventana principal. Los rótulos muestran lo que colocaron los diálogos: <em>abs</em> en la parte alta absorbente, <em>u(t) [f]</em> en la base que se mueve y el punto de historia <em>Mid-height</em> en (1, 10), el único sitio donde se guardan todos los pasos.</figcaption>
+      </figure>
+      <figure class="fig shot-fig" id="fig-history-points">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-dialogo-history-points.webp" alt="El diálogo History Points con un punto en x 1, y 10 llamado Mid-height, y los campos para añadir un punto o una línea de puntos" width="914" height="780" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.11.9</span> History Points con el punto de la columna. Tiene que estar ahí antes de calcular: los demás puntos solo guardan los campos al final de la fase.</figcaption>
+      </figure>
+
+      <h2 id="natural-frequencies"><span class="secnum">2.11.8</span><span class="ht">Frecuencias propias</span><a class="anchor" href="#natural-frequencies" aria-label="Enlace a esta sección">#</a></h2>
+      <p><span class="ui">Dynamic → Natural Frequencies…</span> calcula las frecuencias propias más bajas del modelo en una fase (por defecto, la última). <em>Frequencies</em> fija cuántas, de 1 a 50 (6 por defecto). <strong>Calculate</strong> rellena una tabla con la <em>Frequency (Hz)</em>, el <em>Period (s)</em>, la fracción de la masa que mueve cada modo en x y en y (<em>Mass in x (%)</em>, <em>Mass in y (%)</em>) y la razón de amortiguamiento de Rayleigh (<em>Damping ratio (%)</em>) que dan los ajustes actuales a esa frecuencia.</p>
+      <figure class="fig shot-fig" id="fig-natural-frequencies">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-dialogo-natural-frequencies.webp" alt="El diálogo Natural Frequencies para la fase Dynamic con 6 frecuencias: la primera, 0.783 Hz, con casi toda la masa en x" width="1000" height="544" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.11.10</span> Natural Frequencies de la columna de la variante B. Aquí la parte alta absorbente cuenta como libre, de modo que la columna está empotrada en su base y libre en su parte alta, y su primer modo de corte debería tener un cuarto de onda en su altura: <span class="m" data-tex="f_1 = c_T/(4H) = 62.64/(4 \times 20) = 0.783"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mn>1</mn></msub><mo>=</mo><msub><mi>c</mi><mi>T</mi></msub><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>4</mn><mi>H</mi><mo stretchy="false">)</mo><mo>=</mo><mn>62.64</mn><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>4</mn><mo>×</mo><mn>20</mn><mo stretchy="false">)</mo><mo>=</mo><mn>0.783</mn></mrow><annotation encoding="application/x-tex">f_1 = c_T/(4H) = 62.64/(4 \times 20) = 0.783</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.1389em;">T</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/</span><span class="mopen">(</span><span class="mord">4</span><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">62.64/</span><span class="mopen">(</span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">20</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.783</span></span></span></span><!--/k--></span> Hz, con <span class="m" data-tex="c_T = \sqrt{G/\rho}"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>T</mi></msub><mo>=</mo><msqrt><mrow><mi>G</mi><mi mathvariant="normal">/</mi><mi>ρ</mi></mrow></msqrt></mrow><annotation encoding="application/x-tex">c_T = \sqrt{G/\rho}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.1389em;">T</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.24em;vertical-align:-0.305em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.935em;"><span class="svg-align" style="top:-3.2em;"><span class="pstrut" style="height:3.2em;"></span><span class="mord" style="padding-left:1em;"><span class="mord mathnormal">G</span><span class="mord">/</span><span class="mord mathnormal">ρ</span></span></span><span style="top:-2.895em;"><span class="pstrut" style="height:3.2em;"></span><span class="hide-tail" style="min-width:1.02em;height:1.28em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.28em" viewBox="0 0 400000 1296" preserveAspectRatio="xMinYMin slice"><path d="M263,681c0.7,0,18,39.7,52,119
+c34,79.3,68.167,158.7,102.5,238c34.3,79.3,51.8,119.3,52.5,120
+c340,-704.7,510.7,-1060.3,512,-1067
+l0 -0
+c4.7,-7.3,11,-11,19,-11
+H40000v40H1012.3
+s-271.3,567,-271.3,567c-38.7,80.7,-84,175,-136,283c-52,108,-89.167,185.3,-111.5,232
+c-22.3,46.7,-33.8,70.3,-34.5,71c-4.7,4.7,-12.3,7,-23,7s-12,-1,-12,-1
+s-109,-253,-109,-253c-72.7,-168,-109.3,-252,-110,-252c-10.7,8,-22,16.7,-34,26
+c-22,17.3,-33.3,26,-34,26s-26,-26,-26,-26s76,-59,76,-59s76,-60,76,-60z
+M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.305em;"><span></span></span></span></span></span></span></span></span><!--/k--></span> a partir de los datos del caso. Comparar la primera frecuencia con una estimación a mano como esta comprueba a la vez la rigidez, la masa y los apoyos.</figcaption>
+      </figure>
+      <p>El cálculo usa la rigidez elástica, los apoyos de la fase y la masa de los ajustes dinámicos (consistente o concentrada, y la gravedad). Un contorno absorbente cuenta como libre. Su uso principal es elegir las dos frecuencias del amortiguamiento de Rayleigh. Necesita una malla y no cambia nada del modelo.</p>
+
+      <h2 id="results"><span class="secnum">2.11.9</span><span class="ht">Dónde están los resultados</span><a class="anchor" href="#results" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Las fases dinámicas se calculan con <span class="ui">Analysis → Compute</span>. Cada fase dinámica guarda los campos completos al final, además de la velocidad, la aceleración y el mayor valor de cada componente durante la fase. Las historias y cómo se resolvió cada fase están en el menú <span class="ui">Dynamic</span> de la ventana Interpret (<a class="xref" href="results.html">Sección 2.14</a>), que tiene <em>Histories and Spectrum…</em>, <em>How the Dynamic Stages Were Solved…</em> y <em>Export the Histories…</em>. Los canales registrados son el desplazamiento, la velocidad y la aceleración en x y en y; las tensiones <span class="m" data-tex="\sigma_{xx}, \sigma_{yy}, \sigma_{zz}, \sigma_{xy}"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub><mo separator="true">,</mo><msub><mi>σ</mi><mrow><mi>y</mi><mi>y</mi></mrow></msub><mo separator="true">,</mo><msub><mi>σ</mi><mrow><mi>z</mi><mi>z</mi></mrow></msub><mo separator="true">,</mo><msub><mi>σ</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\sigma_{xx}, \sigma_{yy}, \sigma_{zz}, \sigma_{xy}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7167em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">xx</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">y</span><span class="mord mathnormal mtight" style="margin-right:0.0359em;">y</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.044em;">z</span><span class="mord mathnormal mtight" style="margin-right:0.044em;">z</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">x</span><span class="mord mathnormal mtight" style="margin-right:0.0359em;">y</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span>, efectivas y positivas a compresión; y las deformaciones, positivas en acortamiento.</p>
+      <figure class="fig shot-fig" id="fig-histories-dialog">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-dinamico-histories-dialogo.webp" alt="El diálogo Histories and Spectrum: punto de historia 1 Mid-height (1, 10), canal Horizontal displacement, y los botones para representar la historia o el espectro de respuesta" width="1000" height="467" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.11.11</span> <span class="ui">Dynamic → Histories and Spectrum...</span> en la ventana Interpret: elige el punto y el canal y representa su historia o el espectro de respuesta de su aceleración.</figcaption>
+      </figure>
+      <figure class="fig shot-fig" id="fig-history">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-dinamico-historia.webp" alt="Gráfico del desplazamiento horizontal a media altura frente al tiempo: nulo hasta unos 0.16 s, luego un salto a 0.01 m que se mantiene, con pequeñas oscilaciones" width="1000" height="640" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.11.12</span> El desplazamiento horizontal a media altura de la columna de la variante B. Es nulo hasta que llega la onda de la base, en <span class="m" data-tex="(H/2)/c_T = 10/62.64 = 0.160"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>H</mi><mi mathvariant="normal">/</mi><mn>2</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><msub><mi>c</mi><mi>T</mi></msub><mo>=</mo><mn>10</mn><mi mathvariant="normal">/</mi><mn>62.64</mn><mo>=</mo><mn>0.160</mn></mrow><annotation encoding="application/x-tex">(H/2)/c_T = 10/62.64 = 0.160</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="mord">/2</span><span class="mclose">)</span><span class="mord">/</span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.1389em;">T</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">10/62.64</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.160</span></span></span></span><!--/k--></span> s, y luego salta a los 0.01 m de la base y se queda ahí: la onda sigue hacia arriba y sale por la parte alta absorbente, así que no vuelve nada. Con la parte alta fija (variante A), volvería y devolvería el punto a cero. Las ondulaciones vienen de un escalón brusco sobre una malla que no puede transmitir las ondas más cortas.</figcaption>
+      </figure>
+
+      <h2 id="thermal-reuse"><span class="secnum">2.11.10</span><span class="ht">Compartido con el análisis térmico</span><a class="anchor" href="#thermal-reuse" aria-label="Enlace a esta sección">#</a></h2>
+      <p>El análisis térmico usa las mismas funciones del tiempo y los mismos puntos de historia. <span class="ui">Thermal → Time Functions (Thermal)…</span> y <span class="ui">Thermal → History Points (Thermal)…</span> abren estos mismos dos diálogos sobre las mismas listas. Por eso, una función que usa una condición térmica tampoco se puede borrar aquí (<a class="xref" href="thermal.html">Sección 2.12</a>).</p>
+
+      <h2 id="operations"><span class="secnum">2.11.11</span><span class="ht">Operaciones equivalentes</span><a class="anchor" href="#operations" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Cada diálogo llama a una operación de la API del programa, que también se puede llamar desde Python o a través del servidor MCP (<a href="../reference/python-api.html">API de Python</a>, <a href="../reference/mcp.html">servidor MCP</a>).</p>
+      <figure class="tbl" id="tbl-dynamic-operations">
+        <figcaption><span class="fignum">Tabla 2.11.5</span> Entradas del menú Dynamic y las operaciones a las que llaman.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Entrada</th><th>Operación</th></tr></thead>
+            <tbody>
+              <tr><td>Dynamic Settings…</td><td><code>dynamic_settings</code> (sin argumentos devuelve los ajustes, los coeficientes de Rayleigh y los pasos de cada fase dinámica)</td></tr>
+              <tr><td>Dynamic Stages…</td><td><code>stage_dynamic</code></td></tr>
+              <tr><td>Time Functions…</td><td><code>time_function_set</code>, <code>time_function_import</code>, <code>time_function_delete</code></td></tr>
+              <tr><td>Dynamic Loads…</td><td><code>dynamic_load_set</code>, <code>dynamic_load_delete</code></td></tr>
+              <tr><td>Dynamic Boundaries…</td><td><code>dynamic_boundary_set</code>, <code>dynamic_boundary_delete</code></td></tr>
+              <tr><td>History Points…</td><td><code>history_point_add</code>, <code>history_point_delete</code></td></tr>
+              <tr><td>Natural Frequencies…</td><td><code>natural_frequencies</code></td></tr>
+              <tr><td>(toda la configuración dinámica, solo lectura)</td><td><code>dynamic_get</code></td></tr>
+              <tr><td>Interpret → Dynamic</td><td><code>history_get</code>, <code>response_spectrum</code>, <code>history_table</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h2 id="verification"><span class="secnum">2.11.12</span><span class="ht">Qué se ha verificado</span><a class="anchor" href="#verification" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Cinco casos de validación comparan las fases dinámicas con soluciones analíticas: la columna que cae bajo su propio peso (caso 070), la barra con una velocidad inicial (071), un único elemento sobre muelles con y sin amortiguamiento (072), una onda de corte en una columna (073) y una presión brusca en una cavidad esférica (074, axisimétrico). Sus tolerancias se fijaron antes de medir el programa.</p>
+      <div class="note warn"><span class="label">Sin validar</span><p>Las fases dinámicas con bulones o juntas siguen el mismo camino del motor que los demás elementos estructurales, pero ningún ensayo dinámico los incluye en la versión 0.0.179. La licuefacción, el amortiguamiento histerético, la masa hidrodinámica, el filtrado y la corrección de línea base de los registros, el control automático del paso de tiempo, la integración explícita y las grandes deformaciones no forman parte del programa.</p></div>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Páginas">
+<a class="prev" href="../../../../es/docs/fem2d/user-guide/analysis.html"><span class="label">← Anterior · 2.10</span><b>Cálculo</b></a>
+<a class="next" href="../../../../es/docs/fem2d/user-guide/thermal.html"><span class="label">2.12 · Siguiente →</span><b>Análisis térmico</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/es/docs/fem2d/user-guide/dynamic.html" target="_blank" rel="noopener">Editar esta página ↗</a><a href="https://github.com/samuelsl27/OGR-FEM2D/issues" target="_blank" rel="noopener">Informar de un problema ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="En esta página">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">En esta página</span><ul><li class="h2"><a href="#workflow">2.11.1 Orden de trabajo</a></li><li class="h2"><a href="#dynamic-settings">2.11.2 Ajustes dinámicos</a></li><li class="h2"><a href="#dynamic-stages">2.11.3 Fases dinámicas</a></li><li class="h2"><a href="#time-functions">2.11.4 Funciones del tiempo</a></li><li class="h3"><a href="#import-record">Importar un registro</a></li><li class="h2"><a href="#dynamic-loads">2.11.5 Cargas dinámicas</a></li><li class="h2"><a href="#dynamic-boundaries">2.11.6 Contornos dinámicos</a></li><li class="h2"><a href="#history-points">2.11.7 Puntos de historia</a></li><li class="h2"><a href="#natural-frequencies">2.11.8 Frecuencias propias</a></li><li class="h2"><a href="#results">2.11.9 Dónde están los resultados</a></li><li class="h2"><a href="#thermal-reuse">2.11.10 Compartido con el análisis térmico</a></li><li class="h2"><a href="#operations">2.11.11 Operaciones equivalentes</a></li><li class="h2"><a href="#verification">2.11.12 Qué se ha verificado</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Imprimir esta página</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Proyecto</div><div class="v">OpenGeoRock · software geotécnico de código abierto</div></div>
+      <div><div class="k">Institución</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Disponibles</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span> · SupraBlock <span data-v="suprablock">0.1.0</span></div></div>
+      <div><div class="k">Revisión</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio"><img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Programas de geotecnia de código abierto, desarrollados en la Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/fem2d/user-guide/dynamic.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/fem2d/user-guide/dynamic.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      </div>
+      <div>
+        <h5 class="fam-key fam-materials"><a href="../../../../es/products/materials.html">Materiales</a></h5>
+        <ul><li><a href="../../../../es/products/data.html">OGR Data</a></li></ul>
+        <h5 class="fam-key fam-limit-equilibrium mt-m"><a href="../../../../es/products/limit-equilibrium.html">Equilibrio límite</a></h5>
+        <ul><li><a href="../../../../es/products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5 class="fam-key fam-finite-elements"><a href="../../../../es/products/finite-elements.html">Elementos finitos</a></h5>
+        <ul><li><a href="../../../../es/products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="fam-key fam-blocks mt-m"><a href="../../../../es/products/blocks.html">Cuñas y bloques</a></h5>
+        <ul><li><a href="../../../../es/products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../../es/products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Recursos</h5>
+        <ul><li><a href="../../../../es/docs/index.html">Documentación</a></li><li><a href="../../../../es/download/index.html">Descargas</a></li><li><a href="../../../../es/ai/index.html">IA y MCP</a></li><li><a href="../../../../es/examples/index.html">Ejemplos</a></li><li><a href="../../../../es/verification/index.html">Verificación</a></li></ul>
+      </div>
+      <div>
+        <h5>Proyecto</h5>
+        <ul><li><a href="../../../../es/about/index.html">El proyecto</a></li><li><a href="../../../../es/about/index.html#cite">Cómo citar</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Correo</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · Los programas de OpenGeoRock son software libre (licencia AGPL-3.0 o posterior) y se distribuyen sin ninguna garantía.</span>
+      <span>Versiones preliminares · revisión del 2026-12-08</span>
+    </div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>

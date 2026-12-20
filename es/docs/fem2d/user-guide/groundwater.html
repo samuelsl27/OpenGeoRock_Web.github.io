@@ -1,0 +1,514 @@
+<!doctype html>
+<html class="no-js" lang="es" data-root="../../../../">
+<head>
+<meta charset="utf-8">
+<title>Agua subterránea — documentación de OGR FEM2D</title>
+<meta name="description" content="El menú Groundwater de OGR FEM2D: niveles freáticos y líneas piezométricas, los métodos de presión intersticial de cada material, los ajustes del agua, la malla de presiones intersticiales, el flujo por elementos finitos con sus propiedades hidráulicas, condiciones y ajustes, los tiempos de las fases, las secciones de caudal y el drenaje de los materiales.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/es/docs/fem2d/user-guide/groundwater.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/fem2d/user-guide/groundwater.html">
+<link rel="alternate" hreflang="es" href="https://opengeorock.org/es/docs/fem2d/user-guide/groundwater.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/fem2d/user-guide/groundwater.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="Agua subterránea — documentación de OGR FEM2D">
+<meta property="og:description" content="El menú Groundwater de OGR FEM2D: niveles freáticos y líneas piezométricas, los métodos de presión intersticial de cada material, los ajustes del agua, la malla de presiones intersticiales, el flujo por elementos finitos con sus propiedades hidráulicas, condiciones y ajustes, los tiempos de las fases, las secciones de caudal y el drenaje de los materiales.">
+<meta property="og:url" content="https://opengeorock.org/es/docs/fem2d/user-guide/groundwater.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../../assets/css/docs.css">
+<link rel="stylesheet" href="../../../../assets/vendor/katex/katex.min.css">
+<script src="../../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio">
+      <img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Productos <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Productos · siete programas en cuatro familias</span><a class="label" href="../../../../es/products/index.html">Todos los productos →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col fam-materials">
+              <a class="fam-label fam-key" href="../../../../es/products/materials.html"><b>Materiales</b></a>
+              <a class="mega-item" href="../../../../es/products/data.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Disponible · 0.1.3</span></b><span class="d">Propiedades resistentes de rocas y suelos</span></span></a>
+              <a class="mega-shot" href="../../../../es/products/data.html" tabindex="-1"><img src="../../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, ajustes de laboratorio</p>
+            </div>
+            <div class="mega-col fam-limit-equilibrium">
+              <a class="fam-label fam-key" href="../../../../es/products/limit-equilibrium.html"><b>Equilibrio límite</b></a>
+              <a class="mega-item" href="../../../../es/products/slip2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Disponible · 0.1.549</span></b><span class="d">Estabilidad de taludes en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planificado</span></b><span class="d">Superficies de rotura en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-finite-elements">
+              <a class="fam-label fam-key" href="../../../../es/products/finite-elements.html"><b>Elementos finitos</b></a>
+              <a class="mega-item" href="../../../../es/products/fem2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">En desarrollo · 0.0.179</span></b><span class="d">Tensión, deformación y túneles en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planificado</span></b><span class="d">Elementos finitos en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-blocks">
+              <a class="fam-label fam-key" href="../../../../es/products/blocks.html"><b>Cuñas y bloques</b></a>
+              <a class="mega-item" href="../../../../es/products/suprablock.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="34" height="34"><span><b>OGR SupraBlock <span class="st live">Disponible · 0.1.0</span></b><span class="d">Rotura plana, en cuña y por vuelco en taludes de roca</span></span></a>
+              <a class="mega-item" href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">En desarrollo</span></b><span class="d">Cuñas alrededor de excavaciones subterráneas</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Últimas versiones</span>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Slip2D/releases/latest" target="_blank" rel="noopener"><span><b>OGR Slip2D</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Data/releases/latest" target="_blank" rel="noopener"><span><b>OGR Data</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-SupraBlock/releases/latest" target="_blank" rel="noopener"><span><b>OGR SupraBlock</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../../es/download/index.html">Todas las descargas <span>→</span></a></li>
+                <li><a href="../../../../es/ai/index.html">IA y servidor MCP <span>→</span></a></li>
+                <li><a href="../../../../es/docs/index.html">Documentación por programa <span>→</span></a></li>
+                <li><a href="../../../../es/verification/index.html">Verificación <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+      <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+      <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+      <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+      <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+      <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/fem2d/user-guide/groundwater.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/fem2d/user-guide/groundwater.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock en GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Principal (móvil)">
+    <span class="label fam-key fam-materials">Materiales</span>
+    <a href="../../../../es/products/data.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label fam-key fam-limit-equilibrium">Equilibrio límite</span>
+    <a href="../../../../es/products/slip2d.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label fam-key fam-finite-elements">Elementos finitos</span>
+    <a href="../../../../es/products/fem2d.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.179</small></a>
+    <span class="label fam-key fam-blocks">Cuñas y bloques</span>
+    <a href="../../../../es/products/suprablock.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="28" height="28">OGR SupraBlock<small>0.1.0</small></a>
+    <a href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>En desarrollo</small></a>
+    <span class="label">Recursos</span>
+    <a href="../../../../es/products/index.html" data-nav="products">Todos los productos</a>
+    <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+    <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+    <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+    <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+    <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+    <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/fem2d/user-guide/groundwater.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/fem2d/user-guide/groundwater.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Buscar en la documentación  /" aria-label="Buscar en la documentación" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programas"><a href="../../../../es/docs/data/index.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../../es/docs/slip2d/index.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><a href="../../../../es/docs/fem2d/index.html" aria-current="true"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>0.0.179</small></a><a href="../../../../es/docs/suprablock/index.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>0.1.0</small></a><a href="../../../../es/docs/infrablock/index.html"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
+<nav class="doc-nav" aria-label="Documentación">
+<a class="home" href="../../../../es/docs/fem2d/index.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"> OGR FEM2D</a>
+<span class="prog-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span>
+<details open><summary>1 · Primeros pasos</summary><ul>
+<li><a href="../../../../es/docs/fem2d/getting-started/installation.html"><span class="n">1.1</span><span>Instalación</span></a></li>
+<li><a href="../../../../es/docs/fem2d/getting-started/quick-start.html"><span class="n">1.2</span><span>Inicio rápido</span></a></li>
+<li><a href="../../../../es/docs/fem2d/getting-started/interface.html"><span class="n">1.3</span><span>La interfaz</span></a></li>
+</ul></details>
+<details open><summary>2 · Guía de usuario</summary><ul>
+<li><a href="../../../../es/docs/fem2d/user-guide/files-and-project.html"><span class="n">2.1</span><span>Archivos y ajustes del proyecto</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/boundaries.html"><span class="n">2.2</span><span>Contornos</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/mesh.html"><span class="n">2.3</span><span>Malla</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/materials.html"><span class="n">2.4</span><span>Materiales</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/loading-and-restraints.html"><span class="n">2.5</span><span>Cargas y restricciones</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/stages.html"><span class="n">2.6</span><span>Fases</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/groundwater.html" aria-current="page"><span class="n">2.7</span><span>Agua subterránea</span></a><ol class="subs"><li><a href="#menu"><span class="n">2.7.1</span><span>El menú Groundwater</span></a></li><li><a href="#surfaces"><span class="n">2.7.2</span><span>Niveles freáticos y líneas piezométricas</span></a></li><li><a href="#hydraulic-properties"><span class="n">2.7.3</span><span>Propiedades hidráulicas: la presión intersticial de cada material</span></a></li><li><a href="#water-settings"><span class="n">2.7.4</span><span>Ajustes del agua</span></a></li><li><a href="#grid"><span class="n">2.7.5</span><span>Malla de presiones intersticiales</span></a></li><li><a href="#flow"><span class="n">2.7.6</span><span>El flujo por elementos finitos</span></a></li><li><a href="#drainage"><span class="n">2.7.7</span><span>Drenaje y agua intersticial</span></a></li></ol></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/support.html"><span class="n">2.8</span><span>Sostenimiento</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/joints-and-interfaces.html"><span class="n">2.9</span><span>Juntas, interfaces y pilotes</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/analysis.html"><span class="n">2.10</span><span>Cálculo</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/dynamic.html"><span class="n">2.11</span><span>Análisis dinámico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/thermal.html"><span class="n">2.12</span><span>Análisis térmico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/statistics.html"><span class="n">2.13</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/results.html"><span class="n">2.14</span><span>Resultados</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/view-edit-tools.html"><span class="n">2.15</span><span>View, Edit, Tools, Window y Help</span></a></li>
+</ul></details>
+<details open><summary>3 · Manual de teoría</summary><ul>
+<li><span class="pend"><span class="n">3.1</span><span>Formulación</span></span></li>
+<li><span class="pend"><span class="n">3.2</span><span>Elementos</span></span></li>
+<li><span class="pend"><span class="n">3.3</span><span>Solución de las ecuaciones no lineales</span></span></li>
+<li><span class="pend"><span class="n">3.4</span><span>Plasticidad y actualización de tensiones</span></span></li>
+<li><span class="pend"><span class="n">3.5</span><span>Hoek–Brown y la curva potencial</span></span></li>
+<li><span class="pend"><span class="n">3.6</span><span>Modelos constitutivos avanzados</span></span></li>
+<li><span class="pend"><span class="n">3.7</span><span>Reducción de la resistencia al corte</span></span></li>
+<li><span class="pend"><span class="n">3.8</span><span>Tensión inicial y fases constructivas</span></span></li>
+<li><span class="pend"><span class="n">3.9</span><span>Agua subterránea y tensión efectiva</span></span></li>
+<li><span class="pend"><span class="n">3.10</span><span>Consolidación y análisis no drenado</span></span></li>
+<li><span class="pend"><span class="n">3.11</span><span>Elementos estructurales: revestimientos, bulones y pilotes</span></span></li>
+<li><span class="pend"><span class="n">3.12</span><span>Juntas, interfaces y elementos infinitos</span></span></li>
+<li><span class="pend"><span class="n">3.13</span><span>Análisis dinámico</span></span></li>
+<li><span class="pend"><span class="n">3.14</span><span>Análisis térmico</span></span></li>
+<li><span class="pend"><span class="n">3.15</span><span>Análisis probabilístico</span></span></li>
+<li><span class="pend"><span class="n">3.16</span><span>Mallado</span></span></li>
+<li><span class="pend"><span class="n">3.17</span><span>El motor en Rust</span></span></li>
+</ul></details>
+<details open><summary>4 · Verificación</summary><ul>
+<li><span class="pend"><span class="n">4.1</span><span>Cómo se valida OGR FEM2D</span></span></li>
+<li><span class="pend"><span class="n">4.2</span><span>Casos elásticos</span></span></li>
+<li><span class="pend"><span class="n">4.3</span><span>Casos plásticos: cavidades y zapatas</span></span></li>
+<li><span class="pend"><span class="n">4.4</span><span>Casos de reducción de resistencia</span></span></li>
+<li><span class="pend"><span class="n">4.5</span><span>Estructuras, juntas e interfaces</span></span></li>
+<li><span class="pend"><span class="n">4.6</span><span>Casos de agua subterránea y consolidación</span></span></li>
+<li><span class="pend"><span class="n">4.7</span><span>Casos de modelos constitutivos</span></span></li>
+<li><span class="pend"><span class="n">4.8</span><span>Casos dinámicos y térmicos</span></span></li>
+</ul></details>
+<details open><summary>5 · Referencia</summary><ul>
+<li><span class="pend"><span class="n">5.1</span><span>Formatos de archivo</span></span></li>
+<li><span class="pend"><span class="n">5.2</span><span>API de Python</span></span></li>
+<li><span class="pend"><span class="n">5.3</span><span>Línea de órdenes</span></span></li>
+<li><a href="../../../../es/docs/fem2d/reference/mcp.html"><span class="n">5.4</span><span>Servidor MCP</span></a></li>
+<li><span class="pend"><span class="n">5.5</span><span>Notación, unidades y signos</span></span></li>
+<li><span class="pend"><span class="n">5.6</span><span>Bibliografía</span></span></li>
+</ul></details>
+<details open><summary>Tutoriales</summary><ul>
+<li><a class="nonum" href="../../../../es/docs/fem2d/tutorials/01-circular-tunnel.html"><span>Un túnel circular en roca elástica</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/fem2d/tutorials/02-slope-strength-reduction.html"><span>El factor de seguridad de un talud</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/fem2d/tutorials/03-confined-well.html"><span>Filtración hacia un pozo en un acuífero confinado</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contenido</button>
+<nav class="crumbs label" aria-label="Ruta de navegación"><a href="../../../../es/docs/index.html">Documentación</a><span aria-hidden="true">/</span><a href="../../../../es/docs/fem2d/index.html">OGR FEM2D</a><span aria-hidden="true">/</span><span>2 · Guía de usuario</span></nav>
+<div class="chapter label">2.7</div>
+<h1>Agua subterránea</h1>
+<div class="meta label"><span>Válido para OGR FEM2D <span data-v="fem2d">0.0.179</span></span><span class="meta-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <p class="lede">Las leyes de OGR FEM2D trabajan en tensiones efectivas, así que cada material necesita conocer su presión intersticial. Puede salir de un nivel freático o de una línea piezométrica, de un coeficiente de presión intersticial, de un valor constante, de una malla de valores medidos o de un flujo por elementos finitos resuelto sobre la malla. El menú Groundwater reúne todas estas fuentes, junto con el acoplamiento de los materiales con su agua intersticial para las fases no drenadas y la consolidación.</p>
+
+      <h2 id="menu"><span class="secnum">2.7.1</span><span class="ht">El menú Groundwater</span><a class="anchor" href="#menu" aria-label="Enlace a esta sección">#</a></h2>
+      <p>El menú tiene cuatro grupos, que van de la fuente de presión intersticial más sencilla a la más completa:</p>
+      <figure class="fig shot-fig" id="fig-menu-groundwater">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-menu-groundwater.webp" alt="El menú Groundwater de OGR FEM2D desplegado bajo la barra de menús de la ventana principal, en cinco grupos, con Move Water Surface Vertex, Delete Water Surface, Flow Conditions y Delete Flow Condition desactivados" width="519" height="833" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.7.1</span> El menú Groundwater de un modelo sin superficies de agua ni condiciones de flujo: las entradas que las editan están desactivadas hasta que exista alguna. Los grupos, de arriba abajo: superficies de agua, presión intersticial de cada material, flujo por elementos finitos, secciones de caudal y acoplamiento con el agua intersticial.</figcaption>
+      </figure>
+      <figure class="tbl" id="tbl-gw-menu">
+        <figcaption><span class="fignum">Tabla 2.7.1</span> Entradas del menú Groundwater, en su orden.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Entrada</th><th>Atajo</th><th>Operación</th></tr></thead>
+            <tbody>
+              <tr><td colspan="3"><em>Superficies de agua</em></td></tr>
+              <tr><td><span class="ui">Add Water Table</span></td><td><kbd>Ctrl</kbd>+<kbd>3</kbd></td><td><code>water_surface_set</code></td></tr>
+              <tr><td><span class="ui">Add Piezometric Line</span></td><td><kbd>Ctrl</kbd>+<kbd>5</kbd></td><td><code>water_surface_set</code></td></tr>
+              <tr><td><span class="ui">Move Water Surface Vertex</span></td><td>—</td><td><code>water_surface_set</code></td></tr>
+              <tr><td><span class="ui">Delete Water Surface</span></td><td>—</td><td><code>water_surface_delete</code></td></tr>
+              <tr><td colspan="3"><em>Presión intersticial de los materiales</em></td></tr>
+              <tr><td><span class="ui">Hydraulic Properties...</span></td><td>—</td><td><code>hydraulic_set</code></td></tr>
+              <tr><td><span class="ui">Water Settings...</span></td><td>—</td><td><code>water_settings</code></td></tr>
+              <tr><td><span class="ui">Pore Pressure Grid...</span></td><td>—</td><td><code>water_grid_set</code>, <code>water_grid_delete</code></td></tr>
+              <tr><td colspan="3"><em>Flujo por elementos finitos</em></td></tr>
+              <tr><td><span class="ui">Hydraulic Property (Flow)...</span></td><td>—</td><td><code>hydraulic_property_set</code></td></tr>
+              <tr><td><span class="ui">Add Flow Condition...</span></td><td>—</td><td><code>flow_condition_set</code></td></tr>
+              <tr><td><span class="ui">Flow Conditions...</span></td><td>—</td><td><code>flow_condition_stage</code>, <code>flow_condition_delete</code></td></tr>
+              <tr><td><span class="ui">Delete Flow Condition</span></td><td>—</td><td><code>flow_condition_delete</code></td></tr>
+              <tr><td><span class="ui">Flow Settings...</span></td><td>—</td><td><code>flow_settings</code></td></tr>
+              <tr><td><span class="ui">Stage Times...</span></td><td>—</td><td><code>stage_time</code>, <code>stage_consolidation</code></td></tr>
+              <tr><td><span class="ui">Add Discharge Section</span></td><td>—</td><td><code>discharge_section_set</code></td></tr>
+              <tr><td><span class="ui">Discharge Sections...</span></td><td>—</td><td><code>discharge_section_delete</code></td></tr>
+              <tr><td><span class="ui">Compute Flow Only</span></td><td>—</td><td><code>flow_run</code></td></tr>
+              <tr><td colspan="3"><em>Acoplamiento con el agua intersticial</em></td></tr>
+              <tr><td><span class="ui">Drainage and Pore Water...</span></td><td>—</td><td><code>drainage_set</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>La teoría de cada fuente de presión intersticial está en <a href="../theory/groundwater.html">Agua subterránea y tensión efectiva</a>, y la de las fases acopladas, en <a href="../theory/consolidation.html">Consolidación y análisis no drenado</a>.</p>
+
+      <h2 id="surfaces"><span class="secnum">2.7.2</span><span class="ht">Niveles freáticos y líneas piezométricas</span><a class="anchor" href="#surfaces" aria-label="Enlace a esta sección">#</a></h2>
+      <p><span class="ui">Add Water Table</span> y <span class="ui">Add Piezometric Line</span> dibujan una línea abierta de segmentos rectos, igual que se dibuja un contorno (<a href="boundaries.html#drawing">Dibujar un contorno</a>), y se terminan con <kbd>Enter</kbd> o con el botón derecho del ratón. Su x tiene que crecer, o decrecer, estrictamente de un vértice al siguiente, para que haya un solo nivel de agua sobre cada x. Una superficie de agua no entra en la malla.</p>
+      <figure class="fig shot-fig" id="fig-water-table">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-agua-nivel-freatico-modelo.webp" alt="Un talud con un nivel freático dibujado como una línea azul desde la cota del pie a la izquierda, atravesando el talud, hasta la parte alta del lado derecho, con el símbolo del triángulo y el rótulo Water table" width="1400" height="840" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.7.2</span> Un nivel freático dibujado a través de un talud (caso de verificación 023, con sus nombres en inglés). Donde queda por encima del terreno, a la izquierda, el agua se embalsa; los materiales que lo toman obtienen su presión intersticial de la distancia vertical hasta él.</figcaption>
+      </figure>
+      <figure class="fig shot-fig" id="fig-water-table-u">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-agua-nivel-freatico-presion-de-poro.webp" alt="Isolíneas de presión intersticial en el talud bajo el nivel freático, de 0 en el nivel freático a unos 314 kPa en la base, a la derecha" width="1400" height="840" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.7.3</span> La presión intersticial de ese modelo después de su primera fase, en la ventana Interpret. Es nula a lo largo del nivel freático y crece con la profundidad por debajo de él, hasta 313.9 kPa en la base bajo la coronación. Es la presión hidrostática que da el método <em>Water table</em> con Hu = 1: no se calcula ningún flujo.</figcaption>
+      </figure>
+      <ul>
+        <li>Un <strong>nivel freático</strong> es una superficie libre del agua: donde queda por encima del terreno, el agua se embalsa y carga la superficie, y por debajo de él un material que lo pida pesa con su peso específico saturado.</li>
+        <li>Una <strong>línea piezométrica</strong> es una altura de presión medida en el terreno: ni embalsa agua ni satura ningún material.</li>
+      </ul>
+      <p>Al terminar la línea, el diálogo <strong>Assign the Water Surface</strong> lista los materiales, con los que aún no tienen agua ya marcados; los marcados toman la superficie nueva en todas las fases, con el método de su tipo. <span class="ui">Cancel</span> añade la superficie sin dársela a ningún material, y la barra de estado recuerda que eso se hace después en <span class="ui">Hydraulic Properties</span>.</p>
+      <div class="note water"><span class="label">Agua</span><p>Dibujar una superficie de agua no moja nada por sí solo: solo los materiales que apuntan a ella toman de ella su presión intersticial. Un material con el método <em>None (dry)</em> sigue seco bajo un nivel freático.</p></div>
+      <p><span class="ui">Move Water Surface Vertex</span> mueve un vértice de una superficie de agua (haz clic en él y después haz clic o escribe dónde va), y <span class="ui">Delete Water Surface</span> borra la superficie en la que se hace clic; una superficie que usa algún material no se puede borrar. Las dos se activan cuando existe alguna superficie de agua.</p>
+
+      <h2 id="hydraulic-properties"><span class="secnum">2.7.3</span><span class="ht">Propiedades hidráulicas: la presión intersticial de cada material</span><a class="anchor" href="#hydraulic-properties" aria-label="Enlace a esta sección">#</a></h2>
+      <p><span class="ui">Groundwater → Hydraulic Properties...</span> fija la presión intersticial de un material cada vez, elegido arriba. <span class="ui">Apply</span> envía una llamada a <code>hydraulic_set</code> con lo que haya cambiado en ese material y cierra el diálogo.</p>
+      <figure class="tbl" id="tbl-hydraulic">
+        <figcaption><span class="fignum">Tabla 2.7.2</span> Campos de Hydraulic Properties. Solo se activan los campos que lee el método elegido.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Campo</th><th>Significado</th><th>Por defecto</th><th>Rango</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Pore pressure</strong></td><td>None (dry); Water table; Piezometric line; Ru coefficient; Constant pore pressure; Finite-element flow</td><td>None (dry)</td><td>—</td></tr>
+              <tr><td><strong>Water surface in each stage</strong></td><td>Para los dos métodos de superficie: una tabla con una fila por fase, cada una con la superficie de ese tipo que lee el material ahí, o <em>None</em> si no hay agua en esa fase. En todas las fases se propone la primera superficie del tipo</td><td>la primera superficie del tipo</td><td>al menos una fase con superficie</td></tr>
+              <tr><td><strong>Hu</strong></td><td><em>The model's (Water Settings)</em>; <em>Its own</em>, con <strong>Hu of its own</strong>; o <em>Automatic: cos² of the slope of the surface</em></td><td>la del modelo</td><td>de 0 a 1</td></tr>
+              <tr><td><strong>Ru coefficient</strong></td><td>Para el método Ru</td><td class="n">0</td><td>≥ 0 (la casilla se detiene en 10)</td></tr>
+              <tr><td><strong>Constant pore pressure</strong></td><td>Para el método constante (kPa)</td><td class="n">0</td><td>≥ 0</td></tr>
+              <tr><td><strong>The grid of pressures governs it, when there is one</strong></td><td>Si la malla de presiones intersticiales da a este material su presión intersticial</td><td>activado</td><td>—</td></tr>
+              <tr><td><strong>Suction in the effective stress</strong></td><td>Para el flujo por elementos finitos: cómo entra en la tensión efectiva la succión por encima de la superficie libre, <span class="m" data-tex="\sigma' = \sigma - \chi u"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>σ</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo>=</mo><mi>σ</mi><mo>−</mo><mi>χ</mi><mi>u</mi></mrow><annotation encoding="application/x-tex">\sigma&#x27; = \sigma - \chi u</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7519em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">χ</span><span class="mord mathnormal">u</span></span></span></span><!--/k--></span>. None: la succión se recorta (por defecto); Bishop (1959): χ = Sr; Bolzon et al. (1996): χ = Se; Gudehus (1995): χ = Sr (2 − Sr); Khalili et al. (2004): χ = (s/se)^−0.55</td><td>None</td><td>—</td></tr>
+              <tr><td><strong>Air-entry suction se</strong></td><td>Para la χ de Khalili et al. (kPa)</td><td class="n">5</td><td>&gt; 0</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <figure class="fig shot-fig" id="fig-hydraulic-properties">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-dialogo-hydraulic-properties-nivel.webp" alt="El diálogo Hydraulic Properties para el material Soil: presión intersticial a partir del nivel freático, la tabla de la superficie de agua en cada fase con Self-weight y Water table, Hu propio 1.000, y los campos de Ru, presión constante, malla y succión" width="780" height="1350" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.7.4</span> Hydraulic Properties para el suelo del modelo anterior. El método es <em>Water table</em>, y la tabla dice qué superficie de agua actúa en cada fase: una fase, una superficie. Un Hu propio (<em>Its own</em>) de 1 hace la presión totalmente hidrostática. Los campos de los demás métodos están desactivados.</figcaption>
+      </figure>
+      <p>Con los dos métodos de superficie, la presión intersticial es <span class="m" data-tex="u = \gamma_w H_u h"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><msub><mi>γ</mi><mi>w</mi></msub><msub><mi>H</mi><mi>u</mi></msub><mi>h</mi></mrow><annotation encoding="application/x-tex">u = \gamma_w H_u h</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">u</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0556em;">γ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0556em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0269em;">w</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0813em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">u</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathnormal">h</span></span></span></span><!--/k--></span>, donde <span class="m" data-tex="h"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi></mrow><annotation encoding="application/x-tex">h</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">h</span></span></span></span><!--/k--></span> es la distancia vertical del punto a la superficie, y 0 por encima de ella. El <span class="m" data-tex="H_u"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mi>u</mi></msub></mrow><annotation encoding="application/x-tex">H_u</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0813em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">u</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span> automático, el cuadrado del coseno de la pendiente de la superficie por encima del punto, es el de una filtración paralela a la superficie. Con Ru, la presión intersticial es <span class="m" data-tex="r_u"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>u</mi></msub></mrow><annotation encoding="application/x-tex">r_u</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">u</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span> por la tensión vertical de la columna de suelo sobre el punto y del agua embalsada. Una χ necesita la curva de retención del material (<a href="#flow-property">Hydraulic Property (Flow)</a>).</p>
+      <p>El peso específico saturado, y K y Kz del campo gravitatorio con la superficie real, no están aquí sino en <span class="ui">Properties → Define Materials</span> (<a href="materials.html#general">Materiales</a>). Un modelo abierto desde OGR Slip2D conserva el agua de cada material, con los mismos métodos y el mismo significado.</p>
+      <div class="note warn"><span class="label">De qué avisa el diálogo</span><p>Si se elige un método de superficie cuando el modelo no tiene ninguna superficie de ese tipo, o el flujo por elementos finitos para un material sin propiedad hidráulica, se indica al pie del diálogo. Las reglas rechazan un método de superficie sin superficie en ninguna fase, un Hu fuera del intervalo de 0 a 1, un Ru negativo o una presión intersticial constante negativa.</p></div>
+
+      <h2 id="water-settings"><span class="secnum">2.7.4</span><span class="ht">Ajustes del agua</span><a class="anchor" href="#water-settings" aria-label="Enlace a esta sección">#</a></h2>
+      <p><span class="ui">Groundwater → Water Settings...</span> reúne los tres valores del modelo que comparten los métodos del agua.</p>
+      <figure class="fig shot-fig" id="fig-water-settings">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-dialogo-agua.webp" alt="El diálogo Water Settings: peso específico del agua 9.810 kN/m³, Hu de un material que no da ninguno 1.000, la casilla Automatic Hu for every material sin marcar y una nota con los valores por defecto" width="630" height="330" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.7.5</span> Water Settings con sus valores por defecto, que repite la nota de debajo de los campos.</figcaption>
+      </figure>
+      <figure class="tbl" id="tbl-water-settings">
+        <figcaption><span class="fignum">Tabla 2.7.3</span> Campos de Water Settings.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Campo</th><th>Por defecto</th><th>Rango</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Unit weight of the water</strong> <span class="m" data-tex="\gamma_w"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>γ</mi><mi>w</mi></msub></mrow><annotation encoding="application/x-tex">\gamma_w</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0556em;">γ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0556em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0269em;">w</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span></td><td class="n">9.81 kN/m³</td><td>&gt; 0</td></tr>
+              <tr><td><strong>Hu of a material that gives none</strong></td><td class="n">1</td><td>de 0 a 1</td></tr>
+              <tr><td><strong>Automatic Hu for every material</strong></td><td>desactivado</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>Con los niveles freáticos, las líneas piezométricas, Ru, los valores constantes y la malla, la succión se recorta: la presión intersticial nunca es negativa.</p>
+
+      <h2 id="grid"><span class="secnum">2.7.5</span><span class="ht">Malla de presiones intersticiales</span><a class="anchor" href="#grid" aria-label="Enlace a esta sección">#</a></h2>
+      <p><span class="ui">Groundwater → Pore Pressure Grid...</span> da al modelo un conjunto de puntos medidos, interpolados sobre todo el modelo. La malla gobierna todos los materiales que no la hayan desactivado en Hydraulic Properties, salvo los de Ru y los de presión intersticial constante; un nivel freático la recorta a 0 por encima de sí mismo, y la succión se recorta a 0.</p>
+      <ul>
+        <li><strong>The values are</strong>: Total head (m), Pressure head (m) o Pore pressure (kPa).</li>
+        <li><strong>Interpolation</strong>: Thin plate spline (por defecto; reproduce exactamente un plano) o Inverse distance.</li>
+        <li>La tabla de <strong>X</strong>, <strong>Y</strong> y <strong>Value</strong>, con <span class="ui">Add Row</span> y <span class="ui">Remove Row</span>; o pega los puntos como texto (x, y, valor en cada línea, separados por comas, puntos y coma o tabuladores) y pulsa <span class="ui">Read the Pasted Points</span>. Si una fila no tiene tres números, se indica cuál.</li>
+        <li><span class="ui">Apply</span> define la malla; <span class="ui">Delete Grid</span> la quita.</li>
+      </ul>
+      <div class="note warn"><span class="label">Versión 0.0.179</span><p>Las coordenadas y los valores de esta tabla se leen y se muestran tal como se guardan, en metros y kilopascales, aunque el proyecto muestre otro sistema de unidades (las cabeceras de las columnas sí siguen la unidad de longitud del proyecto). Lo mismo ocurre con los valores de las condiciones de flujo y de los ajustes del flujo. Con el sistema por defecto no hay diferencia.</p></div>
+
+      <h2 id="flow"><span class="secnum">2.7.6</span><span class="ht">El flujo por elementos finitos</span><a class="anchor" href="#flow" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Un material con el método <em>Finite-element flow</em> toma su presión intersticial de un flujo resuelto sobre la malla del modelo, fase a fase, antes de las tensiones de esa fase. El flujo necesita una propiedad hidráulica para cada material que interviene en él y, en los contornos, condiciones de flujo. Un contorno sin condición es impermeable. El flujo puede ser estacionario (por defecto) o transitorio. El <a href="../tutorials/03-confined-well.html">tutorial 3</a> resuelve el flujo estacionario hacia un pozo en un acuífero confinado.</p>
+      <figure class="fig shot-fig" id="fig-well">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-pozo-modelo.webp" alt="Un modelo axisimétrico de un acuífero confinado, un rectángulo largo mallado con triángulos de seis nudos muy finos cerca del pozo, a la izquierda; en el borde izquierdo, una condición de flujo rotulada q = −0.0265258 y en el derecho, una condición rotulada H = 16" width="1400" height="840" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.7.6</span> El pozo confinado del <a href="../tutorials/03-confined-well.html">tutorial 3</a>: un acuífero axisimétrico con una salida de agua en la pared del pozo (a la izquierda) y una altura total de 16 m a 40 m de radio (a la derecha). Las condiciones de flujo se dibujan con sus valores.</figcaption>
+      </figure>
+      <figure class="fig shot-fig" id="fig-hydraulic-fem">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-paso-t03-03-groundwater-hydraulic-dialogo.webp" alt="El diálogo Hydraulic Properties para el material Aquifer con la presión intersticial a partir de Finite-element flow, y la tabla de superficies de agua y los demás campos desactivados" width="780" height="1350" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.7.7</span> En el <a href="../tutorials/03-confined-well.html">tutorial 3</a>, el acuífero toma su presión intersticial de <em>Finite-element flow</em>. Esa elección es lo que vincula el material con el flujo: un material con propiedad hidráulica pero con otro método no haría caso del flujo.</figcaption>
+      </figure>
+
+      <h3 id="flow-property"><span class="ht">Propiedad hidráulica (flujo)</span><a class="anchor" href="#flow-property" aria-label="Enlace a esta sección">#</a></h3>
+      <p><span class="ui">Groundwater → Hydraulic Property (Flow)...</span> da a un material cada vez su permeabilidad. Los números pequeños se escriben como texto, en cualquier forma habitual (<code>2e-6</code>). <span class="ui">Apply</span> envía una llamada a <code>hydraulic_property_set</code>.</p>
+      <figure class="tbl" id="tbl-flow-property">
+        <figcaption><span class="fignum">Tabla 2.7.4</span> Campos de Hydraulic Property (Flow). Los campos de otra función quedan ocultos.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Campo</th><th>Significado</th><th>Por defecto</th><th>Regla</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Ks</strong></td><td>Permeabilidad saturada, en la unidad de permeabilidad del proyecto</td><td>ninguno</td><td>&gt; 0; obligatoria (salvo con la tabla del usuario)</td></tr>
+              <tr><td><strong>K2/K1</strong></td><td>Razón entre la permeabilidad menor y la mayor</td><td class="n">1</td><td>&gt; 0</td></tr>
+              <tr><td><strong>Angle of K1 from x (anticlockwise)</strong></td><td>Dirección de la permeabilidad mayor (°)</td><td class="n">0</td><td>—</td></tr>
+              <tr><td><strong>Permeability function k(ψ)</strong></td><td>Constant (el suelo conduce con Ks por encima de la superficie libre); Brooks y Corey (1964): λ, ψb (kPa); Fredlund y Xing (1994): a (kPa), b, c; Gardner (1958): a (1/mⁿ), n; van Genuchten (1980): α (1/m), n, m (vacío: 1 − 1/n); Table of the user</td><td>Constant</td><td>cada parámetro de la función &gt; 0; en van Genuchten, n &gt; 1 y 0 &lt; m &lt; 1</td></tr>
+              <tr><td><strong>Floor of kr</strong></td><td>La permeabilidad relativa mínima</td><td class="n">10⁻⁶</td><td>en (0, 1]</td></tr>
+              <tr><td><strong>Table of the user</strong></td><td>Succión (kPa) y k, un punto por línea; su primer punto es Ks</td><td>—</td><td>dos puntos o más, succiones crecientes desde ≥ 0, todas las k &gt; 0</td></tr>
+              <tr><td><strong>θs</strong>, <strong>θr</strong></td><td>Contenidos de agua saturado y residual de la curva de retención de van Genuchten</td><td>ninguno</td><td><span class="m" data-tex="0 &lt; \theta_s \le 1"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><msub><mi>θ</mi><mi>s</mi></msub><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0 &lt; \theta_s \le 1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6835em;vertical-align:-0.0391em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">s</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span><!--/k--></span>, <span class="m" data-tex="0 \le \theta_r &lt; \theta_s"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><msub><mi>θ</mi><mi>r</mi></msub><mo>&lt;</mo><msub><mi>θ</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">0 \le \theta_r &lt; \theta_s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">r</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">s</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span></td></tr>
+              <tr><td><strong>α of the retention</strong>, <strong>n of the retention</strong></td><td>El α (1/m) y el n propios de la retención, cuando la función no es la de van Genuchten (con ella, se usan su α y su n)</td><td>ninguno</td><td>α &gt; 0, n &gt; 1</td></tr>
+              <tr><td><strong>mv</strong></td><td>Coeficiente de compresibilidad volumétrica (1/kPa); el almacenamiento específico es <span class="m" data-tex="S_s = \gamma_w m_v"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>s</mi></msub><mo>=</mo><msub><mi>γ</mi><mi>w</mi></msub><msub><mi>m</mi><mi>v</mi></msub></mrow><annotation encoding="application/x-tex">S_s = \gamma_w m_v</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">s</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0556em;">γ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0556em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0269em;">w</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal">m</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">v</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span></td><td>ninguno</td><td>≥ 0</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>Las funciones de permeabilidad son las de OGR Core. Gardner y van Genuchten leen la succión en metros de agua; las demás, en kPa. La curva de retención y mv no tienen valor por defecto: un flujo transitorio y una χ los necesitan, y el cálculo nombra lo que falte.</p>
+
+      <h3 id="flow-conditions"><span class="ht">Condiciones de flujo</span><a class="anchor" href="#flow-conditions" aria-label="Enlace a esta sección">#</a></h3>
+      <p><span class="ui">Groundwater → Add Flow Condition...</span> elige la condición, y luego <span class="ui">Place</span> espera los clics en los segmentos o vértices donde va, igual que las restricciones; <kbd>Esc</kbd> termina.</p>
+      <figure class="tbl" id="tbl-flow-kinds">
+        <figcaption><span class="fignum">Tabla 2.7.5</span> Tipos de condición de flujo. El campo del valor solo se activa con los tipos que tienen valor; empieza en 0.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Tipo</th><th>Valor</th><th>Dónde</th></tr></thead>
+            <tbody>
+              <tr><td>Total head (m)</td><td>la altura total, m</td><td>segmento o vértice</td></tr>
+              <tr><td>Pressure head (m)</td><td>la altura de presión, m</td><td>segmento o vértice</td></tr>
+              <tr><td>Zero pressure (P = 0)</td><td>—</td><td>segmento o vértice</td></tr>
+              <tr><td>Flow at a vertex (m³/s per metre)</td><td>el caudal; del anillo completo en axisimetría</td><td>solo vértice</td></tr>
+              <tr><td>Infiltration on a segment (m/s, positive into the ground)</td><td>el caudal unitario normal al segmento</td><td>solo segmento</td></tr>
+              <tr><td>Unknown: seepage face (P = 0 or Q = 0)</td><td>—</td><td>segmento o vértice</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <figure class="fig shot-fig" id="fig-flow-condition">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-paso-t03-04-groundwater-flow-condition-dialogo.webp" alt="El diálogo Add Flow Condition con el tipo Total head y el valor 16, la casilla de superficie de rezume desactivada y el botón Place" width="660" height="360" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.7.8</span> Add Flow Condition con una altura total de 16 m, como en el contorno exterior del tutorial 3. La casilla de superficie de rezume está desactivada porque solo se aplica a los tipos que dan un caudal. <span class="ui">Place</span> cierra el diálogo y la condición va a los segmentos en los que se haga clic a continuación.</figcaption>
+      </figure>
+      <p>La casilla <strong>Seepage face: the head may not rise above the elevation</strong> solo está disponible para los dos caudales, y viene sin marcar, de modo que un caudal es un caudal. Si se marca, los nudos de ese caudal pasan a <span class="m" data-tex="P = 0"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">P = 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span><!--/k--></span> donde la altura piezométrica superaría su cota.</p>
+      <p><span class="ui">Flow Conditions...</span>, que se activa cuando existe alguna condición, lista todas las condiciones con su tipo, dónde está, su valor y si actúa en la fase que se muestra, y si es una superficie de rezume. Un cambio se aplica desde la fase que se muestra en adelante, o solo en ella con <strong>In this stage only</strong>; <span class="ui">Delete the condition selected</span> borra una fila. <span class="ui">Delete Flow Condition</span> borra, en cada vértice o segmento en el que se haga clic, la última condición de flujo colocada ahí.</p>
+
+      <h3 id="flow-settings"><span class="ht">Ajustes del flujo</span><a class="anchor" href="#flow-settings" aria-label="Enlace a esta sección">#</a></h3>
+      <figure class="tbl" id="tbl-flow-settings">
+        <figcaption><span class="fignum">Tabla 2.7.6</span> Campos de Flow Settings. Los valores por defecto son los de OGR Core y quedan registrados con el resultado.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Campo</th><th>Por defecto</th><th>Rango</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Tolerance on the change of the heads (m)</strong></td><td class="n">10⁻⁴</td><td>&gt; 0</td></tr>
+              <tr><td><strong>Passes of the Picard loop</strong></td><td class="n">200</td><td>≥ 1</td></tr>
+              <tr><td><strong>Relaxation</strong></td><td class="n">0.5</td><td>de 0.05 a 1</td></tr>
+              <tr><td><strong>Switches of a node of a seepage face: the core's</strong></td><td>activado: <span class="m" data-tex="\max(25, \lceil 10/w \rceil)"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>25</mn><mo separator="true">,</mo><mo stretchy="false">⌈</mo><mn>10</mn><mi mathvariant="normal">/</mi><mi>w</mi><mo stretchy="false">⌉</mo><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\max(25, \lceil 10/w \rceil)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">max</span><span class="mopen">(</span><span class="mord">25</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">⌈</span><span class="mord">10/</span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="mclose">⌉)</span></span></span></span><!--/k--></span>, con w la relajación</td><td>—</td></tr>
+              <tr><td><strong>Switches of a node</strong></td><td>25 (cuando la casilla anterior no está marcada)</td><td>≥ 1</td></tr>
+              <tr><td colspan="3"><em>Grupo del flujo transitorio</em></td></tr>
+              <tr><td><strong>Each stage evolves over its time from the stage before</strong></td><td>desactivado: estacionario</td><td>—</td></tr>
+              <tr><td><strong>Initial field</strong></td><td>El flujo estacionario de la primera fase</td><td>o una altura de presión uniforme</td></tr>
+              <tr><td><strong>Initial pressure head (m)</strong></td><td>—</td><td>obligatoria con una altura de presión uniforme</td></tr>
+              <tr><td><strong>Time steps of a stage (0: automatic)</strong></td><td class="n">0</td><td>≥ 0</td></tr>
+              <tr><td><strong>Picard passes of a time step</strong></td><td class="n">30</td><td>≥ 1</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>Un flujo transitorio necesita el tiempo de todas las fases y, para cada material que interviene en el flujo, su curva de retención y su mv.</p>
+
+      <h3 id="stage-times"><span class="ht">Tiempos de las fases</span><a class="anchor" href="#stage-times" aria-label="Enlace a esta sección">#</a></h3>
+      <p><span class="ui">Groundwater → Stage Times...</span> lista las fases con su <strong>Time</strong>, en la unidad de tiempo del proyecto, y la casilla <strong>Consolidation</strong>; es la misma información que la tabla Stages (<a href="stages.html#table">Fases</a>). El tiempo es el final de la fase, contado desde el principio del flujo transitorio. Los tiempos crecen estrictamente; solo la primera fase puede tener 0, y entonces es el flujo estacionario de sus condiciones. Una consolidación dura desde el tiempo de la fase anterior (0 para la primera) hasta el suyo, con sus cargas lineales en el tiempo. Mientras el flujo sea estacionario y ninguna fase sea de consolidación, el diálogo indica que los tiempos no hacen nada.</p>
+
+      <h3 id="discharge"><span class="ht">Secciones de caudal</span><a class="anchor" href="#discharge" aria-label="Enlace a esta sección">#</a></h3>
+      <p><span class="ui">Add Discharge Section</span> dibuja una línea de segmentos rectos a través de la cual se integra el flujo; no entra en la malla, y el caudal es positivo hacia la izquierda del sentido en que se dibujó. <span class="ui">Discharge Sections...</span> las lista por nombre y vértices, con <span class="ui">Delete the section selected</span>.</p>
+
+      <h3 id="compute-flow"><span class="ht">Calcular solo el flujo</span><a class="anchor" href="#compute-flow" aria-label="Enlace a esta sección">#</a></h3>
+      <p><span class="ui">Groundwater → Compute Flow Only</span>, que se activa cuando el modelo está mallado, resuelve el flujo de todas las fases sin las tensiones y sin escribir resultados, e informa fase a fase de si convergió y en cuántas pasadas, del rango de la altura total, del caudal de entrada, del de salida y de su desequilibrio (m³/s por metro), de los nudos de superficie de rezume fijados en <span class="m" data-tex="P = 0"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">P = 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span><!--/k--></span> y del caudal a través de cada sección de caudal. Si ningún material toma su presión intersticial del flujo, lo dice. Los campos del flujo se dibujan a partir de los resultados de un cálculo completo, que siempre resuelve primero el flujo.</p>
+
+      <h2 id="drainage"><span class="secnum">2.7.7</span><span class="ht">Drenaje y agua intersticial</span><a class="anchor" href="#drainage" aria-label="Enlace a esta sección">#</a></h2>
+      <p><span class="ui">Groundwater → Drainage and Pore Water...</span> fija, para un material cada vez, cómo se acopla con su agua intersticial. <span class="ui">Apply</span> envía una llamada a <code>drainage_set</code>.</p>
+      <figure class="fig shot-fig" id="fig-drainage">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-dialogo-drenaje.webp" alt="El diálogo Drainage and Pore Water para el material Soil: drenado, porosidad ninguna, módulo volumétrico del agua incompresible" width="690" height="522" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.7.9</span> Drainage and Pore Water para un material drenado, la opción por defecto. Un material drenado no acumula exceso de presión intersticial; la porosidad y el módulo volumétrico del agua solo importan en uno no drenado.</figcaption>
+      </figure>
+      <figure class="tbl" id="tbl-drainage">
+        <figcaption><span class="fignum">Tabla 2.7.7</span> Campos de Drainage and Pore Water.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Campo</th><th>Significado</th><th>Por defecto</th><th>Rango</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Drainage</strong></td><td>Drained, o Undrained: en una fase que es un instante, el exceso de presión intersticial de un material no drenado se acumula con su deformación volumétrica, con su resistencia y su rigidez efectivas</td><td>Drained</td><td>—</td></tr>
+              <tr><td><strong>Porosity n</strong></td><td>Porosidad, que se usa con Kw</td><td>None</td><td>de 0 a 1</td></tr>
+              <tr><td><strong>Bulk modulus of the water Kw</strong></td><td>kPa; <span class="m" data-tex="1/M = n/K_w"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mi>M</mi><mo>=</mo><mi>n</mi><mi mathvariant="normal">/</mi><msub><mi>K</mi><mi>w</mi></msub></mrow><annotation encoding="application/x-tex">1/M = n/K_w</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">n</span><span class="mord">/</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0269em;">w</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span>, con granos incompresibles</td><td>Incompressible</td><td>&gt; 0 (el valor mínimo de la casilla significa incompresible)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>Sin Kw, el agua es incompresible, que es la opción por defecto, y los resultados lo dicen. n por sí sola no hace nada; necesita Kw. En una consolidación se acoplan todos los materiales con propiedad hidráulica, con la permeabilidad de <span class="ui">Hydraulic Property (Flow)</span>; qué fases son de consolidación se fija en <span class="ui">Stage Times</span> o en la tabla Stages. El exceso drena donde la fase tiene una condición de flujo de altura o de superficie de rezume, y el resto del contorno es impermeable.</p>
+      <div class="note warn"><span class="label">Versión 0.0.179</span><p>La reducción de resistencia de una fase acoplada con su agua intersticial (una consolidación, o una fase con un material no drenado) se rechaza: hay que reducir una fase posterior que no esté acoplada.</p></div>
+
+      <div class="impl">
+        <span class="label">En OGR FEM2D</span>
+        <p>Las reglas de las superficies de agua, de los métodos de cada material y de la malla son las de OGR Core, compartidas con OGR Slip2D, de modo que un modelo convertido desde OGR Slip2D conserva las mismas presiones intersticiales. La superficie que lee cada material se escribe por fase: no existe una «primera superficie de su tipo» implícita. El flujo por elementos finitos lo resuelve OGR Core sobre la malla de este programa.</p>
+        <span class="src">Código: <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/ogr_fem2d/gui/dialogs/hydraulic.py" target="_blank" rel="noopener">ogr_fem2d/gui/dialogs/hydraulic.py</a> · <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/ogr_fem2d/gui/dialogs/water_settings.py" target="_blank" rel="noopener">ogr_fem2d/gui/dialogs/water_settings.py</a> · <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/ogr_fem2d/gui/dialogs/flow.py" target="_blank" rel="noopener">ogr_fem2d/gui/dialogs/flow.py</a> · <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/ogr_fem2d/gui/dialogs/drainage.py" target="_blank" rel="noopener">ogr_fem2d/gui/dialogs/drainage.py</a> · <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/ogr_fem2d/model/model.py" target="_blank" rel="noopener">ogr_fem2d/model/model.py</a></span>
+      </div>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Páginas">
+<a class="prev" href="../../../../es/docs/fem2d/user-guide/stages.html"><span class="label">← Anterior · 2.6</span><b>Fases</b></a>
+<a class="next" href="../../../../es/docs/fem2d/user-guide/support.html"><span class="label">2.8 · Siguiente →</span><b>Sostenimiento</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/es/docs/fem2d/user-guide/groundwater.html" target="_blank" rel="noopener">Editar esta página ↗</a><a href="https://github.com/samuelsl27/OGR-FEM2D/issues" target="_blank" rel="noopener">Informar de un problema ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="En esta página">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">En esta página</span><ul><li class="h2"><a href="#menu">2.7.1 El menú Groundwater</a></li><li class="h2"><a href="#surfaces">2.7.2 Niveles freáticos y líneas piezométricas</a></li><li class="h2"><a href="#hydraulic-properties">2.7.3 Propiedades hidráulicas: la presión intersticial de cada material</a></li><li class="h2"><a href="#water-settings">2.7.4 Ajustes del agua</a></li><li class="h2"><a href="#grid">2.7.5 Malla de presiones intersticiales</a></li><li class="h2"><a href="#flow">2.7.6 El flujo por elementos finitos</a></li><li class="h3"><a href="#flow-property">Propiedad hidráulica (flujo)</a></li><li class="h3"><a href="#flow-conditions">Condiciones de flujo</a></li><li class="h3"><a href="#flow-settings">Ajustes del flujo</a></li><li class="h3"><a href="#stage-times">Tiempos de las fases</a></li><li class="h3"><a href="#discharge">Secciones de caudal</a></li><li class="h3"><a href="#compute-flow">Calcular solo el flujo</a></li><li class="h2"><a href="#drainage">2.7.7 Drenaje y agua intersticial</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Imprimir esta página</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Proyecto</div><div class="v">OpenGeoRock · software geotécnico de código abierto</div></div>
+      <div><div class="k">Institución</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Disponibles</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span> · SupraBlock <span data-v="suprablock">0.1.0</span></div></div>
+      <div><div class="k">Revisión</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio"><img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Programas de geotecnia de código abierto, desarrollados en la Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/fem2d/user-guide/groundwater.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/fem2d/user-guide/groundwater.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      </div>
+      <div>
+        <h5 class="fam-key fam-materials"><a href="../../../../es/products/materials.html">Materiales</a></h5>
+        <ul><li><a href="../../../../es/products/data.html">OGR Data</a></li></ul>
+        <h5 class="fam-key fam-limit-equilibrium mt-m"><a href="../../../../es/products/limit-equilibrium.html">Equilibrio límite</a></h5>
+        <ul><li><a href="../../../../es/products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5 class="fam-key fam-finite-elements"><a href="../../../../es/products/finite-elements.html">Elementos finitos</a></h5>
+        <ul><li><a href="../../../../es/products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="fam-key fam-blocks mt-m"><a href="../../../../es/products/blocks.html">Cuñas y bloques</a></h5>
+        <ul><li><a href="../../../../es/products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../../es/products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Recursos</h5>
+        <ul><li><a href="../../../../es/docs/index.html">Documentación</a></li><li><a href="../../../../es/download/index.html">Descargas</a></li><li><a href="../../../../es/ai/index.html">IA y MCP</a></li><li><a href="../../../../es/examples/index.html">Ejemplos</a></li><li><a href="../../../../es/verification/index.html">Verificación</a></li></ul>
+      </div>
+      <div>
+        <h5>Proyecto</h5>
+        <ul><li><a href="../../../../es/about/index.html">El proyecto</a></li><li><a href="../../../../es/about/index.html#cite">Cómo citar</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Correo</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · Los programas de OpenGeoRock son software libre (licencia AGPL-3.0 o posterior) y se distribuyen sin ninguna garantía.</span>
+      <span>Versiones preliminares · revisión del 2026-12-08</span>
+    </div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>

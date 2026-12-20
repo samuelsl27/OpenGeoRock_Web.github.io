@@ -1,0 +1,419 @@
+<!doctype html>
+<html class="no-js" lang="es" data-root="../../../../">
+<head>
+<meta charset="utf-8">
+<title>Cargas y restricciones — documentación de OGR FEM2D</title>
+<meta name="description" content="Los menús Loading y Displacements de OGR FEM2D: tensiones in situ, cargas repartidas y puntuales, factores por fase, relajación de la excavación, coeficientes sísmicos pseudoestáticos, restricciones, liberaciones, desplazamientos impuestos y la restricción por defecto del contorno externo.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/es/docs/fem2d/user-guide/loading-and-restraints.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/fem2d/user-guide/loading-and-restraints.html">
+<link rel="alternate" hreflang="es" href="https://opengeorock.org/es/docs/fem2d/user-guide/loading-and-restraints.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/fem2d/user-guide/loading-and-restraints.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="Cargas y restricciones — documentación de OGR FEM2D">
+<meta property="og:description" content="Los menús Loading y Displacements de OGR FEM2D: tensiones in situ, cargas repartidas y puntuales, factores por fase, relajación de la excavación, coeficientes sísmicos pseudoestáticos, restricciones, liberaciones, desplazamientos impuestos y la restricción por defecto del contorno externo.">
+<meta property="og:url" content="https://opengeorock.org/es/docs/fem2d/user-guide/loading-and-restraints.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../../assets/css/docs.css">
+<link rel="stylesheet" href="../../../../assets/vendor/katex/katex.min.css">
+<script src="../../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio">
+      <img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Productos <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Productos · siete programas en cuatro familias</span><a class="label" href="../../../../es/products/index.html">Todos los productos →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col fam-materials">
+              <a class="fam-label fam-key" href="../../../../es/products/materials.html"><b>Materiales</b></a>
+              <a class="mega-item" href="../../../../es/products/data.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Disponible · 0.1.3</span></b><span class="d">Propiedades resistentes de rocas y suelos</span></span></a>
+              <a class="mega-shot" href="../../../../es/products/data.html" tabindex="-1"><img src="../../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, ajustes de laboratorio</p>
+            </div>
+            <div class="mega-col fam-limit-equilibrium">
+              <a class="fam-label fam-key" href="../../../../es/products/limit-equilibrium.html"><b>Equilibrio límite</b></a>
+              <a class="mega-item" href="../../../../es/products/slip2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Disponible · 0.1.549</span></b><span class="d">Estabilidad de taludes en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planificado</span></b><span class="d">Superficies de rotura en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-finite-elements">
+              <a class="fam-label fam-key" href="../../../../es/products/finite-elements.html"><b>Elementos finitos</b></a>
+              <a class="mega-item" href="../../../../es/products/fem2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">En desarrollo · 0.0.179</span></b><span class="d">Tensión, deformación y túneles en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planificado</span></b><span class="d">Elementos finitos en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-blocks">
+              <a class="fam-label fam-key" href="../../../../es/products/blocks.html"><b>Cuñas y bloques</b></a>
+              <a class="mega-item" href="../../../../es/products/suprablock.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="34" height="34"><span><b>OGR SupraBlock <span class="st live">Disponible · 0.1.0</span></b><span class="d">Rotura plana, en cuña y por vuelco en taludes de roca</span></span></a>
+              <a class="mega-item" href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">En desarrollo</span></b><span class="d">Cuñas alrededor de excavaciones subterráneas</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Últimas versiones</span>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Slip2D/releases/latest" target="_blank" rel="noopener"><span><b>OGR Slip2D</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Data/releases/latest" target="_blank" rel="noopener"><span><b>OGR Data</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-SupraBlock/releases/latest" target="_blank" rel="noopener"><span><b>OGR SupraBlock</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../../es/download/index.html">Todas las descargas <span>→</span></a></li>
+                <li><a href="../../../../es/ai/index.html">IA y servidor MCP <span>→</span></a></li>
+                <li><a href="../../../../es/docs/index.html">Documentación por programa <span>→</span></a></li>
+                <li><a href="../../../../es/verification/index.html">Verificación <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+      <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+      <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+      <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+      <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+      <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/fem2d/user-guide/loading-and-restraints.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/fem2d/user-guide/loading-and-restraints.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock en GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Principal (móvil)">
+    <span class="label fam-key fam-materials">Materiales</span>
+    <a href="../../../../es/products/data.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label fam-key fam-limit-equilibrium">Equilibrio límite</span>
+    <a href="../../../../es/products/slip2d.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label fam-key fam-finite-elements">Elementos finitos</span>
+    <a href="../../../../es/products/fem2d.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.179</small></a>
+    <span class="label fam-key fam-blocks">Cuñas y bloques</span>
+    <a href="../../../../es/products/suprablock.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="28" height="28">OGR SupraBlock<small>0.1.0</small></a>
+    <a href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>En desarrollo</small></a>
+    <span class="label">Recursos</span>
+    <a href="../../../../es/products/index.html" data-nav="products">Todos los productos</a>
+    <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+    <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+    <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+    <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+    <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+    <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/fem2d/user-guide/loading-and-restraints.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/fem2d/user-guide/loading-and-restraints.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Buscar en la documentación  /" aria-label="Buscar en la documentación" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programas"><a href="../../../../es/docs/data/index.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../../es/docs/slip2d/index.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><a href="../../../../es/docs/fem2d/index.html" aria-current="true"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>0.0.179</small></a><a href="../../../../es/docs/suprablock/index.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>0.1.0</small></a><a href="../../../../es/docs/infrablock/index.html"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
+<nav class="doc-nav" aria-label="Documentación">
+<a class="home" href="../../../../es/docs/fem2d/index.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"> OGR FEM2D</a>
+<span class="prog-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span>
+<details open><summary>1 · Primeros pasos</summary><ul>
+<li><a href="../../../../es/docs/fem2d/getting-started/installation.html"><span class="n">1.1</span><span>Instalación</span></a></li>
+<li><a href="../../../../es/docs/fem2d/getting-started/quick-start.html"><span class="n">1.2</span><span>Inicio rápido</span></a></li>
+<li><a href="../../../../es/docs/fem2d/getting-started/interface.html"><span class="n">1.3</span><span>La interfaz</span></a></li>
+</ul></details>
+<details open><summary>2 · Guía de usuario</summary><ul>
+<li><a href="../../../../es/docs/fem2d/user-guide/files-and-project.html"><span class="n">2.1</span><span>Archivos y ajustes del proyecto</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/boundaries.html"><span class="n">2.2</span><span>Contornos</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/mesh.html"><span class="n">2.3</span><span>Malla</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/materials.html"><span class="n">2.4</span><span>Materiales</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/loading-and-restraints.html" aria-current="page"><span class="n">2.5</span><span>Cargas y restricciones</span></a><ol class="subs"><li><a href="#conventions"><span class="n">2.5.1</span><span>Signos y unidades</span></a></li><li><a href="#field-stress"><span class="n">2.5.2</span><span>Tensiones in situ</span></a></li><li><a href="#loads"><span class="n">2.5.3</span><span>Cargas</span></a></li><li><a href="#displacements"><span class="n">2.5.4</span><span>El menú Displacements</span></a></li></ol></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/stages.html"><span class="n">2.6</span><span>Fases</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/groundwater.html"><span class="n">2.7</span><span>Agua subterránea</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/support.html"><span class="n">2.8</span><span>Sostenimiento</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/joints-and-interfaces.html"><span class="n">2.9</span><span>Juntas, interfaces y pilotes</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/analysis.html"><span class="n">2.10</span><span>Cálculo</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/dynamic.html"><span class="n">2.11</span><span>Análisis dinámico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/thermal.html"><span class="n">2.12</span><span>Análisis térmico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/statistics.html"><span class="n">2.13</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/results.html"><span class="n">2.14</span><span>Resultados</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/view-edit-tools.html"><span class="n">2.15</span><span>View, Edit, Tools, Window y Help</span></a></li>
+</ul></details>
+<details open><summary>3 · Manual de teoría</summary><ul>
+<li><span class="pend"><span class="n">3.1</span><span>Formulación</span></span></li>
+<li><span class="pend"><span class="n">3.2</span><span>Elementos</span></span></li>
+<li><span class="pend"><span class="n">3.3</span><span>Solución de las ecuaciones no lineales</span></span></li>
+<li><span class="pend"><span class="n">3.4</span><span>Plasticidad y actualización de tensiones</span></span></li>
+<li><span class="pend"><span class="n">3.5</span><span>Hoek–Brown y la curva potencial</span></span></li>
+<li><span class="pend"><span class="n">3.6</span><span>Modelos constitutivos avanzados</span></span></li>
+<li><span class="pend"><span class="n">3.7</span><span>Reducción de la resistencia al corte</span></span></li>
+<li><span class="pend"><span class="n">3.8</span><span>Tensión inicial y fases constructivas</span></span></li>
+<li><span class="pend"><span class="n">3.9</span><span>Agua subterránea y tensión efectiva</span></span></li>
+<li><span class="pend"><span class="n">3.10</span><span>Consolidación y análisis no drenado</span></span></li>
+<li><span class="pend"><span class="n">3.11</span><span>Elementos estructurales: revestimientos, bulones y pilotes</span></span></li>
+<li><span class="pend"><span class="n">3.12</span><span>Juntas, interfaces y elementos infinitos</span></span></li>
+<li><span class="pend"><span class="n">3.13</span><span>Análisis dinámico</span></span></li>
+<li><span class="pend"><span class="n">3.14</span><span>Análisis térmico</span></span></li>
+<li><span class="pend"><span class="n">3.15</span><span>Análisis probabilístico</span></span></li>
+<li><span class="pend"><span class="n">3.16</span><span>Mallado</span></span></li>
+<li><span class="pend"><span class="n">3.17</span><span>El motor en Rust</span></span></li>
+</ul></details>
+<details open><summary>4 · Verificación</summary><ul>
+<li><span class="pend"><span class="n">4.1</span><span>Cómo se valida OGR FEM2D</span></span></li>
+<li><span class="pend"><span class="n">4.2</span><span>Casos elásticos</span></span></li>
+<li><span class="pend"><span class="n">4.3</span><span>Casos plásticos: cavidades y zapatas</span></span></li>
+<li><span class="pend"><span class="n">4.4</span><span>Casos de reducción de resistencia</span></span></li>
+<li><span class="pend"><span class="n">4.5</span><span>Estructuras, juntas e interfaces</span></span></li>
+<li><span class="pend"><span class="n">4.6</span><span>Casos de agua subterránea y consolidación</span></span></li>
+<li><span class="pend"><span class="n">4.7</span><span>Casos de modelos constitutivos</span></span></li>
+<li><span class="pend"><span class="n">4.8</span><span>Casos dinámicos y térmicos</span></span></li>
+</ul></details>
+<details open><summary>5 · Referencia</summary><ul>
+<li><span class="pend"><span class="n">5.1</span><span>Formatos de archivo</span></span></li>
+<li><span class="pend"><span class="n">5.2</span><span>API de Python</span></span></li>
+<li><span class="pend"><span class="n">5.3</span><span>Línea de órdenes</span></span></li>
+<li><a href="../../../../es/docs/fem2d/reference/mcp.html"><span class="n">5.4</span><span>Servidor MCP</span></a></li>
+<li><span class="pend"><span class="n">5.5</span><span>Notación, unidades y signos</span></span></li>
+<li><span class="pend"><span class="n">5.6</span><span>Bibliografía</span></span></li>
+</ul></details>
+<details open><summary>Tutoriales</summary><ul>
+<li><a class="nonum" href="../../../../es/docs/fem2d/tutorials/01-circular-tunnel.html"><span>Un túnel circular en roca elástica</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/fem2d/tutorials/02-slope-strength-reduction.html"><span>El factor de seguridad de un talud</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/fem2d/tutorials/03-confined-well.html"><span>Filtración hacia un pozo en un acuífero confinado</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contenido</button>
+<nav class="crumbs label" aria-label="Ruta de navegación"><a href="../../../../es/docs/index.html">Documentación</a><span aria-hidden="true">/</span><a href="../../../../es/docs/fem2d/index.html">OGR FEM2D</a><span aria-hidden="true">/</span><span>2 · Guía de usuario</span></nav>
+<div class="chapter label">2.5</div>
+<h1>Cargas y restricciones</h1>
+<div class="meta label"><span>Válido para OGR FEM2D <span data-v="fem2d">0.0.179</span></span><span class="meta-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <p class="lede">El menú Loading fija la tensión del terreno antes de la primera fase, las cargas sobre los contornos y cómo cambia cada una de una fase a otra. El menú Displacements fija, libera o mueve los contornos. Las cargas y las condiciones se colocan haciendo clic en los segmentos o vértices sobre los que actúan, y cada valor es un total que se multiplica por su factor en cada fase.</p>
+
+      <h2 id="conventions"><span class="secnum">2.5.1</span><span class="ht">Signos y unidades</span><a class="anchor" href="#conventions" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Cada diálogo escribe su convenio de signos junto al campo. En resumen:</p>
+      <ul>
+        <li>Las tensiones in situ van <strong>positivas a compresión</strong>, como se escriben en la práctica geotécnica. Dentro del motor la tracción es positiva; la conversión se hace en un solo sitio del programa.</li>
+        <li>Una carga repartida normal al contorno es positiva cuando empuja hacia el terreno. Las demás orientaciones son positivas en su dirección: la vertical hacia abajo, la horizontal hacia +x y la oblicua en sentido antihorario.</li>
+        <li>Los desplazamientos son positivos según +x y +y (hacia arriba).</li>
+        <li>En deformación plana, una carga puntual va por metro fuera del plano; en axisimetría es la fuerza sobre el anillo completo.</li>
+        <li>El total de una carga o de un desplazamiento impuesto en una fase es su factor por su valor. El motor calcula por sí mismo el incremento entre fases.</li>
+      </ul>
+
+      <h2 id="field-stress"><span class="secnum">2.5.2</span><span class="ht">Tensiones in situ</span><a class="anchor" href="#field-stress" aria-label="Enlace a esta sección">#</a></h2>
+      <p><span class="ui">Loading → Field Stress...</span> fija el estado tensional del terreno antes de la primera fase, el estado inicial del que parten todas las fases. Se aplica a los materiales cuya carga inicial incluye las tensiones in situ (<a href="materials.html#initial-loading">Materiales</a>). Sus tres tipos se eligen en la parte superior del diálogo; <span class="ui">Apply</span> envía una llamada a <code>field_set</code> y lo cierra, y un rechazo se queda en el diálogo.</p>
+      <figure class="fig shot-fig" id="fig-field-stress">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-dialogo-tension-de-campo.webp" alt="El diálogo Field Stress con el tipo Constant seleccionado: σ1 10 000 kPa, σ3 5000 kPa, σz 3750 kPa y el ángulo de σ1 desde la horizontal 90°, cada uno rotulado como positivo a compresión" width="783" height="669" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.5.1</span> Un campo constante con una tensión mayor vertical de 10 MPa y una menor horizontal de 5 MPa, como en el <a href="../tutorials/01-circular-tunnel.html">tutorial 1</a>.</figcaption>
+      </figure>
+      <h3 id="constant-field"><span class="ht">Constante</span><a class="anchor" href="#constant-field" aria-label="Enlace a esta sección">#</a></h3>
+      <figure class="tbl" id="tbl-constant-field">
+        <figcaption><span class="fignum">Tabla 2.5.1</span> Campo constante. Un modelo nuevo tiene un campo constante nulo.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Campo</th><th>Significado</th><th>Por defecto</th><th>Regla</th></tr></thead>
+            <tbody>
+              <tr><td><strong>σ1, major in the plane (compression +)</strong></td><td>Tensión principal mayor en el plano (kPa)</td><td class="n">0</td><td><span class="m" data-tex="\sigma_1 \ge \sigma_3"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mn>1</mn></msub><mo>≥</mo><msub><mi>σ</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">\sigma_1 \ge \sigma_3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.786em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span></td></tr>
+              <tr><td><strong>σ3, minor in the plane (compression +)</strong></td><td>Tensión principal menor en el plano (kPa)</td><td class="n">0</td><td>—</td></tr>
+              <tr><td><strong>σz, out of the plane (compression +)</strong></td><td>Tensión fuera del plano (kPa); la tensión circunferencial <span class="m" data-tex="\sigma_\theta"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>θ</mi></msub></mrow><annotation encoding="application/x-tex">\sigma_\theta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span> en axisimetría</td><td class="n">0</td><td>—</td></tr>
+              <tr><td><strong>Angle of σ1 from the horizontal (anticlockwise)</strong></td><td>Dirección de σ1 (°): 0 es horizontal y 90 vertical</td><td class="n">0</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>En axisimetría el diálogo añade una nota: el equilibrio radial exige <span class="m" data-tex="\sigma_r = \sigma_\theta"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>r</mi></msub><mo>=</mo><msub><mi>σ</mi><mi>θ</mi></msub></mrow><annotation encoding="application/x-tex">\sigma_r = \sigma_\theta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">r</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span> y <span class="m" data-tex="\tau_{rz} = 0"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mrow><mi>r</mi><mi>z</mi></mrow></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\tau_{rz} = 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1132em;">τ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1132em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">r</span><span class="mord mathnormal mtight" style="margin-right:0.044em;">z</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span><!--/k--></span>, así que σ1 horizontal a 0° (o σ3 a 90°) tiene que ser igual a σz.</p>
+
+      <h3 id="gravity-field"><span class="ht">Gravitatorio</span><a class="anchor" href="#gravity-field" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Un campo gravitatorio con la superficie del terreno y los estratos horizontales. <strong>Elevation of the ground surface</strong> (por defecto, la parte alta del modelo) y una tabla de estratos de arriba abajo, cada uno hasta su <strong>Bottom</strong>, con su <strong>Unit weight</strong>, su <strong>K</strong> y su <strong>Kz</strong>. La tensión vertical es el peso de lo que hay encima, <span class="m" data-tex="\sigma_h = K\sigma_v"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>h</mi></msub><mo>=</mo><mi>K</mi><msub><mi>σ</mi><mi>v</mi></msub></mrow><annotation encoding="application/x-tex">\sigma_h = K\sigma_v</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">h</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">v</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span> en el plano y <span class="m" data-tex="\sigma_z = K_z\sigma_v"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>z</mi></msub><mo>=</mo><msub><mi>K</mi><mi>z</mi></msub><msub><mi>σ</mi><mi>v</mi></msub></mrow><annotation encoding="application/x-tex">\sigma_z = K_z\sigma_v</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.044em;">z</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.044em;">z</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">v</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span> fuera de él.</p>
+      <ul>
+        <li>El primer estrato empieza con su base en la base del modelo; su peso específico, K y Kz, y todas las celdas de un estrato añadido con <span class="ui">Add Stratum</span>, no tienen valor por defecto y hay que escribirlos. <span class="ui">Remove Stratum</span> quita la fila seleccionada, o la última.</li>
+        <li>Cada base queda por debajo del techo de su estrato; el peso específico, K y Kz son ≥ 0; tiene que haber al menos un estrato.</li>
+      </ul>
+
+      <h3 id="real-surface"><span class="ht">Gravitatorio con la superficie real del terreno</span><a class="anchor" href="#real-surface" aria-label="Enlace a esta sección">#</a></h3>
+      <p>La tensión vertical en cada punto es el peso de la columna de suelo que tiene encima hasta la superficie real del terreno, cada franja con el peso específico de su material (el saturado bajo el nivel freático de la primera fase, si el material lo pide), más el agua embalsada que haya. Las tensiones horizontales son K y Kz de cada material, dados en <span class="ui">Define Materials</span>, por la tensión vertical efectiva. El diálogo no tiene valores propios para este tipo.</p>
+      <div class="note warn"><span class="label">Bajo un talud</span><p>Bajo una superficie inclinada, este campo no está en equilibrio. La primera fase, con las tensiones in situ y el peso propio, resuelve el desequilibrio, así que a los materiales de un talud hay que darles la carga inicial <em>Field stress and body force</em>. Este tipo se rechaza en axisimetría.</p></div>
+      <p>Cómo entra la tensión inicial en las fases se explica en <a href="../theory/stages.html">Tensión inicial y fases constructivas</a>.</p>
+
+      <h2 id="loads"><span class="secnum">2.5.3</span><span class="ht">Cargas</span><a class="anchor" href="#loads" aria-label="Enlace a esta sección">#</a></h2>
+      <figure class="fig shot-fig" id="fig-menu-loading">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-menu-loading.webp" alt="El menú Loading de OGR FEM2D desplegado bajo la barra de menús de la ventana principal: Field Stress, las cargas repartidas y puntuales, Factors by Stage, Excavation Relaxation y Seismic Loading" width="443" height="416" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.5.2</span> El menú Loading. Las tensiones in situ van primero porque todo modelo necesita un estado inicial; después, las cargas sobre los contornos y, al final, lo que las cambia de una fase a otra: los factores de cada carga, la liberación de la fuerza de excavación y los coeficientes sísmicos.</figcaption>
+      </figure>
+      <h3 id="distributed"><span class="ht">Cargas repartidas</span><a class="anchor" href="#distributed" aria-label="Enlace a esta sección">#</a></h3>
+      <p><span class="ui">Loading → Add Distributed Load...</span> pregunta cómo es la carga, y su botón <span class="ui">Choose where</span> espera después los clics en los segmentos. Cada segmento en el que se hace clic recibe la carga; un segmento que continúa el tramo recién cargado lo amplía (<em>The stretch grows to the segment clicked</em>), de modo que una carga sobre varios segmentos es una sola carga. <kbd>Esc</kbd> termina.</p>
+      <figure class="fig shot-fig" id="fig-distributed-load">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-dialogo-carga-distribuida.webp" alt="El diálogo Add Distributed Load: Magnitude at the start 0 kPa, Magnitude at the end igual que al principio, Orientation Normal to the boundary, plus into the ground, el ángulo desactivado y los botones Choose where y Cancel" width="759" height="318" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.5.3</span> Add Distributed Load. El ángulo solo se activa con las dos orientaciones oblicuas.</figcaption>
+      </figure>
+      <figure class="tbl" id="tbl-distributed">
+        <figcaption><span class="fignum">Tabla 2.5.2</span> Campos de Add Distributed Load. La operación es <code>load_set</code> con <code>kind</code> <code>distributed</code>.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Campo</th><th>Significado</th><th>Por defecto</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Magnitude at the start</strong></td><td>Carga por unidad de longitud al principio del tramo (kPa, es decir, kN/m por metro fuera del plano)</td><td class="n">0</td></tr>
+              <tr><td><strong>Magnitude at the end</strong></td><td>Al final del tramo; la carga varía linealmente a lo largo de él</td><td><em>(as at the start)</em>: uniforme</td></tr>
+              <tr><td><strong>Orientation</strong></td><td>Normal to the boundary (+ hacia el terreno); Vertical (+ hacia abajo); Horizontal (+ hacia +x); At an angle from the horizontal (antihorario); At an angle to the boundary (antihorario)</td><td>Normal to the boundary</td></tr>
+              <tr><td><strong>Angle</strong></td><td>Para las dos orientaciones oblicuas (°)</td><td class="n">0</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>El principio y el final de un tramo siguen el orden de los vértices del contorno, sea cual sea el sentido en que se haya hecho clic en los segmentos.</p>
+
+      <h3 id="point"><span class="ht">Cargas puntuales</span><a class="anchor" href="#point" aria-label="Enlace a esta sección">#</a></h3>
+      <p><span class="ui">Loading → Add Point Load...</span> funciona igual sobre los vértices: <strong>Magnitude</strong> (kN, <em>per metre out of the plane</em> u <em>of the whole ring</em>, según indique la etiqueta; 0 por defecto), <strong>Orientation</strong> (Vertical, + hacia abajo, la opción por defecto; Horizontal, + hacia +x; At an angle from the horizontal, antihorario) y <strong>Angle</strong>. Un punto no tiene contorno respecto al que ser normal, así que no se ofrecen las orientaciones normales. Una carga puntual va en un vértice y una repartida en un segmento; un clic en el sitio equivocado se rechaza explicando el motivo.</p>
+
+      <h3 id="delete-load"><span class="ht">Borrar cargas</span><a class="anchor" href="#delete-load" aria-label="Enlace a esta sección">#</a></h3>
+      <p><span class="ui">Loading → Delete Load</span> borra, en cada vértice o segmento en el que se haga clic, la última carga colocada ahí. El menú contextual de un vértice o de un segmento tiene también las entradas para añadir, y para borrar, cargas y condiciones en él.</p>
+
+      <h3 id="factors"><span class="ht">Factores por fase</span><a class="anchor" href="#factors" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Una carga nueva actúa en todas las fases con factor 1. <span class="ui">Loading → Factors by Stage...</span> muestra una tabla con una fila por carga y por condición, numeradas en el orden en que se colocaron, y una columna por fase:</p>
+      <ul>
+        <li>una <strong>carga</strong> tiene un factor en cada fase; el total ahí es el factor por el valor, y 0 la quita;</li>
+        <li>una <strong>restricción</strong> o una liberación tiene una casilla, marcada donde actúa;</li>
+        <li>un <strong>desplazamiento impuesto</strong> tiene un factor, y una celda vacía significa que no actúa en esa fase.</li>
+      </ul>
+      <p><span class="ui">Apply</span> escribe cada celda que ha cambiado, solo en esa fase (operaciones <code>load_stage</code> y <code>condition_stage</code>); si una celda no es un número, se indica cuál y no se escribe nada. Como los valores son totales, para aplicar una carga de forma progresiva en tres fases se usan los factores 1/3, 2/3 y 1, no tres incrementos iguales.</p>
+
+      <h3 id="relaxation"><span class="ht">Relajación de la excavación</span><a class="anchor" href="#relaxation" aria-label="Enlace a esta sección">#</a></h3>
+      <p><span class="ui">Loading → Excavation Relaxation...</span> controla a qué ritmo descarga una excavación el terreno. Muestra una fila por cada región que se excava en alguna fase y una columna por fase, con la fracción de su fuerza de excavación liberada al final de esa fase: un total de 0 a 1, en el que 1 (el valor por defecto) la libera entera. La parte que aún no se ha liberado se mantiene en el contorno de la excavación como una presión sobre la pared, reducida desde la inicial.</p>
+      <ul>
+        <li>Una celda en la que la región no está excavada no se puede editar.</li>
+        <li>Mientras la región sigue excavada, la fracción solo puede crecer: la fuerza se libera y nunca se recupera.</li>
+        <li>Una región que vuelve (se rellena otra vez) tiene que haber liberado toda su fuerza en la fase anterior.</li>
+      </ul>
+      <p>La operación es <code>region_release</code>. La teoría de la liberación por fases está en <a href="../theory/stages.html">Tensión inicial y fases constructivas</a>.</p>
+
+      <h3 id="seismic"><span class="ht">Carga sísmica</span><a class="anchor" href="#seismic" aria-label="Enlace a esta sección">#</a></h3>
+      <p><span class="ui">Loading → Seismic Loading...</span> da a cada fase sus coeficientes pseudoestáticos, <strong>kh</strong> y <strong>kv</strong> (0 por defecto), en los ejes del modelo: kh positivo hacia la derecha (+x) y kv positivo hacia arriba (+y). La fuerza másica de cada punto del terreno pasa a ser <span class="m" data-tex="\gamma\,(k_h,\; k_v - 1)"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mtext> </mtext><mo stretchy="false">(</mo><msub><mi>k</mi><mi>h</mi></msub><mo separator="true">,</mo><mtext>  </mtext><msub><mi>k</mi><mi>v</mi></msub><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\gamma\,(k_h,\; k_v - 1)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0556em;">γ</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0315em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">h</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0315em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">v</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span></span></span></span><!--/k--></span> con el peso específico que tiene ese punto en esa fase. Las cargas, el agua embalsada y los sostenimientos no llevan fuerza sísmica.</p>
+      <p>Los coeficientes son totales por fase, como los factores: una fase que se deja en 0 no tiene fuerza sísmica, y un talud que rompe hacia la izquierda necesita <span class="m" data-tex="k_h &lt; 0"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mi>h</mi></msub><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">k_h &lt; 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0315em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">h</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span><!--/k--></span>. <span class="ui">Apply</span> llama a <code>stage_seismic</code> para cada fase que ha cambiado. El análisis dinámico completo es otra cosa y se define en el menú Dynamic (<a href="dynamic.html">Análisis dinámico</a>).</p>
+
+      <h2 id="displacements"><span class="secnum">2.5.4</span><span class="ht">El menú Displacements</span><a class="anchor" href="#displacements" aria-label="Enlace a esta sección">#</a></h2>
+      <figure class="fig shot-fig" id="fig-menu-displacements">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-menu-displacements.webp" alt="El menú Displacements de OGR FEM2D desplegado bajo la barra de menús de la ventana principal: Restrain X, Restrain Y, Restrain X, Y, Free, Impose Displacement, External Default y Delete Condition" width="408" height="402" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.5.4</span> El menú Displacements. Las cuatro primeras entradas ponen una condición en los segmentos o vértices en los que se haga clic a continuación; <span class="ui">Free</span> también es una condición, y es la forma de liberar la superficie del terreno de la condición por defecto del contorno externo.</figcaption>
+      </figure>
+      <figure class="tbl" id="tbl-displacements">
+        <figcaption><span class="fignum">Tabla 2.5.3</span> Entradas del menú Displacements. La operación de las cinco primeras es <code>condition_set</code>.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Entrada</th><th>Qué coloca</th><th><code>kind</code></th></tr></thead>
+            <tbody>
+              <tr><td><span class="ui">Restrain X</span></td><td>El desplazamiento en x fijado a cero</td><td><code>x</code></td></tr>
+              <tr><td><span class="ui">Restrain Y</span></td><td>El desplazamiento en y fijado a cero</td><td><code>y</code></td></tr>
+              <tr><td><span class="ui">Restrain X, Y</span></td><td>Los dos fijados</td><td><code>xy</code></td></tr>
+              <tr><td><span class="ui">Free</span></td><td>Una liberación: ninguna restricción, también donde la condición por defecto del contorno externo pondría una</td><td><code>free</code></td></tr>
+              <tr><td><span class="ui">Impose Displacement...</span></td><td>Un desplazamiento <strong>ux</strong> (+ hacia +x) y/o <strong>uy</strong> (+ hacia arriba), en metros; un campo vacío (<em>(not imposed)</em>) deja libre esa componente</td><td><code>displacement</code></td></tr>
+              <tr><td><span class="ui">External Default...</span></td><td>Cómo es el contorno externo allí donde ninguna condición dice otra cosa (<a href="#default-restraint">más abajo</a>)</td><td>—</td></tr>
+              <tr><td><span class="ui">Delete Condition</span></td><td>En cada vértice o segmento en el que se haga clic, borra la última condición colocada ahí</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>Tras elegir una entrada, haz clic en los segmentos o vértices a los que se aplica (a menos de 8 píxeles); como con las cargas, un segmento que continúa el tramo recién colocado lo amplía y queda una sola condición. Cada condición actúa en todas las fases hasta que <span class="ui">Factors by Stage</span> diga otra cosa. Las condiciones se dibujan sobre el contorno con un símbolo para cada tipo.</p>
+      <figure class="fig shot-fig" id="fig-restrain-x">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-paso-t02-05-displacements-restrain-x.webp" alt="El talud con símbolos verdes de apoyo deslizante en los vértices del lado izquierdo, restringido en x, y símbolos grises en el centro de los demás segmentos para la restricción por defecto del contorno externo" width="1400" height="840" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.5.5</span> Displacements → Restrain X en el lado izquierdo del talud (en verde). Los símbolos grises marcan la restricción por defecto, fijo en x y en y.</figcaption>
+      </figure>
+      <figure class="fig shot-fig" id="fig-release">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-paso-t02-06-displacements-release.webp" alt="El mismo talud con círculos verdes en los vértices de la coronación y de la cara del talud, que se han liberado, el lado izquierdo restringido en x y la base aún con la restricción por defecto" width="1400" height="840" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.5.6</span> Displacements → Free en la coronación y en la cara del talud. Solo la base conserva la condición por defecto, fija en x y en y.</figcaption>
+      </figure>
+
+      <h3 id="default-restraint"><span class="ht">La condición por defecto del contorno externo</span><a class="anchor" href="#default-restraint" aria-label="Enlace a esta sección">#</a></h3>
+      <p><span class="ui">Displacements → External Default...</span> pregunta: <em>Where no condition says otherwise, the external is:</em> <strong>Restrained in X</strong>, <strong>Restrained in Y</strong>, <strong>Restrained in X and Y</strong> (la de un modelo nuevo) o <strong>Free (no restraint)</strong>. La operación es <code>condition_default</code>.</p>
+      <div class="note warn"><span class="label">La superficie del terreno está fija hasta que se libera</span><p>Como un modelo nuevo fija todo el contorno externo en x y en y, la superficie del terreno o la cara de un talud siguen fijas hasta que se liberan con <span class="ui">Displacements → Free</span>, o hasta que se cambia la condición por defecto. La condición por defecto se dibuja en el lienzo y se escribe en el archivo del modelo, así que siempre está a la vista, pero en una superficie libre es fácil olvidarla. El <a href="../tutorials/02-slope-strength-reduction.html">tutorial 2</a> libera así la coronación y la cara del talud.</p></div>
+      <div class="impl">
+        <span class="label">En OGR FEM2D</span>
+        <p>Una condición o una carga se guarda sobre un tramo de un contorno, de uno de sus vértices a otro según el orden de sus vértices, o sobre un vértice, y con un estado por fase: si una restricción actúa, el factor de una carga o de un desplazamiento impuesto. Los vértices se identifican por sus coordenadas, así que una condición no depende del orden en que se dibujaron los vértices. Una condición sobre un nudo que una junta desdobla actúa sobre todas sus copias.</p>
+        <span class="src">Código: <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/ogr_fem2d/gui/dialogs/loads.py" target="_blank" rel="noopener">ogr_fem2d/gui/dialogs/loads.py</a> · <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/ogr_fem2d/gui/dialogs/field_stress.py" target="_blank" rel="noopener">ogr_fem2d/gui/dialogs/field_stress.py</a> · <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/ogr_fem2d/gui/dialogs/complements.py" target="_blank" rel="noopener">ogr_fem2d/gui/dialogs/complements.py</a> · <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/ogr_fem2d/model/conventions.py" target="_blank" rel="noopener">ogr_fem2d/model/conventions.py</a></span>
+      </div>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Páginas">
+<a class="prev" href="../../../../es/docs/fem2d/user-guide/materials.html"><span class="label">← Anterior · 2.4</span><b>Materiales</b></a>
+<a class="next" href="../../../../es/docs/fem2d/user-guide/stages.html"><span class="label">2.6 · Siguiente →</span><b>Fases</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/es/docs/fem2d/user-guide/loading-and-restraints.html" target="_blank" rel="noopener">Editar esta página ↗</a><a href="https://github.com/samuelsl27/OGR-FEM2D/issues" target="_blank" rel="noopener">Informar de un problema ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="En esta página">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">En esta página</span><ul><li class="h2"><a href="#conventions">2.5.1 Signos y unidades</a></li><li class="h2"><a href="#field-stress">2.5.2 Tensiones in situ</a></li><li class="h3"><a href="#constant-field">Constante</a></li><li class="h3"><a href="#gravity-field">Gravitatorio</a></li><li class="h3"><a href="#real-surface">Gravitatorio con la superficie real del terreno</a></li><li class="h2"><a href="#loads">2.5.3 Cargas</a></li><li class="h3"><a href="#distributed">Cargas repartidas</a></li><li class="h3"><a href="#point">Cargas puntuales</a></li><li class="h3"><a href="#delete-load">Borrar cargas</a></li><li class="h3"><a href="#factors">Factores por fase</a></li><li class="h3"><a href="#relaxation">Relajación de la excavación</a></li><li class="h3"><a href="#seismic">Carga sísmica</a></li><li class="h2"><a href="#displacements">2.5.4 El menú Displacements</a></li><li class="h3"><a href="#default-restraint">La condición por defecto del contorno externo</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Imprimir esta página</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Proyecto</div><div class="v">OpenGeoRock · software geotécnico de código abierto</div></div>
+      <div><div class="k">Institución</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Disponibles</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span> · SupraBlock <span data-v="suprablock">0.1.0</span></div></div>
+      <div><div class="k">Revisión</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio"><img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Programas de geotecnia de código abierto, desarrollados en la Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/fem2d/user-guide/loading-and-restraints.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/fem2d/user-guide/loading-and-restraints.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      </div>
+      <div>
+        <h5 class="fam-key fam-materials"><a href="../../../../es/products/materials.html">Materiales</a></h5>
+        <ul><li><a href="../../../../es/products/data.html">OGR Data</a></li></ul>
+        <h5 class="fam-key fam-limit-equilibrium mt-m"><a href="../../../../es/products/limit-equilibrium.html">Equilibrio límite</a></h5>
+        <ul><li><a href="../../../../es/products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5 class="fam-key fam-finite-elements"><a href="../../../../es/products/finite-elements.html">Elementos finitos</a></h5>
+        <ul><li><a href="../../../../es/products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="fam-key fam-blocks mt-m"><a href="../../../../es/products/blocks.html">Cuñas y bloques</a></h5>
+        <ul><li><a href="../../../../es/products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../../es/products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Recursos</h5>
+        <ul><li><a href="../../../../es/docs/index.html">Documentación</a></li><li><a href="../../../../es/download/index.html">Descargas</a></li><li><a href="../../../../es/ai/index.html">IA y MCP</a></li><li><a href="../../../../es/examples/index.html">Ejemplos</a></li><li><a href="../../../../es/verification/index.html">Verificación</a></li></ul>
+      </div>
+      <div>
+        <h5>Proyecto</h5>
+        <ul><li><a href="../../../../es/about/index.html">El proyecto</a></li><li><a href="../../../../es/about/index.html#cite">Cómo citar</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Correo</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · Los programas de OpenGeoRock son software libre (licencia AGPL-3.0 o posterior) y se distribuyen sin ninguna garantía.</span>
+      <span>Versiones preliminares · revisión del 2026-12-08</span>
+    </div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>

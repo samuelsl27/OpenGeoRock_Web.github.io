@@ -1,0 +1,426 @@
+<!doctype html>
+<html class="no-js" lang="es" data-root="../../../../">
+<head>
+<meta charset="utf-8">
+<title>Malla — documentación de OGR FEM2D</title>
+<meta name="description" content="Cómo se malla un modelo en OGR FEM2D: el diálogo Mesh Setup (mallas graduadas, uniformes y mapeadas, elementos T3, T6, Q4 y Q8, cota de calidad, ventanas de refinamiento), las divisiones de segmento, la discretización y el mallado.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/es/docs/fem2d/user-guide/mesh.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/fem2d/user-guide/mesh.html">
+<link rel="alternate" hreflang="es" href="https://opengeorock.org/es/docs/fem2d/user-guide/mesh.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/fem2d/user-guide/mesh.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="Malla — documentación de OGR FEM2D">
+<meta property="og:description" content="Cómo se malla un modelo en OGR FEM2D: el diálogo Mesh Setup (mallas graduadas, uniformes y mapeadas, elementos T3, T6, Q4 y Q8, cota de calidad, ventanas de refinamiento), las divisiones de segmento, la discretización y el mallado.">
+<meta property="og:url" content="https://opengeorock.org/es/docs/fem2d/user-guide/mesh.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../../assets/css/docs.css">
+<link rel="stylesheet" href="../../../../assets/vendor/katex/katex.min.css">
+<script src="../../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio">
+      <img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Productos <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Productos · siete programas en cuatro familias</span><a class="label" href="../../../../es/products/index.html">Todos los productos →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col fam-materials">
+              <a class="fam-label fam-key" href="../../../../es/products/materials.html"><b>Materiales</b></a>
+              <a class="mega-item" href="../../../../es/products/data.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Disponible · 0.1.3</span></b><span class="d">Propiedades resistentes de rocas y suelos</span></span></a>
+              <a class="mega-shot" href="../../../../es/products/data.html" tabindex="-1"><img src="../../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, ajustes de laboratorio</p>
+            </div>
+            <div class="mega-col fam-limit-equilibrium">
+              <a class="fam-label fam-key" href="../../../../es/products/limit-equilibrium.html"><b>Equilibrio límite</b></a>
+              <a class="mega-item" href="../../../../es/products/slip2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Disponible · 0.1.549</span></b><span class="d">Estabilidad de taludes en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planificado</span></b><span class="d">Superficies de rotura en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-finite-elements">
+              <a class="fam-label fam-key" href="../../../../es/products/finite-elements.html"><b>Elementos finitos</b></a>
+              <a class="mega-item" href="../../../../es/products/fem2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">En desarrollo · 0.0.179</span></b><span class="d">Tensión, deformación y túneles en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planificado</span></b><span class="d">Elementos finitos en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-blocks">
+              <a class="fam-label fam-key" href="../../../../es/products/blocks.html"><b>Cuñas y bloques</b></a>
+              <a class="mega-item" href="../../../../es/products/suprablock.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="34" height="34"><span><b>OGR SupraBlock <span class="st live">Disponible · 0.1.0</span></b><span class="d">Rotura plana, en cuña y por vuelco en taludes de roca</span></span></a>
+              <a class="mega-item" href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">En desarrollo</span></b><span class="d">Cuñas alrededor de excavaciones subterráneas</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Últimas versiones</span>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Slip2D/releases/latest" target="_blank" rel="noopener"><span><b>OGR Slip2D</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Data/releases/latest" target="_blank" rel="noopener"><span><b>OGR Data</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-SupraBlock/releases/latest" target="_blank" rel="noopener"><span><b>OGR SupraBlock</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../../es/download/index.html">Todas las descargas <span>→</span></a></li>
+                <li><a href="../../../../es/ai/index.html">IA y servidor MCP <span>→</span></a></li>
+                <li><a href="../../../../es/docs/index.html">Documentación por programa <span>→</span></a></li>
+                <li><a href="../../../../es/verification/index.html">Verificación <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+      <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+      <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+      <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+      <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+      <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/fem2d/user-guide/mesh.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/fem2d/user-guide/mesh.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock en GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Principal (móvil)">
+    <span class="label fam-key fam-materials">Materiales</span>
+    <a href="../../../../es/products/data.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label fam-key fam-limit-equilibrium">Equilibrio límite</span>
+    <a href="../../../../es/products/slip2d.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label fam-key fam-finite-elements">Elementos finitos</span>
+    <a href="../../../../es/products/fem2d.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.179</small></a>
+    <span class="label fam-key fam-blocks">Cuñas y bloques</span>
+    <a href="../../../../es/products/suprablock.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="28" height="28">OGR SupraBlock<small>0.1.0</small></a>
+    <a href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>En desarrollo</small></a>
+    <span class="label">Recursos</span>
+    <a href="../../../../es/products/index.html" data-nav="products">Todos los productos</a>
+    <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+    <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+    <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+    <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+    <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+    <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/fem2d/user-guide/mesh.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/fem2d/user-guide/mesh.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Buscar en la documentación  /" aria-label="Buscar en la documentación" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programas"><a href="../../../../es/docs/data/index.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../../es/docs/slip2d/index.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><a href="../../../../es/docs/fem2d/index.html" aria-current="true"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>0.0.179</small></a><a href="../../../../es/docs/suprablock/index.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>0.1.0</small></a><a href="../../../../es/docs/infrablock/index.html"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
+<nav class="doc-nav" aria-label="Documentación">
+<a class="home" href="../../../../es/docs/fem2d/index.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"> OGR FEM2D</a>
+<span class="prog-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span>
+<details open><summary>1 · Primeros pasos</summary><ul>
+<li><a href="../../../../es/docs/fem2d/getting-started/installation.html"><span class="n">1.1</span><span>Instalación</span></a></li>
+<li><a href="../../../../es/docs/fem2d/getting-started/quick-start.html"><span class="n">1.2</span><span>Inicio rápido</span></a></li>
+<li><a href="../../../../es/docs/fem2d/getting-started/interface.html"><span class="n">1.3</span><span>La interfaz</span></a></li>
+</ul></details>
+<details open><summary>2 · Guía de usuario</summary><ul>
+<li><a href="../../../../es/docs/fem2d/user-guide/files-and-project.html"><span class="n">2.1</span><span>Archivos y ajustes del proyecto</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/boundaries.html"><span class="n">2.2</span><span>Contornos</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/mesh.html" aria-current="page"><span class="n">2.3</span><span>Malla</span></a><ol class="subs"><li><a href="#menu"><span class="n">2.3.1</span><span>El menú Mesh</span></a></li><li><a href="#setup"><span class="n">2.3.2</span><span>Mesh Setup</span></a></li><li><a href="#types"><span class="n">2.3.3</span><span>Los tres tipos de malla</span></a></li><li><a href="#elements"><span class="n">2.3.4</span><span>Tipos de elemento</span></a></li><li><a href="#divisions"><span class="n">2.3.5</span><span>Divisiones de segmento</span></a></li></ol></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/materials.html"><span class="n">2.4</span><span>Materiales</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/loading-and-restraints.html"><span class="n">2.5</span><span>Cargas y restricciones</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/stages.html"><span class="n">2.6</span><span>Fases</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/groundwater.html"><span class="n">2.7</span><span>Agua subterránea</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/support.html"><span class="n">2.8</span><span>Sostenimiento</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/joints-and-interfaces.html"><span class="n">2.9</span><span>Juntas, interfaces y pilotes</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/analysis.html"><span class="n">2.10</span><span>Cálculo</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/dynamic.html"><span class="n">2.11</span><span>Análisis dinámico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/thermal.html"><span class="n">2.12</span><span>Análisis térmico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/statistics.html"><span class="n">2.13</span><span>Análisis probabilístico</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/results.html"><span class="n">2.14</span><span>Resultados</span></a></li>
+<li><a href="../../../../es/docs/fem2d/user-guide/view-edit-tools.html"><span class="n">2.15</span><span>View, Edit, Tools, Window y Help</span></a></li>
+</ul></details>
+<details open><summary>3 · Manual de teoría</summary><ul>
+<li><span class="pend"><span class="n">3.1</span><span>Formulación</span></span></li>
+<li><span class="pend"><span class="n">3.2</span><span>Elementos</span></span></li>
+<li><span class="pend"><span class="n">3.3</span><span>Solución de las ecuaciones no lineales</span></span></li>
+<li><span class="pend"><span class="n">3.4</span><span>Plasticidad y actualización de tensiones</span></span></li>
+<li><span class="pend"><span class="n">3.5</span><span>Hoek–Brown y la curva potencial</span></span></li>
+<li><span class="pend"><span class="n">3.6</span><span>Modelos constitutivos avanzados</span></span></li>
+<li><span class="pend"><span class="n">3.7</span><span>Reducción de la resistencia al corte</span></span></li>
+<li><span class="pend"><span class="n">3.8</span><span>Tensión inicial y fases constructivas</span></span></li>
+<li><span class="pend"><span class="n">3.9</span><span>Agua subterránea y tensión efectiva</span></span></li>
+<li><span class="pend"><span class="n">3.10</span><span>Consolidación y análisis no drenado</span></span></li>
+<li><span class="pend"><span class="n">3.11</span><span>Elementos estructurales: revestimientos, bulones y pilotes</span></span></li>
+<li><span class="pend"><span class="n">3.12</span><span>Juntas, interfaces y elementos infinitos</span></span></li>
+<li><span class="pend"><span class="n">3.13</span><span>Análisis dinámico</span></span></li>
+<li><span class="pend"><span class="n">3.14</span><span>Análisis térmico</span></span></li>
+<li><span class="pend"><span class="n">3.15</span><span>Análisis probabilístico</span></span></li>
+<li><span class="pend"><span class="n">3.16</span><span>Mallado</span></span></li>
+<li><span class="pend"><span class="n">3.17</span><span>El motor en Rust</span></span></li>
+</ul></details>
+<details open><summary>4 · Verificación</summary><ul>
+<li><span class="pend"><span class="n">4.1</span><span>Cómo se valida OGR FEM2D</span></span></li>
+<li><span class="pend"><span class="n">4.2</span><span>Casos elásticos</span></span></li>
+<li><span class="pend"><span class="n">4.3</span><span>Casos plásticos: cavidades y zapatas</span></span></li>
+<li><span class="pend"><span class="n">4.4</span><span>Casos de reducción de resistencia</span></span></li>
+<li><span class="pend"><span class="n">4.5</span><span>Estructuras, juntas e interfaces</span></span></li>
+<li><span class="pend"><span class="n">4.6</span><span>Casos de agua subterránea y consolidación</span></span></li>
+<li><span class="pend"><span class="n">4.7</span><span>Casos de modelos constitutivos</span></span></li>
+<li><span class="pend"><span class="n">4.8</span><span>Casos dinámicos y térmicos</span></span></li>
+</ul></details>
+<details open><summary>5 · Referencia</summary><ul>
+<li><span class="pend"><span class="n">5.1</span><span>Formatos de archivo</span></span></li>
+<li><span class="pend"><span class="n">5.2</span><span>API de Python</span></span></li>
+<li><span class="pend"><span class="n">5.3</span><span>Línea de órdenes</span></span></li>
+<li><a href="../../../../es/docs/fem2d/reference/mcp.html"><span class="n">5.4</span><span>Servidor MCP</span></a></li>
+<li><span class="pend"><span class="n">5.5</span><span>Notación, unidades y signos</span></span></li>
+<li><span class="pend"><span class="n">5.6</span><span>Bibliografía</span></span></li>
+</ul></details>
+<details open><summary>Tutoriales</summary><ul>
+<li><a class="nonum" href="../../../../es/docs/fem2d/tutorials/01-circular-tunnel.html"><span>Un túnel circular en roca elástica</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/fem2d/tutorials/02-slope-strength-reduction.html"><span>El factor de seguridad de un talud</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/fem2d/tutorials/03-confined-well.html"><span>Filtración hacia un pozo en un acuífero confinado</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contenido</button>
+<nav class="crumbs label" aria-label="Ruta de navegación"><a href="../../../../es/docs/index.html">Documentación</a><span aria-hidden="true">/</span><a href="../../../../es/docs/fem2d/index.html">OGR FEM2D</a><span aria-hidden="true">/</span><span>2 · Guía de usuario</span></nav>
+<div class="chapter label">2.3</div>
+<h1>Malla</h1>
+<div class="meta label"><span>Válido para OGR FEM2D <span data-v="fem2d">0.0.179</span></span><span class="meta-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <p class="lede">La malla se hace a partir de los contornos en dos pasos: primero se dividen los contornos en nudos y después se rellenan las regiones con elementos. Los dos pasos están en el menú Mesh, y los ajustes que los deciden, en el diálogo Mesh Setup. La malla se guarda con el modelo y se muestra junto con todos los valores que la determinaron.</p>
+
+      <h2 id="menu"><span class="secnum">2.3.1</span><span class="ht">El menú Mesh</span><a class="anchor" href="#menu" aria-label="Enlace a esta sección">#</a></h2>
+      <figure class="fig shot-fig" id="fig-menu-mesh">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-menu-mesh.webp" alt="El menú Mesh de OGR FEM2D desplegado bajo la barra de menús de la ventana principal: Mesh Setup, Segment Divisions, Discretize, Discretize and Mesh, Reset Mesh" width="461" height="338" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.3.1</span> El menú Mesh, en el orden del trabajo: los ajustes, las divisiones de segmentos concretos y luego los dos pasos del mallado. <span class="ui">Discretize</span> solo coloca los nudos en los contornos, para poder revisarlos antes de que el mallador rellene las regiones; <span class="ui">Discretize and Mesh</span> (<kbd>Ctrl</kbd>+<kbd>M</kbd>) hace las dos cosas.</figcaption>
+      </figure>
+      <figure class="tbl" id="tbl-mesh-menu">
+        <figcaption><span class="fignum">Tabla 2.3.1</span> Entradas del menú Mesh.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Entrada</th><th>Atajo</th><th>Qué hace</th><th>Operación</th></tr></thead>
+            <tbody>
+              <tr><td><span class="ui">Mesh Setup...</span></td><td><kbd>Ctrl</kbd>+<kbd>U</kbd></td><td>Los ajustes del mallador, con botones para discretizar y para mallar (<a href="#setup">más abajo</a>)</td><td><code>mesh_settings</code></td></tr>
+              <tr><td><span class="ui">Segment Divisions...</span></td><td>—</td><td>Fuerza el número de divisiones de los segmentos en los que se haga clic a continuación (<a href="#divisions">más abajo</a>)</td><td><code>boundary_edit</code>, <code>set_divisions</code></td></tr>
+              <tr><td><span class="ui">Discretize</span></td><td>—</td><td>Muestra los nudos que tendrá cada segmento, sin cambiar el modelo</td><td><code>mesh_discretize</code></td></tr>
+              <tr><td><span class="ui">Discretize and Mesh</span></td><td><kbd>Ctrl</kbd>+<kbd>M</kbd></td><td>Los dos pasos: hace la malla y la guarda con el modelo</td><td><code>mesh_generate</code></td></tr>
+              <tr><td><span class="ui">Reset Mesh</span></td><td>—</td><td>Quita la malla del modelo; solo está activa cuando hay una</td><td><code>mesh_reset</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p><span class="ui">Discretize</span> dibuja en el lienzo los nudos de los contornos e indica en la barra de estado cuántos hay y en cuántos segmentos (<em>Discretized: n nodes on m segments. Then: Mesh &gt; Discretize and Mesh</em>). <span class="ui">Discretize and Mesh</span> malla en un proceso aparte mientras la ventana sigue respondiendo, con un diálogo de progreso <strong>Meshing</strong> cuyo botón <span class="ui">Cancel</span> lo detiene y deja el modelo como estaba. Al terminar, la barra de estado da el número de nudos y de elementos, el ángulo mínimo de la malla y la cota B con la que se hizo (en una malla mapeada dice <em>mapped</em>), y el número de avisos del mallador, si los hay.</p>
+      <figure class="fig shot-fig" id="fig-mesh-slope">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-paso-t02-09-mesh-mesh-generate.webp" alt="El talud del tutorial 2 relleno con una malla uniforme de triángulos de seis nudos de 1 m aproximadamente, con los símbolos de restricción en el lado izquierdo y en la base; la barra de estado dice Mesh: 2332 nodes, 1107 elements T6" width="1400" height="840" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.3.2</span> Una malla uniforme de triángulos de seis nudos con lados de 1 m, hecha con Mesh → Discretize and Mesh (<a href="../tutorials/02-slope-strength-reduction.html">tutorial 2</a>). La barra de estado da su tamaño y su elemento.</figcaption>
+      </figure>
+      <p>La barra de estado muestra siempre el estado de la malla: <em>No mesh: Mesh &gt; Discretize and Mesh</em>, el tamaño de la malla (<em>Mesh: 2332 nodes, 1107 elements T6</em>) o <em>Mesh of another geometry: Mesh &gt; Discretize and Mesh</em>. Al pasar el ratón por encima se ve lo que determinó la malla: la cota B y el ángulo mínimo que garantiza, el ángulo mínimo de la malla, la regla de integración de los cuadriláteros y todos los avisos del mallador.</p>
+      <div class="note warn"><span class="label">Una malla de otra geometría</span><p>Una edición de la geometría o de los ajustes de malla no borra la malla: la conserva, dibujada ahora como malla de otra geometría, y <span class="ui">Analysis → Compute</span> queda desactivado con el motivo <em>The mesh is of another geometry: Mesh &gt; Discretize and Mesh</em>. Un modelo sin malla tampoco se puede calcular.</p></div>
+
+      <h2 id="setup"><span class="secnum">2.3.2</span><span class="ht">Mesh Setup</span><a class="anchor" href="#setup" aria-label="Enlace a esta sección">#</a></h2>
+      <p><span class="ui">Mesh → Mesh Setup...</span> reúne todos los ajustes del mallador. Sus cuatro botones:</p>
+      <ul>
+        <li><span class="ui">Discretize</span> aplica los ajustes y discretiza los contornos; activa <span class="ui">Mesh</span>.</li>
+        <li><span class="ui">Mesh</span> aplica los ajustes, malla y cierra el diálogo. Sigue desactivado hasta que se han discretizado los contornos, y al cambiar el tipo de malla se vuelve a desactivar.</li>
+        <li><span class="ui">Apply</span> aplica los ajustes y cierra el diálogo sin mallar.</li>
+        <li><span class="ui">Cancel</span> lo cierra sin aplicar nada.</li>
+      </ul>
+      <p>Los ajustes se aplican en una sola llamada a <code>mesh_settings</code> con lo que haya cambiado, en un paso de deshacer. Si se rechazan, el motivo aparece al pie del diálogo, que sigue abierto.</p>
+      <figure class="fig shot-fig" id="fig-mesh-setup">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-dialogo-malla.webp" alt="El diálogo Mesh Setup: Mesh type Graded, Element type 6-noded triangles, Quality bound B 1.4142 con la nota smallest angle guaranteed 20.7°, el grupo Graded con 64 nudos en las excavaciones y sin lado máximo, el grupo Uniform desactivado, una tabla vacía de ventanas de refinamiento y los botones Mesh (desactivado), Discretize, Cancel y Apply" width="840" height="993" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.3.3</span> Mesh Setup para el túnel circular del <a href="../tutorials/01-circular-tunnel.html">tutorial 1</a>: una malla graduada con 64 nudos en la excavación.</figcaption>
+      </figure>
+      <figure class="tbl" id="tbl-mesh-setup">
+        <figcaption><span class="fignum">Tabla 2.3.2</span> Campos de Mesh Setup. Las longitudes van en la unidad del proyecto y se guardan en metros.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Campo</th><th>Significado</th><th>Por defecto</th><th>Rango</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Mesh type</strong></td><td>Graded, Uniform o Mapped (<a href="#types">más abajo</a>)</td><td>Graded</td><td>—</td></tr>
+              <tr><td><strong>Element type</strong></td><td>3-noded triangles, 6-noded triangles, 4-noded quadrilaterals, 8-noded quadrilaterals. Los cuadriláteros, solo con la malla mapeada</td><td>6-noded triangles</td><td>—</td></tr>
+              <tr><td><strong>Quality bound B</strong></td><td>Cota de la razón entre el radio circunscrito de un triángulo y su lado más corto. La nota de al lado da el ángulo mínimo que garantiza, <span class="m" data-tex="\arcsin(1/2B)"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>arcsin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>1</mn><mi mathvariant="normal">/</mi><mn>2</mn><mi>B</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\arcsin(1/2B)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">arcsin</span><span class="mopen">(</span><span class="mord">1/2</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mclose">)</span></span></span></span><!--/k--></span>. La malla mapeada no la usa</td><td class="n">1.4142 (<span class="m" data-tex="\sqrt{2}"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mn>2</mn></msqrt></mrow><annotation encoding="application/x-tex">\sqrt{2}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.04em;vertical-align:-0.1328em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9072em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord">2</span></span></span><span style="top:-2.8672em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1328em;"><span></span></span></span></span></span></span></span></span><!--/k--></span>), 20.7°</td><td>de √2 a 100</td></tr>
+              <tr><td colspan="4"><em>Grupo Graded</em></td></tr>
+              <tr><td><strong>Nodes on the excavations</strong> (<strong>Nodes on the external</strong> cuando el modelo no tiene excavaciones)</td><td>El número de nudos que se reparten por los segmentos de las excavaciones, o del contorno externo</td><td>ninguno: <em>(to be given)</em></td><td>1 o más</td></tr>
+              <tr><td><strong>Longest edge (optional)</strong></td><td>Una cota de la longitud de todos los lados de la malla</td><td><em>(none)</em></td><td>&gt; 0</td></tr>
+              <tr><td colspan="4"><em>Grupo Uniform (solo el tamaño, con la malla mapeada)</em></td></tr>
+              <tr><td><strong>Element size</strong></td><td>La cota de la longitud de todos los lados, <span class="m" data-tex="h"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi></mrow><annotation encoding="application/x-tex">h</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">h</span></span></span></span><!--/k--></span></td><td><em>(to be given)</em></td><td>&gt; 0</td></tr>
+              <tr><td><strong>Number of elements (about)</strong></td><td>Un número aproximado de elementos <span class="m" data-tex="N"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span><!--/k--></span>, del que se deduce <span class="m" data-tex="h"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi></mrow><annotation encoding="application/x-tex">h</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">h</span></span></span></span><!--/k--></span>; se da uno de los dos</td><td><em>(to be given)</em></td><td>1 o más</td></tr>
+              <tr><td colspan="4"><em>Ventanas de refinamiento</em></td></tr>
+              <tr><td><strong>x min, y min, x max, y max, Size</strong></td><td>Un rectángulo dentro del cual ningún lado supera su tamaño. <span class="ui">Add Window</span> y <span class="ui">Remove Window</span>. La malla mapeada no las usa</td><td>ninguna</td><td>tamaño &gt; 0</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <div class="note warn"><span class="label">Ningún valor por defecto que cambie la malla</span><p>El número de nudos de una malla graduada y el tamaño de una uniforme no tienen valor por defecto: un campo vacío se muestra como <em>(to be given)</em>, y si falta, el mallado se rechaza. El mallador rechaza también un valor que la malla elegida ignoraría, como un número de nudos con una malla uniforme o una ventana con una mapeada.</p></div>
+
+      <h2 id="types"><span class="secnum">2.3.3</span><span class="ht">Los tres tipos de malla</span><a class="anchor" href="#types" aria-label="Enlace a esta sección">#</a></h2>
+      <h3 id="graded"><span class="ht">Graduada</span><a class="anchor" href="#graded" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Los nudos indicados se reparten por los segmentos de las excavaciones (o del contorno externo, si no hay excavaciones) en proporción a su longitud, la del arco en el caso de los arcos. Todos los demás segmentos entran solo con sus extremos (y las divisiones que necesiten sus arcos), y el refinamiento por calidad gradúa los elementos, desde los pequeños de la excavación hasta otros mayores lejos de ella. <strong>Longest edge</strong> limita el tamaño de los elementos más grandes. Es la malla habitual para un túnel.</p>
+      <figure class="fig shot-fig" id="fig-mesh-tunnel">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-tunel-modelo-malla.webp" alt="Una malla graduada de triángulos de seis nudos alrededor de un túnel circular, ampliada: elementos pequeños en la circunferencia que crecen deprisa al alejarse de ella" width="1400" height="840" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.3.4</span> La malla graduada del <a href="../tutorials/01-circular-tunnel.html">tutorial 1</a>: 929 nudos y 458 triángulos de seis nudos, con los 64 nudos indicados repartidos alrededor de la excavación.</figcaption>
+      </figure>
+
+      <h3 id="uniform"><span class="ht">Uniforme</span><a class="anchor" href="#uniform" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Ningún lado mide más de <span class="m" data-tex="h"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi></mrow><annotation encoding="application/x-tex">h</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">h</span></span></span></span><!--/k--></span>: cada segmento de longitud <span class="m" data-tex="L"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi></mrow><annotation encoding="application/x-tex">L</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span></span></span></span><!--/k--></span> recibe <span class="m" data-tex="\lceil L/h \rceil"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">⌈</mo><mi>L</mi><mi mathvariant="normal">/</mi><mi>h</mi><mo stretchy="false">⌉</mo></mrow><annotation encoding="application/x-tex">\lceil L/h \rceil</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">⌈</span><span class="mord mathnormal">L</span><span class="mord">/</span><span class="mord mathnormal">h</span><span class="mclose">⌉</span></span></span></span><!--/k--></span> divisiones, y el refinamiento mantiene los elementos por debajo de ese tamaño. Con <strong>Number of elements (about)</strong> = <span class="m" data-tex="N"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span><!--/k--></span>, el tamaño se obtiene de <span class="m" data-tex="h^2 = 4A/(\sqrt{3}\,N)"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>h</mi><mn>2</mn></msup><mo>=</mo><mn>4</mn><mi>A</mi><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><msqrt><mn>3</mn></msqrt><mtext> </mtext><mi>N</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">h^2 = 4A/(\sqrt{3}\,N)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal">h</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.1572em;vertical-align:-0.25em;"></span><span class="mord">4</span><span class="mord mathnormal">A</span><span class="mord">/</span><span class="mopen">(</span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9072em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord">3</span></span></span><span style="top:-2.8672em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1328em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mclose">)</span></span></span></span><!--/k--></span>, es decir, el área <span class="m" data-tex="A"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span><!--/k--></span> del modelo cubierta por <span class="m" data-tex="N"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span><!--/k--></span> triángulos equiláteros. Después, el refinamiento mantiene todos los lados por debajo de <span class="m" data-tex="h"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi></mrow><annotation encoding="application/x-tex">h</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">h</span></span></span></span><!--/k--></span>, así que los triángulos salen más pequeños que esos equiláteros y la malla tiene más elementos que <span class="m" data-tex="N"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span><!--/k--></span>: unas dos veces más en el talud del tutorial 2, donde 508 pedidos dan 1107 triángulos de seis nudos (<a href="../theory/meshing.html#worked-uniform">Ejemplo resuelto: cuántos elementos da un tamaño uniforme</a>). Conviene tomar <span class="m" data-tex="N"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span><!--/k--></span> como una forma de fijar el tamaño, no como un recuento. El valor de <span class="m" data-tex="h"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi></mrow><annotation encoding="application/x-tex">h</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">h</span></span></span></span><!--/k--></span> usado se guarda con la malla.</p>
+
+      <h3 id="windows"><span class="ht">Ventanas de refinamiento</span><a class="anchor" href="#windows" aria-label="Enlace a esta sección">#</a></h3>
+      <p>Una ventana limita el tamaño de los elementos que quedan dentro, tanto en una malla graduada como en una uniforme. Las ventanas se pueden anidar: la zapata corrida de la <a class="xref" href="#fig-mesh-footing">Figura 2.3.5</a> tiene tres, de 0.25, 0.5 y 1 m, alrededor de la zapata, dentro de una malla graduada limitada a 2 m. Una ventana que no es un rectángulo alineado con los ejes (dada desde la interfaz de programación) se muestra como <em>a polygon of n vertices</em> y se conserva tal cual.</p>
+      <figure class="fig shot-fig" id="fig-mesh-footing">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-zapata-modelo-malla-detalle.webp" alt="Detalle de una malla graduada de triángulos de seis nudos bajo una zapata corrida, arriba a la izquierda de un semimodelo: elementos muy pequeños bajo la zapata que crecen por escalones al alejarse de ella; las pestañas de fase de abajo van de 0.25 delta a 64 delta" width="1400" height="840" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.3.5</span> Tres ventanas de refinamiento anidadas bajo una zapata corrida (caso de validación 014): 6031 nudos, 2940 elementos. Las pestañas son las fases del asiento impuesto.</figcaption>
+      </figure>
+
+      <h3 id="mapped"><span class="ht">Mapeada</span><a class="anchor" href="#mapped" aria-label="Enlace a esta sección">#</a></h3>
+      <p>La malla mapeada rellena cada región de cuatro esquinas con una rejilla estructurada de cuadriláteros (o de triángulos, cortando cada celda por su diagonal más corta), con las funciones de mezcla de Gordon y Hall en la forma que dan <a class="cite" href="../reference/bibliography.html#zienkiewicz2000">Zienkiewicz y Taylor (2000, §9.12)</a>, que siguen exactamente un lado curvo. Es la única malla que ofrece cuadriláteros de 4 y de 8 nudos. Lo que necesita:</p>
+      <ul>
+        <li>Que cada región tenga exactamente cuatro esquinas y ningún hueco. Un punto entre dos segmentos rectos que siguen la misma dirección no es una esquina; cualquier otro punto sí lo es, y un arco siempre termina un lado. El modelo hay que dividirlo en bloques de cuatro lados con contornos de material o de fase.</li>
+        <li>Que los lados opuestos de cada región tengan el mismo número de divisiones. Un segmento toma sus divisiones forzadas (<a href="#divisions">más abajo</a>) o <span class="m" data-tex="\lceil L/h \rceil"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">⌈</mo><mi>L</mi><mi mathvariant="normal">/</mi><mi>h</mi><mo stretchy="false">⌉</mo></mrow><annotation encoding="application/x-tex">\lceil L/h \rceil</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">⌈</span><span class="mord mathnormal">L</span><span class="mord">/</span><span class="mord mathnormal">h</span><span class="mclose">⌉</span></span></span></span><!--/k--></span> con el <strong>Element size</strong>; el mallador hace después que los lados opuestos coincidan y, donde no puede, nombra la región, los lados y sus divisiones.</li>
+        <li>El tamaño de elemento solo hace falta si algún segmento no tiene divisiones forzadas. B y las ventanas no se usan: la malla mapeada no se refina.</li>
+      </ul>
+      <figure class="fig shot-fig" id="fig-mesh-mapped">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-malla-mapeada-q8.webp" alt="Un modelo cuadrado con un pequeño hueco cuadrado en el centro, dividido por sus diagonales en cuatro bloques trapeciales, cada uno mallado con una rejilla estructurada de cuadriláteros de ocho nudos, pequeños cerca del hueco y mayores hacia fuera; la barra de estado dice Mesh: 2741 nodes, 900 elements Q8" width="1400" height="840" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2.3.6</span> Una malla mapeada de cuadriláteros de ocho nudos (caso de validación 057): cuatro bloques de cuatro lados alrededor de la abertura, todos los segmentos con divisiones forzadas.</figcaption>
+      </figure>
+      <p>Las juntas solo se pueden usar con la malla mapeada si es de triángulos, y solo a lo largo de los lados de las regiones, porque la malla mapeada no tiene otras líneas (<a href="joints-and-interfaces.html">Juntas, interfaces y pilotes</a>).</p>
+
+      <h2 id="elements"><span class="secnum">2.3.4</span><span class="ht">Tipos de elemento</span><a class="anchor" href="#elements" aria-label="Enlace a esta sección">#</a></h2>
+      <figure class="tbl" id="tbl-elements">
+        <figcaption><span class="fignum">Tabla 2.3.3</span> Los cuatro elementos. La regla de integración de los cuadriláteros se muestra con la malla.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Elemento</th><th>Nombre en el diálogo</th><th>Mallas</th><th>Integración</th></tr></thead>
+            <tbody>
+              <tr><td>T3</td><td>3-noded triangles</td><td>graduada, uniforme, mapeada</td><td>un punto</td></tr>
+              <tr><td>T6</td><td>6-noded triangles</td><td>graduada, uniforme, mapeada</td><td>tres puntos en deformación plana, siete en axisimetría</td></tr>
+              <tr><td>Q4</td><td>4-noded quadrilaterals</td><td>mapeada</td><td>Gauss 2 × 2</td></tr>
+              <tr><td>Q8</td><td>8-noded quadrilaterals</td><td>mapeada</td><td>Gauss 2 × 2 reducida</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>Las funciones de forma y la integración de cada elemento están en <a href="../theory/elements.html">Elementos</a>, y el propio mallador, en <a href="../theory/meshing.html">Mallado</a>. Con T6 y Q8, los nudos intermedios de un lado que está sobre un arco se colocan sobre el arco.</p>
+      <div class="note warn" id="validated"><span class="label">Sin validar</span><p>Una ley plástica solo se acepta con los elementos y el tipo de análisis con los que se ha validado; con cualquier otro, <span class="ui">Analysis → Compute</span> rechaza el modelo e indica qué combinaciones se admiten. Mohr–Coulomb está validado con T6 en deformación plana y en axisimetría, con Q4 en deformación plana y con Q8 en ambos; Drucker–Prager y la curva potencial, solo con T6 en deformación plana; Hoek–Brown, con T6 en deformación plana y en axisimetría; Cam-Clay modificado, la ley con endurecimiento y reblandecimiento y Hardening Soil, con T6 y Q8 en ambos; la roca diaclasada, con T6 y Q8 en deformación plana. Con T3 no se acepta ninguna ley plástica. Los materiales elásticos se aceptan con todos los elementos.</p></div>
+
+      <h2 id="divisions"><span class="secnum">2.3.5</span><span class="ht">Divisiones de segmento</span><a class="anchor" href="#divisions" aria-label="Enlace a esta sección">#</a></h2>
+      <p><span class="ui">Mesh → Segment Divisions...</span> pide un número de divisiones (8 por defecto; 0 quiere decir que decide el mallador) y lo aplica a cada segmento en el que se haga clic, hasta pulsar <kbd>Esc</kbd>. Un clic en un vértice se rechaza: las divisiones pertenecen a los segmentos. Todos los tipos de malla respetan las divisiones forzadas; la malla graduada deja esos segmentos fuera al repartir sus nudos.</p>
+      <ul>
+        <li>Un arco necesita al menos <span class="m" data-tex="\lceil \theta / 10^\circ \rceil"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">⌈</mo><mi>θ</mi><mi mathvariant="normal">/</mi><msup><mn>10</mn><mo>∘</mo></msup><mo stretchy="false">⌉</mo></mrow><annotation encoding="application/x-tex">\lceil \theta / 10^\circ \rceil</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">⌈</span><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span><span class="mord">/1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6741em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span><span class="mclose">⌉</span></span></span></span><!--/k--></span> divisiones, para que ningún trozo gire más de 10°; un número menor se rechaza. Sin divisiones forzadas, un arco recibe ese número de todas formas.</li>
+        <li>Un lado con divisiones forzadas no admite un vértice nuevo, y un contorno dibujado a través de él no lo corta; antes hay que quitar las divisiones (poniendo 0).</li>
+        <li>El refinamiento de una malla graduada o uniforme conserva todos los nudos de la discretización y puede añadir más en un segmento donde la calidad lo pida; las notas de la malla dicen dónde.</li>
+      </ul>
+      <div class="impl">
+        <span class="label">En OGR FEM2D</span>
+        <p>Con los mismos datos, la malla es siempre la misma: los nudos se numeran a partir de los puntos de los contornos, luego van los nudos nuevos segmento a segmento y después el interior. Si las comprobaciones del mallador rechazan un elemento con un lado sobre un arco (un jacobiano no positivo, o un punto que cae entre un trozo de arco y su cuerda), vuelve a mallar con el doble de divisiones en esa circunferencia, hasta tres veces, antes de dar el error. El mallador nunca entrega en silencio una malla defectuosa: una malla que no puede hacer es un error con su motivo.</p>
+        <span class="src">Código: <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/ogr_fem2d/mesh/geometry.py" target="_blank" rel="noopener">ogr_fem2d/mesh/geometry.py</a> · <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/ogr_fem2d/mesh/mesher.py" target="_blank" rel="noopener">ogr_fem2d/mesh/mesher.py</a> · <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/ogr_fem2d/mesh/mapped.py" target="_blank" rel="noopener">ogr_fem2d/mesh/mapped.py</a> · <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/ogr_fem2d/gui/dialogs/mesh_setup.py" target="_blank" rel="noopener">ogr_fem2d/gui/dialogs/mesh_setup.py</a></span>
+      </div>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Páginas">
+<a class="prev" href="../../../../es/docs/fem2d/user-guide/boundaries.html"><span class="label">← Anterior · 2.2</span><b>Contornos</b></a>
+<a class="next" href="../../../../es/docs/fem2d/user-guide/materials.html"><span class="label">2.4 · Siguiente →</span><b>Materiales</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/es/docs/fem2d/user-guide/mesh.html" target="_blank" rel="noopener">Editar esta página ↗</a><a href="https://github.com/samuelsl27/OGR-FEM2D/issues" target="_blank" rel="noopener">Informar de un problema ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="En esta página">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">En esta página</span><ul><li class="h2"><a href="#menu">2.3.1 El menú Mesh</a></li><li class="h2"><a href="#setup">2.3.2 Mesh Setup</a></li><li class="h2"><a href="#types">2.3.3 Los tres tipos de malla</a></li><li class="h3"><a href="#graded">Graduada</a></li><li class="h3"><a href="#uniform">Uniforme</a></li><li class="h3"><a href="#windows">Ventanas de refinamiento</a></li><li class="h3"><a href="#mapped">Mapeada</a></li><li class="h2"><a href="#elements">2.3.4 Tipos de elemento</a></li><li class="h2"><a href="#divisions">2.3.5 Divisiones de segmento</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Imprimir esta página</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Proyecto</div><div class="v">OpenGeoRock · software geotécnico de código abierto</div></div>
+      <div><div class="k">Institución</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Disponibles</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span> · SupraBlock <span data-v="suprablock">0.1.0</span></div></div>
+      <div><div class="k">Revisión</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio"><img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Programas de geotecnia de código abierto, desarrollados en la Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/fem2d/user-guide/mesh.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/fem2d/user-guide/mesh.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      </div>
+      <div>
+        <h5 class="fam-key fam-materials"><a href="../../../../es/products/materials.html">Materiales</a></h5>
+        <ul><li><a href="../../../../es/products/data.html">OGR Data</a></li></ul>
+        <h5 class="fam-key fam-limit-equilibrium mt-m"><a href="../../../../es/products/limit-equilibrium.html">Equilibrio límite</a></h5>
+        <ul><li><a href="../../../../es/products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5 class="fam-key fam-finite-elements"><a href="../../../../es/products/finite-elements.html">Elementos finitos</a></h5>
+        <ul><li><a href="../../../../es/products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="fam-key fam-blocks mt-m"><a href="../../../../es/products/blocks.html">Cuñas y bloques</a></h5>
+        <ul><li><a href="../../../../es/products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../../es/products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Recursos</h5>
+        <ul><li><a href="../../../../es/docs/index.html">Documentación</a></li><li><a href="../../../../es/download/index.html">Descargas</a></li><li><a href="../../../../es/ai/index.html">IA y MCP</a></li><li><a href="../../../../es/examples/index.html">Ejemplos</a></li><li><a href="../../../../es/verification/index.html">Verificación</a></li></ul>
+      </div>
+      <div>
+        <h5>Proyecto</h5>
+        <ul><li><a href="../../../../es/about/index.html">El proyecto</a></li><li><a href="../../../../es/about/index.html#cite">Cómo citar</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Correo</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · Los programas de OpenGeoRock son software libre (licencia AGPL-3.0 o posterior) y se distribuyen sin ninguna garantía.</span>
+      <span>Versiones preliminares · revisión del 2026-12-08</span>
+    </div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>
