@@ -1,0 +1,446 @@
+<!doctype html>
+<html class="no-js" lang="es" data-root="../../../../">
+<head>
+<meta charset="utf-8">
+<title>Filtración hacia un pozo en un acuífero confinado — documentación de OGR FEM2D</title>
+<meta name="description" content="Tutorial: flujo estacionario hacia un pozo que bombea 0.125 m3/s de un acuífero confinado, modelado en axisimetría en OGR FEM2D y comparado con la solución de Thiem para la altura piezométrica alrededor del pozo.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/es/docs/fem2d/tutorials/03-confined-well.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/fem2d/tutorials/03-confined-well.html">
+<link rel="alternate" hreflang="es" href="https://opengeorock.org/es/docs/fem2d/tutorials/03-confined-well.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/fem2d/tutorials/03-confined-well.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="Filtración hacia un pozo en un acuífero confinado — documentación de OGR FEM2D">
+<meta property="og:description" content="Tutorial: flujo estacionario hacia un pozo que bombea 0.125 m3/s de un acuífero confinado, modelado en axisimetría en OGR FEM2D y comparado con la solución de Thiem para la altura piezométrica alrededor del pozo.">
+<meta property="og:url" content="https://opengeorock.org/es/docs/fem2d/tutorials/03-confined-well.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../../assets/css/docs.css">
+<link rel="stylesheet" href="../../../../assets/vendor/katex/katex.min.css">
+<script src="../../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio">
+      <img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Productos <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Productos · siete programas en cuatro familias</span><a class="label" href="../../../../es/products/index.html">Todos los productos →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col fam-materials">
+              <a class="fam-label fam-key" href="../../../../es/products/materials.html"><b>Materiales</b></a>
+              <a class="mega-item" href="../../../../es/products/data.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Disponible · 0.1.3</span></b><span class="d">Propiedades resistentes de rocas y suelos</span></span></a>
+              <a class="mega-shot" href="../../../../es/products/data.html" tabindex="-1"><img src="../../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, ajustes de laboratorio</p>
+            </div>
+            <div class="mega-col fam-limit-equilibrium">
+              <a class="fam-label fam-key" href="../../../../es/products/limit-equilibrium.html"><b>Equilibrio límite</b></a>
+              <a class="mega-item" href="../../../../es/products/slip2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Disponible · 0.1.549</span></b><span class="d">Estabilidad de taludes en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planificado</span></b><span class="d">Superficies de rotura en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-finite-elements">
+              <a class="fam-label fam-key" href="../../../../es/products/finite-elements.html"><b>Elementos finitos</b></a>
+              <a class="mega-item" href="../../../../es/products/fem2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">En desarrollo · 0.0.179</span></b><span class="d">Tensión, deformación y túneles en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planificado</span></b><span class="d">Elementos finitos en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-blocks">
+              <a class="fam-label fam-key" href="../../../../es/products/blocks.html"><b>Cuñas y bloques</b></a>
+              <a class="mega-item" href="../../../../es/products/suprablock.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="34" height="34"><span><b>OGR SupraBlock <span class="st live">Disponible · 0.1.0</span></b><span class="d">Rotura plana, en cuña y por vuelco en taludes de roca</span></span></a>
+              <a class="mega-item" href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">En desarrollo</span></b><span class="d">Cuñas alrededor de excavaciones subterráneas</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Últimas versiones</span>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Slip2D/releases/latest" target="_blank" rel="noopener"><span><b>OGR Slip2D</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Data/releases/latest" target="_blank" rel="noopener"><span><b>OGR Data</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-SupraBlock/releases/latest" target="_blank" rel="noopener"><span><b>OGR SupraBlock</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../../es/download/index.html">Todas las descargas <span>→</span></a></li>
+                <li><a href="../../../../es/ai/index.html">IA y servidor MCP <span>→</span></a></li>
+                <li><a href="../../../../es/docs/index.html">Documentación por programa <span>→</span></a></li>
+                <li><a href="../../../../es/verification/index.html">Verificación <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+      <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+      <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+      <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+      <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+      <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/fem2d/tutorials/03-confined-well.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/fem2d/tutorials/03-confined-well.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock en GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Principal (móvil)">
+    <span class="label fam-key fam-materials">Materiales</span>
+    <a href="../../../../es/products/data.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label fam-key fam-limit-equilibrium">Equilibrio límite</span>
+    <a href="../../../../es/products/slip2d.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label fam-key fam-finite-elements">Elementos finitos</span>
+    <a href="../../../../es/products/fem2d.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.179</small></a>
+    <span class="label fam-key fam-blocks">Cuñas y bloques</span>
+    <a href="../../../../es/products/suprablock.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="28" height="28">OGR SupraBlock<small>0.1.0</small></a>
+    <a href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>En desarrollo</small></a>
+    <span class="label">Recursos</span>
+    <a href="../../../../es/products/index.html" data-nav="products">Todos los productos</a>
+    <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+    <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+    <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+    <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+    <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+    <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/fem2d/tutorials/03-confined-well.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/fem2d/tutorials/03-confined-well.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Buscar en la documentación  /" aria-label="Buscar en la documentación" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programas"><a href="../../../../es/docs/data/index.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../../es/docs/slip2d/index.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><span class="soon" title="En preparación"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>En preparación</small></span><a href="../../../../es/docs/suprablock/index.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>0.1.0</small></a><a href="../../../../es/docs/infrablock/index.html"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
+<nav class="doc-nav" aria-label="Documentación">
+<span class="home"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"> OGR FEM2D</span>
+<span class="prog-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span>
+<details open><summary>1 · Primeros pasos</summary><ul>
+<li><span class="pend"><span class="n">1.1</span><span>Instalación</span></span></li>
+<li><span class="pend"><span class="n">1.2</span><span>Inicio rápido</span></span></li>
+<li><span class="pend"><span class="n">1.3</span><span>La interfaz</span></span></li>
+</ul></details>
+<details open><summary>2 · Guía de usuario</summary><ul>
+<li><span class="pend"><span class="n">2.1</span><span>Archivos y ajustes del proyecto</span></span></li>
+<li><span class="pend"><span class="n">2.2</span><span>Contornos</span></span></li>
+<li><span class="pend"><span class="n">2.3</span><span>Malla</span></span></li>
+<li><span class="pend"><span class="n">2.4</span><span>Materiales</span></span></li>
+<li><span class="pend"><span class="n">2.5</span><span>Cargas y restricciones</span></span></li>
+<li><span class="pend"><span class="n">2.6</span><span>Fases</span></span></li>
+<li><span class="pend"><span class="n">2.7</span><span>Agua subterránea</span></span></li>
+<li><span class="pend"><span class="n">2.8</span><span>Sostenimiento</span></span></li>
+<li><span class="pend"><span class="n">2.9</span><span>Juntas, interfaces y pilotes</span></span></li>
+<li><span class="pend"><span class="n">2.10</span><span>Cálculo</span></span></li>
+<li><span class="pend"><span class="n">2.11</span><span>Análisis dinámico</span></span></li>
+<li><span class="pend"><span class="n">2.12</span><span>Análisis térmico</span></span></li>
+<li><span class="pend"><span class="n">2.13</span><span>Análisis probabilístico</span></span></li>
+<li><span class="pend"><span class="n">2.14</span><span>Resultados</span></span></li>
+<li><span class="pend"><span class="n">2.15</span><span>View, Edit, Tools, Window y Help</span></span></li>
+</ul></details>
+<details open><summary>3 · Manual de teoría</summary><ul>
+<li><span class="pend"><span class="n">3.1</span><span>Formulación</span></span></li>
+<li><span class="pend"><span class="n">3.2</span><span>Elementos</span></span></li>
+<li><span class="pend"><span class="n">3.3</span><span>Solución de las ecuaciones no lineales</span></span></li>
+<li><span class="pend"><span class="n">3.4</span><span>Plasticidad y actualización de tensiones</span></span></li>
+<li><span class="pend"><span class="n">3.5</span><span>Hoek–Brown y la curva potencial</span></span></li>
+<li><span class="pend"><span class="n">3.6</span><span>Modelos constitutivos avanzados</span></span></li>
+<li><span class="pend"><span class="n">3.7</span><span>Reducción de la resistencia al corte</span></span></li>
+<li><span class="pend"><span class="n">3.8</span><span>Tensión inicial y fases constructivas</span></span></li>
+<li><span class="pend"><span class="n">3.9</span><span>Agua subterránea y tensión efectiva</span></span></li>
+<li><span class="pend"><span class="n">3.10</span><span>Consolidación y análisis no drenado</span></span></li>
+<li><span class="pend"><span class="n">3.11</span><span>Elementos estructurales: revestimientos, bulones y pilotes</span></span></li>
+<li><span class="pend"><span class="n">3.12</span><span>Juntas, interfaces y elementos infinitos</span></span></li>
+<li><span class="pend"><span class="n">3.13</span><span>Análisis dinámico</span></span></li>
+<li><span class="pend"><span class="n">3.14</span><span>Análisis térmico</span></span></li>
+<li><span class="pend"><span class="n">3.15</span><span>Análisis probabilístico</span></span></li>
+<li><span class="pend"><span class="n">3.16</span><span>Mallado</span></span></li>
+<li><span class="pend"><span class="n">3.17</span><span>El motor en Rust</span></span></li>
+</ul></details>
+<details open><summary>4 · Verificación</summary><ul>
+<li><span class="pend"><span class="n">4.1</span><span>Cómo se valida OGR FEM2D</span></span></li>
+<li><span class="pend"><span class="n">4.2</span><span>Casos elásticos</span></span></li>
+<li><span class="pend"><span class="n">4.3</span><span>Casos plásticos: cavidades y zapatas</span></span></li>
+<li><span class="pend"><span class="n">4.4</span><span>Casos de reducción de resistencia</span></span></li>
+<li><span class="pend"><span class="n">4.5</span><span>Estructuras, juntas e interfaces</span></span></li>
+<li><span class="pend"><span class="n">4.6</span><span>Casos de agua subterránea y consolidación</span></span></li>
+<li><span class="pend"><span class="n">4.7</span><span>Casos de modelos constitutivos</span></span></li>
+<li><span class="pend"><span class="n">4.8</span><span>Casos dinámicos y térmicos</span></span></li>
+</ul></details>
+<details open><summary>5 · Referencia</summary><ul>
+<li><span class="pend"><span class="n">5.1</span><span>Formatos de archivo</span></span></li>
+<li><span class="pend"><span class="n">5.2</span><span>API de Python</span></span></li>
+<li><span class="pend"><span class="n">5.3</span><span>Línea de órdenes</span></span></li>
+<li><a href="../../../../es/docs/fem2d/reference/mcp.html"><span class="n">5.4</span><span>Servidor MCP</span></a></li>
+<li><span class="pend"><span class="n">5.5</span><span>Notación, unidades y signos</span></span></li>
+<li><span class="pend"><span class="n">5.6</span><span>Bibliografía</span></span></li>
+</ul></details>
+<details open><summary>Tutoriales</summary><ul>
+<li><a class="nonum" href="../../../../es/docs/fem2d/tutorials/01-circular-tunnel.html"><span>Un túnel circular en roca elástica</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/fem2d/tutorials/02-slope-strength-reduction.html"><span>El factor de seguridad de un talud</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/fem2d/tutorials/03-confined-well.html" aria-current="page"><span>Filtración hacia un pozo en un acuífero confinado</span></a><ol class="subs"><li><a href="#problem"><span class="n">1</span><span>El problema</span></a></li><li><a href="#model"><span class="n">2</span><span>Cómo se pasa del problema al modelo</span></a></li><li><a href="#data"><span class="n">3</span><span>Los datos</span></a></li><li><a href="#steps"><span class="n">4</span><span>Paso a paso</span></a></li><li><a href="#results"><span class="n">5</span><span>El resultado frente a la solución de Thiem</span></a></li><li><a href="#download"><span class="n">6</span><span>El modelo</span></a></li><li><a href="#further"><span class="n">7</span><span>Para seguir</span></a></li></ol></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contenido</button>
+<nav class="crumbs label" aria-label="Ruta de navegación"><a href="../../../../es/docs/index.html">Documentación</a><span aria-hidden="true">/</span><span>OGR FEM2D</span><span aria-hidden="true">/</span><span>Tutoriales</span></nav>
+<div class="chapter label">Tutoriales</div>
+<h1>Filtración hacia un pozo en un acuífero confinado</h1>
+<div class="meta label"><span>Válido para OGR FEM2D <span data-v="fem2d">0.0.179</span></span><span class="meta-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <p class="lede">Un pozo bombea agua de un acuífero confinado. En este tutorial se modela el acuífero en axisimetría, se calcula el flujo estacionario por elementos finitos y se compara la altura piezométrica alrededor del pozo con la solución de Thiem. En la pared del pozo, el programa da 4.895 m y la solución, 4.887 m; desde la pared hasta el contorno exterior, los dos coinciden con diferencias de menos del 0.2 %. Se tarda unos quince minutos, y el modelo terminado se puede <a href="#download">descargar</a>.</p>
+
+      <h2 id="problem"><span class="secnum">1</span><span class="ht">El problema</span><a class="anchor" href="#problem" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Un pozo de radio <span class="m" data-tex="r_w = 0.15"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>w</mi></msub><mo>=</mo><mn>0.15</mn></mrow><annotation encoding="application/x-tex">r_w = 0.15</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0269em;">w</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.15</span></span></span></span><!--/k--></span> m atraviesa por completo un acuífero confinado de espesor <span class="m" data-tex="b = 5"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">b = 5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">5</span></span></span></span><!--/k--></span> m y permeabilidad <span class="m" data-tex="k = 0.002"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>0.002</mn></mrow><annotation encoding="application/x-tex">k = 0.002</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.002</span></span></span></span><!--/k--></span> m/s, y bombea <span class="m" data-tex="Q = 0.125"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>=</mo><mn>0.125</mn></mrow><annotation encoding="application/x-tex">Q = 0.125</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.125</span></span></span></span><!--/k--></span> m³/s. A una distancia <span class="m" data-tex="r_e = 40"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>e</mi></msub><mo>=</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">r_e = 40</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">e</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">40</span></span></span></span><!--/k--></span> m, la altura piezométrica se mantiene en <span class="m" data-tex="H = 16"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">H = 16</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">16</span></span></span></span><!--/k--></span> m. El flujo es horizontal y radial, y se busca la altura piezométrica <span class="m" data-tex="h(r)"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">h(r)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">h</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mclose">)</span></span></span></span><!--/k--></span> entre el pozo y esa distancia.</p>
+      <p>La ley de Darcy y la continuidad a través de un cilindro de radio <span class="m" data-tex="r"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span><!--/k--></span>, <span class="m" data-tex="Q = 2\pi r\, b\, k\, \mathrm{d}h/\mathrm{d}r"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>=</mo><mn>2</mn><mi>π</mi><mi>r</mi><mtext> </mtext><mi>b</mi><mtext> </mtext><mi>k</mi><mtext> </mtext><mi mathvariant="normal">d</mi><mi>h</mi><mi mathvariant="normal">/</mi><mi mathvariant="normal">d</mi><mi>r</mi></mrow><annotation encoding="application/x-tex">Q = 2\pi r\, b\, k\, \mathrm{d}h/\mathrm{d}r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathrm">d</span><span class="mord mathnormal">h</span><span class="mord">/</span><span class="mord mathrm">d</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span><!--/k--></span>, se integran en la solución de Thiem (Thiem 1906, en la forma que dan Davis y DeWiest 1966):</p>
+      <div class="eq" id="eq-t3-thiem" data-tex="h(r) = H - \dfrac{Q}{2\pi k b}\,\ln\dfrac{r_e}{r}" data-n="1"><!--k--><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>h</mi><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo><mo>=</mo><mi>H</mi><mo>−</mo><mstyle scriptlevel="0" displaystyle="true"><mfrac><mi>Q</mi><mrow><mn>2</mn><mi>π</mi><mi>k</mi><mi>b</mi></mrow></mfrac></mstyle><mtext> </mtext><mi>ln</mi><mo>⁡</mo><mstyle scriptlevel="0" displaystyle="true"><mfrac><msub><mi>r</mi><mi>e</mi></msub><mi>r</mi></mfrac></mstyle></mrow><annotation encoding="application/x-tex">h(r) = H - \dfrac{Q}{2\pi k b}\,\ln\dfrac{r_e}{r}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">h</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0463em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mord mathnormal">b</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">Q</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">ln</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.1076em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">e</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span><!--/k--></div>
+      <p>con <span class="m" data-tex="Q/(2\pi k b) = 1.98944"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>2</mn><mi>π</mi><mi>k</mi><mi>b</mi><mo stretchy="false">)</mo><mo>=</mo><mn>1.98944</mn></mrow><annotation encoding="application/x-tex">Q/(2\pi k b) = 1.98944</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">Q</span><span class="mord">/</span><span class="mopen">(</span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mord mathnormal">b</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1.98944</span></span></span></span><!--/k--></span> m para este acuífero. Da 4.887 m en la pared del pozo, 8.661 m a 1 m y 13.242 m a 10 m, que son las tres comprobaciones del tutorial.</p>
+
+      <h2 id="model"><span class="secnum">2</span><span class="ht">Cómo se pasa del problema al modelo</span><a class="anchor" href="#model" aria-label="Enlace a esta sección">#</a></h2>
+      <p>El flujo es el mismo en cualquier plano vertical que contenga el eje del pozo, así que el modelo es axisimétrico: <span class="m" data-tex="x"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span><!--/k--></span> es el radio, el eje es <span class="m" data-tex="x = 0"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x = 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span><!--/k--></span>, y la sección que se dibuja es un rectángulo de 5 m de alto que va de la pared del pozo a <span class="m" data-tex="r_e"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>e</mi></msub></mrow><annotation encoding="application/x-tex">r_e</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">e</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span>. El problema queda definido con dos condiciones de flujo:</p>
+      <ul>
+        <li>En la pared del pozo, el agua sale con un caudal unitario repartido sobre el área de la pared: <span class="m" data-tex="q = -Q/(2\pi r_w b) = -0.026526"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mo>−</mo><mi>Q</mi><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>2</mn><mi>π</mi><msub><mi>r</mi><mi>w</mi></msub><mi>b</mi><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mn>0.026526</mn></mrow><annotation encoding="application/x-tex">q = -Q/(2\pi r_w b) = -0.026526</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">−</span><span class="mord mathnormal">Q</span><span class="mord">/</span><span class="mopen">(</span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0269em;">w</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathnormal">b</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">0.026526</span></span></span></span><!--/k--></span> m/s, negativo porque el programa cuenta la infiltración como positiva hacia el terreno.</li>
+        <li>En <span class="m" data-tex="r = 40"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">r = 40</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">40</span></span></span></span><!--/k--></span> m, una altura piezométrica total de 16 m.</li>
+      </ul>
+      <p>El techo y el muro del acuífero no llevan condición, y un contorno sin condición de flujo es impermeable. El programa calcula primero el flujo y después las tensiones con las presiones intersticiales que resultan, de modo que el acuífero también necesita propiedades elásticas y un peso específico; no cambian el flujo.</p>
+
+      <h2 id="data"><span class="secnum">3</span><span class="ht">Los datos</span><a class="anchor" href="#data" aria-label="Enlace a esta sección">#</a></h2>
+      <figure class="tbl" id="tbl-t3-data">
+        <figcaption><span class="fignum">Tabla 1</span> El modelo.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Elemento</th><th>Valor</th></tr></thead>
+            <tbody>
+              <tr><td>Análisis</td><td>axisimétrico, m y kPa</td></tr>
+              <tr><td>Contorno externo</td><td>(0.15, 0) · (40, 0) · (40, 5) · (0.15, 5) m</td></tr>
+              <tr><td>Acuífero</td><td>elástico, E = 10 000 kPa, ν = 0.3, γ = 20 kN/m³, carga inicial de los elementos <em>Body force only</em></td></tr>
+              <tr><td>Permeabilidad</td><td>Ks = 0.002 m/s, isótropa (K2/K1 = 1)</td></tr>
+              <tr><td>Presión intersticial del acuífero</td><td>la del flujo por elementos finitos</td></tr>
+              <tr><td>Pared del pozo, r = 0.15 m</td><td>infiltración −0.026526 m/s, sin superficie de rezume</td></tr>
+              <tr><td>Contorno exterior, r = 40 m</td><td>altura total 16 m</td></tr>
+              <tr><td>Techo y muro</td><td>sin condición (impermeables)</td></tr>
+              <tr><td>Malla</td><td>graduada, triángulos de seis nudos, 50 nudos en el contorno externo, lado máximo de 2 m y una ventana de refinamiento con elementos de 0.1 m desde el pozo hasta r = 2 m</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <h2 id="steps"><span class="secnum">4</span><span class="ht">Paso a paso</span><a class="anchor" href="#steps" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Los puntos se escriben en el campo <span class="ui">Enter X,Y</span>, en el extremo derecho de la barra de estado, y cada uno se confirma con <kbd>Enter</kbd>. Los números de cada captura corresponden a las notas que tiene al lado.</p>
+      <ol class="guided">
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">01<small>File → New · Analysis → Project Settings… · Ctrl+J</small></span>
+            <h3 id="an-axisymmetric-model"><span class="ht">Un modelo axisimétrico</span><a class="anchor" href="#an-axisymmetric-model" aria-label="Enlace a esta sección">#</a></h3>
+            <p>Elige <span class="ui">File → New</span> y luego <span class="ui">Analysis → Project Settings…</span>, selecciona <em>Axisymmetric</em> y pulsa <span class="ui">Apply</span>. Esta elección cambia lo que significa cada coordenada, por eso se hace antes de dibujar nada.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span><em>Axisymmetric</em>, seleccionado: un sólido de revolución. <span class="m" data-tex="x"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span><!--/k--></span> es el radio, el eje es <span class="m" data-tex="x = 0"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x = 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span><!--/k--></span> y el modelo queda en <span class="m" data-tex="x \ge 0"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x \ge 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span><!--/k--></span>. La sección dibujada representa todo el anillo alrededor del pozo, de modo que el flujo hacia el pozo es el flujo a través de un cilindro, como en la solución de Thiem.</span></li>
+              <li><b>2</b><span>Las unidades: metros, kPa, segundos y m/s para la permeabilidad.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/fem2d/fem2d-paso-t03-01-analysis-project-settings-dialogo.webp" alt="El diálogo Project Settings con Axisymmetric seleccionado y las unidades: métricas con tensiones en kPa, tiempo en segundos y permeabilidad en m/s" width="900" height="687" loading="lazy"><span class="pin" style="--x:24%;--y:28%">1</span><span class="pin" style="--x:66%;--y:51.4%">2</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">02<small>Boundaries → Add External · Properties</small></span>
+            <h3 id="draw-the-aquifer-and-give-it-its-material"><span class="ht">Dibuja el acuífero y asígnale su material</span><a class="anchor" href="#draw-the-aquifer-and-give-it-its-material" aria-label="Enlace a esta sección">#</a></h3>
+            <p>Con <span class="ui">Boundaries → Add External</span> (<kbd>Ctrl</kbd>+<kbd>1</kbd>) escribe <code>0.15,0</code> · <code>40,0</code> · <code>40,5</code> · <code>0.15,5</code> y pulsa <kbd>Enter</kbd> sobre el lienzo. En <span class="ui">Properties → Define Materials…</span> llama <code>Aquifer</code> al material y dale los valores elásticos de la <a class="xref" href="#tbl-t3-data">Tabla 1</a>. Asígnalo a la región con <span class="ui">Properties → Assign Properties…</span> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd>).</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>El acuífero, de 39.85 m de ancho y 5 m de espesor, con el color de su material. Su lado izquierdo es la pared del pozo, en <span class="m" data-tex="r = 0.15"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.15</mn></mrow><annotation encoding="application/x-tex">r = 0.15</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.15</span></span></span></span><!--/k--></span> m: el pozo en sí no se modela, solo el terreno que lo rodea.</span></li>
+              <li><b>2</b><span>El eje de simetría, <span class="m" data-tex="x = 0"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x = 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span><!--/k--></span>, en discontinua. A su izquierda no se puede dibujar nada.</span></li>
+              <li><b>3</b><span>La restricción por defecto del contorno externo, marcada en el centro de cada lado. El flujo no la usa; las tensiones que se calculan después del flujo, sí.</span></li>
+              <li><b>4</b><span>La barra de estado: <em>Axisymmetric · m · kPa</em>, y todavía sin malla.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/fem2d/fem2d-paso-t03-02-properties-assign.webp" alt="La ventana principal con el acuífero axisimétrico dibujado como un rectángulo largo y estrecho de r = 0.15 m a 40 m y 5 m de espesor, coloreado según su material, y el eje en discontinua en x = 0" width="1400" height="840" loading="lazy"><span class="pin" style="--x:40%;--y:50%">1</span><span class="pin" style="--x:6.8%;--y:35%">2</span><span class="pin" style="--x:43.1%;--y:42.3%">3</span><span class="pin" style="--x:33%;--y:98.4%">4</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">03<small>Groundwater → Hydraulic Property (Flow)… · Hydraulic Properties…</small></span>
+            <h3 id="make-the-aquifer-permeable"><span class="ht">Haz permeable el acuífero</span><a class="anchor" href="#make-the-aquifer-permeable" aria-label="Enlace a esta sección">#</a></h3>
+            <p>En <span class="ui">Groundwater → Hydraulic Property (Flow)…</span> elige <code>Aquifer</code> y pon <em>Ks</em> en 0.002 m/s, dejando <em>K2/K1</em> en 1. Después, en <span class="ui">Groundwater → Hydraulic Properties…</span>, pon la <em>Pore pressure</em> de <code>Aquifer</code> en <em>Finite-element flow</em>. El material solo toma las presiones intersticiales del flujo con este segundo ajuste.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>El material cuya permeabilidad se define. Cada material que interviene en el flujo necesita la suya, y Ks no tiene valor por defecto.</span></li>
+              <li><b>2</b><span><em>Ks</em>, la permeabilidad saturada, en la unidad del proyecto (aquí, m/s).</span></li>
+              <li><b>3</b><span><em>K2/K1</em> y su ángulo: 1 y 0°, un acuífero isótropo.</span></li>
+              <li><b>4</b><span>La función de permeabilidad. <em>Constant</em> es la adecuada para un acuífero confinado, que se mantiene saturado.</span></li>
+              <li><b>5</b><span>La retención y <em>mv</em> se dejan vacías: un flujo estacionario no las necesita, solo uno transitorio.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/fem2d/fem2d-paso-t03-03-groundwater-hydraulic-property-dialogo.webp" alt="El diálogo Hydraulic Property (Flow) para el material Aquifer: Ks = 0.002 m/s, K2/K1 = 1, ángulo 0, función de permeabilidad constante, mínimo de kr 1e-06, y los campos de retención y mv vacíos" width="818" height="819" loading="lazy"><span class="pin" style="--x:66%;--y:11.5%">1</span><span class="pin" style="--x:66%;--y:17.3%">2</span><span class="pin" style="--x:66%;--y:23.4%">3</span><span class="pin" style="--x:66%;--y:36.3%">4</span><span class="pin" style="--x:66%;--y:66%">5</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">04<small>Groundwater → Add Flow Condition… · Mesh</small></span>
+            <h3 id="pump-the-well-and-mesh"><span class="ht">Bombea el pozo y malla</span><a class="anchor" href="#pump-the-well-and-mesh" aria-label="Enlace a esta sección">#</a></h3>
+            <p>Abre <span class="ui">Groundwater → Add Flow Condition…</span>, elige el tipo <em>Infiltration on a segment</em>, escribe <code>-0.026526</code>, deja sin marcar <em>Seepage face</em>, pulsa <span class="ui">Place</span> y haz clic en la pared del pozo. Ábrelo otra vez, elige <em>Total head</em>, escribe <code>16</code> y haz clic en el contorno exterior. <kbd>Esc</kbd> termina la colocación. Después define la malla de la <a class="xref" href="#tbl-t3-data">Tabla 1</a> en <span class="ui">Mesh → Mesh Setup…</span>, añadiendo la ventana con <span class="ui">Add Window</span> (x de 0.15 a 2, y de 0 a 5, tamaño 0.1), y malla con <span class="ui">Mesh → Discretize and Mesh</span> (<kbd>Ctrl</kbd>+<kbd>M</kbd>).</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>La infiltración en la pared del pozo, rotulada con su valor.</span></li>
+              <li><b>2</b><span>La altura total de 16 m en el contorno exterior.</span></li>
+              <li><b>3</b><span>La ventana de refinamiento: elementos de 0.1 m cerca del pozo, donde la altura piezométrica tiene más curvatura.</span></li>
+              <li><b>4</b><span>El techo y el muro, impermeables.</span></li>
+              <li><b>5</b><span>El eje de simetría, <span class="m" data-tex="x = 0"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x = 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span><!--/k--></span>, en discontinua.</span></li>
+              <li><b>6</b><span>La barra de estado dice ahora <em>Axisymmetric</em>.</span></li>
+              <li><b>7</b><span>10 570 nudos y 5 181 triángulos de seis nudos.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/fem2d/fem2d-pozo-modelo.webp" alt="El acuífero axisimétrico mallado, con la infiltración en la pared del pozo, la altura total de 16 m en el contorno exterior y una malla fina cerca del pozo" width="1400" height="840" loading="lazy"><span class="pin" style="--x:8.5%;--y:46%">1</span><span class="pin" style="--x:80%;--y:47%">2</span><span class="pin" style="--x:9%;--y:55.5%">3</span><span class="pin" style="--x:30%;--y:42.4%">4</span><span class="pin" style="--x:6.8%;--y:65%">5</span><span class="pin" style="--x:34%;--y:98.4%">6</span><span class="pin" style="--x:48.5%;--y:98.4%">7</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">05<small>File → Save · Analysis → Compute · F9 · Interpret · F10</small></span>
+            <h3 id="compute-and-look-at-the-head"><span class="ht">Calcula y mira la altura piezométrica</span><a class="anchor" href="#compute-and-look-at-the-head" aria-label="Enlace a esta sección">#</a></h3>
+            <p>Guarda el modelo (<kbd>Ctrl</kbd>+<kbd>S</kbd>) y calcúlalo (<kbd>F9</kbd>): el programa resuelve el flujo y luego las tensiones. En la ventana Interpret (<kbd>F10</kbd>) elige <em>Total head</em>; <span class="ui">Flow → Flow Lines and Free Surface</span> dibuja las líneas de flujo.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span><em>Quantity</em>: <em>Total head</em>, en metros.</span></li>
+              <li><b>2</b><span>La altura cae bruscamente en el último metro antes del pozo.</span></li>
+              <li><b>3</b><span>Las líneas de flujo, horizontales: el flujo es radial, como suponía Thiem.</span></li>
+              <li><b>4</b><span>El rango, de 4.88 m en el pozo a 16.00 m en el contorno exterior.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/fem2d/fem2d-pozo-altura-total-flujo.webp" alt="Isolíneas de altura total en el acuífero, de 4.88 m en el pozo a 16 m en el contorno exterior, con líneas de flujo horizontales" width="1400" height="840" loading="lazy"><span class="pin" style="--x:14%;--y:4.8%">1</span><span class="pin" style="--x:7%;--y:50%">2</span><span class="pin" style="--x:45%;--y:50%">3</span><span class="pin" style="--x:79%;--y:21.5%">4</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">06<small>Query → Line…</small></span>
+            <h3 id="read-the-head-at-mid-height"><span class="ht">Lee la altura a media altura del acuífero</span><a class="anchor" href="#read-the-head-at-mid-height" aria-label="Enlace a esta sección">#</a></h3>
+            <p>Elige <em>Pore pressure</em> y luego <span class="ui">Query → Line…</span>, y haz clic en dos puntos a media altura, <span class="m" data-tex="y = 2.5"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>2.5</mn></mrow><annotation encoding="application/x-tex">y = 2.5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">2.5</span></span></span></span><!--/k--></span> m, uno cerca del pozo y otro cerca del contorno exterior. La altura piezométrica en cada punto es la altura de presión más la cota, <span class="m" data-tex="h = u/\gamma_w + y"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mi>u</mi><mi mathvariant="normal">/</mi><msub><mi>γ</mi><mi>w</mi></msub><mo>+</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">h = u/\gamma_w + y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">h</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">u</span><span class="mord">/</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0556em;">γ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0556em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0269em;">w</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span></span></span></span><!--/k--></span>, con <span class="m" data-tex="\gamma_w = 9.81"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>γ</mi><mi>w</mi></msub><mo>=</mo><mn>9.81</mn></mrow><annotation encoding="application/x-tex">\gamma_w = 9.81</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0556em;">γ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0556em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0269em;">w</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">9.81</span></span></span></span><!--/k--></span> kN/m³.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>Lo que se ha pedido: la magnitud y cómo se recuperó, los dos vértices de la línea y los 50 puntos a lo largo de ella.</span></li>
+              <li><b>2</b><span>La presión intersticial en la pared del pozo, 23.50 kPa. Con <span class="m" data-tex="y = 2.5"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>2.5</mn></mrow><annotation encoding="application/x-tex">y = 2.5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">2.5</span></span></span></span><!--/k--></span> m, la altura piezométrica ahí es <span class="m" data-tex="23.50/9.81 + 2.5 = 4.895"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>23.50</mn><mi mathvariant="normal">/</mi><mn>9.81</mn><mo>+</mo><mn>2.5</mn><mo>=</mo><mn>4.895</mn></mrow><annotation encoding="application/x-tex">23.50/9.81 + 2.5 = 4.895</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">23.50/9.81</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">2.5</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">4.895</span></span></span></span><!--/k--></span> m.</span></li>
+              <li><b>3</b><span>La presión crece deprisa en los primeros metros desde el pozo y después despacio, como indica el logaritmo de la solución de Thiem.</span></li>
+              <li><b>4</b><span><span class="ui">Chart...</span> dibuja la columna frente a la distancia (<a class="xref" href="#fig-t3-line-chart">Figura 1</a>); <span class="ui">Export Table...</span> la escribe en un archivo CSV.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/fem2d/fem2d-paso-t03-06-query-line-tabla.webp" alt="La tabla de una consulta en línea de la presión intersticial en y = 2.5 m, de r = 0.15 m a 40 m: punto, distancia, x, y, presión intersticial, material y origen, empezando con 23.50 kPa en la pared del pozo" width="1000" height="680" loading="lazy"><span class="pin" style="--x:14%;--y:7.5%">1</span><span class="pin" style="--x:66%;--y:21.7%">2</span><span class="pin" style="--x:66%;--y:44%">3</span><span class="pin" style="--x:63.1%;--y:96.4%">4</span></div></figure>
+        </li>
+      </ol>
+
+      <h2 id="results"><span class="secnum">5</span><span class="ht">El resultado frente a la solución de Thiem</span><a class="anchor" href="#results" aria-label="Enlace a esta sección">#</a></h2>
+      <figure class="tbl" id="tbl-t3-heads">
+        <figcaption><span class="fignum">Tabla 2</span> Altura piezométrica total a media altura del acuífero, <span class="m" data-tex="y = 2.5"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>2.5</mn></mrow><annotation encoding="application/x-tex">y = 2.5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">2.5</span></span></span></span><!--/k--></span> m, calculada con OGR FEM2D 0.0.179 (motor de Rust) a partir del modelo del tutorial como <span class="m" data-tex="u/\gamma_w + y"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mi mathvariant="normal">/</mi><msub><mi>γ</mi><mi>w</mi></msub><mo>+</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">u/\gamma_w + y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">u</span><span class="mord">/</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0556em;">γ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0556em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0269em;">w</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span></span></span></span><!--/k--></span>, frente a la <a class="xref" href="#eq-t3-thiem">Ec. (1)</a>. Las filas primera, cuarta y séptima son las comprobaciones del tutorial.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th class="n">r (m)</th><th class="n">Presión intersticial (kPa)</th><th class="n">h, OGR FEM2D (m)</th><th class="n">h, Thiem (m)</th><th class="n">Diferencia (m)</th><th class="n">Diferencia</th></tr></thead>
+            <tbody>
+              <tr><td class="n">0.15</td><td class="n">23.50</td><td class="n">4.895</td><td class="n">4.887</td><td class="n">+0.008</td><td class="n">+0.16 %</td></tr>
+              <tr><td class="n">0.3</td><td class="n">36.98</td><td class="n">6.269</td><td class="n">6.266</td><td class="n">+0.003</td><td class="n">+0.05 %</td></tr>
+              <tr><td class="n">0.5</td><td class="n">46.94</td><td class="n">7.285</td><td class="n">7.282</td><td class="n">+0.003</td><td class="n">+0.04 %</td></tr>
+              <tr><td class="n">1</td><td class="n">60.47</td><td class="n">8.664</td><td class="n">8.661</td><td class="n">+0.003</td><td class="n">+0.04 %</td></tr>
+              <tr><td class="n">2</td><td class="n">74.00</td><td class="n">10.044</td><td class="n">10.040</td><td class="n">+0.003</td><td class="n">+0.03 %</td></tr>
+              <tr><td class="n">5</td><td class="n">91.85</td><td class="n">11.863</td><td class="n">11.863</td><td class="n">0.000</td><td class="n">0.00 %</td></tr>
+              <tr><td class="n">10</td><td class="n">105.38</td><td class="n">13.242</td><td class="n">13.242</td><td class="n">0.000</td><td class="n">0.00 %</td></tr>
+              <tr><td class="n">20</td><td class="n">118.91</td><td class="n">14.621</td><td class="n">14.621</td><td class="n">0.000</td><td class="n">0.00 %</td></tr>
+              <tr><td class="n">30</td><td class="n">126.82</td><td class="n">15.428</td><td class="n">15.428</td><td class="n">0.000</td><td class="n">0.00 %</td></tr>
+              <tr><td class="n">40</td><td class="n">132.43</td><td class="n">16.000</td><td class="n">16.000</td><td class="n">0.000</td><td class="n">0.00 %</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>El tutorial acepta un 2 % de la altura piezométrica en cada uno de sus tres puntos, una tolerancia que quedó escrita en el plan de la especificación antes de ejecutar el programa con este modelo. La mayor diferencia está en la propia pared, 8 mm, donde la altura varía más deprisa con el radio; a partir de 5 m, el programa y la solución coinciden al milímetro.</p>
+      <figure class="fig shot-fig" id="fig-t3-line-chart">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-paso-t03-06-query-line-grafico.webp" alt="Gráfico de la presión intersticial a media altura frente a la distancia a la pared del pozo: sube con fuerza en los primeros metros y luego despacio hasta unos 132 kPa a 40 m" width="1000" height="640" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 1</span> El gráfico de la consulta en línea del paso 06: la presión intersticial en <span class="m" data-tex="y = 2.5"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>2.5</mn></mrow><annotation encoding="application/x-tex">y = 2.5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">2.5</span></span></span></span><!--/k--></span> m frente a la distancia a la pared del pozo. La altura de Thiem crece con <span class="m" data-tex="\ln r"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ln</mi><mo>⁡</mo><mi>r</mi></mrow><annotation encoding="application/x-tex">\ln r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mop">ln</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span><!--/k--></span>, así que casi todo el descenso se produce en los primeros metros; el programa puede seguir esa curva gracias a una malla fina cerca del pozo, como la que da la ventana de refinamiento del paso 04. A 39.85 m, la presión es de 132.43 kPa, una altura de 16.00 m, que es el valor impuesto en el contorno exterior. Calculado con OGR FEM2D 0.0.179.</figcaption>
+      </figure>
+      <div class="impl">
+        <span class="label">En OGR FEM2D</span>
+        <p>En un modelo axisimétrico, los flujos y caudales del análisis de flujo son los de todo el anillo, y un contorno sin condición de flujo es impermeable. El flujo se resuelve con un bucle de Picard (200 pasadas como máximo, relajación 0.5) hasta que las alturas cambian menos de 0.0001 m; con una permeabilidad constante y sin superficie de rezume, como aquí, el problema es lineal. Estos valores por defecto aparecen, con los demás, en el panel <em>What decided it</em> de la ventana Interpret.</p>
+        <span class="src">Código: <a href="https://github.com/samuelsl27/OGR-FEM2D/blob/5a0ac34/ogr_fem2d/gui/dialogs/flow.py" target="_blank" rel="noopener">ogr_fem2d/gui/dialogs/flow.py</a></span>
+      </div>
+
+      <h2 id="download"><span class="secnum">6</span><span class="ht">El modelo</span><a class="anchor" href="#download" aria-label="Enlace a esta sección">#</a></h2>
+      <p><a href="../../../../assets/models/fem2d/tutorial-03-confined-well.ogrfem2d" download>tutorial-03-confined-well.ogrfem2d</a> es el modelo de estos pasos, mallado y sin calcular: ábrelo y pulsa <kbd>F9</kbd>. El programa trae el mismo archivo en <span class="ui">Help → Tutorials</span>, donde <span class="ui">Open a copy of the model</span> lo copia en la carpeta que elijas y abre la copia.</p>
+
+      <h2 id="further"><span class="secnum">7</span><span class="ht">Para seguir</span><a class="anchor" href="#further" aria-label="Enlace a esta sección">#</a></h2>
+      <div class="cards-doc">
+        <a href="../theory/groundwater.html"><b>Agua subterránea y tensión efectiva</b><span>Las ecuaciones de filtración que resuelve el programa, estacionaria y transitoria.</span></a>
+        <a href="../user-guide/groundwater.html"><b>Agua subterránea en la guía de usuario</b><span>Niveles freáticos, propiedades hidráulicas, condiciones de flujo y sus ajustes.</span></a>
+        <a href="../user-guide/results.html"><b>Resultados</b><span>Isolíneas, líneas de flujo y consultas.</span></a>
+        <a href="01-circular-tunnel.html"><b>Tutorial 1</b><span>Un túnel circular en roca elástica.</span></a>
+      </div>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Páginas">
+<a class="prev" href="../../../../es/docs/fem2d/tutorials/02-slope-strength-reduction.html"><span class="label">← Anterior</span><b>El factor de seguridad de un talud</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/es/docs/fem2d/tutorials/03-confined-well.html" target="_blank" rel="noopener">Editar esta página ↗</a><a href="https://github.com/samuelsl27/OGR-FEM2D/issues" target="_blank" rel="noopener">Informar de un problema ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="En esta página">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">En esta página</span><ul><li class="h2"><a href="#problem">1 El problema</a></li><li class="h2"><a href="#model">2 Cómo se pasa del problema al modelo</a></li><li class="h2"><a href="#data">3 Los datos</a></li><li class="h2"><a href="#steps">4 Paso a paso</a></li><li class="h3"><a href="#an-axisymmetric-model">Un modelo axisimétrico</a></li><li class="h3"><a href="#draw-the-aquifer-and-give-it-its-material">Dibuja el acuífero y asígnale su material</a></li><li class="h3"><a href="#make-the-aquifer-permeable">Haz permeable el acuífero</a></li><li class="h3"><a href="#pump-the-well-and-mesh">Bombea el pozo y malla</a></li><li class="h3"><a href="#compute-and-look-at-the-head">Calcula y mira la altura piezométrica</a></li><li class="h3"><a href="#read-the-head-at-mid-height">Lee la altura a media altura del acuífero</a></li><li class="h2"><a href="#results">5 El resultado frente a la solución de Thiem</a></li><li class="h2"><a href="#download">6 El modelo</a></li><li class="h2"><a href="#further">7 Para seguir</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Imprimir esta página</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Proyecto</div><div class="v">OpenGeoRock · software geotécnico de código abierto</div></div>
+      <div><div class="k">Institución</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Disponibles</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span> · SupraBlock <span data-v="suprablock">0.1.0</span></div></div>
+      <div><div class="k">Revisión</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio"><img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Programas de geotecnia de código abierto, desarrollados en la Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/fem2d/tutorials/03-confined-well.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/fem2d/tutorials/03-confined-well.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      </div>
+      <div>
+        <h5 class="fam-key fam-materials"><a href="../../../../es/products/materials.html">Materiales</a></h5>
+        <ul><li><a href="../../../../es/products/data.html">OGR Data</a></li></ul>
+        <h5 class="fam-key fam-limit-equilibrium mt-m"><a href="../../../../es/products/limit-equilibrium.html">Equilibrio límite</a></h5>
+        <ul><li><a href="../../../../es/products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5 class="fam-key fam-finite-elements"><a href="../../../../es/products/finite-elements.html">Elementos finitos</a></h5>
+        <ul><li><a href="../../../../es/products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="fam-key fam-blocks mt-m"><a href="../../../../es/products/blocks.html">Cuñas y bloques</a></h5>
+        <ul><li><a href="../../../../es/products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../../es/products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Recursos</h5>
+        <ul><li><a href="../../../../es/docs/index.html">Documentación</a></li><li><a href="../../../../es/download/index.html">Descargas</a></li><li><a href="../../../../es/ai/index.html">IA y MCP</a></li><li><a href="../../../../es/examples/index.html">Ejemplos</a></li><li><a href="../../../../es/verification/index.html">Verificación</a></li></ul>
+      </div>
+      <div>
+        <h5>Proyecto</h5>
+        <ul><li><a href="../../../../es/about/index.html">El proyecto</a></li><li><a href="../../../../es/about/index.html#cite">Cómo citar</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Correo</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · Los programas de OpenGeoRock son software libre (licencia AGPL-3.0 o posterior) y se distribuyen sin ninguna garantía.</span>
+      <span>Versiones preliminares · revisión del 2026-12-08</span>
+    </div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>

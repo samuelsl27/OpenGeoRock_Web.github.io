@@ -1,0 +1,482 @@
+<!doctype html>
+<html class="no-js" lang="es" data-root="../../../../">
+<head>
+<meta charset="utf-8">
+<title>Un túnel circular en roca elástica — documentación de OGR FEM2D</title>
+<meta name="description" content="Tutorial: un túnel circular de 2 m de radio en roca elástica bajo unas tensiones in situ de 10 MPa en vertical y 5 MPa en horizontal, construido en OGR FEM2D y comparado con la solución de Kirsch para la tensión tangencial en su pared.">
+<!-- @inc head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<link rel="canonical" href="https://opengeorock.org/es/docs/fem2d/tutorials/01-circular-tunnel.html">
+<link rel="alternate" hreflang="en" href="https://opengeorock.org/docs/fem2d/tutorials/01-circular-tunnel.html">
+<link rel="alternate" hreflang="es" href="https://opengeorock.org/es/docs/fem2d/tutorials/01-circular-tunnel.html">
+<link rel="alternate" hreflang="x-default" href="https://opengeorock.org/docs/fem2d/tutorials/01-circular-tunnel.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenGeoRock">
+<meta property="og:title" content="Un túnel circular en roca elástica — documentación de OGR FEM2D">
+<meta property="og:description" content="Tutorial: un túnel circular de 2 m de radio en roca elástica bajo unas tensiones in situ de 10 MPa en vertical y 5 MPa en horizontal, construido en OGR FEM2D y comparado con la solución de Kirsch para la tensión tangencial en su pared.">
+<meta property="og:url" content="https://opengeorock.org/es/docs/fem2d/tutorials/01-circular-tunnel.html">
+<meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="../../../../assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../../../assets/img/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="../../../../assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../../../assets/img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;display=swap">
+<link rel="stylesheet" href="../../../../assets/css/site.css">
+<link rel="stylesheet" href="../../../../assets/css/docs.css">
+<link rel="stylesheet" href="../../../../assets/vendor/katex/katex.min.css">
+<script src="../../../../assets/js/site.js" defer></script>
+<!-- @end head -->
+</head>
+<body class="docs">
+<!-- @inc header -->
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio">
+      <img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30">
+      <b>OpenGeoRock</b>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <div class="has-menu" id="products" data-nav="products">
+        <button class="menu-trigger" type="button" aria-expanded="false" aria-haspopup="true">Productos <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega">
+          <div class="mega-head"><span class="label">Productos · siete programas en cuatro familias</span><a class="label" href="../../../../es/products/index.html">Todos los productos →</a></div>
+          <div class="mega-cols">
+            <div class="mega-col fam-materials">
+              <a class="fam-label fam-key" href="../../../../es/products/materials.html"><b>Materiales</b></a>
+              <a class="mega-item" href="../../../../es/products/data.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="34" height="34"><span><b>OGR Data <span class="st live">Disponible · 0.1.3</span></b><span class="d">Propiedades resistentes de rocas y suelos</span></span></a>
+              <a class="mega-shot" href="../../../../es/products/data.html" tabindex="-1"><img src="../../../../assets/img/shots/data-main.webp" alt="" width="800" height="450" loading="lazy"></a>
+              <p class="label mega-note">GSI, Hoek-Brown, Barton-Bandis, ajustes de laboratorio</p>
+            </div>
+            <div class="mega-col fam-limit-equilibrium">
+              <a class="fam-label fam-key" href="../../../../es/products/limit-equilibrium.html"><b>Equilibrio límite</b></a>
+              <a class="mega-item" href="../../../../es/products/slip2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="34" height="34"><span><b>OGR Slip2D <span class="st live">Disponible · 0.1.549</span></b><span class="d">Estabilidad de taludes en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-slip3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-slip3d.svg" alt="" width="34" height="34"><span><b>OGR Slip3D <span class="st">Planificado</span></b><span class="d">Superficies de rotura en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-finite-elements">
+              <a class="fam-label fam-key" href="../../../../es/products/finite-elements.html"><b>Elementos finitos</b></a>
+              <a class="mega-item" href="../../../../es/products/fem2d.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="34" height="34"><span><b>OGR FEM2D <span class="st">En desarrollo · 0.0.179</span></b><span class="d">Tensión, deformación y túneles en 2D</span></span></a>
+              <a class="mega-item" href="../../../../es/products/index.html#ogr-fem3d"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-fem3d.svg" alt="" width="34" height="34"><span><b>OGR FEM3D <span class="st">Planificado</span></b><span class="d">Elementos finitos en 3D</span></span></a>
+            </div>
+            <div class="mega-col fam-blocks">
+              <a class="fam-label fam-key" href="../../../../es/products/blocks.html"><b>Cuñas y bloques</b></a>
+              <a class="mega-item" href="../../../../es/products/suprablock.html"><img class="mi-ic" src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="34" height="34"><span><b>OGR SupraBlock <span class="st live">Disponible · 0.1.0</span></b><span class="d">Rotura plana, en cuña y por vuelco en taludes de roca</span></span></a>
+              <a class="mega-item" href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span><span><b>OGR InfraBlock <span class="st">En desarrollo</span></b><span class="d">Cuñas alrededor de excavaciones subterráneas</span></span></a>
+            </div>
+            <div class="mega-col mega-aside">
+              <span class="label mega-sub">Últimas versiones</span>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Slip2D/releases/latest" target="_blank" rel="noopener"><span><b>OGR Slip2D</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-Data/releases/latest" target="_blank" rel="noopener"><span><b>OGR Data</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <a class="dl" href="https://github.com/samuelsl27/OGR-SupraBlock/releases/latest" target="_blank" rel="noopener"><span><b>OGR SupraBlock</b><br><span class="num">GitHub Releases · la última</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+              <ul class="links">
+                <li><a href="../../../../es/download/index.html">Todas las descargas <span>→</span></a></li>
+                <li><a href="../../../../es/ai/index.html">IA y servidor MCP <span>→</span></a></li>
+                <li><a href="../../../../es/docs/index.html">Documentación por programa <span>→</span></a></li>
+                <li><a href="../../../../es/verification/index.html">Verificación <span>→</span></a></li>
+                <li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub <span>↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+      <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+      <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+      <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+      <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+      <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    </nav>
+    <div class="top-right">
+      <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/fem2d/tutorials/01-circular-tunnel.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/fem2d/tutorials/01-circular-tunnel.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      <a class="btn gh" href="https://github.com/samuelsl27" target="_blank" rel="noopener" aria-label="OpenGeoRock en GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Principal (móvil)">
+    <span class="label fam-key fam-materials">Materiales</span>
+    <a href="../../../../es/products/data.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="28" height="28">OGR Data<small>0.1.3</small></a>
+    <span class="label fam-key fam-limit-equilibrium">Equilibrio límite</span>
+    <a href="../../../../es/products/slip2d.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="28" height="28">OGR Slip2D<small>0.1.549</small></a>
+    <span class="label fam-key fam-finite-elements">Elementos finitos</span>
+    <a href="../../../../es/products/fem2d.html"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="28" height="28">OGR FEM2D<small>0.0.179</small></a>
+    <span class="label fam-key fam-blocks">Cuñas y bloques</span>
+    <a href="../../../../es/products/suprablock.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="28" height="28">OGR SupraBlock<small>0.1.0</small></a>
+    <a href="../../../../es/products/infrablock.html"><span class="mk" aria-hidden="true">IB</span>OGR InfraBlock<small>En desarrollo</small></a>
+    <span class="label">Recursos</span>
+    <a href="../../../../es/products/index.html" data-nav="products">Todos los productos</a>
+    <a href="../../../../es/docs/index.html" data-nav="docs" aria-current="page">Documentación</a>
+    <a href="../../../../es/download/index.html" data-nav="download">Descargas</a>
+    <a href="../../../../es/ai/index.html" data-nav="ai">IA y MCP</a>
+    <a href="../../../../es/examples/index.html" data-nav="examples">Ejemplos</a>
+    <a href="../../../../es/verification/index.html" data-nav="verification">Verificación</a>
+    <a href="../../../../es/about/index.html" data-nav="about">Proyecto</a>
+    <a href="https://github.com/samuelsl27" target="_blank" rel="noopener">Código en GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/fem2d/tutorials/01-circular-tunnel.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/fem2d/tutorials/01-circular-tunnel.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+  </nav>
+</header>
+<!-- @end header -->
+
+<div class="doc-shell">
+  <aside class="doc-side" id="doc-side">
+<!-- @inc docnav -->
+<div class="doc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Buscar en la documentación  /" aria-label="Buscar en la documentación" autocomplete="off"><div class="results" role="listbox"></div></div>
+<nav class="doc-progs" aria-label="Programas"><a href="../../../../es/docs/data/index.html"><img src="../../../../assets/img/iconos/ogr-data.svg" alt="" width="22" height="22"><span>Data</span><small>0.1.3</small></a><a href="../../../../es/docs/slip2d/index.html"><img src="../../../../assets/img/iconos/ogr-slip2d.svg" alt="" width="22" height="22"><span>Slip2D</span><small>0.1.549</small></a><span class="soon" title="En preparación"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"><span>FEM2D</span><small>En preparación</small></span><a href="../../../../es/docs/suprablock/index.html"><img src="../../../../assets/img/iconos/ogr-suprablock.svg" alt="" width="22" height="22"><span>SupraBlock</span><small>0.1.0</small></a><a href="../../../../es/docs/infrablock/index.html"><span class="mk" aria-hidden="true">IB</span><span>InfraBlock</span></a></nav>
+<nav class="doc-nav" aria-label="Documentación">
+<span class="home"><img src="../../../../assets/img/iconos/ogr-fem2d.svg" alt="" width="22" height="22"> OGR FEM2D</span>
+<span class="prog-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span>
+<details open><summary>1 · Primeros pasos</summary><ul>
+<li><span class="pend"><span class="n">1.1</span><span>Instalación</span></span></li>
+<li><span class="pend"><span class="n">1.2</span><span>Inicio rápido</span></span></li>
+<li><span class="pend"><span class="n">1.3</span><span>La interfaz</span></span></li>
+</ul></details>
+<details open><summary>2 · Guía de usuario</summary><ul>
+<li><span class="pend"><span class="n">2.1</span><span>Archivos y ajustes del proyecto</span></span></li>
+<li><span class="pend"><span class="n">2.2</span><span>Contornos</span></span></li>
+<li><span class="pend"><span class="n">2.3</span><span>Malla</span></span></li>
+<li><span class="pend"><span class="n">2.4</span><span>Materiales</span></span></li>
+<li><span class="pend"><span class="n">2.5</span><span>Cargas y restricciones</span></span></li>
+<li><span class="pend"><span class="n">2.6</span><span>Fases</span></span></li>
+<li><span class="pend"><span class="n">2.7</span><span>Agua subterránea</span></span></li>
+<li><span class="pend"><span class="n">2.8</span><span>Sostenimiento</span></span></li>
+<li><span class="pend"><span class="n">2.9</span><span>Juntas, interfaces y pilotes</span></span></li>
+<li><span class="pend"><span class="n">2.10</span><span>Cálculo</span></span></li>
+<li><span class="pend"><span class="n">2.11</span><span>Análisis dinámico</span></span></li>
+<li><span class="pend"><span class="n">2.12</span><span>Análisis térmico</span></span></li>
+<li><span class="pend"><span class="n">2.13</span><span>Análisis probabilístico</span></span></li>
+<li><span class="pend"><span class="n">2.14</span><span>Resultados</span></span></li>
+<li><span class="pend"><span class="n">2.15</span><span>View, Edit, Tools, Window y Help</span></span></li>
+</ul></details>
+<details open><summary>3 · Manual de teoría</summary><ul>
+<li><span class="pend"><span class="n">3.1</span><span>Formulación</span></span></li>
+<li><span class="pend"><span class="n">3.2</span><span>Elementos</span></span></li>
+<li><span class="pend"><span class="n">3.3</span><span>Solución de las ecuaciones no lineales</span></span></li>
+<li><span class="pend"><span class="n">3.4</span><span>Plasticidad y actualización de tensiones</span></span></li>
+<li><span class="pend"><span class="n">3.5</span><span>Hoek–Brown y la curva potencial</span></span></li>
+<li><span class="pend"><span class="n">3.6</span><span>Modelos constitutivos avanzados</span></span></li>
+<li><span class="pend"><span class="n">3.7</span><span>Reducción de la resistencia al corte</span></span></li>
+<li><span class="pend"><span class="n">3.8</span><span>Tensión inicial y fases constructivas</span></span></li>
+<li><span class="pend"><span class="n">3.9</span><span>Agua subterránea y tensión efectiva</span></span></li>
+<li><span class="pend"><span class="n">3.10</span><span>Consolidación y análisis no drenado</span></span></li>
+<li><span class="pend"><span class="n">3.11</span><span>Elementos estructurales: revestimientos, bulones y pilotes</span></span></li>
+<li><span class="pend"><span class="n">3.12</span><span>Juntas, interfaces y elementos infinitos</span></span></li>
+<li><span class="pend"><span class="n">3.13</span><span>Análisis dinámico</span></span></li>
+<li><span class="pend"><span class="n">3.14</span><span>Análisis térmico</span></span></li>
+<li><span class="pend"><span class="n">3.15</span><span>Análisis probabilístico</span></span></li>
+<li><span class="pend"><span class="n">3.16</span><span>Mallado</span></span></li>
+<li><span class="pend"><span class="n">3.17</span><span>El motor en Rust</span></span></li>
+</ul></details>
+<details open><summary>4 · Verificación</summary><ul>
+<li><span class="pend"><span class="n">4.1</span><span>Cómo se valida OGR FEM2D</span></span></li>
+<li><span class="pend"><span class="n">4.2</span><span>Casos elásticos</span></span></li>
+<li><span class="pend"><span class="n">4.3</span><span>Casos plásticos: cavidades y zapatas</span></span></li>
+<li><span class="pend"><span class="n">4.4</span><span>Casos de reducción de resistencia</span></span></li>
+<li><span class="pend"><span class="n">4.5</span><span>Estructuras, juntas e interfaces</span></span></li>
+<li><span class="pend"><span class="n">4.6</span><span>Casos de agua subterránea y consolidación</span></span></li>
+<li><span class="pend"><span class="n">4.7</span><span>Casos de modelos constitutivos</span></span></li>
+<li><span class="pend"><span class="n">4.8</span><span>Casos dinámicos y térmicos</span></span></li>
+</ul></details>
+<details open><summary>5 · Referencia</summary><ul>
+<li><span class="pend"><span class="n">5.1</span><span>Formatos de archivo</span></span></li>
+<li><span class="pend"><span class="n">5.2</span><span>API de Python</span></span></li>
+<li><span class="pend"><span class="n">5.3</span><span>Línea de órdenes</span></span></li>
+<li><a href="../../../../es/docs/fem2d/reference/mcp.html"><span class="n">5.4</span><span>Servidor MCP</span></a></li>
+<li><span class="pend"><span class="n">5.5</span><span>Notación, unidades y signos</span></span></li>
+<li><span class="pend"><span class="n">5.6</span><span>Bibliografía</span></span></li>
+</ul></details>
+<details open><summary>Tutoriales</summary><ul>
+<li><a class="nonum" href="../../../../es/docs/fem2d/tutorials/01-circular-tunnel.html" aria-current="page"><span>Un túnel circular en roca elástica</span></a><ol class="subs"><li><a href="#problem"><span class="n">1</span><span>El problema</span></a></li><li><a href="#data"><span class="n">2</span><span>Los datos</span></a></li><li><a href="#steps"><span class="n">3</span><span>Paso a paso</span></a></li><li><a href="#results"><span class="n">4</span><span>El resultado frente a la solución de Kirsch</span></a></li><li><a href="#download"><span class="n">5</span><span>El modelo</span></a></li><li><a href="#further"><span class="n">6</span><span>Para seguir</span></a></li><li><a href="#references"><span class="n">7</span><span>Referencias</span></a></li></ol></li>
+<li><a class="nonum" href="../../../../es/docs/fem2d/tutorials/02-slope-strength-reduction.html"><span>El factor de seguridad de un talud</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/fem2d/tutorials/03-confined-well.html"><span>Filtración hacia un pozo en un acuífero confinado</span></a></li>
+</ul></details>
+</nav>
+<!-- @end docnav -->
+  </aside>
+
+  <main id="main" class="doc-main">
+    <header class="doc-head">
+<!-- @inc dochead -->
+<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Contenido</button>
+<nav class="crumbs label" aria-label="Ruta de navegación"><a href="../../../../es/docs/index.html">Documentación</a><span aria-hidden="true">/</span><span>OGR FEM2D</span><span aria-hidden="true">/</span><span>Tutoriales</span></nav>
+<div class="chapter label">Tutoriales</div>
+<h1>Un túnel circular en roca elástica</h1>
+<div class="meta label"><span>Válido para OGR FEM2D <span data-v="fem2d">0.0.179</span></span><span class="meta-links"><a href="https://github.com/samuelsl27/OGR-FEM2D" target="_blank" rel="noopener">Código fuente en GitHub ↗</a></span></div>
+<!-- @end dochead -->
+    </header>
+
+    <article class="doc prose">
+      <p class="lede">Se excava un túnel circular en una roca elástica sometida a unas tensiones in situ uniformes. En este tutorial se construye el modelo desde un proyecto vacío, se calcula y se compara la tensión tangencial en la pared del túnel con la solución analítica de Kirsch. En el hastial, el programa da 24.66 MPa y la solución, 25 MPa. Se tarda unos quince minutos, y el modelo terminado se puede <a href="#download">descargar</a>.</p>
+
+      <h2 id="problem"><span class="secnum">1</span><span class="ht">El problema</span><a class="anchor" href="#problem" aria-label="Enlace a esta sección">#</a></h2>
+      <p>El túnel tiene un radio <span class="m" data-tex="a = 2"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">a = 2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span><!--/k--></span> m. Antes de excavarlo, la roca soporta una tensión vertical <span class="m" data-tex="\sigma_v = 10"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>v</mi></msub><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">\sigma_v = 10</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">v</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">10</span></span></span></span><!--/k--></span> MPa y una horizontal <span class="m" data-tex="\sigma_h = 5"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>h</mi></msub><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">\sigma_h = 5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">h</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">5</span></span></span></span><!--/k--></span> MPa, las dos de compresión. La roca es elástica lineal y sin peso, de modo que las tensiones salen solo de las tensiones in situ y de la abertura. Al excavar el túnel, su pared queda libre de tracciones y la tensión se concentra a su alrededor.</p>
+      <p>Las tensiones alrededor de un hueco circular en una placa elástica infinita las obtuvo Kirsch en 1898. En la pared, la tensión radial es nula y la tensión tangencial <span class="m" data-tex="\sigma_\theta"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>θ</mi></msub></mrow><annotation encoding="application/x-tex">\sigma_\theta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span> varía con el ángulo <span class="m" data-tex="\theta"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi></mrow><annotation encoding="application/x-tex">\theta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span></span></span></span><!--/k--></span>, medido desde la horizontal. Superponiendo la solución para una tensión uniaxial lejana que dan <a class="cite" href="../reference/bibliography.html#jaeger2007">Jaeger et al. (2007)</a>, ec. (8.107), p. 218, con <span class="m" data-tex="\sigma_h"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>h</mi></msub></mrow><annotation encoding="application/x-tex">\sigma_h</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">h</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span> según <span class="m" data-tex="x"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span><!--/k--></span> y <span class="m" data-tex="\sigma_v"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>v</mi></msub></mrow><annotation encoding="application/x-tex">\sigma_v</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">v</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!--/k--></span> según <span class="m" data-tex="y"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi></mrow><annotation encoding="application/x-tex">y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span></span></span></span><!--/k--></span>, y la compresión positiva:</p>
+      <div class="eq" id="eq-t1-kirsch" data-tex="\sigma_\theta(a,\theta) = \sigma_h + \sigma_v - 2\,(\sigma_h - \sigma_v)\cos 2\theta" data-n="1"><!--k--><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>σ</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><mi>a</mi><mo separator="true">,</mo><mi>θ</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>σ</mi><mi>h</mi></msub><mo>+</mo><msub><mi>σ</mi><mi>v</mi></msub><mo>−</mo><mn>2</mn><mtext> </mtext><mo stretchy="false">(</mo><msub><mi>σ</mi><mi>h</mi></msub><mo>−</mo><msub><mi>σ</mi><mi>v</mi></msub><mo stretchy="false">)</mo><mi>cos</mi><mo>⁡</mo><mn>2</mn><mi>θ</mi></mrow><annotation encoding="application/x-tex">\sigma_\theta(a,\theta) = \sigma_h + \sigma_v - 2\,(\sigma_h - \sigma_v)\cos 2\theta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">h</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">v</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">h</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">v</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">cos</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span></span></span></span></span><!--/k--></div>
+      <p>En el hastial (<span class="m" data-tex="\theta = 0"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\theta = 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span><!--/k--></span>) da <span class="m" data-tex="3\sigma_v - \sigma_h = 25"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><msub><mi>σ</mi><mi>v</mi></msub><mo>−</mo><msub><mi>σ</mi><mi>h</mi></msub><mo>=</mo><mn>25</mn></mrow><annotation encoding="application/x-tex">3\sigma_v - \sigma_h = 25</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7944em;vertical-align:-0.15em;"></span><span class="mord">3</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">v</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">h</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">25</span></span></span></span><!--/k--></span> MPa, y en la clave (<span class="m" data-tex="\theta = 90^\circ"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><msup><mn>90</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">\theta = 90^\circ</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6741em;"></span><span class="mord">9</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6741em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span></span><!--/k--></span>), <span class="m" data-tex="3\sigma_h - \sigma_v = 5"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><msub><mi>σ</mi><mi>h</mi></msub><mo>−</mo><msub><mi>σ</mi><mi>v</mi></msub><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">3\sigma_h - \sigma_v = 5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7944em;vertical-align:-0.15em;"></span><span class="mord">3</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">h</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">v</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">5</span></span></span></span><!--/k--></span> MPa. Esos dos valores son las comprobaciones del tutorial.</p>
+      <p>El modelo es un cuadrado finito alrededor del túnel, de 80 m de lado, es decir, veinte diámetros. Las tensiones que añade la excavación decrecen con <span class="m" data-tex="(a/r)^2"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>a</mi><mi mathvariant="normal">/</mi><mi>r</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">(a/r)^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span><!--/k--></span> y son pequeñas a más de diez radios (Jaeger et al. 2007, p. 218), así que el contorno de la caja apenas influye en las tensiones cerca del túnel.</p>
+
+      <h2 id="data"><span class="secnum">2</span><span class="ht">Los datos</span><a class="anchor" href="#data" aria-label="Enlace a esta sección">#</a></h2>
+      <figure class="tbl" id="tbl-t1-data">
+        <figcaption><span class="fignum">Tabla 1</span> El modelo. Las tensiones se introducen en kPa, positivas a compresión.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Elemento</th><th>Valor</th></tr></thead>
+            <tbody>
+              <tr><td>Análisis</td><td>deformación plana, m y kPa</td></tr>
+              <tr><td>Contorno externo</td><td>cuadrado de (−40, −40) a (40, 40) m</td></tr>
+              <tr><td>Túnel</td><td>excavación circular, centro (0, 0), radio 2 m, excavada en la fase 1</td></tr>
+              <tr><td>Roca</td><td>elástica, E = 5 000 000 kPa (5 GPa), ν = 0.25, peso específico 0, carga inicial de los elementos <em>Field stress only</em></td></tr>
+              <tr><td>Tensiones in situ</td><td>constantes: σ1 = 10 000 kPa a 90° (vertical), σ3 = 5 000 kPa, σz = 3 750 kPa</td></tr>
+              <tr><td>Restricciones</td><td>las del contorno externo por defecto, fijo en x y en y</td></tr>
+              <tr><td>Malla</td><td>graduada, triángulos de seis nudos, 64 nudos en la excavación</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>La tensión fuera del plano es la de deformación plana para esta roca, <span class="m" data-tex="\sigma_z = \nu(\sigma_1 + \sigma_3) = 0.25 \times 15 = 3.75"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>z</mi></msub><mo>=</mo><mi>ν</mi><mo stretchy="false">(</mo><msub><mi>σ</mi><mn>1</mn></msub><mo>+</mo><msub><mi>σ</mi><mn>3</mn></msub><mo stretchy="false">)</mo><mo>=</mo><mn>0.25</mn><mo>×</mo><mn>15</mn><mo>=</mo><mn>3.75</mn></mrow><annotation encoding="application/x-tex">\sigma_z = \nu(\sigma_1 + \sigma_3) = 0.25 \times 15 = 3.75</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.044em;">z</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0637em;">ν</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.25</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">15</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">3.75</span></span></span></span><!--/k--></span> MPa. En un modelo elástico no interviene en las tensiones del plano.</p>
+
+      <h2 id="steps"><span class="secnum">3</span><span class="ht">Paso a paso</span><a class="anchor" href="#steps" aria-label="Enlace a esta sección">#</a></h2>
+      <p>Los puntos se escriben en el campo <span class="ui">Enter X,Y</span>, en el extremo derecho de la barra de estado, y cada uno se confirma con <kbd>Enter</kbd>. Los números de cada captura corresponden a las notas que tiene al lado.</p>
+      <ol class="guided">
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">01<small>File → New · Analysis → Project Settings… · Ctrl+J</small></span>
+            <h3 id="start-the-model"><span class="ht">Empieza el modelo</span><a class="anchor" href="#start-the-model" aria-label="Enlace a esta sección">#</a></h3>
+            <p>Elige <span class="ui">File → New</span> (<kbd>Ctrl</kbd>+<kbd>N</kbd>). <span class="ui">Analysis → Project Settings…</span> muestra el tipo de análisis y las unidades; los valores por defecto son los que necesita este tutorial.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span><em>Plane strain</em> (deformación plana): una sección de un túnel largo, sin deformación a lo largo de su eje.</span></li>
+              <li><b>2</b><span>Las unidades que se muestran: métricas, con las tensiones en kPa.</span></li>
+              <li><b>3</b><span>Los valores se guardan siempre en m, kN, kPa, s y m/s. Las unidades solo cambian lo que se muestra y cómo se leen los valores que escribes.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/fem2d/fem2d-dialogo-project-settings.webp" alt="El diálogo Project Settings, página General: deformación plana, unidades métricas con tensiones en kPa, tiempo en segundos y permeabilidad en m/s" width="900" height="687" loading="lazy"><span class="pin" style="--x:24%;--y:13.2%">1</span><span class="pin" style="--x:66%;--y:51.4%">2</span><span class="pin" style="--x:60%;--y:79%">3</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">02<small>Boundaries → Add External · Add Circular Excavation</small></span>
+            <h3 id="draw-the-box-and-the-tunnel"><span class="ht">Dibuja la caja y el túnel</span><a class="anchor" href="#draw-the-box-and-the-tunnel" aria-label="Enlace a esta sección">#</a></h3>
+            <p>Con <span class="ui">Boundaries → Add External</span> (<kbd>Ctrl</kbd>+<kbd>1</kbd>) escribe <code>-40,-40</code> · <code>40,-40</code> · <code>40,40</code> · <code>-40,40</code> y pulsa <kbd>Enter</kbd> sobre el lienzo para terminar. Después, <span class="ui">Boundaries → Add Circular Excavation</span>: escribe el centro, <code>0,0</code>, y luego un punto de la circunferencia en coordenadas polares relativas al centro, <code>@2&lt;0</code>, que está a 2 m y a 0°. <span class="ui">View → Zoom All</span> (<kbd>F2</kbd>) ajusta el dibujo a la ventana.</p>
+            <p>La excavación divide el modelo en dos regiones: la roca de fuera del círculo y el núcleo de dentro.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>El contorno externo, el cuadrado de 80 m. Las crucecitas en el centro de sus lados marcan su restricción por defecto, fijo en x y en y.</span></li>
+              <li><b>2</b><span>El túnel, de 2 m de radio. A esta escala es un círculo pequeño en el centro, que es justo lo que se busca con una caja tan grande: el contorno lejano está a veinte diámetros.</span></li>
+              <li><b>3</b><span>Todavía no hay malla. La barra de estado indica lo que falta para poder calcular el modelo.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/fem2d/fem2d-paso-t01-02-boundaries-add-circle.webp" alt="La ventana principal tras dibujar el contorno externo cuadrado de 80 m y la excavación circular de 2 m en su centro, con Zoom All" width="1400" height="840" loading="lazy"><span class="pin" style="--x:23.6%;--y:30%">1</span><span class="pin" style="--x:47%;--y:50.8%">2</span><span class="pin" style="--x:48.5%;--y:98.4%">3</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">03<small>Properties → Define Materials…</small></span>
+            <h3 id="define-the-rock"><span class="ht">Define la roca</span><a class="anchor" href="#define-the-rock" aria-label="Enlace a esta sección">#</a></h3>
+            <p>Llama <code>Rock</code> al primer material, pon los valores de la <a class="xref" href="#tbl-t1-data">Tabla 1</a> y pulsa <span class="ui">Apply</span>.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span><em>Initial element loading</em>: <em>Field stress only</em>, para que la roca parta de las tensiones in situ y no se use su peso.</span></li>
+              <li><b>2</b><span>El peso específico, desactivado con esta carga inicial y dejado en 0.</span></li>
+              <li><b>3</b><span>El módulo de Young, 5 000 000 kPa, y el coeficiente de Poisson, 0.25.</span></li>
+              <li><b>4</b><span><em>Material type</em>: <em>Elastic</em>. El material no tiene resistencia y se mantiene elástico.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/fem2d/fem2d-dialogo-materiales.webp" alt="El diálogo Define Materials con la roca: solo tensiones in situ, E = 5000000 kPa, coeficiente de Poisson 0.25, elástica" width="1000" height="1567" loading="lazy"><span class="pin" style="--x:88%;--y:5.7%">1</span><span class="pin" style="--x:75%;--y:7.7%">2</span><span class="pin" style="--x:62%;--y:12.5%">3</span><span class="pin" style="--x:62%;--y:27.9%">4</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">04<small>Properties → Assign Properties… · Ctrl+Shift+A</small></span>
+            <h3 id="assign-the-rock-and-excavate-the-tunnel"><span class="ht">Asigna la roca y excava el túnel</span><a class="anchor" href="#assign-the-rock-and-excavate-the-tunnel" aria-label="Enlace a esta sección">#</a></h3>
+            <p>En el panel <em>Assign</em> elige <code>Rock</code> y haz clic en la caja y después dentro del círculo: una región tiene que tener material antes de excavarla. Luego pulsa <span class="ui">Excavate</span> y haz clic dentro del círculo, con la fase 1 seleccionada en las pestañas de debajo del lienzo. La región excavada se dibuja sin el color de su material.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>El panel <em>Assign</em>, acoplado junto al lienzo. Lista los materiales del modelo con sus colores y sigue abierto mientras se hace clic en las regiones.</span></li>
+              <li><b>2</b><span><span class="ui">Excavate</span> y <span class="ui">Fill</span>: tras pulsar uno de los dos, cada clic dentro de una región la excava, o la vuelve a rellenar, en la fase que se muestra.</span></li>
+              <li><b>3</b><span><span class="ui">This stage only</span>, sin marcar: la excavación se mantiene desde la fase 1 hasta la última. Marcada, solo afectaría a la fase que se muestra.</span></li>
+              <li><b>4</b><span>El núcleo, excavado: se dibuja vacío. Su material sigue asignado, de modo que una fase posterior podría volver a rellenarlo.</span></li>
+              <li><b>5</b><span>La fase que se muestra, que es aquella sobre la que actúa el clic.</span></li>
+              <li><b>6</b><span>La barra de estado dice qué hace ahora un clic: <em>Click inside the regions [Esc: stop].</em></span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/fem2d/fem2d-paso-t01-04-properties-assign.webp" alt="La ventana principal con el panel Assign abierto a la derecha, con Rock, los botones Excavate y Fill y la casilla This stage only, y el núcleo del túnel dibujado vacío tras excavarlo en la fase 1" width="1400" height="840" loading="lazy"><span class="pin" style="--x:89%;--y:15.1%">1</span><span class="pin" style="--x:89%;--y:91.5%">2</span><span class="pin" style="--x:86.5%;--y:94.8%">3</span><span class="pin" style="--x:42.4%;--y:50.8%">4</span><span class="pin" style="--x:42.4%;--y:95.6%">5</span><span class="pin" style="--x:9%;--y:98.4%">6</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">05<small>Loading → Field Stress…</small></span>
+            <h3 id="set-the-field-stress"><span class="ht">Define las tensiones in situ</span><a class="anchor" href="#set-the-field-stress" aria-label="Enlace a esta sección">#</a></h3>
+            <p>Elige <em>Constant</em> e introduce las tensiones de la <a class="xref" href="#tbl-t1-data">Tabla 1</a>.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span><em>Constant</em>: la misma tensión en todo el modelo. Los otros dos tipos crecen con la profundidad.</span></li>
+              <li><b>2</b><span>σ1, la tensión principal mayor en el plano: 10 000 kPa.</span></li>
+              <li><b>3</b><span>σ3, la menor: 5 000 kPa.</span></li>
+              <li><b>4</b><span>σz, fuera del plano: 3 750 kPa.</span></li>
+              <li><b>5</b><span>El ángulo de σ1 desde la horizontal, en sentido antihorario: 90°, de modo que σ1 es vertical.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/fem2d/fem2d-dialogo-tension-de-campo.webp" alt="El diálogo Field Stress: campo constante, sigma 1 = 10000 kPa, sigma 3 = 5000 kPa, sigma z = 3750 kPa, ángulo de 90 grados" width="783" height="669" loading="lazy"><span class="pin" style="--x:22.5%;--y:5.4%">1</span><span class="pin" style="--x:72%;--y:18.8%">2</span><span class="pin" style="--x:72%;--y:27%">3</span><span class="pin" style="--x:72%;--y:35.1%">4</span><span class="pin" style="--x:72%;--y:43.2%">5</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">06<small>Mesh → Mesh Setup… · Ctrl+U</small></span>
+            <h3 id="choose-a-graded-mesh"><span class="ht">Elige una malla graduada</span><a class="anchor" href="#choose-a-graded-mesh" aria-label="Enlace a esta sección">#</a></h3>
+            <p>Una malla graduada es fina donde los contornos tienen muchos nudos y gruesa lejos de ellos, lo que viene bien para una abertura pequeña en una caja grande.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span><em>Mesh type</em>: <em>Graded</em>.</span></li>
+              <li><b>2</b><span><em>Element type</em>: <em>6-noded triangles</em>.</span></li>
+              <li><b>3</b><span><em>Nodes on the excavations</em>: 64 alrededor del túnel.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/fem2d/fem2d-dialogo-malla.webp" alt="El diálogo Mesh Setup: malla graduada de triángulos de 6 nudos con 64 nudos en las excavaciones" width="840" height="993" loading="lazy"><span class="pin" style="--x:60%;--y:3.7%">1</span><span class="pin" style="--x:60%;--y:8.6%">2</span><span class="pin" style="--x:62%;--y:23.3%">3</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">07<small>Mesh → Discretize and Mesh · Ctrl+M</small></span>
+            <h3 id="mesh-the-model"><span class="ht">Malla el modelo</span><a class="anchor" href="#mesh-the-model" aria-label="Enlace a esta sección">#</a></h3>
+            <ol class="g-keys">
+              <li><b>1</b><span>El contorno del túnel, con sus 64 nudos.</span></li>
+              <li><b>2</b><span>Elementos pequeños en la pared, que crecen hacia la caja.</span></li>
+              <li><b>3</b><span>El núcleo del túnel también se malla: sus elementos se retiran cuando la fase 1 los excava.</span></li>
+              <li><b>4</b><span>929 nudos y 458 triángulos de seis nudos.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/fem2d/fem2d-tunel-modelo-malla.webp" alt="Detalle de la malla graduada alrededor del túnel circular; la barra de estado dice Mesh: 929 nodes, 458 elements T6" width="1400" height="840" loading="lazy"><span class="pin" style="--x:58.8%;--y:50.7%">1</span><span class="pin" style="--x:43%;--y:42%">2</span><span class="pin" style="--x:50%;--y:58%">3</span><span class="pin" style="--x:48.5%;--y:98.4%">4</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">08<small>File → Save · Analysis → Compute · F9 · Interpret · F10</small></span>
+            <h3 id="compute-and-look-at-1"><span class="ht">Calcula y mira σ1</span><a class="anchor" href="#compute-and-look-at-1" aria-label="Enlace a esta sección">#</a></h3>
+            <p>Guarda el modelo (<kbd>Ctrl</kbd>+<kbd>S</kbd>) y calcúlalo (<kbd>F9</kbd>). Como la roca es elástica, la fase se resuelve en un incremento de una sola iteración. Después abre los resultados con <span class="ui">Analysis → Interpret</span> (<kbd>F10</kbd>) y elige <em>Sigma 1 (in plane)</em>.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span><em>Quantity</em>: <em>Sigma 1 (in plane)</em>, positiva a compresión.</span></li>
+              <li><b>2</b><span>La concentración en los hastiales, donde σ1 es la tensión tangencial y alcanza su máximo.</span></li>
+              <li><b>3</b><span>La clave y la contrabóveda, donde la tensión tangencial es mínima.</span></li>
+              <li><b>4</b><span>El rango de las isolíneas, de 5 068 a 24 675 kPa, con los valores recuperados en los nudos.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/fem2d/fem2d-tunel-sigma1-kirsch.webp" alt="Isolíneas de sigma 1 alrededor del túnel: altas en los hastiales, bajas sobre la clave y bajo la contrabóveda" width="1400" height="840" loading="lazy"><span class="pin" style="--x:12%;--y:4.8%">1</span><span class="pin" style="--x:31.5%;--y:50.8%">2</span><span class="pin" style="--x:41%;--y:28%">3</span><span class="pin" style="--x:93%;--y:21.5%">4</span></div></figure>
+        </li>
+        <li class="g-step">
+          <div class="g-text">
+            <span class="g-n">09<small>Query → On a Boundary…</small></span>
+            <h3 id="query-the-wall"><span class="ht">Consulta la pared</span><a class="anchor" href="#query-the-wall" aria-label="Enlace a esta sección">#</a></h3>
+            <p>En la ventana Interpret, <span class="ui">Query → On a Boundary…</span> lista la magnitud que se muestra en puntos a lo largo de un contorno. Elige primero <em>Sigma 1 (in plane)</em> como magnitud, luego el túnel, <code>exc1</code>, y 16 <em>Points per segment</em>. La circunferencia tiene cuatro vértices, así que <em>at the vertices</em> daría solo cuatro puntos; con 16 por segmento salen 64 alrededor de la pared. La tabla lista entonces la tensión tangencial alrededor de la pared, empezando por el hastial, (2, 0), en sentido antihorario.</p>
+            <ol class="g-keys">
+              <li><b>1</b><span>Lo que se ha pedido: la magnitud y su unidad, la fase, de dónde salen los valores (recuperados en los nudos e interpolados), el contorno y el número de puntos.</span></li>
+              <li><b>2</b><span>σ1 en cada punto. La primera fila es el hastial: 24 660 kPa frente a los 25 000 kPa de la solución de Kirsch.</span></li>
+              <li><b>3</b><span><span class="ui">Chart...</span> dibuja la columna frente a la distancia a lo largo de la pared (<a class="xref" href="#fig-t1-wall-chart">Figura 1</a>).</span></li>
+              <li><b>4</b><span><span class="ui">Export Table...</span> escribe las filas en un archivo CSV, por si quieres hacer tu propia comparación.</span></li>
+            </ol>
+          </div>
+          <figure class="sheet g-shot"><div class="fig flush"><img src="../../../../assets/img/shots/fem2d/fem2d-paso-t01-09-query-sigma1-tabla.webp" alt="La tabla de una consulta de Sigma 1 (in plane) en el contorno del túnel exc1: punto, distancia, x, y, sigma 1 en kPa, material y origen, empezando con 24 660 kPa en el hastial" width="1000" height="680" loading="lazy"><span class="pin" style="--x:14%;--y:8%">1</span><span class="pin" style="--x:66%;--y:26.5%">2</span><span class="pin" style="--x:63.1%;--y:96.4%">3</span><span class="pin" style="--x:87.2%;--y:96.4%">4</span></div></figure>
+        </li>
+      </ol>
+
+      <h2 id="results"><span class="secnum">4</span><span class="ht">El resultado frente a la solución de Kirsch</span><a class="anchor" href="#results" aria-label="Enlace a esta sección">#</a></h2>
+      <p>En la pared, la tensión radial es nula y la tangencial es de compresión, así que σ1 es la tensión tangencial y σ3 la radial. La <a class="xref" href="#tbl-t1-wall">Tabla 2</a> las compara con la <a class="xref" href="#eq-t1-kirsch">Ec. (1)</a> en siete puntos de la pared, del hastial a la clave.</p>
+      <figure class="tbl" id="tbl-t1-wall">
+        <figcaption><span class="fignum">Tabla 2</span> Tensiones en la pared del túnel calculadas con OGR FEM2D 0.0.179 (motor de Rust) a partir del modelo del tutorial, frente a la solución de Kirsch. En kPa, con la compresión positiva. La diferencia se da como fracción de la mayor tensión tangencial, 25 000 kPa, que es la escala con la que el tutorial fija su tolerancia.</figcaption>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th class="n">θ (°)</th><th class="n">x (m)</th><th class="n">y (m)</th><th class="n">σθ, Kirsch</th><th class="n">σ1, OGR FEM2D</th><th class="n">Diferencia</th><th class="n">σ3, OGR FEM2D (Kirsch: 0)</th></tr></thead>
+            <tbody>
+              <tr><td class="n">0</td><td class="n">2.000</td><td class="n">0.000</td><td class="n">25 000</td><td class="n">24 660</td><td class="n">−1.36 %</td><td class="n">86</td></tr>
+              <tr><td class="n">15</td><td class="n">1.932</td><td class="n">0.518</td><td class="n">23 660</td><td class="n">23 449</td><td class="n">−0.84 %</td><td class="n">108</td></tr>
+              <tr><td class="n">30</td><td class="n">1.732</td><td class="n">1.000</td><td class="n">20 000</td><td class="n">19 653</td><td class="n">−1.39 %</td><td class="n">155</td></tr>
+              <tr><td class="n">45</td><td class="n">1.414</td><td class="n">1.414</td><td class="n">15 000</td><td class="n">14 839</td><td class="n">−0.64 %</td><td class="n">118</td></tr>
+              <tr><td class="n">60</td><td class="n">1.000</td><td class="n">1.732</td><td class="n">10 000</td><td class="n">10 101</td><td class="n">+0.41 %</td><td class="n">3</td></tr>
+              <tr><td class="n">75</td><td class="n">0.518</td><td class="n">1.932</td><td class="n">6 340</td><td class="n">6 635</td><td class="n">+1.18 %</td><td class="n">−92</td></tr>
+              <tr><td class="n">90</td><td class="n">0.000</td><td class="n">2.000</td><td class="n">5 000</td><td class="n">5 145</td><td class="n">+0.58 %</td><td class="n">−47</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <p>Las dos comprobaciones del tutorial son la primera y la última fila: 24 660 kPa frente a 25 000 kPa en el hastial y 5 145 kPa frente a 5 000 kPa en la clave, ambas dentro del 5 % de 25 MPa que acepta el tutorial. Esa tolerancia quedó escrita en el plan de la especificación antes de ejecutar el programa con este modelo. Medida respecto a su propio valor, la clave sale un 2.9 % alta. Las diferencias vienen de la malla, gruesa porque es un tutorial y solo lleva 64 nudos en la pared, y de que la caja es finita. La tensión radial, que debería anularse, no se aleja más de 160 kPa de cero, menos del 0.7 % del máximo.</p>
+      <figure class="fig shot-fig" id="fig-t1-wall-chart">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-paso-t01-09-query-sigma1-grafico.webp" alt="Gráfico de sigma 1 a lo largo de la pared del túnel frente a la distancia desde el hastial: dos ondas entre unos 24 700 kPa en los hastiales y 5 100 kPa en la clave y la contrabóveda" width="1000" height="640" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 1</span> El gráfico de la consulta del paso 09: σ1 en la pared frente a la distancia desde el hastial, a lo largo de 12.57 m de perímetro. Sus dos ondas son el <span class="m" data-tex="\cos 2\theta"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>cos</mi><mo>⁡</mo><mn>2</mn><mi>θ</mi></mrow><annotation encoding="application/x-tex">\cos 2\theta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mop">cos</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span></span></span></span><!--/k--></span> de la <a class="xref" href="#eq-t1-kirsch">Ec. (1)</a>: máximas en los hastiales, a 0 y 6.28 m, y mínimas en la clave y la contrabóveda, a 3.14 y 9.42 m. Leído junto a la fórmula, el gráfico deja ver de un vistazo dónde la malla es gruesa, antes de comparar ningún número. Calculado con OGR FEM2D 0.0.179.</figcaption>
+      </figure>
+      <div class="note"><span class="label">Una comprobación más fina</span><p>Esto es un tutorial, y su malla se ha elegido para que sea rápida. El túnel elástico también es un caso de verificación, con una malla elegida por su precisión: está en el capítulo de <a href="../verification/methodology.html">verificación</a>.</p></div>
+      <figure class="fig shot-fig" id="fig-t1-vectors">
+        <div class="art"><img src="../../../../assets/img/shots/fem2d/fem2d-tunel-desplazamientos-vectores.webp" alt="Vectores de desplazamiento alrededor del túnel, dirigidos hacia la abertura" width="1400" height="840" loading="lazy"></div>
+        <figcaption><span class="fignum">Figura 2</span> El desplazamiento total con sus vectores (<span class="ui">View → Displacement Vectors</span>). La pared del hastial se desplaza 1.31 mm hacia el interior del túnel. Calculado con OGR FEM2D 0.0.179.</figcaption>
+      </figure>
+
+      <h2 id="download"><span class="secnum">5</span><span class="ht">El modelo</span><a class="anchor" href="#download" aria-label="Enlace a esta sección">#</a></h2>
+      <p><a href="../../../../assets/models/fem2d/tutorial-01-circular-tunnel.ogrfem2d" download>tutorial-01-circular-tunnel.ogrfem2d</a> es el modelo de estos pasos, mallado y sin calcular: ábrelo y pulsa <kbd>F9</kbd>. El programa trae el mismo archivo en <span class="ui">Help → Tutorials</span>, donde <span class="ui">Open a copy of the model</span> lo copia en la carpeta que elijas y abre la copia. La autoprueba del programa también construye y calcula este tutorial, y comprueba los dos valores con la misma tolerancia.</p>
+
+      <h2 id="further"><span class="secnum">6</span><span class="ht">Para seguir</span><a class="anchor" href="#further" aria-label="Enlace a esta sección">#</a></h2>
+      <div class="cards-doc">
+        <a href="../user-guide/loading-and-restraints.html"><b>Cargas y restricciones</b><span>Los tres tipos de tensiones in situ y la carga inicial de cada material.</span></a>
+        <a href="../user-guide/stages.html"><b>Fases</b><span>Excavar y rellenar regiones fase a fase.</span></a>
+        <a href="../user-guide/mesh.html"><b>Malla</b><span>Mallas graduadas, uniformes y mapeadas, y ventanas de refinamiento.</span></a>
+        <a href="02-slope-strength-reduction.html"><b>Tutorial 2</b><span>El factor de seguridad de un talud por reducción de resistencia.</span></a>
+      </div>
+
+      <h2 id="references"><span class="secnum">7</span><span class="ht">Referencias</span><a class="anchor" href="#references" aria-label="Enlace a esta sección">#</a></h2>
+      <ul class="refs">
+        <li><a href="../reference/bibliography.html#jaeger2007">Jaeger, J. C., Cook, N. G. W. and Zimmerman, R. W. (2007)</a>. <i>Fundamentals of rock mechanics</i>, 4th edn. Blackwell.</li>
+      </ul>
+    </article>
+
+<!-- @inc docfoot -->
+<nav class="doc-pager" aria-label="Páginas">
+<a class="prev" href="../../../../es/docs/fem2d/reference/mcp.html"><span class="label">← Anterior · 5.4</span><b>Servidor MCP</b></a>
+<a class="next" href="../../../../es/docs/fem2d/tutorials/02-slope-strength-reduction.html"><span class="label">Siguiente →</span><b>El factor de seguridad de un talud</b></a>
+</nav>
+<div class="doc-edit label"><a href="https://github.com/samuelsl27/OpenGeoRock_Web.github.io/blob/main/es/docs/fem2d/tutorials/01-circular-tunnel.html" target="_blank" rel="noopener">Editar esta página ↗</a><a href="https://github.com/samuelsl27/OGR-FEM2D/issues" target="_blank" rel="noopener">Informar de un problema ↗</a></div>
+<!-- @end docfoot -->
+  </main>
+
+  <aside class="doc-toc" aria-label="En esta página">
+    <div class="toc-inner">
+<!-- @inc pagetoc -->
+<span class="label">En esta página</span><ul><li class="h2"><a href="#problem">1 El problema</a></li><li class="h2"><a href="#data">2 Los datos</a></li><li class="h2"><a href="#steps">3 Paso a paso</a></li><li class="h3"><a href="#start-the-model">Empieza el modelo</a></li><li class="h3"><a href="#draw-the-box-and-the-tunnel">Dibuja la caja y el túnel</a></li><li class="h3"><a href="#define-the-rock">Define la roca</a></li><li class="h3"><a href="#assign-the-rock-and-excavate-the-tunnel">Asigna la roca y excava el túnel</a></li><li class="h3"><a href="#set-the-field-stress">Define las tensiones in situ</a></li><li class="h3"><a href="#choose-a-graded-mesh">Elige una malla graduada</a></li><li class="h3"><a href="#mesh-the-model">Malla el modelo</a></li><li class="h3"><a href="#compute-and-look-at-1">Calcula y mira σ1</a></li><li class="h3"><a href="#query-the-wall">Consulta la pared</a></li><li class="h2"><a href="#results">4 El resultado frente a la solución de Kirsch</a></li><li class="h2"><a href="#download">5 El modelo</a></li><li class="h2"><a href="#further">6 Para seguir</a></li><li class="h2"><a href="#references">7 Referencias</a></li></ul><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Imprimir esta página</button>
+<!-- @end pagetoc -->
+    </div>
+  </aside>
+</div>
+
+<!-- @inc footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-tb">
+      <div><div class="k">Proyecto</div><div class="v">OpenGeoRock · software geotécnico de código abierto</div></div>
+      <div><div class="k">Institución</div><div class="v">Universidad Politécnica de Cartagena</div></div>
+      <div><div class="k">Disponibles</div><div class="v">Slip2D <span data-v>0.1.549</span> · Data <span data-v="data">0.1.3</span> · SupraBlock <span data-v="suprablock">0.1.0</span></div></div>
+      <div><div class="k">Revisión</div><div class="v">2026-12-08</div></div>
+    </div>
+    <div class="cols">
+      <div>
+        <a class="brand" href="../../../../es/index.html" aria-label="OpenGeoRock, inicio"><img src="../../../../assets/img/iconos/ogr-simbolo.svg" alt="" width="30" height="30"><b>OpenGeoRock</b></a>
+        <p class="tagline">Programas de geotecnia de código abierto, desarrollados en la Universidad Politécnica de Cartagena.</p>
+        <span class="lang" role="group" aria-label="Idioma"><a href="../../../../docs/fem2d/tutorials/01-circular-tunnel.html" hreflang="en" lang="en">EN</a><a href="../../../../es/docs/fem2d/tutorials/01-circular-tunnel.html" hreflang="es" lang="es" aria-current="true">ES</a></span>
+      </div>
+      <div>
+        <h5 class="fam-key fam-materials"><a href="../../../../es/products/materials.html">Materiales</a></h5>
+        <ul><li><a href="../../../../es/products/data.html">OGR Data</a></li></ul>
+        <h5 class="fam-key fam-limit-equilibrium mt-m"><a href="../../../../es/products/limit-equilibrium.html">Equilibrio límite</a></h5>
+        <ul><li><a href="../../../../es/products/slip2d.html">OGR Slip2D</a></li><li class="soon">OGR Slip3D</li></ul>
+      </div>
+      <div>
+        <h5 class="fam-key fam-finite-elements"><a href="../../../../es/products/finite-elements.html">Elementos finitos</a></h5>
+        <ul><li><a href="../../../../es/products/fem2d.html">OGR FEM2D</a></li><li class="soon">OGR FEM3D</li></ul>
+        <h5 class="fam-key fam-blocks mt-m"><a href="../../../../es/products/blocks.html">Cuñas y bloques</a></h5>
+        <ul><li><a href="../../../../es/products/suprablock.html">OGR SupraBlock</a></li><li><a href="../../../../es/products/infrablock.html">OGR InfraBlock</a></li></ul>
+      </div>
+      <div>
+        <h5>Recursos</h5>
+        <ul><li><a href="../../../../es/docs/index.html">Documentación</a></li><li><a href="../../../../es/download/index.html">Descargas</a></li><li><a href="../../../../es/ai/index.html">IA y MCP</a></li><li><a href="../../../../es/examples/index.html">Ejemplos</a></li><li><a href="../../../../es/verification/index.html">Verificación</a></li></ul>
+      </div>
+      <div>
+        <h5>Proyecto</h5>
+        <ul><li><a href="../../../../es/about/index.html">El proyecto</a></li><li><a href="../../../../es/about/index.html#cite">Cómo citar</a></li><li><a href="https://github.com/samuelsl27" target="_blank" rel="noopener">GitHub ↗</a></li><li><a href="mailto:samuel.saez@edu.upct.es">Correo</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Samuel Sáez López · Los programas de OpenGeoRock son software libre (licencia AGPL-3.0 o posterior) y se distribuyen sin ninguna garantía.</span>
+      <span>Versiones preliminares · revisión del 2026-12-08</span>
+    </div>
+  </div>
+</footer>
+<!-- @end footer -->
+</body>
+</html>
