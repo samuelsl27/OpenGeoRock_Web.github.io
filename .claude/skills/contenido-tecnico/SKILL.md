@@ -59,6 +59,17 @@ de trabajo. Si no tienes el repositorio a mano, dilo y **deja el dato como está
 Un número desactualizado es un problema; un número inventado es un fallo de
 integridad.
 
+**Versión instalable y versión de desarrollo.** Son dos cosas distintas. La de
+`programs.<clave>.version` es la de la última release, la que se descarga. Si el
+manual describe el código de GitHub, que va por delante, esa versión va en
+`programs.<clave>.docs_version` y en los `<span data-vdoc="clave">`, y la cabecera
+del manual dice «· development». Las cajas de código se fijan entonces al commit,
+no a una etiqueta. Desde el 2026-12-21 es el caso de OGR Slip2D: los instaladores
+son de la 0.1.549 y el manual describe la 0.1.591 (commit `e3454f4`); no habrá
+release 0.1.591. Lo que llegó después de la versión instalable se marca en el texto
+con la versión que lo trajo («since version 0.1.584»). FEM2D e InfraBlock no tienen
+release: su `version` es ya la de desarrollo.
+
 Algunas notas de las páginas dependen de la versión y llevan **escrita** («Version
 0.1.235», «en la versión 0.1.235») en lugar de `<span data-v>`, porque afirman algo de
 esa versión concreta. Al cambiar de versión hay que revisarlas una a una
@@ -129,9 +140,13 @@ lo firma una persona, no un programa.
 - **Estado honesto.** El programa está en desarrollo activo y es una versión
   preliminar. Se dice: *pre-release*, *in active development*. No se dice
   *stable*, *production-ready* ni *battle-tested*.
-- **Código público ≠ versión publicada.** El código es legible y clonable; no hay
-  instaladores firmados. Se distingue: *source available* frente a *installers ·
-  planned*.
+- **Código público ≠ versión publicada.** El código de GitHub es la versión de
+  desarrollo, siempre la más reciente y por delante de los instaladores (que aún no
+  van firmados). Se dice así, con un enlace al repositorio.
+- **Lo pendiente no se cuenta.** Ni instaladores por venir, ni especificaciones
+  abiertas, ni «in preparation»: se dice en qué es fiable el programa y en qué no
+  (sus limitaciones, en una `note warn` o `note limit`). Decisión de Samuel del
+  2026-12-20.
 - **Sin superlativos de marketing.** *The best*, *revolutionary*, *industry-leading*
   no aparecen. La web convence enseñando resultados verificables.
 - **Sin garantías.** Nada puede sugerir que los resultados no necesitan

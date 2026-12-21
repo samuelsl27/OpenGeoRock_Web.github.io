@@ -86,7 +86,8 @@ simplifica mucho y castiga unas cuantas cosas.
 | `pagetoc` | `sitio.py` | «En esta página» (h2/h3) y botón de imprimir |
 | `docgroups` | `sitio.py` + `site.json` | las tarjetas de capítulos de `docs/index.html` |
 
-Además `sitio.py` escribe `<span data-v>` (la versión de `site.json`), numera
+Además `sitio.py` escribe `<span data-v>` (la versión de `site.json`) y
+`<span data-vdoc="clave">` (la que describe el manual, `docs_version`), numera
 secciones, ecuaciones, figuras y tablas, rellena las referencias `a.xref`, y
 genera `assets/js/search-index.{en,es}.js` y `sitemap.xml`.
 
@@ -117,6 +118,12 @@ recursos de `assets/` necesitan un `../` más, que añade `traduccion.py montar`
   con un `title` que diga cuándo llegará (regla 3).
 - Las anclas (`#seccion`) tienen que existir: `sitio.py --check` lo comprueba.
 - El selector EN/ES, `hreflang` y `canonical` los genera `sitio.py`.
+- Página sin traducción: `has_lang()` de `sitio.py` mira si existe el archivo en el otro idioma.
+  Si no existe, el selector lleva a la portada de ese idioma (`index.html` o `es/index.html`), y ni
+  la cabeza ni el `sitemap.xml` anuncian el `hreflang` que falta (opción A de Samuel, `69d12fd`).
+  `--check` sigue avisando con «falta la versión ES de…», y al publicar no debe faltar ninguna
+  (regla 4). Al montar la traducción, relanza `sitio.py` para que el selector y el `hreflang`
+  apunten a la página.
 
 ## 5. Las imágenes son el coste real de una página
 

@@ -52,7 +52,9 @@ paso 4.**
 
 4. **Espera mi OK.** Después aplica solo lo aprobado, sin tocar CSS, JS ni layout:
    - `tools/site.json` (`version` y `version_date`) y `python tools/sitio.py`
-     completo: la versión se propaga sola a los `<span data-v>` y al pie;
+     completo: la versión se propaga sola a los `<span data-v>` y al pie. Si el
+     manual describe la versión de desarrollo, sube `docs_version` (los
+     `<span data-vdoc>`); si una release la alcanza, quita `docs_version`;
    - los textos ingleses (skill `contenido-tecnico`) y las notas con versión;
    - lo que depende de un cálculo: recalcula la validación con
      `..\desarrollo\herramientas\recalcular_validacion.py` sobre una copia de ese

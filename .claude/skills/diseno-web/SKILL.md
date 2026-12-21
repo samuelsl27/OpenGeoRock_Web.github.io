@@ -298,6 +298,12 @@ familia; no se usa como fondo de texto ni para otra cosa.
 | `ol.subs` | Subapartados de la página abierta en el árbol; lo genera `sitio.py` | documentación |
 | `.pend` | Página del árbol aún sin escribir, sin enlace; lo genera `sitio.py` | documentación |
 
+**Bordes de `.atlas`.** Las tarjetas se separan con un borde izquierdo (`--rule`), salvo la primera
+de cada fila: `:nth-child(4n+1)` con cuatro columnas y `:nth-child(2n+1)` con dos (≤ 1100 px). Así
+una rejilla de más de cuatro tarjetas (el índice de tutoriales de Slip2D y de SupraBlock tiene
+cinco) no deja un borde suelto al empezar la segunda fila (`cf8e1de`, aprobado por Samuel el
+2026-12-20). Si cambias el número de columnas, cambia también estos selectores.
+
 Los bloques de la v4 que caen dentro de `.prod-main` (`.ai-grid`, `.dl-grid`, `.prev-grid`,
 `.copy-band`, `.feature-grid`…) pasan a una o dos columnas allí; una sección sobre tinta dentro de la
 ficha es `section.section.ink`.
