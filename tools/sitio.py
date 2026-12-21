@@ -19,6 +19,8 @@ Qué hace (idempotente, se puede lanzar cuantas veces se quiera):
   página», anterior/siguiente y la portada de grupos.
 * Rellena ``<span data-v></span>`` con la versión de OGR Slip2D y
   ``<span data-v="data"></span>`` con la del programa que se nombre.
+  ``<span data-vdoc="slip2d"></span>`` lleva la versión que describe el
+  manual (``docs_version`` de site.json; si no hay, la de ``version``).
 * Rellena las tablas de descarga ``<!-- @inc dl:PROGRAMA -->`` con los archivos
   de la última versión de cada programa (``programs.*.release`` de site.json),
   la matriz programa × sistema ``<!-- @inc dlmatrix -->``, la fila de botones
@@ -72,7 +74,7 @@ L = {
     "en": {
         "docs": "Documentation", "fig": "Figure", "tbl": "Table", "eq": "Eq.", "sec": "Section",
         "prev": "Previous", "next": "Next", "on_page": "On this page", "print": "Print this page",
-        "edit": "Edit this page", "issue": "Report a problem", "describes": "Describes",
+        "edit": "Edit this page", "issue": "Report a problem", "describes": "Describes", "devel": "development",
         "docs_home": "Documentation home", "contents": "Contents", "search": "Search the documentation",
         "anchor": "Link to this section", "lang": "Language", "chapter": "Chapter",
         "crumbs": "Breadcrumb", "pager": "Pages", "programs": "Programs", "soon": "In preparation",
@@ -88,7 +90,7 @@ L = {
     "es": {
         "docs": "Documentación", "fig": "Figura", "tbl": "Tabla", "eq": "Ec.", "sec": "Sección",
         "prev": "Anterior", "next": "Siguiente", "on_page": "En esta página", "print": "Imprimir esta página",
-        "edit": "Editar esta página", "issue": "Informar de un problema", "describes": "Válido para",
+        "edit": "Editar esta página", "issue": "Informar de un problema", "describes": "Válido para", "devel": "desarrollo",
         "docs_home": "Portada de la documentación", "contents": "Contenido", "search": "Buscar en la documentación",
         "anchor": "Enlace a esta sección", "lang": "Idioma", "chapter": "Capítulo",
         "crumbs": "Ruta de navegación", "pager": "Páginas", "programs": "Programas", "soon": "En preparación",
@@ -539,12 +541,20 @@ def docnav_html(rel: str, toc=None) -> str:
     return "\n".join(out)
 
 
+def doc_version(key: str) -> str:
+    pr = PROGS.get(key, {})
+    return pr.get("docs_version") or pr.get("version", "")
+
+
 def dochead_html(rel: str) -> str:
     lang, root, b = lang_of(rel), root_of(rel), base_rel(rel)
     d, t = DOC_BY_REL[b], L[lang]
     g, key = d["group"], d["prog"]
     pr = PROGS[key]
     vattr = "" if key == "slip2d" else f'="{key}"'
+    dv = pr.get("docs_version")
+    vspan = (f'<span data-vdoc="{key}">{dv}</span> · {t["devel"]}' if dv and dv != pr.get("version")
+             else f'<span data-v{vattr}>{pr.get("version", "")}</span>')
     return (
         f'<button class="doc-side-toggle" type="button" aria-controls="doc-side" aria-expanded="false">{ICON["list"]} {t["contents"]}</button>\n'
         f'<nav class="crumbs label" aria-label="{t["crumbs"]}"><a href="{root}{localized("docs/index.html", lang)}">{t["docs"]}</a>'
@@ -553,7 +563,7 @@ def dochead_html(rel: str) -> str:
         + f'<span aria-hidden="true">/</span><span>{gtitle(g, lang)}</span></nav>\n'
         f'<div class="chapter label">{d["n"] or g[lang]}</div>\n'
         f'<h1>{d[lang]}</h1>\n'
-        f'<div class="meta label"><span>{t["describes"]} {pr["name"]} <span data-v{vattr}>{pr.get("version", "")}</span></span>{prog_links(key, rel, "meta-links")}</div>'
+        f'<div class="meta label"><span>{t["describes"]} {pr["name"]} {vspan}</span>{prog_links(key, rel, "meta-links")}</div>'
     )
 
 
@@ -951,6 +961,8 @@ def main() -> int:
         text = re.sub(r"<span data-v>[^<]*</span>", f"<span data-v>{VERSION}</span>", text)
         text = re.sub(r'<span data-v="(\w+)">[^<]*</span>',
                       lambda m: f'<span data-v="{m.group(1)}">{PROGS.get(m.group(1), {}).get("version", "")}</span>', text)
+        text = re.sub(r'<span data-vdoc="(\w+)">[^<]*</span>',
+                      lambda m: f'<span data-vdoc="{m.group(1)}">{doc_version(m.group(1))}</span>', text)
         for k in PROGS:
             if PROGS[k].get("release") and has_region(text, f"dl:{k}"):
                 text = region(text, f"dl:{k}", downloads_html(rel, k))

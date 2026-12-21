@@ -184,6 +184,11 @@ y en el pie, y genera las tablas de descarga (`<!-- @inc dl:clave -->`) con los
 archivos de `programs.<clave>.release` (nombre, tamaño y SHA-256, tomados de la
 release publicada con `gh release view`). Se coteja con el commit publicado de
 esa versión, no con el árbol de trabajo del autor, que puede ir por delante.
+Cuando el manual describe la versión de desarrollo, que va por delante de la
+release, `programs.<clave>.docs_version` la da: `sitio.py` la escribe en cada
+`<span data-vdoc="clave">` y en la cabecera de la documentación, con
+«· development». Desde el 2026-12-21 es el caso de OGR Slip2D: los instaladores
+son de la 0.1.549 y el manual describe la 0.1.591 (commit `e3454f4`).
 
 Un número inventado en un sitio de software de ingeniería es peor que un
 número ausente: alguien lo citará. Si no puedes consultar el repositorio en ese
