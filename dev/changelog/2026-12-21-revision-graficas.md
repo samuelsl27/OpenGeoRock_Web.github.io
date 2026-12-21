@@ -35,16 +35,21 @@ Textos cortados por el borde (FEM2D 3.17.2 y Cam-Clay; InfraBlock 3.7.1; SupraBl
 3.5.1, que no se veía), rótulos tachados por curvas o líneas, y leyendas encima de los datos, en unas cuarenta
 figuras: se movieron rótulos y leyendas o se amplió el lienzo, sin cambiar ningún dato ni el estilo.
 
-## Sin cambiar (anotado en `../desarrollo/notas/`)
+## Pendientes resueltos
 
-- Slip2D, figura 4.2.8 (caso 007): el arco rojo no llega a la superficie del terreno (le faltan unos 3 m por
-  cada extremo); hay que redibujarlo desde la geometría del caso.
-- Slip2D: el talud del inicio rápido se llama «two-layer slope» en tres figuras y tiene tres suelos.
-- Rótulos con guion bajo o acento circunflejo en lugar de subíndices (q_f, q_max, ρ_d, e^…) y otros roces
-  menores de rótulos con líneas que no impiden leerlos.
+- Slip2D, figura 4.2.8 (caso 007): el arco se redibujó desde los cortes del círculo con el perfil, calculados con
+  la geometría del caso: (37.64, 19.33) m en el paramento de aguas arriba y (343.03, 153.85) m en el de aguas
+  abajo. Antes le faltaban unos 3 m por cada extremo.
+- Slip2D: el inicio rápido explica que el talud de tres suelos es el que el manual llama de dos capas (arena
+  limosa sobre arcilla, sobre grava densa), que es también el nombre del ejemplo 1.
+- Subíndices y superíndices con `tspan` en lugar de q_f, q_max, ρ_d, ρ_w c_w, e^…, (s/se)^…, ^0.6,
+  u_hydrostatic y φ → φr; el acento de n̂ y b̂ en letra recta, que en cursiva salía desplazado.
+- Unos treinta rótulos más que rozaban líneas o curvas, movidos.
+- Las figuras en español: 17 rótulos traducidos se salían del lienzo o pisaban otros textos; se acortaron las
+  traducciones o, en cuatro figuras, se amplió un poco el lienzo.
 
 ## Comprobado
 
-`sitio.py --check`: 532 páginas, 0 errores, 0 avisos. `figuras.mjs` sobre las 104 figuras tocadas: sin textos
-fuera del lienzo ni que se pisen. `check.mjs` limpio en las 76 páginas tocadas (inglés y español) a 375, 768 y
+`sitio.py --check`: 532 páginas, 0 errores, 0 avisos. `figuras.mjs` sobre las 402 figuras (201 en cada idioma): ningún texto
+fuera del lienzo ni que se pise. `check.mjs` limpio en las 76 páginas tocadas (inglés y español) a 375, 768 y
 1440 px.
