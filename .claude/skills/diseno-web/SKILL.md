@@ -256,7 +256,7 @@ Mismos tokens que v3 más `--on-ink`, `--on-ink-2` y `--on-ink-rule` (texto y fi
 | `.callouts` (SVG) | Rótulos con línea de referencia sobre una captura; ocultos < 720 px | héroe de la portada |
 | `.metrics` / `.spec-strip` | Franja de cifras grandes | portada, fichas, descargas |
 | `.family` + `.fam-side` + `.fam-grid` + `.pcard` (`.hi`, `.planned`, `.wide`) + `.pc-tb` | Catálogo por familias | portada, catálogo |
-| `.mk` (`.lg`) | Marcador tipográfico de un programa sin icono (SB, IB) | megamenú, fichas |
+| `.mk` (`.lg`) | Marcador tipográfico de un programa sin icono (hoy ninguno: todos los programas con ficha tienen el suyo en `assets/img/iconos/`) | megamenú, fichas |
 | `.dl-grid` (`.dl-one`) + `.dl-sheet` + `.dl-head` + `.dl-rows` + `.pick` | Descargas: la lista `.dl-rows` la genera `sitio.py` en `<!-- @inc dl:clave -->` | descargas, portada |
 | `.ai-grid` + `.claim` + `.ai-stats` + `.chat` | Bloque de IA/MCP sobre tinta | portada |
 | `.ver-grid` + `.bars` (`--n` sobre 600) + `.vcard` + `.evo` + `.meter` | Cifras de verificación | portada, verificación |

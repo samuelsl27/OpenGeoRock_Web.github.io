@@ -345,8 +345,10 @@ por qué. Los originales sin optimizar no entran al repo.
   paquetes instalables, con los comandos `ogr-slip2d`, `ogr-slip2d-cli`,
   `ogr-slip2d-mcp`, `ogr-data` y `ogr-data-mcp`. No se mezclan. Cada programa
   usa el icono de su repositorio (el de SupraBlock, de su spec 020, en
-  `assets/img/iconos/ogr-suprablock.svg`); InfraBlock aún no tiene y se marca con
-  `.mk` (IB), nunca con un logotipo inventado.
+  `assets/img/iconos/ogr-suprablock.svg`; el de InfraBlock, terminado el 2026-12-20,
+  en `assets/img/iconos/ogr-infrablock.svg`, copiado de `../desarrollo/iconos/svg/`).
+  Un programa sin icono se marca con `.mk` y sus iniciales, nunca con un logotipo
+  inventado.
 - HTML indentado a 2 espacios, atributos en minúscula, comillas dobles.
 - Los comentarios `<!-- ====== SECCIÓN ====== -->` separan las secciones de las
   páginas principales. Son el índice de navegación del archivo: mantenlos.

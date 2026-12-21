@@ -541,6 +541,25 @@ def docnav_html(rel: str, toc=None) -> str:
     return "\n".join(out)
 
 
+def docindex_head_html(rel: str) -> str:
+    """Cabecera de la portada de un manual que usa la maqueta de página (docs/<prog>/index.html):
+    la ruta, el h1 y «Describes …», como en dochead_html."""
+    lang, root, b = lang_of(rel), root_of(rel), base_rel(rel)
+    key = b.split("/")[1]
+    pr, t = PROGS[key], L[lang]
+    vattr = "" if key == "slip2d" else f'="{key}"'
+    dv = pr.get("docs_version")
+    vspan = (f'<span data-vdoc="{key}">{dv}</span> · {t["devel"]}' if dv and dv != pr.get("version")
+             else f'<span data-v{vattr}>{pr.get("version", "")}</span>')
+    h1 = (f'{pr["name"]} <em>documentation</em>' if lang == "en" else f'Documentación de <em>{pr["name"]}</em>')
+    return (
+        f'<nav class="crumbs label" aria-label="{t["crumbs"]}"><a href="{root}{localized("docs/index.html", lang)}">{t["docs"]}</a>'
+        f'<span aria-hidden="true">/</span><span>{pr["name"]}</span></nav>\n'
+        f'<h1>{h1}</h1>\n'
+        f'<div class="meta label"><span>{t["describes"]} {pr["name"]} {vspan}</span>{prog_links(key, rel, "meta-links")}</div>'
+    )
+
+
 def doc_version(key: str) -> str:
     pr = PROGS.get(key, {})
     return pr.get("docs_version") or pr.get("version", "")
@@ -986,6 +1005,9 @@ def main() -> int:
             text = region(text, "docfoot", docfoot_html(rel))
         elif has_region(text, "docnav"):
             text = region(text, "docnav", docnav_html(rel))
+            if (has_region(text, "dochead") and re.fullmatch(r"docs/\w+/index\.html", b)
+                    and b.split("/")[1] in PROGS):
+                text = region(text, "dochead", docindex_head_html(rel))
         if has_region(text, "docportal"):
             text = region(text, "docportal", docportal_html(rel))
         if has_region(text, "docgroups"):
