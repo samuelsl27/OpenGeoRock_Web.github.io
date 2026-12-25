@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>El archivo de proyecto .ogrsb — documentación de OGR SupraBlock</title>
-<meta name="description" content="El archivo de proyecto de OGR SupraBlock: JSON en texto plano con el modelo en unidades internas y los resultados del último cálculo, sus 21 versiones de formato y cómo se convierten los archivos antiguos.">
+<meta name="description" content="El archivo de proyecto de OGR SupraBlock: JSON en texto plano con el modelo en unidades internas y los resultados del último cálculo, sus 30 versiones de formato y cómo se convierten los archivos antiguos.">
 <!-- @inc head -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>document.documentElement.classList.replace("no-js", "js")</script>
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="OpenGeoRock">
 <meta property="og:title" content="El archivo de proyecto .ogrsb — documentación de OGR SupraBlock">
-<meta property="og:description" content="El archivo de proyecto de OGR SupraBlock: JSON en texto plano con el modelo en unidades internas y los resultados del último cálculo, sus 21 versiones de formato y cómo se convierten los archivos antiguos.">
+<meta property="og:description" content="El archivo de proyecto de OGR SupraBlock: JSON en texto plano con el modelo en unidades internas y los resultados del último cálculo, sus 30 versiones de formato y cómo se convierten los archivos antiguos.">
 <meta property="og:url" content="https://opengeorock.org/es/docs/suprablock/reference/file-format.html">
 <meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
 <meta property="og:locale" content="es_ES">
@@ -190,6 +190,7 @@
 <li><a class="nonum" href="../../../../es/docs/suprablock/tutorials/03-goodman-bray-toppling.html"><span>Vuelco de bloques: el primer ejemplo de Goodman y Bray</span></a></li>
 <li><a class="nonum" href="../../../../es/docs/suprablock/tutorials/04-wedge-with-water.html"><span>Una cuña con presión de agua en sus juntas</span></a></li>
 <li><a class="nonum" href="../../../../es/docs/suprablock/tutorials/05-probabilistic-wedge.html"><span>Análisis probabilístico de la cuña</span></a></li>
+<li><a class="nonum" href="../../../../es/docs/suprablock/tutorials/06-support-design.html"><span>Diseño del sostenimiento de un desmonte en roca</span></a></li>
 </ul></details>
 </nav>
 <!-- @end docnav -->
@@ -208,14 +209,14 @@
 
     <article class="doc prose">
       <!-- h1: The .ogrsb project file -->
-      <p class="lede">Un proyecto de OGR SupraBlock es un único archivo <code>.ogrsb</code> en JSON de texto plano. Contiene el modelo en unidades internas y los resultados del último cálculo, cada uno marcado con una huella del modelo para el que se calculó; por eso un proyecto se abre con sus resultados y el programa sabe si siguen siendo válidos. La versión 0.1.0 escribe la versión 21 del formato y abre todas las anteriores.</p>
+      <p class="lede">Un proyecto de OGR SupraBlock es un único archivo <code>.ogrsb</code> en JSON de texto plano. Contiene el modelo en unidades internas y los resultados del último cálculo, cada uno marcado con una huella del modelo para el que se calculó; por eso un proyecto se abre con sus resultados y el programa sabe si siguen siendo válidos. El formato va por la versión 30 (OGR SupraBlock 0.1.0 escribía la 21), y el programa abre todas las anteriores.</p>
 
       <h2 id="envelope"><span class="secnum">5.4.1</span><span class="ht">La envoltura</span><a class="anchor" href="#envelope" aria-label="Enlace a esta sección">#</a></h2>
       <p>El archivo es JSON estricto (RFC 8259), en UTF-8, con sangría de dos espacios, las claves en un orden fijo y un salto de línea al final. Si se abre un archivo y se guarda sin cambios, se escriben los mismos bytes, de modo que un proyecto sometido a control de versiones solo muestra los cambios reales. En el nivel superior hay seis claves, todas obligatorias:</p>
       <div class="code"><pre><code>{
   "format": "ogrsb",
-  "format_version": 21,
-  "written_by": {"program": "0.1.0", "ogr_coreblock": "0.1.19"},
+  "format_version": 30,
+  "written_by": {"program": "…", "ogr_coreblock": "0.1.31"},
   "units": "metric_kpa",
   "model": { … one key per section … },
   "results": { "wedge": {…}, "planar": {…}, "toppling": {…} }
@@ -226,7 +227,7 @@
           <thead><tr><th>Clave</th><th>Qué contiene</th></tr></thead>
           <tbody>
             <tr><td><code>format</code></td><td>Siempre <code>"ogrsb"</code>; un archivo JSON sin esta clave no es un proyecto.</td></tr>
-            <tr><td><code>format_version</code></td><td>La versión del formato, un entero: 21 en OGR SupraBlock 0.1.0.</td></tr>
+            <tr><td><code>format_version</code></td><td>La versión del formato, un entero. Ahora es la 30; OGR SupraBlock 0.1.0 escribía la 21.</td></tr>
             <tr><td><code>written_by</code></td><td>Las versiones de OGR SupraBlock y de OGR CoreBlock que escribieron el archivo.</td></tr>
             <tr><td><code>units</code></td><td>El sistema de unidades en que se muestra el proyecto (<a class="xref" href="#units">Sección 5.4.2</a>). Cambia lo que muestran la ventana y las tablas exportadas, nunca un valor del archivo.</td></tr>
             <tr><td><code>model</code></td><td>El modelo, con un objeto por sección (<a class="xref" href="#sections">Sección 5.4.3</a>).</td></tr>
@@ -256,7 +257,7 @@
       <h2 id="sections"><span class="secnum">5.4.3</span><span class="ht">Las secciones del modelo</span><a class="anchor" href="#sections" aria-label="Enlace a esta sección">#</a></h2>
       <p>El modelo tiene trece secciones, siempre presentes y siempre en este orden. Un campo que esta versión no conoce, o uno que falta, se rechaza indicando su ruta (por ejemplo, <code>model.joints.families[0].orientations[0].dip</code>), y lo mismo ocurre con un valor de tipo equivocado o fuera de rango.</p>
       <figure class="tbl" id="tbl-sections">
-        <figcaption><span class="fignum">Tabla 5.4.3</span> Las secciones de <code>model</code> en la versión 21 del formato.</figcaption>
+        <figcaption><span class="fignum">Tabla 5.4.3</span> Las secciones de <code>model</code> en la versión 30 del formato.</figcaption>
         <div class="table-wrap"><table class="data">
           <thead><tr><th>Sección</th><th>Campos principales</th><th>Dónde se definen</th></tr></thead>
           <tbody>
@@ -272,7 +273,7 @@
             <tr><td><code>mode_filter</code></td><td>los modos de rotura excluidos y el volumen o el peso mínimo</td><td><span class="ui">Analysis → Failure Mode Filter…</span></td></tr>
             <tr><td><code>scale</code></td><td>los límites a los que se escala una cuña o un bloque plano</td><td><span class="ui">Analysis → Scale Block…</span></td></tr>
             <tr><td><code>summary</code></td><td>título, análisis, autor, empresa, fecha de creación, comentarios</td><td><span class="ui">File → Project Summary…</span></td></tr>
-            <tr><td><code>report</code></td><td>secciones, comentarios, estilo, imagen de portada, encabezado y pie, marca de agua, saltos y tamaño de página, filas por tabla, idioma</td><td><span class="ui">File → Report Generator…</span></td></tr>
+            <tr><td><code>report</code></td><td>secciones, comentarios, estilo, imagen de portada, encabezado y pie, marca de agua, saltos y tamaño de página, filas por tabla, idioma, imágenes, color y letra</td><td><span class="ui">File → Report Generator…</span></td></tr>
           </tbody>
         </table></div>
       </figure>
@@ -288,10 +289,10 @@
       <p>En los resultados, y solo en ellos, un valor no finito se escribe como el texto <code>"inf"</code>, <code>"-inf"</code> o <code>"nan"</code> y al leerlo vuelve a ser un número: un bloque incondicionalmente estable tiene un factor de seguridad infinito.</p>
       <p>Una segunda huella, de todo lo guardado salvo los resultados, decide si el proyecto cuenta como modificado. Si se deshace hasta el estado guardado, el proyecto vuelve a figurar como no modificado.</p>
 
-      <section class="impl-code" aria-label="Cómo está implementado: la escritura del archivo" data-prog="suprablock" data-path="ogr_suprablock/core/project/fileformat.py" data-symbol="to_bytes" data-sha="4a5d52c2781c" data-lines="472-486">
-        <header class="ic-head"><span class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>Cómo está implementado</span><span class="label ic-ver">OGR SupraBlock v0.1.0</span></header>
-        <div class="ic-body">
-          <div class="ic-step">
+      <section class="impl-code" aria-label="Cómo está implementado: la escritura del archivo" data-prog="suprablock" data-path="ogr_suprablock/core/project/fileformat.py" data-symbol="to_bytes" data-sha="cdb2ab2a5fa5" data-lines="602-616">
+<header class="ic-head"><span class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>Cómo está implementado</span><span class="label ic-ver">OGR SupraBlock cdb2ab2</span></header>
+<div class="ic-body">
+<div class="ic-step">
             <span class="label">Escritura de un proyecto</span>
             <ol>
               <li>Cada sección se escribe a sí misma (<code>SECTIONS[key].write</code>), en unidades internas.</li>
@@ -301,33 +302,32 @@
             </ol>
           </div>
 <div class="ic-src">
-<div class="ic-file"><b>ogr_suprablock/core/project/fileformat.py</b><span>líneas 472–486</span></div>
-<pre><code><span class="n">472</span><span class="k">def</span> <span class="f">to_bytes</span>(project: Project, results: Mapping[str, Result], program: str, core: str) -&gt; bytes:
-<span class="n">473</span>    <span class="c">"""The file of ``project`` and its results (only those computed without error)."""</span>
-<span class="n">474</span>
-<span class="n">475</span>    document = {
-<span class="n">476</span>        <span class="s">"format"</span>: FORMAT,
-<span class="n">477</span>        <span class="s">"format_version"</span>: CURRENT_VERSION,
-<span class="n">478</span>        <span class="s">"written_by"</span>: {<span class="s">"program"</span>: program, <span class="s">"ogr_coreblock"</span>: core},
-<span class="n">479</span>        <span class="s">"units"</span>: project.units,
-<span class="n">480</span>        <span class="s">"model"</span>: {key: SECTIONS[key].write(value) <span class="k">for</span> key, value <span class="k">in</span> project.sections.items()},
-<span class="n">481</span>        <span class="s">"results"</span>: {key: {<span class="s">"model_fingerprint"</span>: r.model_fingerprint, <span class="s">"program"</span>: r.program,
-<span class="n">482</span>                          <span class="s">"ogr_coreblock"</span>: r.ogr_coreblock, <span class="s">"data"</span>: _encode(dict(r.data))}
-<span class="n">483</span>                    <span class="k">for</span> key, r <span class="k">in</span> results.items() <span class="k">if</span> r.data <span class="k">is</span> <span class="k">not</span> <span class="k">None</span> <span class="k">and</span> r.error <span class="k">is</span> <span class="k">None</span>},
-<span class="n">484</span>    }
-<span class="n">485</span>    text = json.dumps(document, indent=<span class="p">2</span>, ensure_ascii=<span class="k">False</span>, allow_nan=<span class="k">False</span>)
-<span class="n">486</span>    <span class="k">return</span> (text + <span class="s">"\n"</span>).encode(<span class="s">"utf-8"</span>)</code></pre>
+<div class="ic-file"><b>ogr_suprablock/core/project/fileformat.py</b><span>líneas 602–616</span></div>
+<pre><code><span class="n">602</span><span class="k">def</span> <span class="f">to_bytes</span>(project: Project, results: Mapping[str, Result], program: str, core: str) -&gt; bytes:
+<span class="n">603</span>    <span class="c">"""The file of ``project`` and its results (only those computed without error)."""</span>
+<span class="n">604</span>
+<span class="n">605</span>    document = {
+<span class="n">606</span>        <span class="s">"format"</span>: FORMAT,
+<span class="n">607</span>        <span class="s">"format_version"</span>: CURRENT_VERSION,
+<span class="n">608</span>        <span class="s">"written_by"</span>: {<span class="s">"program"</span>: program, <span class="s">"ogr_coreblock"</span>: core},
+<span class="n">609</span>        <span class="s">"units"</span>: project.units,
+<span class="n">610</span>        <span class="s">"model"</span>: {key: SECTIONS[key].write(value) <span class="k">for</span> key, value <span class="k">in</span> project.sections.items()},
+<span class="n">611</span>        <span class="s">"results"</span>: {key: {<span class="s">"model_fingerprint"</span>: r.model_fingerprint, <span class="s">"program"</span>: r.program,
+<span class="n">612</span>                          <span class="s">"ogr_coreblock"</span>: r.ogr_coreblock, <span class="s">"data"</span>: _encode(dict(r.data))}
+<span class="n">613</span>                    <span class="k">for</span> key, r <span class="k">in</span> results.items() <span class="k">if</span> r.data <span class="k">is</span> <span class="k">not</span> <span class="k">None</span> <span class="k">and</span> r.error <span class="k">is</span> <span class="k">None</span>},
+<span class="n">614</span>    }
+<span class="n">615</span>    text = json.dumps(document, indent=<span class="p">2</span>, ensure_ascii=<span class="k">False</span>, allow_nan=<span class="k">False</span>)
+<span class="n">616</span>    <span class="k">return</span> (text + <span class="s">"\n"</span>).encode(<span class="s">"utf-8"</span>)</code></pre>
 </div>
 </div>
-<footer class="ic-foot"><a href="https://github.com/samuelsl27/OGR-SupraBlock/blob/4a5d52c2781ceb7fe34dd330324124ce06f28000/ogr_suprablock/core/project/fileformat.py#L472-L486" target="_blank" rel="noopener">Ver las líneas 472–486 en GitHub (v0.1.0) ↗</a><span>Fijado en la etiqueta v0.1.0 (commit 4a5d52c).</span></footer>
-
-      </section>
+<footer class="ic-foot"><a href="https://github.com/samuelsl27/OGR-SupraBlock/blob/cdb2ab2a5fa57c042310b534271e1cfab606a514/ogr_suprablock/core/project/fileformat.py#L602-L616" target="_blank" rel="noopener">Ver las líneas 602–616 en GitHub (cdb2ab2) ↗</a><span>Fijado en el commit cdb2ab2.</span></footer>
+</section>
 
       <h2 id="saving"><span class="secnum">5.4.5</span><span class="ht">Guardado seguro</span><a class="anchor" href="#saving" aria-label="Enlace a esta sección">#</a></h2>
       <p>El proyecto se escribe en un archivo temporal de la misma carpeta, se vuelca al disco y después ocupa el lugar del antiguo, de modo que un fallo durante el guardado deja el archivo antiguo como estaba. Antes de sobrescribir, el programa compara el SHA-256 de lo que hay en el disco con el de lo último que leyó o escribió: si otro programa o una carpeta sincronizada ha cambiado el archivo entretanto, pregunta antes de sobrescribirlo. La comparación es por contenido, así que una copia que solo cambia la fecha del archivo no cuenta como cambio.</p>
 
       <h2 id="versions"><span class="secnum">5.4.6</span><span class="ht">Versiones del formato</span><a class="anchor" href="#versions" aria-label="Enlace a esta sección">#</a></h2>
-      <p>Cada especificación que añadió algo al modelo subió la versión del formato y añadió un paso que convierte un archivo de la versión anterior y da a los campos nuevos sus valores por defecto. Un archivo de cualquier versión entre la 1 y la 20 se abre convertido, paso a paso, y la ventana lo indica; al guardarlo se escribe como versión 21. Un archivo de una versión posterior a las que conoce el programa se rechaza con un mensaje que lo explica. El repositorio guarda un archivo de muestra de cada versión, y un test los abre todos.</p>
+      <p>Cada especificación que añadió algo al modelo subió la versión del formato y añadió un paso que convierte un archivo de la versión anterior y da a los campos nuevos sus valores por defecto. Un archivo de cualquier versión entre la 1 y la 29 se abre convertido, paso a paso, y la ventana lo indica; al guardarlo se escribe como versión 30. Un archivo de una versión posterior a las que conoce el programa se rechaza con un mensaje que lo explica. El repositorio guarda un archivo de muestra de cada versión, y un test los abre todos.</p>
       <figure class="tbl" id="tbl-versions">
         <figcaption><span class="fignum">Tabla 5.4.4</span> Lo que añadió cada versión del formato.</figcaption>
         <div class="table-wrap"><table class="data">
@@ -349,15 +349,24 @@
             <tr><td class="n">14</td><td>El filtro de modos de rotura y el escalado de bloques (especificación 015)</td></tr>
             <tr><td class="n">15</td><td>El resumen del proyecto y las opciones del informe (especificación 016)</td></tr>
             <tr><td class="n">16</td><td>El modelo de vuelco, la roca intacta, dos relaciones del punto de aplicación y dos colores (especificación 018)</td></tr>
-            <tr><td class="n">17</td><td>El límite del ángulo de Barton–Bandis (Revisión 01, R01-04)</td></tr>
-            <tr><td class="n">18</td><td>El porcentaje de llenado del agua subterránea y la posición de su máximo (R01-30)</td></tr>
-            <tr><td class="n">19</td><td>El tamaño mínimo de los bloques (R01-12)</td></tr>
-            <tr><td class="n">20</td><td>La orientación de las presiones y de las cargas puntuales (R01-25)</td></tr>
-            <tr><td class="n">21</td><td>La distribución del espaciado de cada familia de juntas y de cada propiedad de bulón (R01-31)</td></tr>
+            <tr><td class="n">17</td><td>El límite del ángulo de Barton–Bandis</td></tr>
+            <tr><td class="n">18</td><td>El porcentaje de llenado del agua subterránea y la posición de su máximo</td></tr>
+            <tr><td class="n">19</td><td>El tamaño mínimo de los bloques</td></tr>
+            <tr><td class="n">20</td><td>La orientación de las presiones y de las cargas puntuales</td></tr>
+            <tr><td class="n">21</td><td>La distribución del espaciado de cada familia de juntas y de cada propiedad de bulón</td></tr>
+            <tr><td class="n">22</td><td>La longitud por defecto del talud, 25 unidades de longitud del proyecto</td></tr>
+            <tr><td class="n">23</td><td>Los diagramas de fuerza de los bulones en las vistas</td></tr>
+            <tr><td class="n">24</td><td>Distribuciones del coeficiente sísmico vertical, de las presiones sobre las caras y de las cargas puntuales</td></tr>
+            <tr><td class="n">25</td><td>La opción de los bulones del vuelco con su capacidad a tracción sola</td></tr>
+            <tr><td class="n">26</td><td>El agua embalsada que entra en las juntas</td></tr>
+            <tr><td class="n">27</td><td>La resistencia a corte aleatoria de una propiedad de junta</td></tr>
+            <tr><td class="n">28</td><td>La longitud adherida de un bulón en tanto por ciento</td></tr>
+            <tr><td class="n">29</td><td>La distribución de Fisher de la grieta de tracción; las imágenes, el color y la letra del informe; el encabezado y el pie de las vistas impresas</td></tr>
+            <tr><td class="n">30</td><td>La representación alámbrica y la anchura de las aristas en la vista 3D</td></tr>
           </tbody>
         </table></div>
       </figure>
-      <div class="note"><span class="label">Nota</span><p>Un filtro de resultados se puede exportar por separado desde <span class="ui">Results → Result Filters…</span>, como archivo <code>.ogrsbfilter</code>, e importar en otro proyecto. El archivo del proyecto no incluye imágenes ni el informe; el informe se escribe cuando se pide (<a class="xref" href="../user-guide/report-export.html">Sección 2.12</a>).</p></div>
+      <div class="note"><span class="label">Nota</span><p>Un filtro de resultados se puede exportar por separado desde <span class="ui">Results → Result Filters…</span>, como archivo <code>.ogrsbfilter</code>, e importar en otro proyecto. Las imágenes que añades al informe se guardan dentro del archivo del proyecto, que crece en lo que ocupan. El informe no se guarda: se escribe cuando se pide (<a class="xref" href="../user-guide/report-export.html">Sección 2.12</a>).</p></div>
 
       <h2 id="editing"><span class="secnum">5.4.7</span><span class="ht">Leer y escribir un archivo desde un script</span><a class="anchor" href="#editing" aria-label="Enlace a esta sección">#</a></h2>
       <p>Como el archivo es JSON, cualquier lenguaje puede leerlo. Para cambiar un modelo y volver a calcularlo, la API de Python es más segura que editar el JSON a mano: comprueba cada valor, mantiene las huellas al día y escribe el archivo de forma atómica (<a class="xref" href="python-api.html">Sección 5.2</a>). <code>project_validate(path)</code> dice si un archivo se abriría, y por qué no, sin abrirlo.</p>
@@ -375,7 +384,7 @@
   <aside class="doc-toc" aria-label="En esta página">
     <div class="toc-inner">
 <!-- @inc pagetoc -->
-<span class="label">En esta página</span><ul><li class="h2"><a href="#envelope">5.4.1 La envoltura</a></li><li class="h2"><a href="#units">5.4.2 Unidades internas y sistemas de unidades</a></li><li class="h2"><a href="#sections">5.4.3 Las secciones del modelo</a></li><li class="h2"><a href="#results">5.4.4 Los resultados</a></li><li class="h2"><a href="#saving">5.4.5 Guardado seguro</a></li><li class="h2"><a href="#versions">5.4.6 Versiones del formato</a></li><li class="h2"><a href="#editing">5.4.7 Leer y escribir un archivo desde un script</a></li></ul><div class="cited"><span class="label">Código citado en esta página</span><ul><li><a href="https://github.com/samuelsl27/OGR-SupraBlock/blob/4a5d52c2781ceb7fe34dd330324124ce06f28000/ogr_suprablock/core/project/fileformat.py#L472-L486" target="_blank" rel="noopener">core/project/fileformat.py</a><small>líneas 472–486 · OGR SupraBlock 4a5d52c2781ceb7fe34dd330324124ce06f28000</small></li></ul></div><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Imprimir esta página</button>
+<span class="label">En esta página</span><ul><li class="h2"><a href="#envelope">5.4.1 La envoltura</a></li><li class="h2"><a href="#units">5.4.2 Unidades internas y sistemas de unidades</a></li><li class="h2"><a href="#sections">5.4.3 Las secciones del modelo</a></li><li class="h2"><a href="#results">5.4.4 Los resultados</a></li><li class="h2"><a href="#saving">5.4.5 Guardado seguro</a></li><li class="h2"><a href="#versions">5.4.6 Versiones del formato</a></li><li class="h2"><a href="#editing">5.4.7 Leer y escribir un archivo desde un script</a></li></ul><div class="cited"><span class="label">Código citado en esta página</span><ul><li><a href="https://github.com/samuelsl27/OGR-SupraBlock/blob/cdb2ab2a5fa57c042310b534271e1cfab606a514/ogr_suprablock/core/project/fileformat.py#L602-L616" target="_blank" rel="noopener">core/project/fileformat.py</a><small>líneas 602–616 · OGR SupraBlock cdb2ab2a5fa57c042310b534271e1cfab606a514</small></li></ul></div><button class="print" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg> Imprimir esta página</button>
 <!-- @end pagetoc -->
     </div>
   </aside>
