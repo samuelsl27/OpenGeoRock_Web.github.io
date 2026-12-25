@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>The project file (.ogrib) — OGR InfraBlock documentation</title>
-<meta name="description" content="The format of an OGR InfraBlock project file: strict JSON, format version 14, its envelope, the sixteen sections of the model in internal units, the results kept with a fingerprint of the model, the migration of older versions and the atomic save.">
+<meta name="description" content="The format of an OGR InfraBlock project file: strict JSON, format version 18, its envelope, the sixteen sections of the model in internal units, the results kept with a fingerprint of the model, the migration of older versions and the atomic save.">
 <!-- @inc head -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>document.documentElement.classList.replace("no-js", "js")</script>
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="OpenGeoRock">
 <meta property="og:title" content="The project file (.ogrib) — OGR InfraBlock documentation">
-<meta property="og:description" content="The format of an OGR InfraBlock project file: strict JSON, format version 14, its envelope, the sixteen sections of the model in internal units, the results kept with a fingerprint of the model, the migration of older versions and the atomic save.">
+<meta property="og:description" content="The format of an OGR InfraBlock project file: strict JSON, format version 18, its envelope, the sixteen sections of the model in internal units, the results kept with a fingerprint of the model, the migration of older versions and the atomic save.">
 <meta property="og:url" content="https://opengeorock.org/docs/infrablock/reference/file-format.html">
 <meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
 <meta property="og:locale" content="en_GB">
@@ -195,13 +195,13 @@
 <nav class="crumbs label" aria-label="Breadcrumb"><a href="../../../docs/index.html">Documentation</a><span aria-hidden="true">/</span><a href="../../../docs/infrablock/index.html">OGR InfraBlock</a><span aria-hidden="true">/</span><span>5 · Reference</span></nav>
 <div class="chapter label">5.3</div>
 <h1>The project file (.ogrib)</h1>
-<div class="meta label"><span>Describes OGR InfraBlock <span data-vdoc="infrablock">0.0.0</span> · development</span><span class="meta-links"><a href="../../../download/index.html#infrablock">Download</a><a href="https://github.com/samuelsl27/OGR-InfraBlock" target="_blank" rel="noopener">Source code on GitHub ↗</a></span></div>
+<div class="meta label"><span>Describes OGR InfraBlock <span data-v="infrablock">0.1.0</span></span><span class="meta-links"><a href="../../../download/index.html#infrablock">Download</a><a href="https://github.com/samuelsl27/OGR-InfraBlock" target="_blank" rel="noopener">Source code on GitHub ↗</a></span></div>
 <!-- @end dochead -->
     </header>
 
     <article class="doc prose">
       <!-- h1: The project file (.ogrib) -->
-      <p class="lede">An OGR InfraBlock project is one text file with the extension <code>.ogrib</code>: strict JSON holding the model of the excavation and, once computed, its results. It can be read, compared and kept under version control like any text file. This page describes format version 14, the version that commit <code>221c156</code> writes.</p>
+      <p class="lede">An OGR InfraBlock project is one text file with the extension <code>.ogrib</code>: strict JSON holding the model of the excavation and, once computed, its results. It can be read, compared and kept under version control like any text file. This page describes format version 18, the one version 0.1.0 of the program writes.</p>
 
       <h2 id="json"><span class="secnum">5.3.1</span><span class="ht">A strict JSON document</span><a class="anchor" href="#json" aria-label="Link to this section">#</a></h2>
       <ul>
@@ -211,7 +211,7 @@
       </ul>
 
       <h2 id="envelope"><span class="secnum">5.3.2</span><span class="ht">The envelope</span><a class="anchor" href="#envelope" aria-label="Link to this section">#</a></h2>
-      <p>The top level holds exactly six keys (<a class="xref" href="#tbl-envelope">Table 5.3.1</a>); any other key is refused.</p>
+      <p>The top level holds exactly seven keys (<a class="xref" href="#tbl-envelope">Table 5.3.1</a>); any other key is refused.</p>
       <figure class="tbl" id="tbl-envelope">
         <figcaption><span class="fignum">Table 5.3.1</span> Top-level keys of a <code>.ogrib</code> file.</figcaption>
         <div class="table-wrap">
@@ -219,11 +219,12 @@
             <thead><tr><th>Key</th><th>Content</th></tr></thead>
             <tbody>
               <tr><td><code>format</code></td><td>Always <code>"ogrib"</code>. A file without it is not a project.</td></tr>
-              <tr><td><code>format_version</code></td><td>An integer, 14 at the documented commit.</td></tr>
+              <tr><td><code>format_version</code></td><td>An integer, 18 in version 0.1.0.</td></tr>
               <tr><td><code>written_by</code></td><td>The versions of the program (<code>program</code>) and of OGR CoreBlock (<code>ogr_coreblock</code>) that wrote the file.</td></tr>
               <tr><td><code>units</code></td><td>The unit system shown: <code>metric_mpa</code>, <code>metric_kpa</code> (default), <code>metric_tonnes</code>, <code>imperial_tons</code>, <code>imperial_ksf</code> or <code>imperial_psf</code>.</td></tr>
               <tr><td><code>model</code></td><td>The sixteen sections of the model (<a class="xref" href="#model">Section 5.3.3</a>).</td></tr>
               <tr><td><code>results</code></td><td>The results of each analysis computed without error (<a class="xref" href="#results">Section 5.3.4</a>).</td></tr>
+              <tr><td><code>window</code></td><td><code>view</code>: the view the window showed when the file was saved, in which it opens again: <code>section</code> (default), <code>stereonet</code>, <code>wedges3d</code>, <code>multi</code>, <code>ends</code>, <code>front_perspective</code>, <code>perimeter</code>, <code>end</code>, <code>axis_plot</code>, <code>probability</code> or <code>report</code>. It is not part of the model, and changing it does not make the project modified.</td></tr>
             </tbody>
           </table>
         </div>
@@ -240,15 +241,15 @@
               <tr><td><code>settings</code></td><td>Which analyses are active: <code>analyses</code> {<code>wedges</code>, <code>probabilistic</code>}.</td></tr>
               <tr><td><code>section</code></td><td><code>vertices</code> of the section, <span class="m" data-tex="[x, y]"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>x</mi><mo separator="true">,</mo><mi>y</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[x, y]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal">x</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mclose">]</span></span></span></span><!--/k--></span> in metres in the local axes (the default is a circle of radius 5 m with 40 vertices).</td></tr>
               <tr><td><code>analysis</code></td><td><code>mode</code> (<code>tunnel</code> or <code>shaft</code>), <code>end_wedges</code>, <code>design_fs</code>, <code>design_standard</code> (name and its 15 partial factors) and the user's <code>standards</code>.</td></tr>
-              <tr><td><code>excavation</code></td><td><code>trend</code> and <code>plunge</code> of the axis (degrees), <code>length</code> {<code>on</code>, <code>value</code>} (m), <code>unit_weight</code> {<code>rock</code>, <code>water</code>} (kN/m³; 27.0 and 9.81 by default), <code>seismic</code> and <code>minimum_size</code>.</td></tr>
+              <tr><td><code>excavation</code></td><td><code>trend</code> and <code>plunge</code> of the axis (degrees), <code>length</code> {<code>on</code>, <code>value</code>} (m), <code>unit_weight</code> {<code>rock</code>, <code>water</code>} (kN/m³; 27.0 and 9.81 by default), <code>seismic</code>, <code>minimum_size</code> and <code>negligible_volume</code> (m³; 0.0001 by default), the volume below which a wedge is not valid.</td></tr>
               <tr><td><code>joints</code></td><td><code>joints</code> (dip, dip direction, property, dispersion and the statistics of dip and dip direction), the <code>combination</code> of three, the joint <code>properties</code> (strength model and the parameters of the three models, waviness, water, continuity, distributions, correlation) and <code>statistics</code>.</td></tr>
               <tr><td><code>boundaries</code></td><td><code>ground_surface</code> and <code>truncation_surface</code> (null or vertices), <code>near_end_plane</code>, <code>far_end_plane</code>, <code>ground_plane</code>.</td></tr>
-              <tr><td><code>water</code></td><td>The water-pressure <code>grid</code>: kind of value, method of interpolation, points <span class="m" data-tex="[x, y, \text{value}]"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>x</mi><mo separator="true">,</mo><mi>y</mi><mo separator="true">,</mo><mtext>value</mtext><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[x, y, \text{value}]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal">x</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord text"><span class="mord">value</span></span><span class="mclose">]</span></span></span></span><!--/k--></span>.</td></tr>
+              <tr><td><code>water</code></td><td>The water-pressure <code>grid</code>: kind of value, method of interpolation, points <span class="m" data-tex="[x, y, \text{value}]"><!--k--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>x</mi><mo separator="true">,</mo><mi>y</mi><mo separator="true">,</mo><mtext>value</mtext><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[x, y, \text{value}]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal">x</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord text"><span class="mord">value</span></span><span class="mclose">]</span></span></span></span><!--/k--></span>, and <code>drained</code>, whether the excavation drains (<code>false</code> by default; it needs the method <code>modified_chugh</code>).</td></tr>
               <tr><td><code>stress</code></td><td>Whether the field stress is used, its type (constant or gravitational) and values (kPa, degrees), Poisson's ratio, number of elements and sample points, and two options.</td></tr>
               <tr><td><code>support</code></td><td>Bolt and shotcrete properties, bolt patterns, spot bolts, shotcrete layers and pressures of the perimeter, and the support of the ends.</td></tr>
               <tr><td><code>scaling</code></td><td>Limits for all wedges (traces and persistences of the three joints, volume, weight, exposed area, apex height, length along the axis), each {<code>on</code>, <code>value</code>}, and limits per wedge.</td></tr>
               <tr><td><code>filter</code></td><td>The failure-mode filter and the joint-code filter (eight codes, 000 to 111).</td></tr>
-              <tr><td><code>views</code></td><td>Display options, annotations and the options of the probability view.</td></tr>
+              <tr><td><code>views</code></td><td>Display options, annotations (an image with its path and its <code>angle</code>, in degrees anticlockwise) and the options of the probability view.</td></tr>
               <tr><td><code>probabilistic</code></td><td>Sampling method, number of samples (10 000 by default), seed, location-dependent scaling, all combinations, random bolt offset and the random variables of bolts, shotcrete and stress.</td></tr>
               <tr><td><code>orientation</code></td><td>The settings of the sweep of tunnel orientations: axis, ranges of trend and plunge, wedges, combinations, how they are combined, user data and traces.</td></tr>
               <tr><td><code>summary</code></td><td>Title, author, company, date and comments, as free text.</td></tr>
@@ -269,13 +270,13 @@
       <p>On opening, the stored results are kept, and each is marked out of date if its fingerprint no longer matches the model. A value that is not finite, such as the factor of safety of a wedge that cannot fail, is written in the results as the text <code>"inf"</code>, <code>"-inf"</code> or <code>"nan"</code> and read back as the number. In the model the same value is an error.</p>
 
       <h2 id="example"><span class="secnum">5.3.5</span><span class="ht">An example</span><a class="anchor" href="#example" aria-label="Link to this section">#</a></h2>
-      <p>The excerpt below comes from the file written by <code>project_new</code> followed by <code>project_save</code> at the documented commit: the default project, a circular section of radius 5 m, three joints and its computed wedges. Long lists are cut where the excerpt shows <code>…</code>; the whole file has 143 013 bytes, most of them the results.</p>
+      <p>The excerpt below comes from the file written by <code>project_new</code> followed by <code>project_save</code> in version 0.1.0: the default project, a circular section of radius 5 m, three joints and its computed wedges. Long lists are cut where the excerpt shows <code>…</code>; the whole file has 144 670 bytes, most of them the results.</p>
       <div class="code"><pre><code>{
   "format": "ogrib",
-  "format_version": 14,
+  "format_version": 18,
   "written_by": {
-    "program": "0.0.0",
-    "ogr_coreblock": "0.1.19"
+    "program": "0.1.0",
+    "ogr_coreblock": "0.1.27"
   },
   "units": "metric_kpa",
   "model": {
@@ -334,9 +335,9 @@
   },
   "results": {
     "wedges": {
-      "model_fingerprint": "dc5784f8c9c4595d9a4123d574705c152166fb1b306af76b81ae874354fb6b0e",
-      "program": "0.0.0",
-      "ogr_coreblock": "0.1.19",
+      "model_fingerprint": "159d0fa478e4d9a5ca3020040e044b0d4be19a0ef319447026815a3dc920536d",
+      "program": "0.1.0",
+      "ogr_coreblock": "0.1.27",
       "data": {
         …
         "wedges": [
@@ -356,7 +357,7 @@
             …</code></pre></div>
 
       <h2 id="versions"><span class="secnum">5.3.6</span><span class="ht">Versions and migration</span><a class="anchor" href="#versions" aria-label="Link to this section">#</a></h2>
-      <p>Each specification that added a section to the model raised the format version by one and registered the step from the previous version. <a class="xref" href="#tbl-versions">Table 5.3.3</a> lists the fourteen versions.</p>
+      <p>Each addition to the file raised the format version by one, with a step that converts the files of the previous version. The first fourteen brought the sections of the model; the last four add single data. <a class="xref" href="#tbl-versions">Table 5.3.3</a> lists the eighteen versions.</p>
       <figure class="tbl" id="tbl-versions">
         <figcaption><span class="fignum">Table 5.3.3</span> Versions of the <code>.ogrib</code> format.</figcaption>
         <div class="table-wrap">
@@ -377,19 +378,23 @@
               <tr><td class="n">12</td><td>The probabilistic analysis, its variables and the options of its view (the analysis unticked).</td></tr>
               <tr><td class="n">13</td><td>The settings of the sweep of tunnel orientations.</td></tr>
               <tr><td class="n">14</td><td>The summary of the project and the settings of the report.</td></tr>
+              <tr><td class="n">15</td><td>The volume of a negligible wedge, <code>excavation.negligible_volume</code> (0.0001 m³).</td></tr>
+              <tr><td class="n">16</td><td>Whether the excavation drains in the water-pressure grid, <code>water.grid.drained</code> (it does not).</td></tr>
+              <tr><td class="n">17</td><td>The view the file was saved in, <code>window.view</code> (the section).</td></tr>
+              <tr><td class="n">18</td><td>The angle of the images among the annotations, <code>image.angle</code> (0°).</td></tr>
             </tbody>
           </table>
         </div>
       </figure>
       <ul>
-        <li><strong>Older files open.</strong> A file of version 1 to 13 is converted step by step, each step adding the missing section with its defaults, and the program reports the conversion (<code>file.converted</code>). It is saved in version 14. The suite keeps a sample file of each version and checks that all of them open.</li>
-        <li><strong>Newer files are refused.</strong> A file of a later version than 14 is not opened (<code>file.newer</code>): the message asks for a later OGR InfraBlock.</li>
+        <li><strong>Older files open.</strong> A file of version 1 to 17 is converted step by step, each step adding what is missing with its defaults, and the program reports the conversion (<code>file.converted</code>). It is saved in version 18. The results kept in a file of version 14 or earlier open as out of date, because they were computed with a smaller limit for negligible wedges. The suite keeps a sample file of each version and checks that all of them open.</li>
+        <li><strong>Newer files are refused.</strong> A file of a later version than 18 is not opened (<code>file.newer</code>): the message asks for a later OGR InfraBlock.</li>
         <li><strong>Other refusals.</strong> A file that is not UTF-8 (<code>file.not_text</code>), not JSON (<code>file.not_json</code>, with line and column), not a project (<code>file.not_project</code>), or with a field missing, unknown or of the wrong type, refused by its path.</li>
       </ul>
 
       <h2 id="saving"><span class="secnum">5.3.7</span><span class="ht">Atomic save</span><a class="anchor" href="#saving" aria-label="Link to this section">#</a></h2>
       <p>The program writes a temporary file in the same folder, flushes it to disk and then replaces the old file with it, so a failure while saving leaves the previous file as it was. Before overwriting, it compares the SHA-256 of what is on disk with that of the file it read or wrote last; if another program has changed the file in the meantime, it is not overwritten unless the user confirms (in the API, <code>project_save(…, overwrite=True)</code>).</p>
-      <div class="impl"><span class="label">In OGR InfraBlock</span><p>The format, the migration steps and the atomic write are in one module; the fingerprints of the model and of the document are in another.</p><span class="src">Source: <a href="https://github.com/samuelsl27/OGR-InfraBlock/blob/221c15615a31e3ed2deb159596a1f234523c6270/ogr_infrablock/core/project/fileformat.py" target="_blank" rel="noopener">ogr_infrablock/core/project/fileformat.py</a> · <a href="https://github.com/samuelsl27/OGR-InfraBlock/blob/221c15615a31e3ed2deb159596a1f234523c6270/ogr_infrablock/core/project/fingerprint.py" target="_blank" rel="noopener">ogr_infrablock/core/project/fingerprint.py</a></span></div>
+      <div class="impl"><span class="label">In OGR InfraBlock</span><p>The format, the migration steps and the atomic write are in one module; the fingerprints of the model and of the document are in another.</p><span class="src">Source: <a href="https://github.com/samuelsl27/OGR-InfraBlock/blob/v0.1.0/ogr_infrablock/core/project/fileformat.py" target="_blank" rel="noopener">ogr_infrablock/core/project/fileformat.py</a> · <a href="https://github.com/samuelsl27/OGR-InfraBlock/blob/v0.1.0/ogr_infrablock/core/project/fingerprint.py" target="_blank" rel="noopener">ogr_infrablock/core/project/fingerprint.py</a></span></div>
     </article>
 
 <!-- @inc docfoot -->

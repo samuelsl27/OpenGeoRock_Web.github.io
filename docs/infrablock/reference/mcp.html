@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>MCP server — OGR InfraBlock documentation</title>
-<meta name="description" content="The Model Context Protocol server of OGR InfraBlock, ogr-infrablock-mcp: installation, command-line options, the 108 tools, the guide resource, working on an open window, the rule on where files are written, long calculations as jobs, and how to register it in an MCP client.">
+<meta name="description" content="The Model Context Protocol server of OGR InfraBlock, ogr-infrablock-mcp: installation, command-line options, the 113 tools, the guide resource, working on an open window, the rule on where files are written, long calculations as jobs, and how to register it in an MCP client.">
 <!-- @inc head -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>document.documentElement.classList.replace("no-js", "js")</script>
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="OpenGeoRock">
 <meta property="og:title" content="MCP server — OGR InfraBlock documentation">
-<meta property="og:description" content="The Model Context Protocol server of OGR InfraBlock, ogr-infrablock-mcp: installation, command-line options, the 108 tools, the guide resource, working on an open window, the rule on where files are written, long calculations as jobs, and how to register it in an MCP client.">
+<meta property="og:description" content="The Model Context Protocol server of OGR InfraBlock, ogr-infrablock-mcp: installation, command-line options, the 113 tools, the guide resource, working on an open window, the rule on where files are written, long calculations as jobs, and how to register it in an MCP client.">
 <meta property="og:url" content="https://opengeorock.org/docs/infrablock/reference/mcp.html">
 <meta property="og:image" content="https://opengeorock.org/assets/img/og-image.png">
 <meta property="og:locale" content="en_GB">
@@ -194,17 +194,17 @@
 <nav class="crumbs label" aria-label="Breadcrumb"><a href="../../../docs/index.html">Documentation</a><span aria-hidden="true">/</span><a href="../../../docs/infrablock/index.html">OGR InfraBlock</a><span aria-hidden="true">/</span><span>5 · Reference</span></nav>
 <div class="chapter label">5.1</div>
 <h1>MCP server</h1>
-<div class="meta label"><span>Describes OGR InfraBlock <span data-vdoc="infrablock">0.0.0</span> · development</span><span class="meta-links"><a href="../../../download/index.html#infrablock">Download</a><a href="https://github.com/samuelsl27/OGR-InfraBlock" target="_blank" rel="noopener">Source code on GitHub ↗</a></span></div>
+<div class="meta label"><span>Describes OGR InfraBlock <span data-v="infrablock">0.1.0</span></span><span class="meta-links"><a href="../../../download/index.html#infrablock">Download</a><a href="https://github.com/samuelsl27/OGR-InfraBlock" target="_blank" rel="noopener">Source code on GitHub ↗</a></span></div>
 <!-- @end dochead -->
     </header>
 
     <article class="doc prose">
       <!-- h1: MCP server -->
-      <p class="lede"><code>ogr-infrablock-mcp</code> is the Model Context Protocol (MCP) server of OGR InfraBlock. Through it an AI agent can build a model of an excavation, compute its wedges and read the results, either on projects of its own or on the projects open in the program's window, where the user sees each edit and can undo it. This page is the technical reference for version 0.0.0 at commit <code>221c156</code>.</p>
+      <p class="lede"><code>ogr-infrablock-mcp</code> is the Model Context Protocol (MCP) server of OGR InfraBlock. Through it an AI agent can build a model of an excavation, compute its wedges and read the results, either on projects of its own or on the projects open in the program's window, where the user sees each edit and can undo it. This page is the technical reference for version 0.1.0.</p>
 
       <h2 id="overview"><span class="secnum">5.1.1</span><span class="ht">What it is</span><a class="anchor" href="#overview" aria-label="Link to this section">#</a></h2>
       <ul>
-        <li><strong>The API as tools.</strong> Each of the 102 operations of the Python API (<a class="xref" href="python-api.html">Section 5.2</a>) is one tool, with the same name and the same arguments, and six tools are the server's own: 108 in all. The description an agent reads for a tool is the description of its operation, and a test compares the list of tools and their schemas with a frozen contract.</li>
+        <li><strong>The API as tools.</strong> Each of the 107 operations of the Python API (<a class="xref" href="python-api.html">Section 5.2</a>) is one tool, with the same name and the same arguments, and six tools are the server's own: 113 in all, 45 of which only read. The description an agent reads for a tool is the description of its operation, and a test compares the list of tools and their schemas with a frozen contract.</li>
         <li><strong>The official SDK.</strong> The server is built on the MCP SDK for Python (<code>mcp</code> ≥ 2.1 and &lt; 2.4), installed by the <code>[mcp]</code> extra. The window does not need it.</li>
         <li><strong>Standard input and output.</strong> The server speaks MCP over stdio only. Nothing else is written to standard output, which is the protocol; the log goes to standard error or to a file.</li>
         <li><strong>Internal units.</strong> m, kN, kPa, kN/m³ and degrees in every argument and result, whatever unit system the project shows. An infinite factor of safety is written <code>"inf"</code>, a value that does not exist <code>null</code>.</li>
@@ -212,9 +212,9 @@
       </ul>
 
       <h2 id="installation"><span class="secnum">5.1.2</span><span class="ht">Installation</span><a class="anchor" href="#installation" aria-label="Link to this section">#</a></h2>
-      <p>There are no installers yet. The server is installed with the program from a clone of its repository, with Python 3.11 or later (<a class="xref" href="../getting-started/installation.html">Section 1.1</a>):</p>
+      <p>The installers of the program do not include the server. It is installed with the program from a clone of its repository, with Python 3.11 or later (<a class="xref" href="../getting-started/installation.html">Section 1.1</a>):</p>
       <div class="code"><pre><code>python -m pip install -e ".[mcp]"
-ogr-infrablock-mcp --version          <span class="c"># ogr-infrablock-mcp 0.0.0, on standard error</span>
+ogr-infrablock-mcp --version          <span class="c"># ogr-infrablock-mcp 0.1.0, on standard error</span>
 python -m ogr_infrablock.mcp_server   <span class="c"># the same server, if the command is not on PATH</span></code></pre></div>
       <p>Without the SDK the server writes <code>The MCP SDK is not installed. Install the extra:</code> followed by <code>pip install "ogr-infrablock[mcp]"</code>, and ends with exit code 3.</p>
 
@@ -229,14 +229,14 @@ python -m ogr_infrablock.mcp_server   <span class="c"># the same server, if the 
               <tr><td><code>--no-window</code></td><td>off</td><td>Never act on the projects of an open window; work only on the server's own projects.</td></tr>
               <tr><td><code>--log-file PATH</code></td><td>standard error</td><td>Write the log to this file (UTF-8) instead.</td></tr>
               <tr><td><code>--language {en,es}</code></td><td><code>en</code></td><td>Language of the messages and of the files written.</td></tr>
-              <tr><td><code>--version</code></td><td>—</td><td>Write <code>ogr-infrablock-mcp 0.0.0</code> to standard error and end.</td></tr>
+              <tr><td><code>--version</code></td><td>—</td><td>Write <code>ogr-infrablock-mcp 0.1.0</code> to standard error and end.</td></tr>
             </tbody>
           </table>
         </div>
       </figure>
 
       <h2 id="tools"><span class="secnum">5.1.4</span><span class="ht">Tools</span><a class="anchor" href="#tools" aria-label="Link to this section">#</a></h2>
-      <p>The 102 tools of the operations are listed, by group and with their kind, in <a class="xref" href="python-api.html#operations">Section 5.2.7</a>. Each tool takes the arguments of its operation, with <code>project_id</code> optional while exactly one project is open (with more, the call answers <code>api.project_needed</code>), and its description ends with the units and an example. The server declares to the client whether each tool only reads, and whether it is destructive, so that a client that asks for confirmation can do so for the six destructive edits. The six tools of the server's own are in <a class="xref" href="#tbl-own-tools">Table 5.1.2</a>.</p>
+      <p>The 107 tools of the operations are listed, by group and with their kind, in <a class="xref" href="python-api.html#operations">Section 5.2.7</a>. Each tool takes the arguments of its operation, with <code>project_id</code> optional while exactly one project is open (with more, the call answers <code>api.project_needed</code>), and its description ends with the units and an example. The server declares to the client whether each tool only reads, and whether it is destructive, so that a client that asks for confirmation can do so for the six destructive edits. The six tools of the server's own are in <a class="xref" href="#tbl-own-tools">Table 5.1.2</a>.</p>
       <figure class="tbl" id="tbl-own-tools">
         <figcaption><span class="fignum">Table 5.1.2</span> The tools of the server's own.</figcaption>
         <div class="table-wrap">
@@ -256,7 +256,7 @@ python -m ogr_infrablock.mcp_server   <span class="c"># the same server, if the 
       <p>An error answers with its code, message, and the field and value refused when there is one, as <code>[code] message; field: …; value: …</code>. A refused value leaves the project as it was.</p>
 
       <h2 id="guide"><span class="secnum">5.1.5</span><span class="ht">The guide</span><a class="anchor" href="#guide" aria-label="Link to this section">#</a></h2>
-      <p>The server publishes one resource, <code>ogr-infrablock://guide</code> (Markdown), with how to use the program from an agent: where the calls go, units, the parts of the model and the tools that edit each one, how to read the results, long calculations, batch and automation, and errors. A short version travels with every connection as the server's instructions. It includes the rules that change a number: the wedges are formed by the three joints of the combination (1-2-3 by default); the tunnel length acts only when it is switched on; the water of a joint property acts only through its type; the field stress only when it is used; and the required support pressure is the uniform pressure, normal to the boundary, that brings the wedge to the design factor of safety. The suggested sequence is <code>project_new</code>, <code>section_set</code> or <code>section_template</code>, <code>input_data_set</code>, <code>wedges_get</code>, <code>project_save</code>.</p>
+      <p>The server publishes one resource, <code>ogr-infrablock://guide</code> (Markdown), with how to use the program from an agent: where the calls go, units, the parts of the model and the tools that edit each one, how to read the results, long calculations, batch and automation, and errors. A short version travels with every connection as the server's instructions. It includes the rules that change a number: the wedges are formed by the three joints of the combination (1-2-3 by default); the tunnel length acts only when it is switched on; the water of a joint property acts only through its type; the field stress only when it is used; a water-pressure grid around a tunnel that drains overestimates the water unless it is told so (<code>drained</code>, with the method <code>modified_chugh</code>); and the required support pressure is the uniform pressure, normal to the boundary, that brings the wedge to the design factor of safety. The suggested sequence is <code>project_new</code>, <code>section_set</code> or <code>section_template</code>, <code>input_data_set</code>, <code>wedges_get</code>, <code>project_save</code>.</p>
       <div class="note"><span class="label">Note</span><p>The projects of the server's own are computed after every change, as with <span class="ui">Autocompute</span>, and <code>wedges_get</code> computes what is out of date before answering. An edit called with <code>compute=false</code> leaves the results out of date.</p></div>
 
       <h2 id="window"><span class="secnum">5.1.6</span><span class="ht">Working on the open program window</span><a class="anchor" href="#window" aria-label="Link to this section">#</a></h2>
@@ -268,7 +268,7 @@ python -m ogr_infrablock.mcp_server   <span class="c"># the same server, if the 
       </ul>
 
       <h2 id="workdir"><span class="secnum">5.1.7</span><span class="ht">Where files are read and written</span><a class="anchor" href="#workdir" aria-label="Link to this section">#</a></h2>
-      <p>Relative paths are resolved against <code>--workdir</code>. Files can be read from any folder (opening projects, reading DXF files, joint files and water grids), but are written only inside the working folder: a save, export, report, automation or batch whose path falls outside it, after resolving <code>..</code>, is refused with <code>mcp.outside_workdir</code>. Two consequences follow:</p>
+      <p>Relative paths are resolved against <code>--workdir</code>. Files can be read from any folder (opening projects, importing properties from another project, reading DXF files, joint files and water grids), but are written only inside the working folder: a save, export, report, automation or batch whose path falls outside it, after resolving <code>..</code>, is refused with <code>mcp.outside_workdir</code>. Two consequences follow:</p>
       <ul>
         <li>A project opened from outside the working folder cannot be saved without a <code>path</code> inside it, because <code>project_save</code> without a path writes the file the project came from.</li>
         <li><code>batch_run</code> writes a workbook next to each project, and <code>automation_run</code> writes its results next to the sheet unless <code>results_folder</code> is given, so those projects and sheets must be inside the working folder.</li>
@@ -291,7 +291,7 @@ python -m ogr_infrablock.mcp_server   <span class="c"># the same server, if the 
       <div class="code"><pre><code>claude mcp add ogr-infrablock -- ogr-infrablock-mcp --workdir "C:\path\to\projects"</code></pre></div>
       <p>Give the full path of the command inside the virtual environment if the client cannot find it, and add <code>--language es</code> for messages in Spanish. These two entries follow the published pattern; they were not tested with OGR InfraBlock for this page.</p>
 
-      <div class="impl"><span class="label">In OGR InfraBlock</span><p>The server is the generic MCP server of OGR CoreBlock, shared by the Block programs, given the catalogue of operations and the guide of OGR InfraBlock, plus its two own tools, <code>language_set</code> and <code>view_image</code>.</p><span class="src">Source: <a href="https://github.com/samuelsl27/OGR-InfraBlock/tree/221c15615a31e3ed2deb159596a1f234523c6270/ogr_infrablock/mcp_server" target="_blank" rel="noopener">ogr_infrablock/mcp_server/</a> · <a href="https://github.com/samuelsl27/OGR-CoreBlock/tree/8cbd52cb64893bc7b2c56cb4d70f687e57bcc423/ogr_coreblock/automation/mcp" target="_blank" rel="noopener">ogr_coreblock/automation/mcp/</a></span></div>
+      <div class="impl"><span class="label">In OGR InfraBlock</span><p>The server is the generic MCP server of OGR CoreBlock, shared by the Block programs, given the catalogue of operations and the guide of OGR InfraBlock, plus its two own tools, <code>language_set</code> and <code>view_image</code>.</p><span class="src">Source: <a href="https://github.com/samuelsl27/OGR-InfraBlock/tree/v0.1.0/ogr_infrablock/mcp_server" target="_blank" rel="noopener">ogr_infrablock/mcp_server/</a> · <a href="https://github.com/samuelsl27/OGR-CoreBlock/tree/v0.1.27/ogr_coreblock/automation/mcp" target="_blank" rel="noopener">ogr_coreblock/automation/mcp/</a></span></div>
     </article>
 
 <!-- @inc docfoot -->
