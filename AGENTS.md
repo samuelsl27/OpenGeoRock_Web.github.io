@@ -210,7 +210,7 @@ publicar. Ojo con dos trampas ya sufridas:
   `sitio.py` solo para los programas con `release` en `site.json`; los demás
   llevan el botón bloqueado. Estado a 2026-12-25: OGR Slip2D (0.1.549),
   OGR Data (0.1.3), OGR SupraBlock (0.1.0, solo Windows) y OGR InfraBlock
-  (0.1.0) son *disponibles ·
+  (0.1.1) son *disponibles ·
   pre-release*, con instaladores en GitHub Releases; OGR FEM2D está
   *en desarrollo* (sin descargas); OGR Slip3D y OGR FEM3D,
   *planificados*.
