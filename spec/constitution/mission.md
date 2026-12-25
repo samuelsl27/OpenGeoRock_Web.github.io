@@ -23,7 +23,7 @@ contribuir llegue al código entendiendo qué se va a encontrar.
 - **Desarrolladores** que podrían contribuir, y que quieren llegar al
   repositorio en un clic.
 - **Quien trabaja con agentes de IA** y quiere conectar uno al programa.
-- **El entorno académico** (UPCT, tribunales, colaboradores) que necesita
+- **El entorno académico** (tribunales, colaboradores) que necesita
   ver autoría y afiliación sin ambigüedad.
 
 ## Principio rector
