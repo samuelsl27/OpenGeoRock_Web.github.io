@@ -18,7 +18,7 @@ verificación y referencia).
 | `OpenGeoRock_Web.github.io` | **este**: la web. HTML estático, sin build de despliegue |
 | [`OGR-Slip2D`](https://github.com/samuelsl27/OGR-Slip2D), [`OGR-Data`](https://github.com/samuelsl27/OGR-Data), `OGR-FEM2D`, `OGR-SupraBlock`, `OGR-InfraBlock`, `OGR-CoreBlock`, `OGR-Core` | los programas. Cada uno es la **fuente de verdad** de sus datos técnicos (lista y carpetas en `../../suite.toml`) |
 
-Autor y titular del copyright: Samuel Sáez López (UPCT).
+Autor y titular del copyright: Samuel Sáez López.
 Los programas son AGPL-3.0-or-later; esta web documenta ese hecho, no lo decide.
 
 > Este archivo es el **contrato de trabajo** con cualquier agente de IA.
@@ -209,7 +209,7 @@ publicar. Ojo con dos trampas ya sufridas:
   `<repo>/releases/latest` (no hay que tocarlo al subir de versión) y lo genera
   `sitio.py` solo para los programas con `release` en `site.json`; los demás
   llevan el botón bloqueado. Estado a 2026-12-25: OGR Slip2D (0.1.549),
-  OGR Data (0.1.3), OGR SupraBlock (0.1.0, solo Windows) y OGR InfraBlock
+  OGR Data (0.1.3), OGR SupraBlock (0.1.1) y OGR InfraBlock
   (0.1.1) son *disponibles ·
   pre-release*, con instaladores en GitHub Releases; OGR FEM2D está
   *en desarrollo* (sin descargas); OGR Slip3D y OGR FEM3D,
@@ -363,4 +363,4 @@ por qué. Los originales sin optimizar no entran al repo.
 
 ---
 
-© 2026 Samuel Sáez López — UPCT
+© 2026 Samuel Sáez López

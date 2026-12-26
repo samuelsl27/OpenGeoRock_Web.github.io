@@ -325,7 +325,7 @@ def version_ctx() -> dict:
             ctx[f"v_{k}"] = v["version"]
             ctx[f"d_{k}"] = v.get("date", "")
         main = next((x for x in v.get("release", {}).get("assets", []) if x.get("main")), None)
-        if main:
+        if main and main.get("bytes"):
             ctx[f"s_{k}"] = mb(main["bytes"])
     return ctx
 
@@ -346,12 +346,16 @@ def downloads_html(rel: str, key: str) -> str:
             'stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>')
     rows = [f'<ul class="dl-rows" data-program="{key}">']
     for a in rel_["assets"]:
+        # una versión preparada antes de publicarse no tiene aún tamaños ni sumas: se omiten (--check avisa)
+        sha = f'<small title="SHA-256">sha256 {a["sha256"][:16]}…</small>' if a.get("sha256") else ""
+        size = mb(a["bytes"]) if a.get("bytes") else ""
+        label = f'{a["file"]} ({size})' if size else a["file"]
         cls = ' class="main"' if a.get("main") else ""
         rows.append(
             f'<li{cls}><span class="os">{t["os"][a["os"]]}<small>{t["kind"][a["kind"]]}</small></span>'
-            f'<span class="file">{a["file"]}<small title="SHA-256">sha256 {a["sha256"][:16]}…</small></span>'
-            f'<span class="size">{mb(a["bytes"])}</span>'
-            f'<a class="get" href="{url}{a["file"]}" aria-label="{t["download"]} {a["file"]} ({mb(a["bytes"])})">{icon}</a></li>'
+            f'<span class="file">{a["file"]}{sha}</span>'
+            f'<span class="size">{size}</span>'
+            f'<a class="get" href="{url}{a["file"]}" aria-label="{t["download"]} {label}">{icon}</a></li>'
         )
     rows.append("</ul>")
     return "\n".join(rows)
@@ -415,7 +419,7 @@ def dlmatrix_html(rel: str) -> str:
         if pr["status"] == "planned" or not pr.get("repo"):
             continue
         rl = pr.get("release")
-        sub = f'{pr["version"]} · {pr.get("date", "")}' if rl else t["dev"]
+        sub = " · ".join(x for x in (pr["version"], pr.get("date")) if x) if rl else t["dev"]
         row = [f'<tr class="{fam_class(k)}" id="{k}"><th scope="row"><div class="who">{prog_mark(k, root, 34)}'
                f'<div><b>{pr["name"]}</b><small>{sub}</small></div></div></th>']
         if rl:
@@ -429,7 +433,9 @@ def dlmatrix_html(rel: str) -> str:
                     continue
                 cell = "".join(
                     f'<a class="f" href="{url}{a["file"]}">{a["file"]}</a>'
-                    f'<span class="meta">{t["kind"][a["kind"]]} · {mb(a["bytes"])}<br>sha256 {a["sha256"]}</span>'
+                    f'<span class="meta">{t["kind"][a["kind"]]}'
+                    + (f' · {mb(a["bytes"])}' if a.get("bytes") else "")
+                    + (f'<br>sha256 {a["sha256"]}' if a.get("sha256") else "") + "</span>"
                     for a in files)
                 row.append(f'<td data-os="{t["os"][o]}">{cell}</td>')
         else:
@@ -941,6 +947,11 @@ def check(pages: list[str]) -> int:
     for img in (ROOT / "assets").rglob("*"):
         if img.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp", ".gif") and img.stat().st_size > IMG_BUDGET:
             warns.append(f"imagen de más de 300 KB: {img.relative_to(ROOT).as_posix()} ({img.stat().st_size // 1024} KB)")
+    for k, pr in PROGS.items():
+        rl = pr.get("release")
+        if rl and not (pr.get("date") and all(a.get("bytes") and a.get("sha256") for a in rl["assets"])):
+            warns.append(f"{k} {pr['version']}: faltan la fecha, los tamaños o las sumas SHA-256 en site.json; "
+                         "no publicar hasta tenerlos")
     for w in warns:
         print("AVISO ", w)
     for e in errors:

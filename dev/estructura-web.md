@@ -288,7 +288,6 @@ Total del repositorio sin `.git`: 12,8 MB; `assets/` pesa 1,8 MB.
 | `assets/img/favicon.svg` | favicon; región `head` | 338 B |
 | `assets/img/people/samuel.webp` | tarjeta del equipo en `about/` (1200×900) | 132 KB |
 | `assets/img/people/emilio.webp` | avatar en `about/` (158×158) | 3,3 KB |
-| `assets/img/logos/upct.png` | afiliación en `about/` | 27 KB |
 | `assets/img/logos/imga.png` | afiliación en `about/` | 40 KB |
 | `assets/img/shots/boundary-conditions.webp` | `docs/slip2d/user-guide/groundwater` | 20 KB |
 | `assets/img/shots/define-materials.webp` | `docs/slip2d/getting-started/quick-start`, `docs/slip2d/user-guide/materials` | 24 KB |
