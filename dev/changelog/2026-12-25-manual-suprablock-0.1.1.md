@@ -22,11 +22,14 @@ ecuaciones y rótulos de figura a 375, 768 y 1440 px; mismos `id`, ecuaciones y 
 
 ## 2026-12-26 · Fiabilidad, versión y descargas
 
-La Revisión 03 terminó y Samuel decidió que la 0.1.1 sale con los cambios de la Revisión 02, sin las correcciones de la 03.
+La Revisión 03 terminó y Samuel decidió que la 0.1.1 sale con los cambios de la Revisión 02 y con una sola corrección de la
+03: el vuelco con una anchura de berma dada (R03-01, commit `55fd76e` del programa).
 La web dice en qué es fiable y en qué falla, con las mismas cifras que el README y las notas de la 0.1.1.
 
 - **Fiabilidad y limitaciones conocidas (4.6)**, reescrita: en qué confiar, dónde falla, qué usar con cuidado, qué corrige
-  la 0.1.1 y diferencias con otros programas, con una figura nueva del vuelco con la anchura de berma dada.
+  la 0.1.1 y diferencias con otros programas.
+- **Regla de la anchura de berma en el vuelco** (3.6 y 4.7), con la de la R03-01. Las demás figuras y cifras con berma dada
+  tienen la cara a 65° y no cambian.
 - **Avisos cortos con enlace a la 4.6** en teoría, guía, inicio rápido, tutoriales 3, 4 y 6 y casos de verificación.
 - **Metodología (4.1)**: tres revisiones. Los hallazgos de la Revisión 02 se cuentan como corregidos.
 - **Instalación, ficha, portada, productos, IA, descargas y verificación**: versión 0.1.1, tres sistemas, seis archivos,
