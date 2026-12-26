@@ -20,5 +20,19 @@ Figuras: `desarrollo/herramientas/suprablock_figuras/v011_*.py`. Capturas: `capt
 Comprobado: `sitio.py --check` sin errores; las 100 páginas cambiadas sin desplazamiento horizontal a 375 y 768 px;
 ecuaciones y rótulos de figura a 375, 768 y 1440 px; mismos `id`, ecuaciones y cifras en los dos idiomas.
 
-Sin tocar, a la espera de la Revisión 03 y de la publicación: limitaciones conocidas (4.6), la ficha, la portada, las
-descargas, el número de versión y los recuentos de herramientas en portada, productos e IA.
+## 2026-12-26 · Fiabilidad, versión y descargas
+
+La Revisión 03 terminó y Samuel decidió que la 0.1.1 sale con los cambios de la Revisión 02, sin las correcciones de la 03.
+La web dice en qué es fiable y en qué falla, con las mismas cifras que el README y las notas de la 0.1.1.
+
+- **Fiabilidad y limitaciones conocidas (4.6)**, reescrita: en qué confiar, dónde falla, qué usar con cuidado, qué corrige
+  la 0.1.1 y diferencias con otros programas, con una figura nueva del vuelco con la anchura de berma dada.
+- **Avisos cortos con enlace a la 4.6** en teoría, guía, inicio rápido, tutoriales 3, 4 y 6 y casos de verificación.
+- **Metodología (4.1)**: tres revisiones. Los hallazgos de la Revisión 02 se cuentan como corregidos.
+- **Instalación, ficha, portada, productos, IA, descargas y verificación**: versión 0.1.1, tres sistemas, seis archivos,
+  88 operaciones de la API y 92 herramientas MCP.
+- **Pie**: el de la rama `no-institution`, sin institución, en todas las páginas. El resto de aquella rama no está aquí.
+- **`tools/sitio.py`**: admite una versión sin fecha, tamaños ni sumas. `--check` avisa mientras falten.
+
+**Antes de publicar**: poner en `tools/site.json` la fecha, `bytes` y `sha256` de los seis archivos de la 0.1.1 y volver a
+pasar `sitio.py`. Los enlaces a la etiqueta `v0.1.1` no funcionan hasta que exista la versión en GitHub.
