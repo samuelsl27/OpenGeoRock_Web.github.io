@@ -28,6 +28,8 @@ La web dice en qué es fiable y en qué falla, con las mismas cifras que el READ
 
 - **Fiabilidad y limitaciones conocidas (4.6)**, reescrita: en qué confiar, dónde falla, qué usar con cuidado, qué corrige
   la 0.1.1 y diferencias con otros programas.
+- **Versiones**: OGR CoreBlock `v0.1.32`, la que fija ya el programa, en los textos y en los enlaces al código; 1898 tests en 223
+  archivos; y las tres capturas del informe, hechas de nuevo con la 0.1.1 (`capturas_v5/suprablock_informe.py`).
 - **Dos avisos más en la 4.6**: cuñas con grieta de tracción y longitud del talud dada (también en la 2.2, la 3.3, el índice, la
   ficha y la verificación general) y mallas de más de 600 bulones.
 - **Regla de la anchura de berma en el vuelco** (3.6 y 4.7), con la de la R03-01. Las demás figuras y cifras con berma dada
