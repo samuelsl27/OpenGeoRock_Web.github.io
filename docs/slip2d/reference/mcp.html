@@ -356,12 +356,12 @@ ogr-slip2d-mcp --profile compact --workdir "C:\models"     <span class="c"># sma
               <tr><td><code>server_info</code></td><td>C</td><td>read-only</td><td>Version, units, modelling rules, open models and coverage of the program. The first call.</td></tr>
               <tr><td><code>catalog</code></td><td>C</td><td>read-only</td><td>What the program offers: strength models with their parameters, methods, searches, boundary types, settings with their options.</td></tr>
               <tr><td><code>project_new</code></td><td>C</td><td>edit</td><td>Creates an empty model or the demo slope; returns its <code>project_id</code>.</td></tr>
-              <tr><td><code>project_open</code></td><td>C</td><td>edit</td><td>Opens a <code>.ogr</code> file.</td></tr>
+              <tr><td><code>project_open</code></td><td>C</td><td>edit</td><td>Opens a <code>.ogr</code> file. Since version 0.1.622 its <code>model_notes</code> name the boundaries that cross or touch themselves, with the point.</td></tr>
               <tr><td><code>project_save</code></td><td>C</td><td>edit</td><td>Saves to <code>.ogr</code>, the format the desktop program opens.</td></tr>
               <tr><td><code>project_close</code></td><td></td><td>destructive</td><td>Closes a model; refuses to lose unsaved changes unless told to.</td></tr>
               <tr><td><code>project_list</code></td><td></td><td>read-only</td><td>The open models.</td></tr>
               <tr><td><code>project_summary</code></td><td>C</td><td>read-only</td><td>The model: boundaries, materials, which material occupies each region and <em>how</em> (assigned, inherited or the first by default), loads, settings, whether it can run, history and results.</td></tr>
-              <tr><td><code>project_validate</code></td><td></td><td>read-only</td><td>What an analysis would check, without computing.</td></tr>
+              <tr><td><code>project_validate</code></td><td></td><td>read-only</td><td>What an analysis would check, without computing. The warnings include the ends of material boundaries extended to the external one (since version 0.1.611) and the boundaries that cross or touch themselves (since version 0.1.622).</td></tr>
               <tr><td><code>project_get</code></td><td></td><td>read-only</td><td>One section of the model as the <code>.ogr</code> file stores it (<a class="xref" href="file-format.html">Section 5.4</a>).</td></tr>
             </tbody>
           </table>
@@ -383,11 +383,12 @@ ogr-slip2d-mcp --profile compact --workdir "C:\models"     <span class="c"># sma
               <tr><td><code>material_assign</code></td><td></td><td>edit</td><td>Assigns a material to the region that contains a point.</td></tr>
               <tr><td><code>external_reshape</code></td><td></td><td>edit</td><td>Expands or shrinks the external boundary: a parallel offset, or a fill or excavation polyline with both ends on it.</td></tr>
               <tr><td><code>slope_angle_change</code></td><td></td><td>edit</td><td>Changes the overall angle of the slope face between two vertices of the external boundary (toe and crest). Only the face moves, projecting horizontally (default), vertically or by rotation; <code>keep_benches</code> keeps the width of the benches. Boundaries that end on the face follow it; supports and loads do not move, and a warning says so.</td></tr>
-              <tr><td><code>geometry_cleanup</code></td><td></td><td>edit</td><td>Reports duplicate vertices, self-intersections and crossings between boundaries. With <code>apply</code> it removes the duplicate vertices and, if <code>simplify_tolerance</code> is given, simplifies every boundary; self-intersections and crossings are only reported.</td></tr>
+              <tr><td><code>geometry_cleanup</code></td><td></td><td>edit</td><td>Reports duplicate vertices, self-intersections and crossings between boundaries; <code>extended_ends</code> lists the loose ends the regions are built with extended (since version 0.1.611), and <code>self_contact</code> with <code>self_contact_at</code> say whether a boundary crosses or touches itself and where (since version 0.1.622). With <code>apply</code> it removes the duplicate vertices and, if <code>simplify_tolerance</code> is given, simplifies every boundary; self-intersections and crossings are only reported.</td></tr>
             </tbody>
           </table>
         </div>
       </figure>
+      <p>Since version 0.1.622, <code>model_define</code>, <code>boundary_add</code>, <code>boundary_edit</code> and <code>external_reshape</code> refuse a boundary that crosses or touches itself or folds back on itself, and the error gives the point.</p>
       <p><code>boundary_add</code> details. A <em>closed</em> material boundary (<code>closed=true</code>) is a lens: a region of its own and a hole in the region around it (since v0.1.197). A Block Search object carries its kind in <code>block_object</code> (since v0.1.232): <code>window</code>, <code>line</code>, <code>point</code> or <code>polyline</code>. A polyline gives each trial surface two points <em>and</em> the stretch of polyline between them, and accepts <code>left_point</code> and <code>right_point</code> (<code>any</code>, <code>segment</code>, <code>end_point</code>); two open points without a kind are a line, not a polyline. Since v0.1.233 an object also carries a <code>group_id</code> (an integer, 0 by default) that is read only with <code>search.block_multiple_groups</code> on: each group is then searched separately, the number of surfaces is shared among the groups, and polylines of different groups may overlap in <em>x</em>.</p>
 
       <h3 id="tools-loads"><span class="ht">Loads (<code>loads</code>)</span><a class="anchor" href="#tools-loads" aria-label="Link to this section">#</a></h3>
@@ -451,7 +452,7 @@ ogr-slip2d-mcp --profile compact --workdir "C:\models"     <span class="c"># sma
           <table class="data">
             <thead><tr><th>Tool</th><th>C</th><th>Hint</th><th>What it does</th></tr></thead>
             <tbody>
-              <tr><td><code>annotation_set</code></td><td></td><td>edit</td><td>Draws lines, arrows, polylines, polygons, rectangles, circles, texts, dimensions, axes and images, or moves, changes or hides them. The analysis never reads them.</td></tr>
+              <tr><td><code>annotation_set</code></td><td></td><td>edit</td><td>Draws lines, arrows, polylines, polygons, rectangles, circles, texts, dimensions, axes, images and, since version 0.1.624, the water level symbol (<code>kind="water_level"</code>), or moves, changes or hides them. The analysis never reads them.</td></tr>
               <tr><td><code>annotation_delete</code></td><td></td><td>destructive</td><td>Deletes annotations.</td></tr>
               <tr><td><code>annotation_to_boundary</code></td><td></td><td>edit</td><td>The only bridge, and an explicit one, from a drawing to the model.</td></tr>
               <tr><td><code>properties_table</code></td><td></td><td>read-only</td><td>Tables of materials, supports or hydraulic properties.</td></tr>
@@ -573,7 +574,7 @@ ogr-slip2d-mcp --profile compact --workdir "C:\models"     <span class="c"># sma
             <thead><tr><th>Tool</th><th>C</th><th>Hint</th><th>What it does</th></tr></thead>
             <tbody>
               <tr><td><code>model_render</code></td><td>C</td><td>read-only</td><td>PNG image of the model, with the critical surfaces of a result, or with contours of the groundwater field (<code>field</code>) and its free surface, also of a transient stage or of its initial state; the annotation layer is drawn unless <code>annotations</code> is false. With the program open, <code>source="window"</code> captures the canvas of the window.</td></tr>
-              <tr><td><code>project_history</code></td><td></td><td>edit</td><td>Undoes, redoes or lists the edits.</td></tr>
+              <tr><td><code>project_history</code></td><td></td><td>edit</td><td>Undoes, redoes or lists the edits. Since version 0.1.600, <code>not_found</code> lists the steps whose object was no longer in the model.</td></tr>
               <tr><td><code>python_exec</code></td><td>C</td><td>destructive</td><td>Python against the model, for what has no tool yet; one undo step, rolled back if it raises (<a class="xref" href="#security">Section 5.1.11</a>).</td></tr>
             </tbody>
           </table>

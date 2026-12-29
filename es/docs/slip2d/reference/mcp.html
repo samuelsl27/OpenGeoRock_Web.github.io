@@ -356,12 +356,12 @@ ogr-slip2d-mcp --profile compact --workdir "C:\models"     <span class="c"># sma
               <tr><td><code>server_info</code></td><td>C</td><td>solo lectura</td><td>Versión, unidades, reglas de modelado, modelos abiertos y cobertura del programa. Es la primera llamada.</td></tr>
               <tr><td><code>catalog</code></td><td>C</td><td>solo lectura</td><td>Lo que ofrece el programa: modelos de resistencia con sus parámetros, métodos, búsquedas, tipos de contorno, ajustes con sus opciones.</td></tr>
               <tr><td><code>project_new</code></td><td>C</td><td>edición</td><td>Crea un modelo vacío o el talud de demostración; devuelve su <code>project_id</code>.</td></tr>
-              <tr><td><code>project_open</code></td><td>C</td><td>edición</td><td>Abre un archivo <code>.ogr</code>.</td></tr>
+              <tr><td><code>project_open</code></td><td>C</td><td>edición</td><td>Abre un archivo <code>.ogr</code>. Desde la versión 0.1.622, sus <code>model_notes</code> nombran los contornos que se cruzan o se tocan a sí mismos, con el punto.</td></tr>
               <tr><td><code>project_save</code></td><td>C</td><td>edición</td><td>Guarda en <code>.ogr</code>, el formato que abre el programa de escritorio.</td></tr>
               <tr><td><code>project_close</code></td><td></td><td>destructiva</td><td>Cierra un modelo; no descarta cambios sin guardar salvo que se le indique.</td></tr>
               <tr><td><code>project_list</code></td><td></td><td>solo lectura</td><td>Los modelos abiertos.</td></tr>
               <tr><td><code>project_summary</code></td><td>C</td><td>solo lectura</td><td>El modelo: contornos, materiales, qué material ocupa cada región y <em>cómo</em> (asignado, heredado o el primero por defecto), cargas, ajustes, si se puede calcular, historial y resultados.</td></tr>
-              <tr><td><code>project_validate</code></td><td></td><td>solo lectura</td><td>Lo que comprobaría un análisis, sin calcular.</td></tr>
+              <tr><td><code>project_validate</code></td><td></td><td>solo lectura</td><td>Lo que comprobaría un análisis, sin calcular. Los avisos incluyen los extremos de contornos de material que se prolongan hasta el externo (desde la versión 0.1.611) y los contornos que se cruzan o se tocan a sí mismos (desde la versión 0.1.622).</td></tr>
               <tr><td><code>project_get</code></td><td></td><td>solo lectura</td><td>Una sección del modelo tal como la guarda el archivo <code>.ogr</code> (<a class="xref" href="file-format.html">Sección 5.4</a>).</td></tr>
             </tbody>
           </table>
@@ -383,11 +383,12 @@ ogr-slip2d-mcp --profile compact --workdir "C:\models"     <span class="c"># sma
               <tr><td><code>material_assign</code></td><td></td><td>edición</td><td>Asigna un material a la región que contiene un punto.</td></tr>
               <tr><td><code>external_reshape</code></td><td></td><td>edición</td><td>Expande o contrae el contorno externo: mediante un desplazamiento paralelo o una polilínea de relleno o de excavación con ambos extremos sobre él.</td></tr>
               <tr><td><code>slope_angle_change</code></td><td></td><td>edición</td><td>Cambia el ángulo global de la cara del talud entre dos vértices del contorno externo (pie y coronación). Solo se mueve la cara, ya sea proyectando en horizontal (por defecto), en vertical o por giro; <code>keep_benches</code> conserva la anchura de los bancos. Los contornos que terminan en la cara la siguen; los soportes y las cargas no se mueven, y un aviso lo indica.</td></tr>
-              <tr><td><code>geometry_cleanup</code></td><td></td><td>edición</td><td>Informa de vértices duplicados, autointersecciones y cruces entre contornos. Con <code>apply</code> elimina los vértices duplicados y, si se da <code>simplify_tolerance</code>, simplifica todos los contornos; las autointersecciones y los cruces solo se informan.</td></tr>
+              <tr><td><code>geometry_cleanup</code></td><td></td><td>edición</td><td>Informa de vértices duplicados, autointersecciones y cruces entre contornos; <code>extended_ends</code> enumera los extremos sueltos con cuya prolongación se construyen las regiones (desde la versión 0.1.611), y <code>self_contact</code> y <code>self_contact_at</code> dicen si un contorno se cruza o se toca a sí mismo y dónde (desde la versión 0.1.622). Con <code>apply</code> elimina los vértices duplicados y, si se da <code>simplify_tolerance</code>, simplifica todos los contornos; las autointersecciones y los cruces solo se informan.</td></tr>
             </tbody>
           </table>
         </div>
       </figure>
+      <p>Desde la versión 0.1.622, <code>model_define</code>, <code>boundary_add</code>, <code>boundary_edit</code> y <code>external_reshape</code> rechazan un contorno que se cruza o se toca a sí mismo, o que vuelve sobre su propia línea, y el error da el punto.</p>
       <p>Detalles de <code>boundary_add</code>. Un contorno de material <em>cerrado</em> (<code>closed=true</code>) es un lentejón: una región propia y un hueco en la región que lo rodea (desde la v0.1.197). Un objeto de búsqueda por bloques indica su clase en <code>block_object</code> (desde la v0.1.232): <code>window</code>, <code>line</code>, <code>point</code> o <code>polyline</code>. Una polilínea proporciona a cada superficie de prueba dos puntos <em>y</em> el tramo de polilínea que hay entre ellos, y admite <code>left_point</code> y <code>right_point</code> (<code>any</code>, <code>segment</code>, <code>end_point</code>); dos puntos abiertos sin clase forman una línea, no una polilínea. Desde la v0.1.233, un objeto lleva además un <code>group_id</code> (un entero, 0 por defecto) que solo se tiene en cuenta si <code>search.block_multiple_groups</code> está activado: entonces cada grupo se busca por separado, el número de superficies se reparte entre los grupos y las polilíneas de grupos distintos pueden solaparse en <em>x</em>.</p>
 
       <h3 id="tools-loads"><span class="ht">Cargas (<code>loads</code>)</span><a class="anchor" href="#tools-loads" aria-label="Enlace a esta sección">#</a></h3>
@@ -451,7 +452,7 @@ ogr-slip2d-mcp --profile compact --workdir "C:\models"     <span class="c"># sma
           <table class="data">
             <thead><tr><th>Herramienta</th><th>C</th><th>Indicación</th><th>Qué hace</th></tr></thead>
             <tbody>
-              <tr><td><code>annotation_set</code></td><td></td><td>edición</td><td>Dibuja líneas, flechas, polilíneas, polígonos, rectángulos, círculos, textos, cotas, ejes e imágenes, o los mueve, cambia u oculta. El análisis nunca los lee.</td></tr>
+              <tr><td><code>annotation_set</code></td><td></td><td>edición</td><td>Dibuja líneas, flechas, polilíneas, polígonos, rectángulos, círculos, textos, cotas, ejes, imágenes y, desde la versión 0.1.624, el símbolo de nivel de agua (<code>kind="water_level"</code>), o los mueve, cambia u oculta. El análisis nunca los lee.</td></tr>
               <tr><td><code>annotation_delete</code></td><td></td><td>destructiva</td><td>Borra anotaciones.</td></tr>
               <tr><td><code>annotation_to_boundary</code></td><td></td><td>edición</td><td>El único puente, y explícito, entre un dibujo y el modelo.</td></tr>
               <tr><td><code>properties_table</code></td><td></td><td>solo lectura</td><td>Tablas de materiales, soportes o propiedades hidráulicas.</td></tr>
@@ -573,7 +574,7 @@ ogr-slip2d-mcp --profile compact --workdir "C:\models"     <span class="c"># sma
             <thead><tr><th>Herramienta</th><th>C</th><th>Indicación</th><th>Qué hace</th></tr></thead>
             <tbody>
               <tr><td><code>model_render</code></td><td>C</td><td>solo lectura</td><td>Imagen PNG del modelo, con las superficies críticas de un resultado, o con isolíneas del campo de agua subterránea (<code>field</code>) y su superficie freática, también de una etapa del transitorio o de su estado inicial; la capa de anotaciones se dibuja salvo que <code>annotations</code> sea falso. Con el programa abierto, <code>source="window"</code> captura el lienzo de la ventana.</td></tr>
-              <tr><td><code>project_history</code></td><td></td><td>edición</td><td>Deshace, rehace o enumera las ediciones.</td></tr>
+              <tr><td><code>project_history</code></td><td></td><td>edición</td><td>Deshace, rehace o enumera las ediciones. Desde la versión 0.1.600, <code>not_found</code> enumera los pasos cuyo objeto ya no estaba en el modelo.</td></tr>
               <tr><td><code>python_exec</code></td><td>C</td><td>destructiva</td><td>Python sobre el modelo, para lo que todavía no tiene herramienta; un solo paso de deshacer, que se revierte si el código lanza una excepción (<a class="xref" href="#security">Sección 5.1.11</a>).</td></tr>
             </tbody>
           </table>
