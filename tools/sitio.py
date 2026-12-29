@@ -775,6 +775,8 @@ def cited_html(lang: str, body: str) -> str:
             continue
         seen.add(url)
         repo, ref, path, a, b = m.groups()
+        if re.fullmatch(r"[0-9a-f]{40}", ref):
+            ref = ref[:7]  # como en las .impl-code: entero no cabe en la columna; el enlace lo conserva
         parts = path.split("/")
         short = "/".join(parts[1:]) if len(parts) > 2 else path
         lines = f'{t["lines"]} {a}–{b}' if b else (f'{t["lines"][:-1]} {a}' if a else "")
